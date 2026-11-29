@@ -38,6 +38,8 @@ namespace muse_dash_test
         [HarmonyPatch(typeof(DBConfigAlbums), nameof(DBConfigAlbums.GetAlbumInfoByMusicInfo), new Type[] { typeof(MusicInfo) })]
         internal class DBConfigAlbums_GetAlbumInfoByMusicInfo_Patch
         {
+            private static bool Prepare() => ModConfig.EnableCustomTag;
+
             private static bool _loggedPrefixFailure;
 
             private static bool Prefix(DBConfigAlbums __instance, MusicInfo musicInfo, ref DBConfigAlbums.AlbumsInfo __result)
@@ -66,6 +68,7 @@ namespace muse_dash_test
         [HarmonyPatch(typeof(DBConfigAlbums), nameof(DBConfigAlbums.GetAlbumsInfoByUid), new Type[] { typeof(string) })]
         internal class DBConfigAlbums_GetAlbumsInfoByUid_Patch
         {
+            private static bool Prepare() => ModConfig.EnableCustomTag;
             private static bool _loggedPrefixFailure;
 
             private static bool Prefix(DBConfigAlbums __instance, string uid, ref DBConfigAlbums.AlbumsInfo __result)
@@ -102,6 +105,7 @@ namespace muse_dash_test
         [HarmonyPatch(typeof(MusicInfo), nameof(MusicInfo.albumUidName), MethodType.Getter)]
         internal class MusicInfo_albumUidName_Patch
         {
+            private static bool Prepare() => ModConfig.EnableCustomTag;
             private static bool _logged;
             private static bool _loggedPrefixFailure;
 
@@ -149,6 +153,7 @@ namespace muse_dash_test
         [HarmonyPatch(typeof(MusicInfo), nameof(MusicInfo.albumIndex), MethodType.Getter)]
         internal class MusicInfo_albumIndex_Patch
         {
+            private static bool Prepare() => ModConfig.EnableCustomTag;
             private static bool _logged;
             private static bool _loggedPrefixFailure;
 
@@ -198,6 +203,7 @@ namespace muse_dash_test
         [HarmonyPatch(typeof(DBConfigLocalAlbums), nameof(DBConfigLocalAlbums.GetLocalTitleByIndex), new Type[] { typeof(int) })]
         internal class DBConfigLocalAlbums_GetLocalTitleByIndex_Patch
         {
+            private static bool Prepare() => ModConfig.EnableCustomTag;
             private static bool _logged;
             private static bool _loggedPrefixFailure;
 
@@ -265,6 +271,7 @@ namespace muse_dash_test
         [HarmonyPatch(typeof(DBConfigAlbums), nameof(DBConfigAlbums.GetAlbumIndexByUid), new Type[] { typeof(string) })]
         internal class DBConfigAlbums_GetAlbumIndexByUid_Patch
         {
+            private static bool Prepare() => ModConfig.EnableCustomTag;
             private static bool _loggedPrefixFailure;
 
             private static bool Prefix(DBConfigAlbums __instance, string uid, ref int __result)

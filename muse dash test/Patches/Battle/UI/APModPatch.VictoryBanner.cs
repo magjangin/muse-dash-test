@@ -55,7 +55,14 @@ namespace muse_dash_test.Patches
 
             // [기록 1단계] 커스텀 곡이면 별도 record/ 폴더에 플레이 결과를 저장합니다.
             // 배너 UI(__instance) 유무, AP 설정과 무관하게 기록은 남도록 여기서 먼저 처리합니다.
-            TrySaveCustomRecord();
+            try
+            {
+                TrySaveCustomRecord();
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Error($"[CustomRecordStore] 기록 저장 진입 예외: {ex}");
+            }
 
             if (!ModConfig.EnableAPMod) return;
             try
@@ -101,6 +108,7 @@ namespace muse_dash_test.Patches
         }
 
         // [기록 1단계] 커스텀 곡 플레이 결과를 record/ 폴더에 저장합니다.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static void TrySaveCustomRecord()
         {
             try
@@ -120,8 +128,8 @@ namespace muse_dash_test.Patches
                 }
 
                 int perfect = ModReflection.GetInt(target, "PerfectResult");
-                int great = target.m_GreatResult;
-                int miss = target.m_MissResult;
+                int great = ModReflection.GetInt(target, "GreatResult");
+                int miss = ModReflection.GetInt(target, "MissResult");
                 float accuracy = target.GetAccuracy();
                 bool isFullCombo = target.IsFullCombo();
                 bool isAllPerfect = isFullCombo && great == 0 && miss == 0;

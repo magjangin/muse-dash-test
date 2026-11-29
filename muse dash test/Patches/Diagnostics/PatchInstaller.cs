@@ -52,19 +52,16 @@ namespace muse_dash_test
 
                     if (TryFindUncompilablePatchMethod(type, out MethodInfo broken, out Exception jitError))
                     {
-                        // 다중 메서드 정적 패치 클래스에서 일부 메서드만 JIT에 실패한 경우:
+                        // 정적·동적 타깃 패치 클래스에서 일부 메서드만 JIT에 실패한 경우:
                         // 컴파일과 대상 해석을 모두 통과한 나머지 패치 메서드만 부분 적용해 기능을 최대한 살립니다.
-                        if (!PatchHealthCheck.HasDynamicTargets(type))
+                        int survivorApplied = ApplySurvivingMethodPatches(harmony, type);
+                        if (survivorApplied > 0)
                         {
-                            int survivorApplied = ApplySurvivingMethodPatches(harmony, type);
-                            if (survivorApplied > 0)
-                            {
-                                applied++;
-                                ModLogger.Warning(
-                                    $"[PatchInstaller] '{type.Name}' 중 JIT 실패 메서드({broken.Name}: {jitError.GetType().Name})를 건너뛰고 " +
-                                    $"나머지 {survivorApplied}개 패치만 부분 적용했습니다.");
-                                continue;
-                            }
+                            applied++;
+                            ModLogger.Warning(
+                                $"[PatchInstaller] '{type.Name}' 중 JIT 실패 메서드({broken.Name}: {jitError.GetType().Name})를 건너뛰고 " +
+                                $"나머지 {survivorApplied}개 패치만 부분 적용했습니다.");
+                            continue;
                         }
 
                         skipped.Add(type.Name);
@@ -315,7 +312,8 @@ namespace muse_dash_test
 
         private static bool TryRegisterPatchMethod(PatchProcessor processor, MethodInfo method)
         {
-            var hm = new HarmonyMethod(method);
+            var hm = HarmonyMethodExtensions.GetMergedFromMethod(method);
+            hm.method = method;
             if (method.Name == "Prefix" || method.IsDefined(typeof(HarmonyPrefix), true))
                 processor.AddPrefix(hm);
             else if (method.Name == "Postfix" || method.IsDefined(typeof(HarmonyPostfix), true))

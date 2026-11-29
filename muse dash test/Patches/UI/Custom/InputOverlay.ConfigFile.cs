@@ -92,7 +92,11 @@ namespace muse_dash_test
                 return;
             }
 
-            ParseConfigFile();
+            // 이미 읽은 텍스트를 바로 파싱해 이중 I/O를 없애고, 파싱 실패 시 기본값으로 기존 config.txt를 덮어쓰지 않도록 즉시 중단합니다.
+            if (!ParseConfigText(text))
+            {
+                return;
+            }
 
             if (!IsCanonicalConfigText(text, out string reason))
             {
@@ -249,7 +253,7 @@ namespace muse_dash_test
                 sb.AppendLine("#  [4] 플레이 보조");
                 sb.AppendLine(Rule);
                 sb.AppendLine("#  오토플레이   : 차트를 자동으로 연주합니다.");
-                sb.AppendLine("#                 (여기에 true를 적어 둬도, 모드를 새로 켠 첫 판은 항상 꺼진 채로 시작합니다)");
+                sb.AppendLine("#                 (true로 저장해 두면 게임 시작 직후 첫 판부터 적용됩니다)");
                 sb.AppendLine("#  피버충전금지 : 피버 게이지가 차지 않게 막습니다.");
                 sb.AppendLine("#  강제퍼펙트   : 오토플레이가 아닙니다. 입력은 직접 하되 '기록되는 판정'만 Perfect로 올립니다.");
                 sb.AppendLine($"#  값 형식      : {onOff}");

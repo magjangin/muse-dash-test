@@ -116,10 +116,11 @@ namespace muse_dash_test
             }
         }
 
+        private static readonly string[] AchievementPassKeys = { "easy_pass", "hard_pass", "master_pass" };
+
         private static void CleanAchievementPassLists(Il2CppSystem.Collections.Generic.Dictionary<string, IVariable> fields)
         {
-            string[] passKeys = { "easy_pass", "hard_pass", "master_pass" };
-            foreach (var pk in passKeys)
+            foreach (var pk in AchievementPassKeys)
             {
                 if (!fields.TryGetValue(pk, out IVariable passVar) || passVar == null) continue;
 
@@ -194,7 +195,7 @@ namespace muse_dash_test
                 var item = list[i];
                 if (item == null) continue;
 
-                // 1. SavedSongResult 형변환 시도
+                // 1. SavedSongResult 형변환 시도 (성공하면 이미 정식 uid를 판별했으므로 2단계 fields 딕셔너리 조회를 생략합니다)
                 var songResult = item.TryCast<Il2Cpp.SavedSongResult>();
                 if (songResult != null)
                 {
@@ -203,8 +204,8 @@ namespace muse_dash_test
                     {
                         list.RemoveAt(i);
                         removedCount++;
-                        continue;
                     }
+                    continue;
                 }
 
                 // 2. 제네릭 IData fields 기반 Fallback 대조

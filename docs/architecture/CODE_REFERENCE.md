@@ -33,10 +33,10 @@ graph TD
 
 ### 📂 [MainMod.cs](../../muse%20dash%20test/MainMod.cs)
 MelonLoader 모드 진입점 클래스입니다.
-* **`OnInitializeMelon()`**: 먼저 `DeviceDetector.Detect()`와 `ModConfig.Load()`를 실행해 패치 클래스의 `Prepare()`가 하드웨어·설정·로그 레벨을 읽을 수 있게 한 뒤, `PatchInstaller.ApplyAll`로 패치를 겁니다(깨진 패치를 걸지 않기 위해 MelonLoader의 자동 `PatchAll`이 아닙니다). 이어서 `FeatureGuard` 격리 아래 `PatchHealthCheck.Run`, `GameVersionCheck`, `OfflineCustomSandbox`, `HwaResourceManager`(매니페스트·채보 선읽기 및 `hwa` 폴더 감시), 스킨/태그 초기화 등을 수행합니다.
-* **`OnUpdate()`**: 매 프레임 `FeatureGuard`로 격리한 작업들을 돌립니다 — `config.txt` 핫리로드 확인(`InputOverlay.LoadConfigIfNeeded`), 배틀 동기화(`HwaSyncManager`), 배틀 스테이지 감지와 체력바 워터마크 재적용(`HywStageManager`, 0.1초 주기), 실험 스테이지 갱신, 히트포인트 설치, 그리고 배틀 중 F8 키음 진단 덤프(`KeysoundProbe.PollDumpKey`). (Discord Presence는 매 프레임이 아니라 이벤트마다 보냅니다.)
+* **`OnInitializeMelon()`**: 먼저 `DeviceDetector.Detect()`, `ModConfig.Load()`, `OfflineCustomSandbox.Initialize()`를 실행해 패치 클래스의 `Prepare()`가 하드웨어·설정·오프라인 샌드박스·로그 레벨을 읽을 수 있게 한 뒤, `PatchInstaller.ApplyAll`로 패치를 겁니다(깨진 패치를 걸지 않기 위해 MelonLoader의 자동 `PatchAll`이 아닙니다). 이어서 `FeatureGuard` 격리 아래 `PatchHealthCheck.Run`, `GameVersionCheck`, `HwaResourceManager`(매니페스트·채보 선읽기 및 `hwa` 폴더 감시), 스킨/태그 초기화 등을 수행합니다.
+* **`OnUpdate()`**: 매 프레임 `FeatureGuard`로 격리한 작업들을 돌립니다 — `config.txt` 핫리로드 확인(`InputOverlay.LoadConfigIfNeeded`), 배틀 동기화(`HwaSyncManager`), 배틀 스테이지 감지와 체력바 워터마크 재적용(`HywStageManager`, 0.1초 주기), 실험 스테이지 갱신, 히트포인트 설치, 그리고 배틀 중 F8 키음 진단 덤프(`KeysoundProbe.PollMarkKey`). (Discord Presence는 매 프레임이 아니라 이벤트마다 보냅니다.)
 * **`OnGUI()`**: 배틀 중 `Repaint` 이벤트에서만 입력 오버레이와 판정바를 그립니다.
-* **`OnSceneWasLoaded()`**: 씬 로드 로그를 남기고, `FeatureGuard.RearmAll()`로 자동 비활성화된 기능에 재시도 기회를 주며, 입력 오버레이·히트포인트·결과 화면 캐시·오프셋 UID 캐시·Discord 상태 캐시(`DiscordManagerDebugPatch.ResetCache`)를 초기화합니다.
+* **`OnSceneWasLoaded()`**: 씬 로드 로그를 남기고, `FeatureGuard.RearmAll()`로 자동 비활성화된 기능에 재시도 기회를 주며, 입력 오버레이·판정바·히트포인트·결과 화면 캐시·메뉴 BGM 캐시·Discord 상태 캐시(`DiscordManagerDebugPatch.ResetCache`)·노트 스킨 포인터 캐시(`NoteSkinInjector.ResetSceneCache`)·`GameMusicScene_Run_Patch.ResetCache`·`HwaSyncManager.OnSceneChanged`·오프셋 UID 캐시를 초기화합니다.
 
 ### 📂 [Bms/BmsParser.cs](../../muse%20dash%20test/Bms/BmsParser.cs)
 인게임 차트에 쓰이는 BMS(Be-Music Source) 형태의 노트를 해석하고 분석하기 위한 파서 모듈입니다. BMS 데이터 포맷 규격을 디코딩하여 곡 분석 작업을 보조합니다.
@@ -96,7 +96,7 @@ MelonLoader 모드 진입점 클래스입니다.
 * **`EnableAPMod` 스위치**: `AddScore`·`IsFullCombo` 훅과 `OnShowVictory`의 배너 교체는 `ModConfig.EnableAPMod`가 꺼져 있으면 건너뜁니다. 반면 정확도 오버라이드 및 `GetAccuracy`에서의 `ActiveTarget` 캐싱, 그리고 `OnShowVictory` 앞부분의 **배틀 미디어 정지·스테이지 종료 표시(`HywStageManager.MarkStageEnded`)·커스텀 곡 기록 저장(`CustomRecordStore.SaveResult`)** 은 `EnableAPMod` 게이트보다 먼저 실행되므로 스위치를 꺼도 정상 동작합니다.
 
 ### 📂 [Battle/Mechanics/AutoPlayPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/AutoPlayPatch.cs)
-* **`DBSkill_SetAutoPlay_Patch`**: 스킬 오토플레이 여부를 결정하는 `DBSkill.SetAutoPlay` 메서드를 후킹해, 전달된 인자를 설정값(`InputOverlay.forceAutoPlay`)으로 덮어씁니다. `ModConfig.EnableAutoPlay`가 꺼져 있으면 개입하지 않습니다. 모드 로드 직후에는 항상 오토가 꺼진 상태로 시작하며(첫 설정 로드에서는 `config.txt`의 `오토플레이=true`를 무시), 게임 도중 `config.txt`를 저장하면 그때부터 파일 값이 그대로 적용됩니다.
+* **`DBSkill_SetAutoPlay_Patch`**: 스킬 오토플레이 여부를 결정하는 `DBSkill.SetAutoPlay` 메서드를 후킹해, 전달된 인자를 설정값(`InputOverlay.forceAutoPlay`)으로 덮어씁니다. `ModConfig.EnableAutoPlay`가 꺼져 있으면 `Prepare()`에서 훅 자체가 설치되지 않습니다. `config.txt`의 `오토플레이` 값은 게임 시작 직후 첫 로드부터 반영되며, 게임 도중 저장하면 다음 판부터 즉시 적용됩니다.
 
 ### 📂 [Battle/Mechanics/ForcePerfectPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/ForcePerfectPatch.cs)
 `config.txt`의 `강제퍼펙트=true`일 때 **친 노트의 판정을** Perfect로 승격시키는 패치입니다. 오토플레이(입력 대행)와는 무관하며, 노트 입력과 타이밍은 그대로 사람이 칩니다.
@@ -166,7 +166,7 @@ PC 환경에서 마우스 클릭 및 터치스크린 입력을 가로채어 모�
 * 빠른 스크롤 스킵 및 오디오 재생 겹침 방지 장치가 내장되어 작동 안전성을 높였습니다.
 
 ### 📂 [UI/Custom/InputOverlay.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.cs) [NEW]
-(부속 파일: [Config.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Config.cs), [Patches.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Patches.cs), [Render.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Render.cs))
+(부속 파일: [Colors.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Colors.cs), [Config.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Config.cs), [ConfigFile.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.ConfigFile.cs), [Patches.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Patches.cs), [Render.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Render.cs))
 인게임 화면 구석에 실시간 키 입력을 렌더링하여 모니터링하는 오버레이 기능입니다. 누락된 항목을 보존하는 자체 복구(Self-healing) 설정 로직을 내장하고 있습니다.
 
 ### 📂 [UI/Custom/JudgmentBar.cs](../../muse%20dash%20test/Patches/UI/Custom/JudgmentBar.cs) [NEW]
@@ -260,7 +260,7 @@ IL2CPP에서 직접 접근하기 어려운 필드나 프라이빗 구조체를 �
 * **`MusicButtonCell_InitMusicCell_Patch` (Postfix)**:
   * 셀 초기화(`InitMusicCell`) 시 가상 곡(`CustomContentIds.IsVirtualSong`)에 한해 캐시된 manifest(`info.txt`)의 제목·아티스트로 셀 내부 `Text` 컴포넌트(`SongTitle`/`Artist` 등)를 덮어씁니다.
   * 곡 폴더의 `cover.png`를 디코딩·캐싱(`CoverImageManager`)하여 셀의 `ImgCover` 스프라이트로 교체하고, 진단을 위해 UID당 1회 현재 커버명을 `[CoverDiag]`로 로깅합니다.
-* **`CoverImageManager`**: 곡 폴더의 `cover.png`를 `Texture2D`/`Sprite`로 디코딩하여 UID별로 캐싱하며, 파일이 없거나 디코딩에 실패한 UID는 `missing` 집합에 기록해 불필요한 재시도 I/O를 차단합니다.
+* **[CoverImageManager.cs](../../muse%20dash%20test/Patches/UI/Music/CoverImageManager.cs)**: 곡 폴더의 `cover.png`를 `Texture2D`/`Sprite`로 디코딩하여 UID별로 최대 64개까지 LRU 캐싱(초과 시 가장 오래 미사용 항목의 네이티브 리소스 파괴)하며, 파일이 없거나 디코딩에 실패한 UID는 `missing` 집합에 기록해 불필요한 재시도 I/O를 차단합니다.
 
 ---
 
@@ -289,13 +289,13 @@ BMS 파일 내용의 SHA-256 앞 16자리로 "지금 그 슬롯의 채보"를 �
 가상 곡 플레이 데이터(정확도, 점수, 최대 콤보, 풀콤보 등)를 게임 내 각 UI 패널에 바인딩해 주는 전용 도우미입니다.
 * **`ApplyCustomRecordToPnlStage`**: 곡 선택 화면의 업적 달성 백분율 레이블을 업데이트하거나, 기록이 없는 경우 영역을 완전히 숨겨 깔끔하게 표시합니다.
 * **`ApplyCustomRecordToPnlPreparation`**: 곡 대기 화면의 달성도 수치를 갱신하고, 플레이 이력이 있는 경우에만 **최고 기록 상세 버튼(`btnDownloadReport`)**을 활성화합니다.
-* **`ApplyCustomRecordToPnlRecord`**: 팝업 상세 카드 내 최대 콤보, 클리어 횟수(1/0), 정확도 등을 주입하고, 기록이 없는 항목은 하이픈(`-`) 처리합니다.
+* **`ApplyCustomRecordToPnlRecord`**: 팝업 상세 카드 내 최대 콤보, 누적 클리어 횟수(`record.playCount`, 최소 1), 정확도 등을 주입하고, 기록이 없는 항목은 하이픈(`-`) 처리합니다.
 
 ### 📂 [Patches/UI/Stage/PnlReportCardPatch.cs](../../muse%20dash%20test/Patches/UI/Stage/PnlReportCardPatch.cs) [NEW]
 플레이 최고 기록 리포트 카드(`PnlReportCard`) 로드 시점에 원본 세이브 데이터 조회로 인한 NullReferenceException 크래시를 전격 방지하고 메타데이터를 직접 주입하는 Harmony 패치입니다.
 * **`RefreshBestRecord` (Prefix)**:
   - 게임 원본 메서드 실행을 전면 차단(`return false`)하여 강제 종료를 막습니다.
-  - 가상 곡 폴더의 OGG/커버 메타데이터와 플레이 기록 JSON을 매핑하여 앨범 아트, 제목, 아티스트, 최고 스코어, 콤보, FC 리본을 그립니다.
+  - 가상 곡 폴더의 `info.txt` 매니페스트·`cover.png` 커버 이미지와 플레이 기록 JSON을 매핑하여 앨범 아트, 제목, 아티스트, 최고 스코어, 콤보, FC 리본을 그립니다.
   - **난이도 별점 및 레벨 연동**: 선택한 난이도 마크(`starObjs`)만 활성화하고 레벨 숫자(`starTxtValues`)를 주입합니다.
   - **등급 이미지 비활성화**: 등급 이미지 `imgS` 오브젝트를 꺼서 불완전한 등급 대신 기록 데이터만 부각합니다.
   - **상세 분석 로그**: 메타데이터 조회나 컴포넌트 유실 시 원인을 파악할 수 있는 상세 경고 로그(`[PnlReportCard.RefreshBestRecord.Debug]`)를 로깅합니다.

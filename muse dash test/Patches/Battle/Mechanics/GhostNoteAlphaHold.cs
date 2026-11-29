@@ -147,12 +147,15 @@ namespace muse_dash_test
         private static readonly Dictionary<string, bool> opaqueAnimations = new Dictionary<string, bool>(StringComparer.Ordinal);
 
         /// <summary>
-        /// 곡 시작/재시작 시 스켈레톤 캐시를 초기화하여, 새로 인스턴스화된 프리팹의 알파가 항상 정상 덮어씌워지도록 합니다.
+        /// 곡 시작/재시작 시 적용 상태 캐시(<see cref="opaqueAnimations"/>)만 초기화하여
+        /// 새로 인스턴스화된 프리팹의 알파가 항상 정상 적용되도록 합니다.
+        /// <para><see cref="originalAlphas"/>는 지우지 않습니다. <c>SkeletonData</c>는 GameRestart 및
+        /// AssetBundle 재사용 시 메모리 포인터를 유지한 채 공유되므로, 원본 알파를 지워 버리면
+        /// 고스트 보이기를 끈 곡에서 불투명 덮어쓰기를 영구적으로 되돌릴 수 없게 됩니다.</para>
         /// </summary>
         internal static void ResetCache()
         {
             opaqueAnimations.Clear();
-            originalAlphas.Clear();
         }
 
         public static void Postfix(SpineActionController __instance, string actionKey)

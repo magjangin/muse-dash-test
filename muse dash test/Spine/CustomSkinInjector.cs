@@ -146,6 +146,11 @@ namespace muse_dash_test
         /// </summary>
         public static SkeletonDataAsset BuildAsset(string label, string pngPath, string atlasPath, string jsonPath, float scale, Material materialPropertySource = null)
         {
+            Texture2D texture = null;
+            TextAsset atlasTextAsset = null;
+            SpineAtlasAsset atlasAsset = null;
+            TextAsset skeletonTextAsset = null;
+            SkeletonDataAsset skeletonDataAsset = null;
             try
             {
                 if (!File.Exists(pngPath) || !File.Exists(atlasPath) || !File.Exists(jsonPath))
@@ -172,35 +177,44 @@ namespace muse_dash_test
                         label, jsonPath, warningMsg);
 
                     ModLogger.Error(banner);
+                    return null;
                 }
 
                 var atlasText = AtomicFile.ReadAllTextShared(atlasPath);
 
                 var pngBytes = AtomicFile.ReadAllBytesShared(pngPath);
-                var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+                texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
                 // 아틀라스 페이지는 텍스처 이름으로 찾으므로 페이지 줄(0411_road.png → 0411_road)에 맞춥니다.
                 texture.name = NoteSkinRules.AtlasTextureName(atlasText, Path.GetFileNameWithoutExtension(pngPath));
-                ImageConversion.LoadImage(texture, pngBytes);
+                if (!ImageConversion.LoadImage(texture, pngBytes))
+                {
+                    ModLogger.Warning($"[CustomSkinInjector] {label} PNG 이미지 디코딩 실패: {pngPath}");
+                    UnityEngine.Object.Destroy(texture);
+                    texture = null;
+                    return null;
+                }
                 texture.hideFlags = HideFlags.DontUnloadUnusedAsset;
 
-                var atlasTextAsset = new TextAsset(atlasText);
+                atlasTextAsset = new TextAsset(atlasText);
                 atlasTextAsset.hideFlags = HideFlags.DontUnloadUnusedAsset;
 
-                var atlasAsset = CreateAtlasAsset(label, atlasTextAsset, texture, materialPropertySource, out string materialLabel);
-                if (atlasAsset != null) atlasAsset.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                atlasAsset = CreateAtlasAsset(label, atlasTextAsset, texture, materialPropertySource, out string materialLabel);
+                if (atlasAsset == null)
+                {
+                    ModLogger.Warning($"[CustomSkinInjector] {label} 아틀라스 에셋 생성 실패");
+                    DestroyPartialResources(texture, atlasTextAsset, null, null, null);
+                    return null;
+                }
+                atlasAsset.hideFlags = HideFlags.DontUnloadUnusedAsset;
 
-                var skeletonTextAsset = new TextAsset(jsonText ?? string.Empty);
+                skeletonTextAsset = new TextAsset(jsonText ?? string.Empty);
                 skeletonTextAsset.hideFlags = HideFlags.DontUnloadUnusedAsset;
 
-                var skeletonDataAsset = SkeletonDataAsset.CreateRuntimeInstance(skeletonTextAsset, atlasAsset, true, scale);
+                skeletonDataAsset = SkeletonDataAsset.CreateRuntimeInstance(skeletonTextAsset, atlasAsset, true, scale);
                 if (skeletonDataAsset == null || skeletonDataAsset.GetSkeletonData(true) == null)
                 {
                     ModLogger.Msg($"[CustomSkinInjector] {label} 스켈레톤 데이터 생성 실패");
-                    UnityEngine.Object.Destroy(texture);
-                    UnityEngine.Object.Destroy(atlasTextAsset);
-                    if (atlasAsset != null) UnityEngine.Object.Destroy(atlasAsset);
-                    UnityEngine.Object.Destroy(skeletonTextAsset);
-                    if (skeletonDataAsset != null) UnityEngine.Object.Destroy(skeletonDataAsset);
+                    DestroyPartialResources(texture, atlasTextAsset, atlasAsset, skeletonTextAsset, skeletonDataAsset);
                     return null;
                 }
 
@@ -210,6 +224,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
+                DestroyPartialResources(texture, atlasTextAsset, atlasAsset, skeletonTextAsset, skeletonDataAsset);
                 ModLogger.Error($"[CustomSkinInjector] {label} 예외: " + ex);
                 return null;
             }
@@ -262,6 +277,109 @@ namespace muse_dash_test
         }
 
         /// <summary>
+        /// 런타임에 생성한 커스텀 <see cref="SkeletonDataAsset"/>과 하위 <c>DontUnloadUnusedAsset</c> 리소스
+        /// (<see cref="Material"/>, <see cref="Texture2D"/>, <see cref="SpineAtlasAsset"/>, <see cref="TextAsset"/>)를
+        /// 누수 없이 함께 파괴합니다.
+        /// </summary>
+        public static void DestroyRuntimeAsset(SkeletonDataAsset asset)
+        {
+            if (asset == null) return;
+            try
+            {
+                var destroyed = new HashSet<IntPtr>();
+                var atlases = asset.atlasAssets;
+                if (atlases != null)
+                {
+                    for (int i = 0; i < atlases.Length; i++)
+                    {
+                        var atlasBase = atlases[i];
+                        if (atlasBase == null) continue;
+                        var spineAtlas = atlasBase.TryCast<SpineAtlasAsset>();
+                        if (spineAtlas != null)
+                        {
+                            DestroyAtlasResources(spineAtlas, destroyed);
+                        }
+                        else if (destroyed.Add(atlasBase.Pointer))
+                        {
+                            UnityEngine.Object.Destroy(atlasBase);
+                        }
+                    }
+                }
+
+                var skelJson = asset.skeletonJSON;
+                if (skelJson != null && destroyed.Add(skelJson.Pointer))
+                {
+                    UnityEngine.Object.Destroy(skelJson);
+                }
+
+                if (destroyed.Add(asset.Pointer))
+                {
+                    UnityEngine.Object.Destroy(asset);
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning($"[CustomSkinInjector] 런타임 에셋 해제 중 예외: {ex.Message}");
+            }
+        }
+
+        private static void DestroyAtlasResources(SpineAtlasAsset spineAtlas, HashSet<IntPtr> destroyed)
+        {
+            if (spineAtlas == null) return;
+            var materials = spineAtlas.materials;
+            if (materials != null)
+            {
+                for (int i = 0; i < materials.Length; i++)
+                {
+                    var mat = materials[i];
+                    if (mat == null) continue;
+                    var tex = mat.mainTexture;
+                    if (tex != null && destroyed.Add(tex.Pointer))
+                    {
+                        UnityEngine.Object.Destroy(tex);
+                    }
+                    if (destroyed.Add(mat.Pointer))
+                    {
+                        UnityEngine.Object.Destroy(mat);
+                    }
+                }
+            }
+
+            var atlasFile = spineAtlas.atlasFile;
+            if (atlasFile != null && destroyed.Add(atlasFile.Pointer))
+            {
+                UnityEngine.Object.Destroy(atlasFile);
+            }
+
+            if (destroyed.Add(spineAtlas.Pointer))
+            {
+                UnityEngine.Object.Destroy(spineAtlas);
+            }
+        }
+
+        private static void DestroyPartialResources(
+            Texture2D texture,
+            TextAsset atlasTextAsset,
+            SpineAtlasAsset atlasAsset,
+            TextAsset skeletonTextAsset,
+            SkeletonDataAsset skeletonDataAsset)
+        {
+            try
+            {
+                var destroyed = new HashSet<IntPtr>();
+                if (atlasAsset != null) DestroyAtlasResources(atlasAsset, destroyed);
+                if (texture != null && destroyed.Add(texture.Pointer)) UnityEngine.Object.Destroy(texture);
+                if (atlasTextAsset != null && destroyed.Add(atlasTextAsset.Pointer)) UnityEngine.Object.Destroy(atlasTextAsset);
+                if (skeletonTextAsset != null && destroyed.Add(skeletonTextAsset.Pointer)) UnityEngine.Object.Destroy(skeletonTextAsset);
+                if (skeletonDataAsset != null && destroyed.Add(skeletonDataAsset.Pointer)) UnityEngine.Object.Destroy(skeletonDataAsset);
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[CustomSkinInjector] 부분 리소스 정리 예외: {ex.Message}");
+            }
+        }
+
+        /// <summary>
         /// 캐시된 모든 Spine SkeletonDataAsset 및 관련 네이티브 리소스를 파괴하고 캐시를 초기화합니다.
         /// </summary>
         public static void ClearCache()
@@ -270,11 +388,7 @@ namespace muse_dash_test
             {
                 foreach (var kvp in Cache)
                 {
-                    var asset = kvp.Value;
-                    if (asset != null)
-                    {
-                        UnityEngine.Object.Destroy(asset);
-                    }
+                    DestroyRuntimeAsset(kvp.Value);
                 }
                 Cache.Clear();
                 SourceMaterials.Clear();

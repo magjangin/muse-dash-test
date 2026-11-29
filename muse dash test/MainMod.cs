@@ -24,11 +24,12 @@ namespace muse_dash_test
 
         public override void OnInitializeMelon()
         {
-            // 기기 감지와 기능 토글(MelonPreferences)은 패치보다 먼저 읽습니다. 둘 다 패치에 의존하지 않고,
-            // 패치 클래스의 Prepare()가 설정을 보고 아예 걸지 않을 수 있게 하기 위해서입니다(예: Patch_SkinNameProbe).
+            // 기기 감지·기능 토글·오프라인 샌드박스 플래그는 패치 설치보다 먼저 읽습니다.
+            // 셋 다 패치에 의존하지 않고, 패치 클래스의 Prepare()가 설정을 보고 비활성 훅을 아예 걸지 않게 하기 위해서입니다.
             // 로그 레벨도 여기서 정해지므로 UMPC에서는 아래 패치 설치 로그부터 억제됩니다.
             DeviceDetector.Detect();
             ModConfig.Load();
+            FeatureGuard.Run("Init.OfflineSandbox", OfflineCustomSandbox.Initialize, maxConsecutiveFailures: 0);
 
             // 예전에 MelonLoader가 패치를 걸던 자리와 같은 시점이 되도록 초기화 맨 앞에서 겁니다. 이 아래 초기화는
             // 전부 패치가 걸린 뒤에 돌던 코드입니다. 이유와 동작은 PatchInstaller 주석을 보십시오.
@@ -55,9 +56,6 @@ namespace muse_dash_test
             // 초기화 단계의 각 기능을 독립적으로 격리합니다. 한 기능의 실패가 뒤따르는
             // 다른 기능의 초기화를 막지 않도록 FeatureGuard로 분리합니다.
             // (1회성 초기화이므로 서킷 브레이커 자동 비활성화는 사용하지 않습니다: maxConsecutiveFailures=0)
-
-            // 오프라인 커스텀 샌드박스 및 디스커버리 덤프 실행
-            FeatureGuard.Run("Init.OfflineSandbox", OfflineCustomSandbox.Initialize, maxConsecutiveFailures: 0);
 
             // 게임이 켜질 때 즉시 설정 폴더/파일을 감지 및 생성/로드합니다.
             // config.txt는 키 오버레이 전용이 아니라 오토플레이·강제퍼펙트·판정바까지 담은 공용
@@ -159,7 +157,14 @@ namespace muse_dash_test
             foreach (var name in StaleDumpFileNames)
             {
                 string path = Path.Combine(hwaPath, name);
-                if (File.Exists(path)) File.Delete(path);
+                try
+                {
+                    if (File.Exists(path)) File.Delete(path);
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Warning($"[MainMod.Init] 이전 진단 덤프 삭제 실패({name}): {ex.Message}");
+                }
             }
         }
 
@@ -177,6 +182,9 @@ namespace muse_dash_test
             FeatureGuard.Run("Scene.ResetVictoryCache", Patches.VictoryDataCache.ResetSession);
             FeatureGuard.Run("Scene.ResetMenuBgmCache", HwaMenuBgmController.ResetSceneCache);
             FeatureGuard.Run("Scene.ResetDiscordCache", DiscordManagerDebugPatch.ResetCache);
+            FeatureGuard.Run("Scene.ResetNoteSkinCache", NoteSkinInjector.ResetSceneCache);
+            FeatureGuard.Run("Scene.ResetGameMusicSceneRun", GameMusicScene_Run_Patch.ResetCache);
+            FeatureGuard.Run("Scene.ResetSyncBattleFlag", HwaSyncManager.OnSceneChanged);
             // 오프셋 훅이 들고 있는 폴백 UID 캐시를 버립니다. 씬이 바뀌면 곡도 바뀔 수 있습니다.
             FeatureGuard.Run("Scene.ResetOffsetUidCache", OffsetHookPatches.ResetUidCache);
             // 전역 오프셋 진단. Verbose일 때만 값을 읽고, 바뀌지 않았으면 아무것도 하지 않습니다.
@@ -246,16 +254,9 @@ namespace muse_dash_test
                 return;
             }
 
-            try
+            if (hywStageManager.IsInStage)
             {
-                if (hywStageManager.IsInStage)
-                {
-                    hywStageManager.CheckForNoteEvents();
-                }
-            }
-            catch (Exception ex)
-            {
-                ModLogger.Error($"[HywHpTextMod] Update 오류: {ex}");
+                hywStageManager.CheckForNoteEvents();
             }
         }
 

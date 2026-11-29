@@ -143,6 +143,42 @@ namespace muse_dash_test.LogicTests
             finally { Reset(); }
         }
 
+        public static void OffsetHooksSkipWhenCustomChartDisabled()
+        {
+            try
+            {
+                ModConfig.EnableCustomChart = false;
+                CustomPlaySession.Current.SelectedMusicUid = "1999-1";
+                CustomPlaySession.Current.ShouldApplyExperimentChart = true;
+                HwaResourceManager.Manifest = new HwaManifest { Offset = -0.05 };
+                foreach (var hook in Hooks())
+                {
+                    var stage = new StageBattleComponent { offset = -0.1f };
+                    hook(stage);
+                    Assert.Equal(-0.1f, stage.offset);
+                }
+            }
+            finally { Reset(); }
+        }
+
+        public static void OffsetHooksApplyForRegisteredHostWhenExperimentChartEnabled()
+        {
+            try
+            {
+                ModConfig.EnableCustomChart = true;
+                CustomPlaySession.Current.SelectedMusicUid = "0-4";
+                CustomPlaySession.Current.ShouldApplyExperimentChart = true;
+                HwaResourceManager.Manifest = new HwaManifest { Offset = -0.075 };
+                foreach (var hook in Hooks())
+                {
+                    var stage = new StageBattleComponent { offset = -0.1f };
+                    hook(stage);
+                    Assert.Equal(-0.075f, stage.offset);
+                }
+            }
+            finally { Reset(); }
+        }
+
         private static Action<StageBattleComponent>[] Hooks() => new Action<StageBattleComponent>[]
         {
             OffsetHookPatches.PostfixFixedOffset,
@@ -151,8 +187,10 @@ namespace muse_dash_test.LogicTests
 
         private static void Reset()
         {
+            ModConfig.EnableCustomChart = true;
             CustomPlaySession.Current.SelectedMusicUid = null;
             CustomPlaySession.Current.LastClickedMusicUid = null;
+            CustomPlaySession.Current.ShouldApplyExperimentChart = false;
             HwaResourceManager.Manifest = null;
             PnlStagePatchHelper.StubUid = null;
             PnlStagePatchHelper.CallCount = 0;

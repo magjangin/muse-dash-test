@@ -236,10 +236,15 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
 
     public static bool IsSceneToggleNote(MusicData note)
     {
-        if (note?.noteData == null) return false;
+        return note != null && IsSceneToggleNote(note.noteData);
+    }
 
-        string uid = note.noteData.uid ?? "";
-        return note.noteData.type == NoteTypes.SceneToggle || uid.StartsWith("0004", StringComparison.Ordinal);
+    public static bool IsSceneToggleNote(NoteConfigData noteData)
+    {
+        if (noteData == null) return false;
+
+        string uid = noteData.uid ?? "";
+        return noteData.type == NoteTypes.SceneToggle || uid.StartsWith("0004", StringComparison.Ordinal);
     }
 
     // 게임 노트 수치의 두 가지 반올림 정밀도 도메인:

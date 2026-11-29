@@ -157,11 +157,18 @@ namespace muse_dash_test
             if (!pendingSummary) return;
             pendingSummary = false;
 
-            string message = $"[ForcePerfect] 누적 승격 현황: Miss={promotedByOrigin[(int)TaskResult.Miss]}, " +
-                            $"Cool={promotedByOrigin[(int)TaskResult.Cool]}, Great={promotedByOrigin[(int)TaskResult.Great]} " +
-                            $"| 훅별: GameTouchPlay.TouchResult={promotedTotal}";
-
-            if (important) ModLogger.Msg(message); else ModLogger.Verbose(message);
+            if (important)
+            {
+                ModLogger.Msg($"[ForcePerfect] 누적 승격 현황: Miss={promotedByOrigin[(int)TaskResult.Miss]}, " +
+                              $"Cool={promotedByOrigin[(int)TaskResult.Cool]}, Great={promotedByOrigin[(int)TaskResult.Great]} " +
+                              $"| 훅별: GameTouchPlay.TouchResult={promotedTotal}");
+            }
+            else if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+            {
+                ModLogger.Verbose($"[ForcePerfect] 누적 승격 현황: Miss={promotedByOrigin[(int)TaskResult.Miss]}, " +
+                                  $"Cool={promotedByOrigin[(int)TaskResult.Cool]}, Great={promotedByOrigin[(int)TaskResult.Great]} " +
+                                  $"| 훅별: GameTouchPlay.TouchResult={promotedTotal}");
+            }
         }
 
         internal static string Describe(uint result)

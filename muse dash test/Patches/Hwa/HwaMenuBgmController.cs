@@ -20,11 +20,38 @@ namespace muse_dash_test
         // 우리가 직접 주입한 커스텀 메뉴 BGM 클립만 추적합니다(게임 원본 클립은 절대 해제하지 않기 위해).
         private static AudioClip injectedMenuClip;
         private static bool isCustomMenuBgmActive;
+        private static bool isStoppingMenuBgm;
         private static object activeMenuBgmCoroutine;
+        // MelonCoroutines.Stop은 C# 이터레이터의 finally 블록을 실행하지 않으므로,
+        // 진행 중인 UnityWebRequest를 별도 추적해 중지 시 명시적으로 Abort/Dispose합니다.
+        private static UnityWebRequest activeMenuRequest;
 
         internal static bool IsCustomMenuBgmActive => isCustomMenuBgmActive || !string.IsNullOrEmpty(currentLoadingUid);
+        internal static bool IsStoppingMenuBgm => isStoppingMenuBgm;
         internal static string CurrentLoadingUid => currentLoadingUid;
         internal static AudioClip InjectedMenuClip => injectedMenuClip;
+
+        private static void StopActiveMenuCoroutine()
+        {
+            if (activeMenuBgmCoroutine != null)
+            {
+                MelonCoroutines.Stop(activeMenuBgmCoroutine);
+                activeMenuBgmCoroutine = null;
+            }
+            if (activeMenuRequest != null)
+            {
+                try
+                {
+                    activeMenuRequest.Abort();
+                    activeMenuRequest.Dispose();
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Verbose($"[MenuBGM] 진행 중 UnityWebRequest 정리 예외(무시): {ex.Message}");
+                }
+                activeMenuRequest = null;
+            }
+        }
 
         public static void TriggerMenuBgmChange(string uid)
         {
@@ -34,10 +61,11 @@ namespace muse_dash_test
                 activeMenuBgmUid = null;
                 isCustomMenuBgmActive = false;
                 monitorGeneration++;
-                if (activeMenuBgmCoroutine != null)
+                StopActiveMenuCoroutine();
+                if (injectedMenuClip != null)
                 {
-                    MelonCoroutines.Stop(activeMenuBgmCoroutine);
-                    activeMenuBgmCoroutine = null;
+                    RetireMenuClip(injectedMenuClip);
+                    injectedMenuClip = null;
                 }
                 return;
             }
@@ -56,11 +84,7 @@ namespace muse_dash_test
             activeMenuBgmUid = uid;
             isCustomMenuBgmActive = true;
 
-            if (activeMenuBgmCoroutine != null)
-            {
-                MelonCoroutines.Stop(activeMenuBgmCoroutine);
-                activeMenuBgmCoroutine = null;
-            }
+            StopActiveMenuCoroutine();
 
             // 이번 요청의 세대 번호를 코루틴에 넘겨 줍니다. uid만으로는 A→B→A처럼 같은 곡으로
             // 되돌아온 경우 낡은 코루틴이 자기가 낡았다는 걸 알 수 없습니다(아래 코루틴 주석 참고).
@@ -75,11 +99,7 @@ namespace muse_dash_test
             activeMenuBgmUid = null;
             isCustomMenuBgmActive = false;
             monitorGeneration++;
-            if (activeMenuBgmCoroutine != null)
-            {
-                MelonCoroutines.Stop(activeMenuBgmCoroutine);
-                activeMenuBgmCoroutine = null;
-            }
+            StopActiveMenuCoroutine();
             ModLogger.Msg($"[MenuBGM.Monitor] 메뉴 BGM 모니터링 중지 요청: {reason}");
         }
 
@@ -100,11 +120,7 @@ namespace muse_dash_test
             activeMenuBgmUid = null;
             isCustomMenuBgmActive = false;
             monitorGeneration++;
-            if (activeMenuBgmCoroutine != null)
-            {
-                MelonCoroutines.Stop(activeMenuBgmCoroutine);
-                activeMenuBgmCoroutine = null;
-            }
+            StopActiveMenuCoroutine();
             try
             {
                 AudioSource src = GameBgmSource.TryGetWithNameFallback(out _);
@@ -112,7 +128,15 @@ namespace muse_dash_test
                 if (src != null && injectedMenuClip != null && src.clip == injectedMenuClip)
                 {
                     src.Stop();
-                    src.clip = null;
+                    isStoppingMenuBgm = true;
+                    try
+                    {
+                        src.clip = null;
+                    }
+                    finally
+                    {
+                        isStoppingMenuBgm = false;
+                    }
                     ModLogger.Msg($"[MenuBGM] 커스텀 메뉴 BGM 정지 ({reason}): 우리가 주입한 클립 재생 중단");
                 }
 
@@ -184,6 +208,7 @@ namespace muse_dash_test
 
                 string uri = new Uri(oggPath).AbsoluteUri;
                 UnityWebRequest request = new UnityWebRequest(uri, "GET");
+                activeMenuRequest = request;
                 try
                 {
                     DownloadHandlerAudioClip handler = new DownloadHandlerAudioClip(uri, AudioType.OGGVORBIS);
@@ -252,14 +277,19 @@ namespace muse_dash_test
                         ModLogger.Msg($"[MenuBGM] 커스텀 곡 BGM 주입 완료! uid={uid}, clip={customClip.name}, length={customClip.length}s, loadState={customClip.loadState}, loadType={customClip.loadType}, load={loadTimer.ElapsedMilliseconds}ms, getContent={getContentTimer.ElapsedMilliseconds}ms");
                         ModLogger.Verbose($"[MenuBGM] 주입 후 AudioSource 상태: isPlaying={menuSource.isPlaying}, volume={menuSource.volume} (이전: {prevVolume}), mute={menuSource.mute} (이전: {prevMute}), spatialBlend={menuSource.spatialBlend}");
 
-                        // 후속 볼륨 페이드아웃이나 변경 현상 감시를 위해 실시간 모니터러 작동
-                        // (바로 위 가드에서 generation == monitorGeneration을 확인했으므로 같은 값이며,
-                        //  이 코루틴이 책임지는 세대를 그대로 넘기는 편이 의도가 분명합니다.)
-                        MelonCoroutines.Start(MonitorAudioSource(menuSource, uid, customClip.name, generation));
+                        // 후속 볼륨 페이드아웃이나 변경 현상 감시를 위해 실시간 모니터러 작동(Verbose 전용 진단 코루틴)
+                        if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                        {
+                            MelonCoroutines.Start(MonitorAudioSource(menuSource, uid, customClip.name, generation));
+                        }
                     }
                 }
                 finally
                 {
+                    if (ReferenceEquals(activeMenuRequest, request))
+                    {
+                        activeMenuRequest = null;
+                    }
                     request.Dispose();
                 }
             }

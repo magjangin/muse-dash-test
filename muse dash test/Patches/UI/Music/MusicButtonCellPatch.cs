@@ -49,6 +49,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(MusicButtonCell), nameof(MusicButtonCell.InitMusicCell), new Type[] { typeof(MusicInfo), typeof(int) })]
     public class MusicButtonCell_InitMusicCell_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomTag;
+
         public static void Postfix(MusicButtonCell __instance, MusicInfo initMusicInfo, int tabIndex)
         {
             try

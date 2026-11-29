@@ -74,7 +74,7 @@ namespace muse_dash_test.Patches.UI.Setting
     [HarmonyPatch(typeof(PnlInputMobile))]
     public static class PnlInputMobile_LifecyclePatch
     {
-        public static bool Prepare() => ModConfig.EnableMobileTouch;
+        public static bool Prepare() => ModConfig.EnableMobileTouch && ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 
         [HarmonyPatch(nameof(PnlInputMobile.Awake))]
         [HarmonyPostfix]
@@ -83,7 +83,7 @@ namespace muse_dash_test.Patches.UI.Setting
             try
             {
                 if (__instance == null) return;
-                ModLogger.Msg($"📱 [PnlInputMobile] Awake 완료! (IsLeftRight: {__instance.m_IsLeftRight}, IsTouchReverse: {__instance.m_IsTouchReverse}, IsAutoFever: {__instance.m_IsAutoFever})");
+                ModLogger.Verbose($"📱 [PnlInputMobile] Awake 완료! (IsLeftRight: {__instance.m_IsLeftRight}, IsTouchReverse: {__instance.m_IsTouchReverse}, IsAutoFever: {__instance.m_IsAutoFever})");
             }
             catch (Exception ex)
             {
@@ -95,21 +95,21 @@ namespace muse_dash_test.Patches.UI.Setting
         [HarmonyPostfix]
         public static void SetAutoFever_Postfix(bool autoFever)
         {
-            ModLogger.Msg($"📱 [PnlInputMobile] 오토 피버(AutoFever) 설정 변경됨: {autoFever}");
+            ModLogger.Verbose($"📱 [PnlInputMobile] 오토 피버(AutoFever) 설정 변경됨: {autoFever}");
         }
 
         [HarmonyPatch(nameof(PnlInputMobile.SetTouchReverse), new Type[] { typeof(bool) })]
         [HarmonyPostfix]
         public static void SetTouchReverse_Postfix(bool reverse)
         {
-            ModLogger.Msg($"📱 [PnlInputMobile] 터치 좌우 반전(TouchReverse) 설정 변경됨: {reverse}");
+            ModLogger.Verbose($"📱 [PnlInputMobile] 터치 좌우 반전(TouchReverse) 설정 변경됨: {reverse}");
         }
 
         [HarmonyPatch(nameof(PnlInputMobile.SetLeftRight), new Type[] { typeof(bool) })]
         [HarmonyPostfix]
         public static void SetLeftRight_Postfix(bool leftRight)
         {
-            ModLogger.Msg($"📱 [PnlInputMobile] 좌우 분할 모드(LeftRight) 설정 변경됨: {leftRight}");
+            ModLogger.Verbose($"📱 [PnlInputMobile] 좌우 분할 모드(LeftRight) 설정 변경됨: {leftRight}");
         }
     }
 }

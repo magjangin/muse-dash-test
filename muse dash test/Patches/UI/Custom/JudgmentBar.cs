@@ -26,6 +26,7 @@ namespace muse_dash_test
         // 단일 화이트 텍스처를 캐싱하여 GUI.color와 조합해 모든 단색 도형을 렌더링 (GC 및 메모리 최적화)
         private static Texture2D whiteTex;
         private static GUIStyle labelStyle;
+        private static int cachedLabelFontSize = -1;
 
         private static string cachedMsText = "";
 
@@ -61,6 +62,7 @@ namespace muse_dash_test
             lastHitColor = Color.white;
             cachedMsText = "";
             labelStyle = null;
+            cachedLabelFontSize = -1;
         }
 
         /// <summary>
@@ -68,7 +70,7 @@ namespace muse_dash_test
         /// </summary>
         private static void TrimExpiredTicks(float now)
         {
-            float duration = InputOverlay.tickDuration;
+            float duration = Mathf.Max(0.05f, InputOverlay.tickDuration);
             for (int i = hitHistory.Count - 1; i >= 0; i--)
             {
                 float age = now - hitHistory[i].timeAdded;
@@ -180,7 +182,8 @@ namespace muse_dash_test
 
                 // 1. 유효 시간이 지난 틱 제거.
                 //    새 입력이 없어도 남은 잔상이 사라져야 하므로 그리기 쪽에도 그대로 둡니다.
-                float duration = InputOverlay.tickDuration;
+                //    tickDuration <= 0 설정으로 0f/0f NaN 알파가 나오지 않도록 최소 0.05초로 보정합니다.
+                float duration = Mathf.Max(0.05f, InputOverlay.tickDuration);
                 float now = Time.time;
                 TrimExpiredTicks(now);
 
@@ -256,22 +259,31 @@ namespace muse_dash_test
                         labelStyle = new GUIStyle(GUI.skin.label);
                         labelStyle.fontStyle = FontStyle.Bold;
                         labelStyle.alignment = TextAnchor.MiddleCenter;
+                        // 기본 텍스트 색상을 흰색으로 1회 고정하고 실제 색상은 GUI.color로 곱해
+                        // 매 프레임 labelStyle.normal.textColor 접근에 따른 IL2CPP GUIStyleState 래퍼 할당을 제거합니다.
+                        labelStyle.normal.textColor = Color.white;
+                        cachedLabelFontSize = -1;
                     }
-                    labelStyle.fontSize = (int)InputOverlay.barFontSize;
+                    int targetFontSize = (int)InputOverlay.barFontSize;
+                    if (cachedLabelFontSize != targetFontSize)
+                    {
+                        labelStyle.fontSize = targetFontSize;
+                        cachedLabelFontSize = targetFontSize;
+                    }
                     
                     // 섀도우 텍스트 효과 (가독성을 위한 검은 외곽선 역할)
-                    labelStyle.normal.textColor = new Color(0f, 0f, 0f, alpha * 0.8f);
                     float offset = 1.5f;
                     Rect labelRect = new Rect(centerX - 100f, y - 25f, 200f, 20f);
-                    
+                    GUI.color = new Color(0f, 0f, 0f, alpha * 0.8f);
                     GUI.Label(new Rect(labelRect.x - offset, labelRect.y - offset, labelRect.width, labelRect.height), msText, labelStyle);
                     GUI.Label(new Rect(labelRect.x + offset, labelRect.y - offset, labelRect.width, labelRect.height), msText, labelStyle);
                     GUI.Label(new Rect(labelRect.x - offset, labelRect.y + offset, labelRect.width, labelRect.height), msText, labelStyle);
                     GUI.Label(new Rect(labelRect.x + offset, labelRect.y + offset, labelRect.width, labelRect.height), msText, labelStyle);
 
                     // 전면 메인 컬러 텍스트
-                    labelStyle.normal.textColor = new Color(lastHitColor.r, lastHitColor.g, lastHitColor.b, alpha);
+                    GUI.color = new Color(lastHitColor.r, lastHitColor.g, lastHitColor.b, alpha);
                     GUI.Label(labelRect, msText, labelStyle);
+                    GUI.color = Color.white;
                 }
             }
             catch (Exception ex)

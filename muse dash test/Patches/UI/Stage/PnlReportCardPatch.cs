@@ -11,6 +11,8 @@ using Il2CppAssets.Scripts.UI.Panels;
 [HarmonyLib.HarmonyPatch(typeof(PnlReportCard), nameof(PnlReportCard.RefreshBestRecord))]
 public class PnlReportCard_RefreshBestRecord_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomTag;
+
     public static bool Prefix(PnlReportCard __instance)
     {
         try

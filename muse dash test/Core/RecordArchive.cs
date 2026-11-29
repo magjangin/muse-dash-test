@@ -57,7 +57,7 @@ namespace muse_dash_test
             if (target == null) return null;
 
             Directory.CreateDirectory(Path.GetDirectoryName(target));
-            File.Copy(recordFilePath, target, overwrite: true);
+            AtomicFile.CopyAtomicShared(recordFilePath, target, overwrite: true);
             return target;
         }
 

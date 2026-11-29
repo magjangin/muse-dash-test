@@ -48,8 +48,7 @@ namespace muse_dash_test
 
         // 추가 설정 필드 (오토플레이 & 피버 차단 & 시네마)
         public static bool blockFever = false;
-        // 오토플레이는 모드가 로드될 때 항상 꺼진 상태로 시작합니다. config.txt에 '오토플레이=true'가
-        // 남아 있어도 이번 실행의 첫 로드에서는 무시합니다(아래 autoPlayFollowsConfig 참고).
+        // 오토플레이 강제 여부. config.txt의 '오토플레이' 값이 시작 직후 첫 로드부터 반영됩니다.
         public static bool forceAutoPlay = false;
         public static bool enableCinema = true;
 
@@ -236,6 +235,22 @@ namespace muse_dash_test
                 if (!File.Exists(configPath)) return false;
 
                 string text = ReadConfigTextRobust();
+                if (string.IsNullOrEmpty(text)) return false;
+
+                return ParseConfigText(text);
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Error($"[InputOverlay] config.txt 읽기 중 에러 발생: {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>이미 읽은 config.txt 본문을 파싱해 설정 필드에 반영합니다.</summary>
+        private static bool ParseConfigText(string text)
+        {
+            try
+            {
                 if (string.IsNullOrEmpty(text)) return false;
 
                 ModConfig.VerboseLog($"[InputOverlay] ParseConfigFile 시작. 총 문자 수={text.Length}, configPath={configPath}");

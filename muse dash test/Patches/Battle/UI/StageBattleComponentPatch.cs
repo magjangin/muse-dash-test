@@ -33,6 +33,8 @@ namespace muse_dash_test
     [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.GetMusicDataFromStageInfo))]
     public class StageBattleComponent_GetMusicDataFromStageInfo_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomTag;
+
         public static void Prefix()
         {
             try

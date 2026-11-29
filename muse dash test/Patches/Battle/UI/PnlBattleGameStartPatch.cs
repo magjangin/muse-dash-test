@@ -15,6 +15,7 @@ public class PnlBattle_GameStart_Patch
             ModLogger.Msg($"[PnlBattle.GameStart] 호출됨: {__instance}");
             string uid = muse_dash_test.CustomPlaySession.Current.LastKnownMusicUid;
             muse_dash_test.DiscordPresenceManager.UpdateForPlaying(uid);
+            muse_dash_test.HwaSyncManager.SetBattleActive(true);
             muse_dash_test.SpineActionController_PlayByKey_GhostNote_Patch.ResetCache();
         }
         catch (Exception ex)

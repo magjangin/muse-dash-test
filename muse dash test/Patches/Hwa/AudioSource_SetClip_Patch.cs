@@ -8,6 +8,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(AudioSource), nameof(AudioSource.clip), MethodType.Setter)]
     public class AudioSource_SetClip_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomTag || ModConfig.EnableBattleMedia;
+
         private static Il2CppAssets.Scripts.UI.Panels.PnlStage cachedPnlStage;
         private static Il2Cpp.PnlPreparation cachedPnlPreparation;
         private static Il2CppAssets.Scripts.UI.Panels.PnlMenu cachedPnlMenu;
@@ -35,7 +37,7 @@ namespace muse_dash_test
         /// </summary>
         private static bool IsGameBgmSource(AudioSource source)
         {
-            if (source == null) return false;
+            if (source is null) return false;
 
             int frame = Time.frameCount;
             if (frame != gameBgmPointerFrame)
@@ -57,6 +59,7 @@ namespace muse_dash_test
         {
             try
             {
+                if (HwaMenuBgmController.IsStoppingMenuBgm) return true;
                 if (IsGameBgmSource(__instance))
                 {
                     string selectedUid = CustomPlaySession.Current.LastKnownMusicUid;
@@ -112,6 +115,7 @@ namespace muse_dash_test
 
         public static void Postfix(AudioSource __instance)
         {
+            if (!HwaBattleMediaController.HasRetiredClips) return;
             try
             {
                 if (IsGameBgmSource(__instance))

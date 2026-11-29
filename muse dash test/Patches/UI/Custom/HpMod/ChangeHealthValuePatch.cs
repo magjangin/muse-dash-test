@@ -29,7 +29,10 @@ namespace muse_dash_test
                 if (instance == null || instance.text == null) return;
 
                 HywTextStyler.ApplyMadeByHywStyle(instance.text);
-                ChangeHealthValuePatchLogger.Log($"[HywHpTextMod.Hook] {hookName}: 체력바 텍스트를 'made in 화영왕'으로 {verb}했습니다.");
+                if (ChangeHealthValuePatchLogger.ShouldLog())
+                {
+                    ModLogger.Verbose($"[HywHpTextMod.Hook] {hookName}: 체력바 텍스트를 'made in 화영왕'으로 {verb}했습니다.");
+                }
             }
             catch (Exception ex)
             {
@@ -43,20 +46,22 @@ namespace muse_dash_test
         private static float lastLogTime = -999f;
         private const float LogCooldown = 10f;
 
-        public static void Log(string message)
+        public static bool ShouldLog()
         {
+            if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return false;
             try
             {
                 float currentTime = Time.time;
                 if (currentTime - lastLogTime >= LogCooldown)
                 {
-                    ModLogger.Verbose(message);
                     lastLogTime = currentTime;
+                    return true;
                 }
+                return false;
             }
             catch
             {
-                ModLogger.Verbose(message);
+                return true;
             }
         }
     }
@@ -64,6 +69,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(Il2Cpp.ChangeHealthValue), nameof(Il2Cpp.ChangeHealthValue.OnGameStart), new Type[] { typeof(Il2CppSystem.Object), typeof(Il2CppSystem.Object), typeof(Il2CppReferenceArray<Il2CppSystem.Object>) })]
     public class ChangeHealthValue_OnGameStart_Patch
     {
+        public static bool Prepare() => ModConfig.EnableHpTextMod;
+
         public static void Postfix(Il2Cpp.ChangeHealthValue __instance)
         {
             HywHpText.Apply(__instance, "OnGameStart", "변경");
@@ -73,6 +80,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(Il2Cpp.ChangeHealthValue), nameof(Il2Cpp.ChangeHealthValue.OnHpRateChange), new Type[] { typeof(Il2CppSystem.Object), typeof(Il2CppSystem.Object), typeof(Il2CppReferenceArray<Il2CppSystem.Object>) })]
     public class ChangeHealthValue_OnHpRateChange_Patch
     {
+        public static bool Prepare() => ModConfig.EnableHpTextMod;
+
         public static void Postfix(Il2Cpp.ChangeHealthValue __instance)
         {
             HywHpText.Apply(__instance, "OnHpRateChange", "유지");
@@ -82,6 +91,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(Il2Cpp.ChangeHealthValue), nameof(Il2Cpp.ChangeHealthValue.OnHpDeduct), new Type[] { typeof(Il2CppSystem.Object), typeof(Il2CppSystem.Object), typeof(Il2CppReferenceArray<Il2CppSystem.Object>) })]
     public class ChangeHealthValue_OnHpDeduct_Patch
     {
+        public static bool Prepare() => ModConfig.EnableHpTextMod;
+
         public static void Postfix(Il2Cpp.ChangeHealthValue __instance)
         {
             HywHpText.Apply(__instance, "OnHpDeduct", "유지");
@@ -91,6 +102,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(Il2Cpp.ChangeHealthValue), nameof(Il2Cpp.ChangeHealthValue.OnHpAdd), new Type[] { typeof(Il2CppSystem.Object), typeof(Il2CppSystem.Object), typeof(Il2CppReferenceArray<Il2CppSystem.Object>) })]
     public class ChangeHealthValue_OnHpAdd_Patch
     {
+        public static bool Prepare() => ModConfig.EnableHpTextMod;
+
         public static void Postfix(Il2Cpp.ChangeHealthValue __instance)
         {
             HywHpText.Apply(__instance, "OnHpAdd", "유지");

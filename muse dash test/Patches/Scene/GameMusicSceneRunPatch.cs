@@ -16,6 +16,14 @@ public class GameMusicScene_Run_Patch
     private static int _lastDumpFrame;
     private const int DumpIntervalFrames = 30;
 
+    /// <summary>씬 전환 시 덤프 카운터와 1회성 플래그를 초기화해 다음 배틀에서도 Verbose 덤프가 동작하도록 합니다.</summary>
+    public static void ResetCache()
+    {
+        _dumpCount = 0;
+        _musicDumped = false;
+        _lastDumpFrame = 0;
+    }
+
     public static void Postfix(Il2CppGameLogic.GameMusicScene __instance)
     {
         if (!EnableVerboseSceneDump) return;

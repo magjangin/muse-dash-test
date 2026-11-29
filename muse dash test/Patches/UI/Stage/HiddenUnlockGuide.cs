@@ -155,6 +155,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(PnlStage), nameof(PnlStage.RefreshDiffUI), new Type[] { typeof(MusicInfo) })]
     public class PnlStage_RefreshDiffUI_HiddenGuidePatch
     {
+        public static bool Prepare() => ModConfig.EnableHiddenGuide;
+
         public static void Postfix(PnlStage __instance, MusicInfo musicInfo)
         {
             // FeatureGuard가 연속 실패 시 로그를 한 번만 남기고 자동으로 꺼 줍니다.

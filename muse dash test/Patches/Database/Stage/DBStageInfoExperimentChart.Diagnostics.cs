@@ -219,21 +219,23 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         // 그래서 레벨 판정을 필드 접근보다 먼저 둡니다.
         if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
 
-        string uid = note.noteData?.uid ?? "(null)";
+        var noteData = note.noteData;
+        string uid = noteData?.uid ?? "(null)";
         bool isBmsNote = label != null && label.StartsWith("BMS ", System.StringComparison.OrdinalIgnoreCase);
         if (!isBmsNote && !IsUidMiddlePair(uid, "09")) return;
-        string prefab = note.noteData?.prefab_name ?? "(null)";
-        string type = note.noteData != null ? note.noteData.type.ToString() : "(null)";
-        string pathway = note.noteData != null ? note.noteData.pathway.ToString() : "(null)";
-        string pathwayLabel = note.noteData != null ? GetPathwayLabel(note.noteData.pathway) : "(null)";
-        string speed = note.noteData != null ? note.noteData.speed.ToString() : "(null)";
-        string scene = note.noteData?.scene ?? "(null)";
-        string bossAction = note.noteData?.boss_action ?? "(null)";
-        string configTime = note.configData != null ? note.configData.time.ToString() : "(null)";
-        string effect = note.noteData != null ? note.noteData.effect.ToString() : "(null)";
-        string isShowPlayEffect = note.noteData != null ? note.noteData.isShowPlayEffect.ToString() : "(null)";
-        string sceneChangeNames = note.noteData != null ? FormatSceneChangeNames(note.noteData.sceneChangeNames) : "(null)";
-        string ibmsId = note.noteData?.ibms_id ?? "(null)";
+        var configData = note.configData;
+        string prefab = noteData?.prefab_name ?? "(null)";
+        string type = noteData != null ? noteData.type.ToString() : "(null)";
+        string pathway = noteData != null ? noteData.pathway.ToString() : "(null)";
+        string pathwayLabel = noteData != null ? GetPathwayLabel(noteData.pathway) : "(null)";
+        string speed = noteData != null ? noteData.speed.ToString() : "(null)";
+        string scene = noteData?.scene ?? "(null)";
+        string bossAction = noteData?.boss_action ?? "(null)";
+        string configTime = configData != null ? configData.time.ToString() : "(null)";
+        string effect = noteData?.effect ?? "(null)";
+        string isShowPlayEffect = noteData != null ? noteData.isShowPlayEffect.ToString() : "(null)";
+        string sceneChangeNames = noteData != null ? FormatSceneChangeNames(noteData.sceneChangeNames) : "(null)";
+        string ibmsId = noteData?.ibms_id ?? "(null)";
         ModLogger.Verbose($"실험 노트 추가: {label}, objId={note.objId}, tick={note.tick}, dt={note.dt}, showTick={note.showTick}, config.time={configTime}, speed={speed}, uid={uid}, ibms_id={ibmsId}, type={type}, pathway={pathway}({pathwayLabel}), scene={scene}, sceneChangeNames={sceneChangeNames}, prefab={prefab}, boss_action={bossAction}, effect={effect}, isShowPlayEffect={isShowPlayEffect}");
     }
 

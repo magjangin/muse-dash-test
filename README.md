@@ -91,11 +91,13 @@
 * **커스텀 태그 끄기 (`EnableCustomTag`) [v0.16.0]** ✅
   * `MelonPreferences.cfg`의 `EnableCustomTag=false`면 곡 선택창의 '실험 모드' 태그·가상 앨범·곡을 만들지 않습니다(게임을 새로 켜야 반영).
 
-* **감사 6~15차 및 ALL 태그 목록 수정: 업데이트 내성·병목·인코딩·아카이브 [v0.16.1 ~ v0.17.0]** ✅
+* **감사 6~17차 및 ALL 태그 목록 수정·싱크 정밀화·네이티브 리소스·업데이트 내성 보강 [v0.16.1 ~ v0.17.2]** ✅
   * 곡 선택 화면 진입 직후 ALL 태그 목록이 0곡으로 비던 버그(`RefreshStageDisplayMusics(-1)` 오차단)를 수정했습니다(`TagRefreshRules`).
-  * 패치 클래스 일부 실패 시 메서드별 부분 복구, `Prepare()` 사전 판정 및 비활성·진단 전용 훅 미설치, `NoInlining` JIT 경계 격리, 명시적 파라미터 시그니처로 게임·로더 업데이트 내성을 강화했습니다(MelonLoader 0.7.3 버전 경고 포함).
-  * 채보를 교체할 때 옛 기록을 `record/archive/`에 채보 지문별로 자동 보관·복원하고(`RecordArchive`), BMS·`info.txt`·`OFFLINE_SANDBOX.txt`를 BOM → UTF-8 → CP949 → Shift-JIS 순으로 판별해 읽으며(`TextFileDecoder`), 모든 런타임 파일 읽기를 `FileShare.ReadWrite | FileShare.Delete` 공유 모드로 통일했습니다.
-  * 채보 주입·씬 프리로드·노트 스폰·타격 판정·오프셋·스킨 주입 핫패스의 불필요한 문자열·박싱·IL2CPP 마샬링 할당을 제거하고, `tools/release.ps1`(PowerShell 5.1 stderr 격리 포함)과 `tools/check-code-reference.ps1`로 릴리즈·문서 정합성을 자동 검증합니다.
+  * BGA-BGM 동기화 정밀도를 강화하고(1ms 시작 시크, 15ms 데드밴드·게인 1.2, 일시정지 복귀 시 `playbackSpeed=1f` 복원 및 0.5초 쿨다운), 배틀 스트리밍 BGM에도 3초 은퇴 유예·지연 스윕을 적용하고 메뉴 BGM `UnityWebRequest` 중지 정리 및 Spine 스킨 하위 네이티브 리소스(`Material`/`Texture2D`/`SpineAtlasAsset`/`TextAsset`) 완전 해제로 장시간 플레이 크래시·VRAM 누수를 차단했습니다.
+  * 배틀 중 BMS 수정 시 기존 최고 기록이 덮어써지던 지문 불일치 버그와 `config.txt` 파싱 실패 시 기본값 덮어쓰기 위험, 고스트 노트 `GameRestart` 알파 복원 불능, Verbose 모드 아이템 노트 `effect == null` NRE 등을 수정했습니다.
+  * 패치 클래스 일부 실패 시 정적·동적 타깃 모두 메서드별 부분 복구, `Prepare()` 사전 판정 및 비활성·오프라인 샌드박스·진단 전용 훅 미설치, `NoInlining` JIT 경계 격리, 명시적 파라미터 시그니처로 게임·로더 업데이트 내성을 강화했습니다(MelonLoader 0.7.3 버전 경고 포함).
+  * 채보를 교체할 때 옛 기록을 `record/archive/`에 채보 지문별로 자동 보관·복원하고(`RecordArchive`, 원자적 공유 복사), BMS·`info.txt`·`OFFLINE_SANDBOX.txt`를 BOM → UTF-8 → CP949 → Shift-JIS 순으로 판별해 읽으며(`TextFileDecoder`), 모든 런타임 파일 읽기를 `FileShare.ReadWrite | FileShare.Delete` 공유 모드로 통일했습니다.
+  * 채보 주입·더블 판정·정렬·씬 프리로드·OnGUI 오버레이/판정바·체력바 스타일러·터치 입력·오프셋·스킨 주입 핫패스의 불필요한 문자열·박싱·IL2CPP 마샬링 할당을 제거하고, `tools/release.ps1`(PowerShell 5.1 stderr 격리 포함)과 `tools/check-code-reference.ps1`로 릴리즈·문서 정합성을 자동 검증합니다.
 
 ---
 ## ✅ Verified Results (검증된 실험 결과)
@@ -251,6 +253,7 @@
 │   │       │   └── JudgmentBar.cs
 │   │       ├── Menu/         # 홈 화면 진단, 메뉴 BGM 정지
 │   │       ├── Music/        # 곡 셀 앨범아트, 태그, 핫스왑, 덤프
+│   │       │   ├── CoverImageManager.cs
 │   │       │   ├── MusicButtonCellPatch.cs
 │   │       │   ├── MusicStageCellPatch.cs
 │   │       │   ├── PnlMusicOverride.cs
@@ -278,7 +281,7 @@
 │   │   ├── Patch_Inject_BlackGirlBattle.cs
 │   │   ├── Patch_SkinNameProbe.cs
 │   │   └── Patch_SpineActionContract.cs
-│   ├── Properties/           # AssemblyInfo (MelonInfo/MelonGame 특성)
+│   ├── Properties/           # AssemblyInfo (어셈블리 메타데이터·버전; MelonInfo/MelonGame은 MainMod.cs)
 │   ├── Resources/            # DLL 내장 리소스 (tag_icon.png)
 │   ├── MainMod.cs            # MelonLoader 진입점 (MelonMod)
 │   └── muse dash test.csproj # C# .NET 6.0 / Il2CppInterop 프로젝트 파일
@@ -314,7 +317,7 @@
 │
 ├── SignatureDumper/          # 게임의 Il2Cpp 어셈블리를 시그니처 스텁 .cs로 덤프하는 도구 (결과는 gitignore된 Decompiled/)
 ├── scripts/                  # 진행도 초기화(reset_progress.bat), 씬 구조 조사(scene_survey.py)
-├── tools/                    # 릴리즈 검증·빌드·태그·GitHub 배포 자동화(release.ps1)
+├── tools/                    # 릴리즈 자동화(release.ps1), 코드 레퍼런스 대조(check-code-reference.ps1)
 │
 ├── build.bat                 # MSBuild 자동 추적 및 모드 파일(DLL) 빌드/배포 스크립트
 ├── CHANGELOG.md              # 버전별 변경 이력 (tools/release.ps1 릴리즈 노트 원본)
@@ -335,7 +338,7 @@
 | `EnableHiddenGuide` | `true` | 곡 선택창에 히든 해금 조건(예: Master 버튼 여러 번 연타) 표시. 게임 중에 끄고 켤 때는 `config.txt`의 `히든해금표시`를 쓰세요(둘 다 켜져 있어야 표시) |
 | `EnableInputOverlay` | `true` | 인게임 실시간 키보드 입력 오버레이 HUD 표시 |
 | `EnableJudgmentBar` | `true` | 화면 하단 판정 타임라인 시각화 그래프 UI 표시 |
-| `EnableDiscordRPC` | `true` | Discord Rich Presence 실시간 상태 연동. 끄더라도 곡 선택 시 게임 내장 Discord 호출과 상태 가로채기는 남습니다([상세](docs/guides/DISCORD_RICH_PRESENCE.md)) |
+| `EnableDiscordRPC` | `true` | Discord Rich Presence 실시간 상태 연동. 끄면 `DiscordPresenceManager` 전송과 `DiscordManagerDebugPatch` 상태 가로채기 훅이 모두 비활성화됩니다([상세](docs/guides/DISCORD_RICH_PRESENCE.md)) |
 | `EnableHpTextMod` | `true` | 배틀 체력바 텍스트 워터마크 표시 |
 | `EnableAPMod` | `true` | 올 퍼펙트 배너 및 결과 화면 처리. 끄면 ALL PERFECT 골드 배너 교체만 건너뛰며, 정확도 계산 오버라이드·배틀 미디어 정지·커스텀 곡 기록 저장은 이 값과 무관하게 동작합니다 |
 | `EnableAllPerfectSound` | `true` | 올 퍼펙트 달성 시 시그니처 효과음 재생 |
@@ -348,7 +351,7 @@
 | `ForceChristmas` | `false` | 모든 곡에 크리스마스 테마 배경·보스·노트 스킨 조건을 강제 적용 |
 | `LogLevel` | `Auto` | `Auto`, `Silent`, `Error`, `Warning`, `Info`, `Verbose` 중 하나. 자세한 동작은 [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md) |
 
-> 위 표의 `Enable*` 항목은 **MelonPreferences(기능 전체 스위치)** 이고, 게임 중 메모장으로 고쳐 저장하면 약 1초 안에 반영되는 **`save custom key/config.txt`**(키 오버레이·판정바·오토플레이·강제퍼펙트·피버충전금지·시네마·고스트 노트·모바일 터치·히든 해금 표시)는 별개입니다. 같은 기능에 스위치가 둘 있을 때는 **둘 다 켜져 있어야** 동작합니다(예: 판정바 = `EnableJudgmentBar` + `판정바표시`).
+> 위 표의 `Enable*` 항목은 **MelonPreferences(기능 전체 스위치)** 이고, 게임 중 메모장으로 고쳐 저장하면 약 1초 안에 반영되는 **`save custom key/config.txt`**(키 오버레이·판정바·오토플레이·강제퍼펙트·피버충전금지·시네마·고스트 노트·공식곡에서도 크리스마스 적용하기·캐릭터 커스텀 스킨·모바일 터치·히든 해금 표시)는 별개입니다. 같은 기능에 스위치가 둘 있을 때는 **둘 다 켜져 있어야** 동작합니다(예: 판정바 = `EnableJudgmentBar` + `판정바표시`).
 
 ## ⚠️ 계정(온라인) 사용 시 주의
 
