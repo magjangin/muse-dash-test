@@ -3,6 +3,25 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.3] - 감사 18차: AP 판정 일원화·업데이트 오판 방지, 노트 스킨 교체 안전화, 배틀 프레임 할당 제거
+
+v0.17.2에서 새로 들어간 코드(1,136줄)를 실기 전에 다시 정독해 고친 묶음입니다.
+
+### 고친 것
+- **ALL PERFECT 판정 3중 중복 일원화 및 업데이트 오판 방지**: 승리 배너(`APModPatch.VictoryBanner`), 풀콤보 효과음 뮤트(`AllPerfectSound`), 커스텀 기록 저장이 AP를 따로 판정했고(한 곳은 컴파일 타임 필드 접근), 리플렉션으로 판정 수를 못 읽으면 `0`으로 물러났습니다. 게임 업데이트로 `m_GreatResult`/`m_MissResult` 이름이 바뀌는 날 모든 풀콤보가 Great 0·Miss 0으로 읽혀 AP 배너·효과음 뮤트·기록 AP 배지가 잘못 붙을 수 있었습니다. 판정을 `VictoryDataCache.IsAllPerfect` → `AccuracyMath.IsAllPerfect` 한 곳으로 모으고, 못 읽은 값은 `-1`(`AccuracyMath.UnreadableJudgeCount`)로 받아 AP가 아니게 했습니다(기록에는 0으로 저장).
+- **배틀 중 노트 스킨 파일 교체 시 화면 노트 깨짐 방지 (`NoteSkinInjector`)**: v0.17.2부터 옛 스킨 에셋을 하위 머티리얼·텍스처까지 파괴하게 되면서, 배틀 도중 `skin test/note/…` 파일을 덮어쓰면 재사용(풀링) 중인 노트가 지워진 머티리얼로 그려질 수 있었습니다. 교체된 옛 에셋은 은퇴 목록(`RetiredAssets`)에 두었다가 그 노트들이 사라지는 씬 전환(`ResetSceneCache`) 때 해제합니다.
+
+### 병목
+- **배틀 중 매 프레임 IL2CPP 래퍼 할당 제거 (`HwaSyncManager`)**: 진행바 갱신이 프레임마다 `PnlBattle.instance` → `CurrentBattleUIComp`(2회) → `sldProgress` → `gameObject`를 다시 읽어 래퍼(각각 GC 핸들 포함) 5개를 새로 만들었습니다(144fps면 초당 700개 남짓). 슬라이더를 캐시하고 Unity 생존 검사만 하며, UI 구성 교체에 대비해 1초마다 다시 찾습니다. 배틀 밖 판정·캐시 초기화는 예전과 같습니다.
+- `ProgressBarPatch.ReadChartDurationFromStageInfo`가 노트마다 `configData`(값 타입 박싱 getter)를 두 번 읽던 것을 한 번으로 줄였습니다.
+
+### 정리
+- 호출되지 않던 `CustomSkinInjector.CheckObfuscatedJson`(파일을 따로 한 번 더 읽는 옛 검사), `DBStageInfo_SetRuntimeMusicData_Patch.GetDoubleExclusionReason`, `AudioSource_SetClip_Patch.SetMenuPanelActive`를 지웠습니다.
+- `AGENTS.md` 인수인계 머리말의 누적 이력(세션마다 자동으로 읽히는 긴 한 줄)을 최근 항목만 남기고 `CHANGELOG.md`·감사 문서로 넘겼습니다.
+
+### 테스트
+- `AccuracyMathTests`에 AP 판정·못 읽은 판정 수·기록용 보정 테스트 3종을 추가했습니다(총 231개 통과).
+
 ## [0.17.2] - 감사 17차: 기록·FMOD/VRAM 누수·BGA 복귀 싱크 버그 수정, 업데이트 내성·핫패스·도구·문서 전면 보강
 
 ### 고친 것 (버그 · 크래시 · 리소스 누수)

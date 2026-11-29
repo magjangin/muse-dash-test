@@ -119,7 +119,9 @@ namespace muse_dash_test
                 if (note == null) continue;
 
                 float tick = (float)note.tick;
-                float len = note.configData != null ? (float)note.configData.length : 0f;
+                // configData는 IL2CPP 값 타입이라 getter가 부를 때마다 사본을 박싱합니다. 한 번만 읽습니다.
+                var configData = note.configData;
+                float len = configData != null ? (float)configData.length : 0f;
                 float end = tick + Mathf.Max(0f, len);
                 if (end > maxEndTick)
                 {

@@ -16,6 +16,12 @@
       "정확한 시각" 표시이고, 홀드 꼬리에서는 홀드 완료 신호입니다(`LongPressController.TouchEndResult`).
       (2026-10-25: 강제 퍼펙트가 모든 칸에 `true`를 켜서 홀드가 꼬리 판정 창 첫 칸에서 일찍 끝남)
 
+- [ ] **업데이트 내성으로 리플렉션에 넘길 때, 실패 기본값이 판정을 '참'으로 만들지 않는가?**
+      `ModReflection.GetInt`의 기본 fallback은 0입니다. "Great 0·Miss 0이면 AP"처럼 0이 곧 합격인 판정에 그대로 쓰면,
+      멤버 이름이 바뀌는 업데이트 날 모든 풀콤보가 AP가 됩니다. 이런 자리에는 `-1`(`AccuracyMath.UnreadableJudgeCount`)을 넘기고
+      못 읽은 값은 불합격으로 다루십시오. 저장할 값만 따로 0으로 바꿉니다(`AccuracyMath.CountForRecord`).
+      (2026-11-29 감사 17차: `m_GreatResult`/`m_MissResult` 직접 접근을 `GetInt`로 바꾸며 fallback 0이 AP 판정 세 곳에 들어감. 감사 18차에서 판정을 `VictoryDataCache.IsAllPerfect` 한 곳으로 모으고 -1로 바꿈)
+
 - [ ] **원인을 계측으로 확정했는가?** 증상에서 원인을 단정하지 말 것.
       고친 뒤에는 수정 전/후 로그를 **같은 시퀀스 위치**에서 대조해 확인합니다.
 
@@ -141,7 +147,8 @@
       원본 `AtlasAssetBase.PrimaryMaterial`을 `SpineAtlasAsset.CreateRuntimeInstance(…, Material, …)`에 넘기십시오.
       같은 세트라도 오브젝트마다 머티리얼이 다를 수 있으니(본체/분신) 캐시 키를 나눕니다.
       또한 `HideFlags.DontUnloadUnusedAsset`을 건 `SkeletonDataAsset`을 파괴할 때는 `Destroy(asset)`만 부르면 하위 `Material`·`Texture2D`·`SpineAtlasAsset`·`TextAsset`이 VRAM에 영구 누수됩니다 — 반드시 `CustomSkinInjector.DestroyRuntimeAsset`을 쓰십시오.
-      (2026-11-20: 캐릭터 스킨을 `Spine/Skeleton`으로 만들어 분신이 불투명하게 나옴. 2026-11-29 감사 17차: `ClearCache`/`NoteSkinInjector` 재빌드·실패 경로 누수 보강)
+      **파괴 시점도 보십시오.** 노트는 풀링되어 같은 배틀에서 재사용되므로, 배틀 중에 교체한 옛 에셋은 화면의 노트가 아직 그 머티리얼로 그리고 있습니다. 즉시 파괴하지 말고 씬 전환까지 미룹니다(`NoteSkinInjector.RetiredAssets`).
+      (2026-11-20: 캐릭터 스킨을 `Spine/Skeleton`으로 만들어 분신이 불투명하게 나옴. 2026-11-29 감사 17차: `ClearCache`/`NoteSkinInjector` 재빌드·실패 경로 누수 보강. 같은 날 감사 18차: 17차의 즉시 파괴가 배틀 중 스킨 파일 교체 때 풀링 노트의 머티리얼까지 지울 수 있어 씬 전환으로 미룸)
 
 - [ ] **세이브 정화가 '키'뿐 아니라 '값'으로 가리키는 가상 콘텐츠도 잡는가?**
       가상 곡 uid가 필드 이름(키)으로 들어간 경우만 지우면, `Account.SelectedAlbumTagIndex=1999`처럼 **값**으로 가리키는 것이 남습니다.
