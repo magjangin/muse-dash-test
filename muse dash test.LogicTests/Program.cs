@@ -68,20 +68,37 @@ namespace muse_dash_test.LogicTests
 
             foreach (var type in types)
             {
-                var methods = type
-                    .GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
-                    .Where(method => method.ReturnType == typeof(void) && method.GetParameters().Length == 0)
+                var allCandidateMethods = type
+                    .GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                    .Where(method => !method.IsSpecialName && method.GetParameters().Length == 0)
                     .OrderBy(method => method.MetadataToken);
 
-                foreach (var method in methods)
+                foreach (var candidate in allCandidateMethods)
                 {
-                    string name = $"{type.Name}.{method.Name}";
+                    // internal static void Test()나 public static Task Test()를 실수로 작성했을 때
+                    // 조용히 건너뛰어지지 않도록(private 헬퍼만 예외) 잘못된 시그니처를 즉시 실패로 잡습니다.
+                    if (candidate.IsPublic && candidate.ReturnType != typeof(void))
+                    {
+                        throw new InvalidOperationException(
+                            $"[ERROR] 테스트 메서드 '{type.Name}.{candidate.Name}'의 반환형이 void가 아닙니다({candidate.ReturnType.Name}).");
+                    }
+                    if (candidate.IsAssembly && candidate.ReturnType == typeof(void))
+                    {
+                        throw new InvalidOperationException(
+                            $"[ERROR] 테스트 후보 메서드 '{type.Name}.{candidate.Name}'이 internal입니다. 실행 대상이면 public으로, 헬퍼면 private으로 지정하세요.");
+                    }
+                    if (!candidate.IsPublic || candidate.ReturnType != typeof(void))
+                    {
+                        continue;
+                    }
+
+                    string name = $"{type.Name}.{candidate.Name}";
                     if (filter is not null && name.IndexOf(filter, StringComparison.OrdinalIgnoreCase) < 0)
                     {
                         continue;
                     }
 
-                    var target = method;
+                    var target = candidate;
                     discovered.Add((name, () => target.Invoke(null, null)));
                 }
             }

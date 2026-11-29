@@ -63,7 +63,7 @@ namespace muse_dash_test
                 switch (key)
                 {
                     case "uid":
-                        record.uid = val.Replace("\"", "").Trim();
+                        record.uid = UnescapeJsonString(val);
                         break;
                     case "noteCount":
                         int.TryParse(val, NumberStyles.Integer, ci, out record.noteCount);
@@ -108,13 +108,13 @@ namespace muse_dash_test
                         int.TryParse(val, NumberStyles.Integer, ci, out record.playCount);
                         break;
                     case "savedAtUtc":
-                        record.savedAtUtc = val.Replace("\"", "").Trim();
+                        record.savedAtUtc = UnescapeJsonString(val);
                         break;
                     case "chartFingerprint":
-                        record.chartFingerprint = val.Replace("\"", "").Trim();
+                        record.chartFingerprint = UnescapeJsonString(val);
                         break;
                     case "songFolder":
-                        record.songFolder = val.Replace("\"", "").Trim();
+                        record.songFolder = UnescapeJsonString(val);
                         break;
                 }
             }
@@ -159,6 +159,33 @@ namespace muse_dash_test
         {
             if (string.IsNullOrEmpty(value)) return string.Empty;
             return value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+        }
+
+        private static string UnescapeJsonString(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return string.Empty;
+            string s = raw.Trim();
+            if (s.Length >= 2 && s[0] == '"' && s[s.Length - 1] == '"')
+            {
+                s = s.Substring(1, s.Length - 2);
+            }
+            if (s.IndexOf('\\') < 0) return s;
+
+            var sb = new StringBuilder(s.Length);
+            for (int i = 0; i < s.Length; i++)
+            {
+                char c = s[i];
+                if (c == '\\' && i + 1 < s.Length)
+                {
+                    char next = s[++i];
+                    sb.Append(next == 'n' ? '\n' : next == 'r' ? '\r' : next == 't' ? '\t' : next);
+                }
+                else
+                {
+                    sb.Append(c);
+                }
+            }
+            return sb.ToString();
         }
 
         internal static string SanitizeFileName(string uid)

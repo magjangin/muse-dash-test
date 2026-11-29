@@ -5,9 +5,11 @@ using muse_dash_test;
 // Il2CppGameLogic.GameMusicScene.PreLoadEnemy() 후킹 — 노트 오브젝트 풀(preloads/objCtrls) 빌드 전후 상태 진단.
 // StageBattleComponent.IsIgnoreCurrentNoteChecking 및 GameMusicScene.IsIgnoreCurrentNoteChecking 패치를 통해
 // musicList와 런타임 오브젝트가 처음부터 BMS 원본 정체 그대로 생성되므로, 인플레이스 변형/복구 루프 없이 상태만 검증합니다.
-[HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameMusicScene), nameof(Il2CppGameLogic.GameMusicScene.PreLoadEnemy))]
+[HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameMusicScene), nameof(Il2CppGameLogic.GameMusicScene.PreLoadEnemy), new Type[0])]
 public class GameMusicScene_PreLoadEnemy_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomChart;
+
     // 배틀 로드마다 최대 6,000~9,000회 noteData 박싱·문자열 할당이 발생하는 진단 스캔이므로 Verbose일 때만 실행합니다.
     private static bool EnableDebugLogs => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 

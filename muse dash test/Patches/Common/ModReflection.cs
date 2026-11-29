@@ -108,7 +108,17 @@ namespace muse_dash_test
 
             try
             {
-                if (member is PropertyInfo prop) return prop.GetValue(target);
+                if (member is PropertyInfo prop)
+                {
+                    if (prop.CanRead) return prop.GetValue(target);
+                    var backing = ResolveBackingField(type, memberName);
+                    if (backing != null) return backing.GetValue(target);
+                    if (!silent && ShouldLogFailure(key))
+                    {
+                        ModLogger.Warning($"[ModReflection] 업데이트 경고: 프로퍼티 '{memberName}'이 '{type.FullName}'에서 쓰기 전용이고 백킹 필드를 찾을 수 없습니다. (1회만 표시)");
+                    }
+                    return null;
+                }
                 if (member is FieldInfo field) return field.GetValue(target);
             }
             catch (Exception ex)
@@ -155,6 +165,20 @@ namespace muse_dash_test
                         prop.SetValue(target, ConvertValue(value, prop.PropertyType));
                         return true;
                     }
+
+                    // 읽기 전용 프로퍼티가 먼저 캐시된 경우 백킹 필드(_[name]_k__BackingField, m_[name] 등)로 폴백합니다.
+                    var backing = ResolveBackingField(type, memberName);
+                    if (backing != null && !backing.IsInitOnly && !backing.IsLiteral)
+                    {
+                        backing.SetValue(target, ConvertValue(value, backing.FieldType));
+                        return true;
+                    }
+
+                    if (!silent && ShouldLogFailure(key))
+                    {
+                        ModLogger.Warning($"[ModReflection] 업데이트 경고: 프로퍼티 '{memberName}'이 '{type.FullName}'에서 읽기 전용이고 쓰기 가능한 백킹 필드를 찾을 수 없습니다. (1회만 표시)");
+                    }
+                    return false;
                 }
                 else if (member is FieldInfo field)
                 {
@@ -307,6 +331,18 @@ namespace muse_dash_test
                 }
                 return null;
             }
+        }
+
+        private static FieldInfo ResolveBackingField(Type type, string memberName)
+        {
+            if (type == null || string.IsNullOrEmpty(memberName)) return null;
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+
+            var field = SafeGetField(type, $"_{memberName}_k__BackingField", flags)
+                ?? SafeGetField(type, $"<{memberName}>k__BackingField", flags)
+                ?? SafeGetField(type, $"m_{memberName}", flags)
+                ?? SafeGetField(type, $"m_{char.ToUpperInvariant(memberName[0])}{memberName.Substring(1)}", flags);
+            return field;
         }
 
         private static MemberInfo ResolveMember(Type type, string memberName)

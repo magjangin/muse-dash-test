@@ -223,9 +223,14 @@ public class Boss_InitBossObject_Patch
     {
         try
         {
-            ModLogger.Msg($"Il2Cpp.Boss.InitBossObject 완료: name={name}, scene={scene}, isLast={isLast}");
-
-            // (프리팹 교체 로직은 제거됨 — 간단한 매핑/로깅만 수행합니다)
+            if (CustomPlaySession.Current.ShouldApplyExperimentChart && !CustomPlaySession.Current.IsDynamicBossSwap)
+            {
+                ModLogger.Msg($"Il2Cpp.Boss.InitBossObject 완료: name={name}, scene={scene}, isLast={isLast}");
+            }
+            else
+            {
+                ModLogger.Verbose($"Il2Cpp.Boss.InitBossObject 완료: name={name}, scene={scene}, isLast={isLast}");
+            }
         }
         catch (Exception ex)
         {

@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using MelonLoader;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace muse_dash_test
 {
@@ -129,21 +130,60 @@ namespace muse_dash_test
             }
         }
 
+        // InputSystem 컨트롤 타입을 별도 중첩 클래스에 격리해, 게임 업데이트로 InputSystem 어셈블리나
+        // 컨트롤 멤버가 바뀌더라도 TouchInput 정적 초기화가 깨지지 않고 ReadLegacy 폴백이 동작하게 합니다.
+        // 동시에 Touchscreen 디바이스 포인터가 유지되는 동안 10개 슬롯의 press/position 컨트롤 래퍼를 재사용해,
+        // 유휴/접촉 프레임마다 발생하던 ReadOnlyArray 박싱과 래퍼+GCHandle 수십 개 할당(120fps 기준 초당 ~2,600개)을 제거합니다.
+        private static class InputSystemSlotCache
+        {
+            public static IntPtr ScreenPointer;
+            public static TouchPressControl[] Presses;
+            public static Vector2Control[] Positions;
+
+            public static void Clear()
+            {
+                ScreenPointer = IntPtr.Zero;
+                Presses = null;
+                Positions = null;
+            }
+        }
+
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static bool ReadInputSystemCore()
         {
             var screen = Touchscreen.current;
-            if (screen == null) return false;
+            if (screen == null)
+            {
+                InputSystemSlotCache.Clear();
+                return false;
+            }
 
-            var touches = screen.touches;
-            int slotCount = touches.Count;
+            IntPtr screenPtr = screen.Pointer;
+            if (screenPtr != InputSystemSlotCache.ScreenPointer || InputSystemSlotCache.Presses == null)
+            {
+                var touches = screen.touches;
+                int count = touches.Count;
+                var presses = new TouchPressControl[count];
+                var positions = new Vector2Control[count];
+                for (int i = 0; i < count; i++)
+                {
+                    var t = touches[i];
+                    if (t == null) continue;
+                    presses[i] = t.press;
+                    positions[i] = t.position;
+                }
+                InputSystemSlotCache.ScreenPointer = screenPtr;
+                InputSystemSlotCache.Presses = presses;
+                InputSystemSlotCache.Positions = positions;
+            }
+
+            var cachedPresses = InputSystemSlotCache.Presses;
+            var cachedPositions = InputSystemSlotCache.Positions;
+            int slotCount = cachedPresses.Length;
 
             for (int i = 0; i < slotCount; i++)
             {
-                var t = touches[i];
-                if (t == null) continue;
-
-                var press = t.press;
+                var press = cachedPresses[i];
                 if (press == null) continue;
 
                 bool began = press.wasPressedThisFrame;
@@ -153,12 +193,13 @@ namespace muse_dash_test
                 // 눌리지도, 떼어지지도, 유지되지도 않은 슬롯은 비어 있는 것입니다.
                 if (!began && !ended && !held) continue;
 
+                var posCtrl = cachedPositions[i];
                 _contacts.Add(new TouchContact
                 {
                     // 게임에 넘기는 식별자는 슬롯 인덱스를 씁니다.
                     // Input System의 touchId는 단조 증가하여 값이 무한정 커지므로 부적합합니다.
                     Id = i,
-                    Position = t.position.ReadValue(),
+                    Position = posCtrl != null ? posCtrl.ReadValue() : Vector2.zero,
                     Began = began,
                     Held = held,
                     Ended = ended

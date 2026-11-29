@@ -51,13 +51,9 @@ namespace muse_dash_test
         }
 
         /// <summary>
-        /// UI 렌더링에 사용되는 곡 제목 프로퍼티 (언어팩 렌더링 키 참조)
+        /// UI 렌더링에 사용되는 읽기 전용 곡 제목 프로퍼티 (<c>MusicInfo.musicName</c>, 덮어쓰기는 <c>AddMaskValue</c> 사용)
         /// </summary>
-        public string musicName
-        {
-            get => Get<string>("musicName");
-            set => Set("musicName", value);
-        }
+        public string musicName => Get<string>("musicName");
 
         /// <summary>
         /// 곡의 작곡가 / 아티스트 이름

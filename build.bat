@@ -62,6 +62,10 @@ if not defined GAME_PATH (
     )
 )
 
+:: Trim trailing slash/backslash so "!GAME_PATH!" never escapes the closing quote on MSBuild CLI
+if "!GAME_PATH:~-1!"=="\" set "GAME_PATH=!GAME_PATH:~0,-1!"
+if "!GAME_PATH:~-1!"=="/" set "GAME_PATH=!GAME_PATH:~0,-1!"
+
 set "MODS_DIR=!GAME_PATH!\Mods"
 set "TARGET_DLL=!MODS_DIR!\%DLL_NAME%"
 

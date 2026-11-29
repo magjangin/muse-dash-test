@@ -78,14 +78,14 @@ namespace muse_dash_test
 
             if (text == null)
             {
-                // 보여줄 게 없으면 새로 만들지 않고, 이미 만든 게 있을 때만 숨깁니다.
-                if (guideText != null) guideText.gameObject.SetActive(false);
+                // 보여줄 게 없으면 새로 만들지 않고, 이미 켜져 있는 게 있을 때만 숨깁니다(휠 스크롤 시 중복 SetActive 방지).
+                if (guideText != null && guideText.gameObject.activeSelf) guideText.gameObject.SetActive(false);
                 return;
             }
 
             Text guide = GetOrCreateGuideText(pnlStage.transform, artist);
-            guide.text = text;
-            guide.gameObject.SetActive(true);
+            if (!string.Equals(guide.text, text, StringComparison.Ordinal)) guide.text = text;
+            if (!guide.gameObject.activeSelf) guide.gameObject.SetActive(true);
             // 탭 버튼 구성이나 아티스트 줄 길이가 바뀔 수 있어 매번 다시 맞춥니다.
             Place(guide, pnlStage, artist);
         }

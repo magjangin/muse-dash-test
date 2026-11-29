@@ -167,7 +167,7 @@ namespace muse_dash_test
                 //    배틀 도중 에디터로 BMS를 수정한 경우 LoadResult가 디스크의 새 지문으로 비교하면
                 //    existing == null이 되어 기존 최고 기록을 아카이브도 없이 덮어쓸 수 있으므로,
                 //    로드·아카이브·저장 모두 동일한 배틀 지문을 일관되게 사용합니다.
-                string battleFingerprint = CustomPlaySession.Current.TakeBattleChartFingerprint(uid)
+                string battleFingerprint = CustomPlaySession.Current.TakeBattleChartFingerprint(uid, difficulty)
                     ?? ChartFingerprint.ForUid(uid, difficulty);
                 string savedFingerprint = battleFingerprint ?? ChartFingerprint.NoChart;
 

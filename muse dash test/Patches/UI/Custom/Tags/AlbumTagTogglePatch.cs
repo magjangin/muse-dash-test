@@ -31,6 +31,7 @@ namespace muse_dash_test
                 return null;
             }
 
+            Texture2D texture = null;
             try
             {
                 string gameDir = MelonLoader.Utils.MelonEnvironment.GameRootDirectory;
@@ -46,7 +47,7 @@ namespace muse_dash_test
                 if (File.Exists(pngPath))
                 {
                     byte[] fileData = AtomicFile.ReadAllBytesShared(pngPath);
-                    Texture2D texture = new Texture2D(2, 2);
+                    texture = new Texture2D(2, 2);
                     
                     if (UnityEngine.ImageConversion.LoadImage(texture, fileData))
                     {
@@ -63,6 +64,7 @@ namespace muse_dash_test
                         // 해제하지 않으면 GetCustomTexture()를 부를 때마다 텍스처가 하나씩 샙니다.
                         // (MusicButtonCellPatch의 cover.png 로딩과 같은 처리입니다.)
                         UnityEngine.Object.Destroy(texture);
+                        texture = null;
                         hasFailedLoading = true;
                         ModLogger.Error($"[APMod.TagIcon] 물리 파일 '{pngPath}'를 Texture2D로 디코딩하는 데 실패했습니다.");
                     }
@@ -75,6 +77,10 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
+                if (cachedCustomTexture == null && texture != null)
+                {
+                    UnityEngine.Object.Destroy(texture);
+                }
                 hasFailedLoading = true;
                 ModLogger.Error($"[APMod.TagIcon] 물리 텍스처 로딩 및 생성 중 예외 발생: {ex}");
             }

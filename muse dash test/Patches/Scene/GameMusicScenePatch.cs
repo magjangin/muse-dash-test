@@ -7,6 +7,8 @@ using muse_dash_test;
 [HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameMusicScene), nameof(Il2CppGameLogic.GameMusicScene.LoadScene), new Type[] { typeof(string) })]
 public class GameMusicScene_LoadScene_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomChart || ModConfig.EnableJudgmentBar;
+
     public static void Prefix(Il2CppGameLogic.GameMusicScene __instance, ref string sceneName)
     {
         try

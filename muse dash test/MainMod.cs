@@ -45,6 +45,16 @@ namespace muse_dash_test
             try { EnableMultiTouch(); } catch (Exception ex) { ModLogger.Verbose($"[MainMod.Init] 무시된 예외: {ex.Message}"); }
             ModLogger.Msg("HywHpTextMod - 체력바 텍스트 모드가 성공적으로 연동 활성화되었습니다!");
 
+            // hwa 작업 폴더 생성 및 이전 실행의 진단 덤프 정리는 PatchHealthCheck보다 먼저 수행합니다.
+            // 역순이면 PatchHealthCheck가 게임 업데이트로 생성한 tag_manager_dump.txt를 CleanupStaleDumpFiles가 즉시 지웁니다.
+            FeatureGuard.Run("Init.HwaFolder", () =>
+            {
+                string hwaPath = HwaResourceManager.HwaFolderPath;
+                Directory.CreateDirectory(hwaPath);
+                ModLogger.Msg($"hwa 폴더를 확인/생성했습니다: {hwaPath}");
+                CleanupStaleDumpFiles(hwaPath);
+            }, maxConsecutiveFailures: 0);
+
             // 게임 업데이트로 깨진 패치 대상이 있는지 시작 시 점검하여 요약 로그로 표시합니다.
             FeatureGuard.Run("Init.PatchHealthCheck", PatchHealthCheck.Run, maxConsecutiveFailures: 0);
 
@@ -61,15 +71,6 @@ namespace muse_dash_test
             // config.txt는 키 오버레이 전용이 아니라 오토플레이·강제퍼펙트·판정바까지 담은 공용
             // 설정 파일이므로, 기능 토글에 묶지 않습니다(ModConfig.RegisterFeatureMapping 주석 참고).
             FeatureGuard.Run("Init.ConfigFile", InputOverlay.LoadConfigIfNeeded, maxConsecutiveFailures: 0);
-
-            // hwa 작업 폴더 생성 및 이전 실행의 진단 덤프 정리
-            FeatureGuard.Run("Init.HwaFolder", () =>
-            {
-                string hwaPath = HwaResourceManager.HwaFolderPath;
-                Directory.CreateDirectory(hwaPath);
-                ModLogger.Msg($"hwa 폴더를 확인/생성했습니다: {hwaPath}");
-                CleanupStaleDumpFiles(hwaPath);
-            }, maxConsecutiveFailures: 0);
 
             // hwa tag image 폴더 생성 및 내장 태그 아이콘 추출
             FeatureGuard.Run("Init.HwaTagImage", () =>
@@ -182,7 +183,10 @@ namespace muse_dash_test
             FeatureGuard.Run("Scene.ResetVictoryCache", Patches.VictoryDataCache.ResetSession);
             FeatureGuard.Run("Scene.ResetMenuBgmCache", HwaMenuBgmController.ResetSceneCache);
             FeatureGuard.Run("Scene.ResetDiscordCache", DiscordManagerDebugPatch.ResetCache);
+            FeatureGuard.Run("Scene.ResetSandboxCache", OfflineNetworkSandboxPatch.ResetCache);
             FeatureGuard.Run("Scene.ResetNoteSkinCache", NoteSkinInjector.ResetSceneCache);
+            FeatureGuard.Run("Scene.ResetCharacterSkinCache", InjectHelper.ResetSceneCache);
+            FeatureGuard.Run("Scene.ResetHywStageCache", HywStageManager.OnSceneChanged);
             FeatureGuard.Run("Scene.ResetGameMusicSceneRun", GameMusicScene_Run_Patch.ResetCache);
             FeatureGuard.Run("Scene.ResetSyncBattleFlag", HwaSyncManager.OnSceneChanged);
             // 오프셋 훅이 들고 있는 폴백 UID 캐시를 버립니다. 씬이 바뀌면 곡도 바뀔 수 있습니다.
@@ -226,6 +230,7 @@ namespace muse_dash_test
             // 인게임 오버레이 및 판정바 그리기(GUI). 각 그리기를 FeatureGuard로 격리하여
             // 예외 발생 시 로그 폭발/프레임 드랍을 방지합니다.
             if (hywStageManager == null || !hywStageManager.IsInStage) return;
+            if (!ModConfig.EnableInputOverlay && !ModConfig.EnableJudgmentBar) return;
 
             // OnGUI는 프레임당 1회가 아니라 Layout 1회 + Repaint 1회 + 입력 이벤트 1건당 1회씩
             // 호출됩니다. 리듬 게임은 키 입력이 초당 수십 건이라, 게이트가 없으면 오버레이와

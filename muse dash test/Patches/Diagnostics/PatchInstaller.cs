@@ -100,6 +100,21 @@ namespace muse_dash_test
                     harmony.CreateClassProcessor(type, allowUnannotatedType: false).Patch();
                     applied++;
                 }
+                catch (TypeLoadException tle)
+                {
+                    int survivorApplied = TryApplySurvivingQuietly(harmony, type);
+                    if (survivorApplied > 0)
+                    {
+                        applied++;
+                        ModLogger.Warning(
+                            $"[PatchInstaller] '{type.Name}' 중 사라진 타입 참조({tle.TypeName})를 건너뛰고 나머지 {survivorApplied}개 패치만 부분 적용했습니다.");
+                        continue;
+                    }
+
+                    skipped.Add(type.Name);
+                    ModLogger.Warning(
+                        $"[PatchInstaller] '{type.Name}' 패치를 걸지 않았습니다. 대상 게임 타입이 현재 빌드에 없습니다: {tle.Message}");
+                }
                 catch (Exception ex)
                 {
                     // JIT와 대상 해석은 통과했는데 Harmony가 거는 단계에서 실패한 경우입니다(게임 업데이트로 원본 파라미터
@@ -167,6 +182,12 @@ namespace muse_dash_test
             return true;
         }
 
+        private static int TryApplySurvivingQuietly(HarmonyLib.Harmony harmony, Type patchClass)
+        {
+            try { return ApplySurvivingMethodPatches(harmony, patchClass); }
+            catch { return 0; }
+        }
+
         /// <summary>
         /// 다중 메서드 패치 클래스에서 일부 대상 메서드만 사라졌을 때, 여전히 존재하는 대상 메서드들에만
         /// 개별적으로 Prefix/Postfix/Transpiler/Finalizer를 겁니다.
@@ -174,8 +195,6 @@ namespace muse_dash_test
         /// </summary>
         private static int ApplySurvivingMethodPatches(HarmonyLib.Harmony harmony, Type patchClass)
         {
-            if (!ShouldApplyByPrepare(patchClass)) return 0;
-
             int patched = 0;
 
             // 1) 동적 타깃(TargetMethod / TargetMethods)을 가진 클래스인 경우
@@ -221,32 +240,40 @@ namespace muse_dash_test
             }
 
             // 2) 정적 어트리뷰트 기반 타깃인 경우
-            var classAttrs = patchClass.GetCustomAttributes(typeof(HarmonyPatch), true);
-            var classTarget = PatchHealthCheck.Merge(default, classAttrs);
+            PatchHealthCheck.PatchTarget classTarget = default;
+            try
+            {
+                var classAttrs = patchClass.GetCustomAttributes(typeof(HarmonyPatch), true);
+                classTarget = PatchHealthCheck.Merge(default, classAttrs);
+            }
+            catch (TypeLoadException)
+            {
+                // 클래스 레벨 typeof(사라진타입)인 경우 메서드 레벨에 독립 타입 지정이 있을 수 있으므로 계속 진행합니다.
+            }
 
             foreach (MethodInfo method in patchClass.GetMethods(
                 BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly))
             {
-                if (!PatchHealthCheck.IsPatchMethod(method)) continue;
-
-                if (!TryPreparePatchMethod(method, out Exception jitError))
-                {
-                    ModLogger.Warning(
-                        $"[PatchInstaller] '{patchClass.Name}.{method.Name}' 개별 패치 건너뜀(JIT 실패): {jitError.GetType().Name}: {jitError.Message}");
-                    continue;
-                }
-
-                var methodAttrs = method.GetCustomAttributes(typeof(HarmonyPatch), true);
-                var target = (methodAttrs == null || methodAttrs.Length == 0)
-                    ? classTarget
-                    : PatchHealthCheck.Merge(classTarget, methodAttrs);
-
-                MethodBase original = PatchHealthCheck.ResolveTargetMethod(
-                    target.DeclaringType, target.MethodName, target.ArgumentTypes, target.MethodType);
-                if (original == null) continue;
-
                 try
                 {
+                    if (!PatchHealthCheck.IsPatchMethod(method)) continue;
+
+                    if (!TryPreparePatchMethod(method, out Exception jitError))
+                    {
+                        ModLogger.Warning(
+                            $"[PatchInstaller] '{patchClass.Name}.{method.Name}' 개별 패치 건너뜀(JIT 실패): {jitError.GetType().Name}: {jitError.Message}");
+                        continue;
+                    }
+
+                    var methodAttrs = method.GetCustomAttributes(typeof(HarmonyPatch), true);
+                    var target = (methodAttrs == null || methodAttrs.Length == 0)
+                        ? classTarget
+                        : PatchHealthCheck.Merge(classTarget, methodAttrs);
+
+                    MethodBase original = PatchHealthCheck.ResolveTargetMethod(
+                        target.DeclaringType, target.MethodName, target.ArgumentTypes, target.MethodType);
+                    if (original == null) continue;
+
                     var processor = harmony.CreateProcessor(original);
                     if (!TryRegisterPatchMethod(processor, method)) continue;
 
@@ -255,7 +282,7 @@ namespace muse_dash_test
                 }
                 catch (Exception ex)
                 {
-                    ModLogger.Warning($"[PatchInstaller] '{patchClass.Name}.{method.Name}' 개별 패치 실패: {ex.Message}");
+                    ModLogger.Warning($"[PatchInstaller] '{patchClass.Name}.{method.Name}' 개별 패치 실패: {ex.GetType().Name}: {ex.Message}");
                 }
             }
 

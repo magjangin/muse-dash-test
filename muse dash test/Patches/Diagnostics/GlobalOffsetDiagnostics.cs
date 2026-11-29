@@ -1,3 +1,5 @@
+using System;
+using System.Runtime.CompilerServices;
 using Il2CppAssets.Scripts.Database;
 
 namespace muse_dash_test
@@ -18,19 +20,32 @@ namespace muse_dash_test
         private const int Unknown = int.MinValue;
 
         private static int lastLoggedOffsetMs = Unknown;
+        private static bool offsetUnavailable;
 
         /// <summary>
         /// 전역 오프셋을 읽어 직전에 남긴 값과 다르면 로그로 남깁니다.
-        /// 예외는 부르는 쪽(<c>FeatureGuard</c>)이 격리합니다.
+        /// <c>DataHelper.offset</c> 접근은 <c>NoInlining</c>으로 분리해, 게임 업데이트로 멤버가 바뀌더라도
+        /// Verbose가 꺼진 기본 상태에서 <c>LogGlobalOffsetIfChanged</c> JIT 자체가 실패하지 않게 합니다.
         /// </summary>
         public static void LogGlobalOffsetIfChanged()
         {
-            if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+            if (offsetUnavailable || !ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
             {
                 return;
             }
 
-            int offsetMs = DataHelper.offset;
+            int offsetMs;
+            try
+            {
+                offsetMs = ReadOffsetMsCore();
+            }
+            catch (Exception ex)
+            {
+                offsetUnavailable = true;
+                ModLogger.Verbose($"[OffsetInject] DataHelper.offset 조회 비활성화: {ex.GetType().Name}: {ex.Message}");
+                return;
+            }
+
             if (offsetMs == lastLoggedOffsetMs)
             {
                 return;
@@ -38,6 +53,12 @@ namespace muse_dash_test
 
             lastLoggedOffsetMs = offsetMs;
             ModLogger.Msg($"[OffsetInject] 전역 오프셋 설정값(DataHelper.offset): {offsetMs}ms");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static int ReadOffsetMsCore()
+        {
+            return DataHelper.offset;
         }
     }
 }

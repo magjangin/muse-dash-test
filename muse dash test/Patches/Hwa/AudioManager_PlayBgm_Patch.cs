@@ -50,7 +50,7 @@ namespace muse_dash_test
             try
             {
                 string selectedUid = CustomPlaySession.Current.LastKnownMusicUid;
-                if (string.IsNullOrEmpty(selectedUid) || !CustomContentIds.IsVirtualSong(selectedUid))
+                if (!HwaMenuBgmController.ShouldProtectCustomMenuBgm(selectedUid))
                 {
                     return true;
                 }
