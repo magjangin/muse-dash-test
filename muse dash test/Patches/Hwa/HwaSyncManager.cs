@@ -29,6 +29,14 @@ namespace muse_dash_test
         // 매 프레임 PnlBattle.instance IL2CPP 조회가 일어나지 않게 차단합니다.
         private static bool battleActive = false;
 
+        // 진행바 슬라이더 캐시. 예전엔 매 프레임 PnlBattle.instance → CurrentBattleUIComp(2회) → sldProgress → gameObject를
+        // 다시 읽어, 배틀 내내 프레임마다 IL2CPP 래퍼(각각 GC 핸들 포함) 5개를 새로 만들었습니다(144fps면 초당 700개 남짓).
+        // 한 번 찾으면 Unity 생존 검사만 하고, 패널이 UI 구성을 바꿔 끼우는 경우에 대비해 1초마다 다시 찾습니다.
+        private const float ProgressSliderRevalidateSeconds = 1f;
+        private static UnityEngine.UI.Slider cachedProgressSlider;
+        private static GameObject cachedProgressSliderGo;
+        private static float nextProgressSliderLookupTime;
+
         public static void SetBattleActive(bool active)
         {
             battleActive = active;
@@ -47,6 +55,9 @@ namespace muse_dash_test
             cachedBgaPlayer = null;
             nextBgaSearchTime = 0f;
             loggedSyncError = false;
+            cachedProgressSlider = null;
+            cachedProgressSliderGo = null;
+            nextProgressSliderLookupTime = 0f;
             ResetDriftStats();
         }
 
@@ -73,16 +84,8 @@ namespace muse_dash_test
                 // (커스텀 곡을 고른 채 곡 선택/준비 메뉴에 머물 때도 battleActive == false라 프레임당 0비용)
                 if (!battleActive || !CustomPlaySession.Current.ShouldApplyExperimentChart) return;
 
-                var pnl = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
-                if (pnl == null || pnl.CurrentBattleUIComp == null)
-                {
-                    // 배틀 밖입니다. 다음 배틀에서 BGA 플레이어를 새로 찾도록 캐시를 버립니다.
-                    ResetCache();
-                    return;
-                }
-
-                var sld = pnl.CurrentBattleUIComp.sldProgress;
-                if (sld == null || !sld.gameObject.activeInHierarchy) return;
+                if (!TryGetProgressSlider(out var sld, out GameObject sldGo)) return;
+                if (!sldGo.activeInHierarchy) return;
 
                 // 진행바는 매 프레임 갱신합니다. 게임 트윈은 호스트 곡 길이라 짧은 호스트에서는 중간에 멈추는데,
                 // 그 뒤를 0.1초 간격으로만 갱신하면 바가 계단처럼 움직였습니다.
@@ -115,6 +118,43 @@ namespace muse_dash_test
                     ModLogger.Warning($"[Sync.BGA] 동기화 보정 예외 (이후 생략): {ex.GetType().Name}: {ex.Message}");
                 }
             }
+        }
+
+        /// <summary>
+        /// 배틀 진행바 슬라이더와 그 GameObject를 돌려줍니다(<see cref="cachedProgressSlider"/> 주석).
+        /// 배틀 패널이 없으면(배틀 밖) 예전과 같이 <see cref="ResetCache"/>로 BGA·슬라이더 캐시를 버리고 false입니다.
+        /// 슬라이더가 아직 없으면 다음 프레임에 다시 찾습니다(1초 대기 없음).
+        /// </summary>
+        private static bool TryGetProgressSlider(out UnityEngine.UI.Slider sld, out GameObject sldGo)
+        {
+            float now = Time.unscaledTime;
+            if (now < nextProgressSliderLookupTime
+                && cachedProgressSlider != null
+                && cachedProgressSliderGo != null)
+            {
+                sld = cachedProgressSlider;
+                sldGo = cachedProgressSliderGo;
+                return true;
+            }
+
+            sld = null;
+            sldGo = null;
+            var pnl = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
+            var comps = pnl != null ? pnl.CurrentBattleUIComp : null;
+            if (comps == null)
+            {
+                // 배틀 밖입니다. 다음 배틀에서 BGA 플레이어·슬라이더를 새로 찾도록 캐시를 버립니다.
+                ResetCache();
+                return false;
+            }
+
+            sld = comps.sldProgress;
+            sldGo = sld != null ? sld.gameObject : null;
+            cachedProgressSlider = sld;
+            cachedProgressSliderGo = sldGo;
+            bool found = sld != null && sldGo != null;
+            nextProgressSliderLookupTime = found ? now + ProgressSliderRevalidateSeconds : 0f;
+            return found;
         }
 
         /// <summary>

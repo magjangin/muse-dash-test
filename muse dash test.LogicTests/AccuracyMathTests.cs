@@ -47,5 +47,29 @@ namespace muse_dash_test.LogicTests
                 totalStandard: 0, totalGears: 0, totalHearts: 0, totalBlueNotes: 0);
             Assert.True(Math.Abs(acc - 0.7f) < 0.0001f, $"Expected 0.7, got {acc}");
         }
+
+        public static void IsAllPerfect_RequiresFullComboAndZeroGreatAndMiss()
+        {
+            Assert.True(AccuracyMath.IsAllPerfect(true, 0, 0), "FC + Great 0 + Miss 0 must be AP");
+            Assert.False(AccuracyMath.IsAllPerfect(false, 0, 0), "not FC must not be AP");
+            Assert.False(AccuracyMath.IsAllPerfect(true, 1, 0), "Great 1 must not be AP");
+            Assert.False(AccuracyMath.IsAllPerfect(true, 0, 1), "Miss 1 must not be AP");
+        }
+
+        public static void IsAllPerfect_UnreadableCountsAreNotAllPerfect()
+        {
+            // 업데이트로 판정 수 멤버를 못 읽었을 때(-1) 모든 풀콤보가 AP로 오판되지 않아야 합니다.
+            int unreadable = AccuracyMath.UnreadableJudgeCount;
+            Assert.False(AccuracyMath.IsAllPerfect(true, unreadable, 0), "unreadable Great must not be AP");
+            Assert.False(AccuracyMath.IsAllPerfect(true, 0, unreadable), "unreadable Miss must not be AP");
+            Assert.False(AccuracyMath.IsAllPerfect(true, unreadable, unreadable), "unreadable both must not be AP");
+        }
+
+        public static void CountForRecord_ClampsUnreadableToZero()
+        {
+            Assert.Equal(0, AccuracyMath.CountForRecord(AccuracyMath.UnreadableJudgeCount));
+            Assert.Equal(0, AccuracyMath.CountForRecord(0));
+            Assert.Equal(17, AccuracyMath.CountForRecord(17));
+        }
     }
 }

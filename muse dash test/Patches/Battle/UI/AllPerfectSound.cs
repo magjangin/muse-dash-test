@@ -104,9 +104,8 @@ namespace muse_dash_test.Patches
 
             try
             {
-                return target.IsFullCombo()
-                    && ModReflection.GetInt(target, "GreatResult") == 0
-                    && ModReflection.GetInt(target, "MissResult") == 0;
+                // 판정 수를 못 읽으면(-1) AP가 아닙니다. 0으로 물러나면 업데이트 뒤 모든 풀콤보 효과음이 뮤트됩니다.
+                return VictoryDataCache.IsAllPerfect(target, out _, out _, out _);
             }
             catch (Exception ex)
             {
