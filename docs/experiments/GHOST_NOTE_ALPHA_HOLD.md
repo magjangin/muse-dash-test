@@ -105,5 +105,5 @@
 
 **수정** (`7f71db0`):
 * 캐시 키를 `{스켈레톤 이름}|0x{data.Pointer}|{애니메이션 이름}`으로 바꿔, 새 `SkeletonData`는 항상 새 항목으로 취급되어 알파를 다시 덮습니다.
-* `PnlBattle.GameStart`(`PnlBattleGameStartPatch`)에서 `ResetCache()`를 호출해 이전 판의 포인터 캐시를 비웁니다.
+* `PnlBattle.GameStart`(`PnlBattleGameStartPatch`)와 씬 전환에서 `ResetCache()`를 호출해 `opaqueAnimations`와 곡 가시성 캐시를 비웁니다(단, 프로세스 내내 공유되는 `SkeletonData`의 원본 알파 백업인 `originalAlphas`는 `GameRestart`나 꺼진 곡 복원을 위해 보존합니다, v0.17.2 보강).
 * 임시 진단(`ProbeCachedState` / `ReadMinAlpha` / `ScanAlpha` / `RecordProbePointer`)은 삭제했습니다. 같은 문제를 다시 추적하려면 §2의 캐시 키 전략부터 의심하세요.

@@ -66,7 +66,24 @@ namespace muse_dash_test
                 if (!IsPatchMethod(method)) continue;
                 foundPatchMethod = true;
 
-                var methodAttrs = method.GetCustomAttributes(typeof(HarmonyPatch), true);
+                object[] methodAttrs = null;
+                PatchTarget? failedTarget = null;
+                try
+                {
+                    methodAttrs = method.GetCustomAttributes(typeof(HarmonyPatch), true);
+                }
+                catch (Exception ex)
+                {
+                    // 다중 메서드 컨테이너에서 개별 메서드의 [HarmonyPatch(typeof(사라진타입))]가 TypeLoadException을 던져도
+                    // 나머지 메서드 점검이 중단되지 않도록 실패 대상 한 건으로 기록하고 계속 진행합니다.
+                    failedTarget = new PatchTarget { MethodName = $"{method.Name}(어트리뷰트 로드 실패: {ex.GetType().Name})" };
+                }
+
+                if (failedTarget.HasValue)
+                {
+                    yield return failedTarget.Value;
+                    continue;
+                }
 
                 // 메서드 레벨 지정이 없으면 클래스 레벨이 곧 대상입니다(가장 흔한 형태).
                 yield return (methodAttrs == null || methodAttrs.Length == 0)
@@ -206,7 +223,11 @@ namespace muse_dash_test
             }
         }
 
-        internal static MethodBase ResolveTargetMethod(Type declaringType, string methodName, Type[] argumentTypes, MethodType methodType)
+        internal static MethodBase ResolveTargetMethod(
+            Type declaringType,
+            string methodName,
+            Type[] argumentTypes,
+            MethodType methodType)
         {
             try
             {

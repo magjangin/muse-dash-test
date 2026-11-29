@@ -91,8 +91,9 @@
 * **커스텀 태그 끄기 (`EnableCustomTag`) [v0.16.0]** ✅
   * `MelonPreferences.cfg`의 `EnableCustomTag=false`면 곡 선택창의 '실험 모드' 태그·가상 앨범·곡을 만들지 않습니다(게임을 새로 켜야 반영).
 
-* **감사 6~18차 및 ALL 태그 목록 수정·싱크 정밀화·네이티브 리소스·업데이트 내성 보강 [v0.16.1 ~ v0.17.3]** ✅
-  * ALL PERFECT 판정(승리 배너·풀콤보 효과음 뮤트·기록 배지)을 한 곳으로 모으고, 게임 업데이트로 판정 수를 못 읽게 되면 AP로 오판하지 않습니다. 배틀 중 노트 스킨 파일을 바꿔도 화면의 노트가 깨지지 않고(옛 스킨은 씬 전환 때 해제), 배틀 진행바 갱신의 매 프레임 할당을 없앴습니다.
+* **감사 6~19차 및 ALL 태그 목록 수정·일본어 Shift-JIS 디코딩·싱크 정밀화·네이티브 리소스·업데이트 내성 보강 [v0.16.1 ~ v0.17.4]** ✅
+  * 일본어 Shift-JIS BMS·`info.txt`가 CP949 확장 한글로 깨지던 인코딩 충돌을 문자군 점수로 해결하고(`TextFileDecoder`), 레디·고 연출 생략 설정에서도 `PnlReadyToggle.OnStageStart` 보조 훅과 정밀 지연 시크로 커스텀 BGM/BGA 싱크를 보장합니다. UMPC 멀티터치 슬롯 컨트롤 캐싱(초당 ~2,600회 IL2CPP 래퍼 할당 제거)과 승리 화면 체력바 탐색 차단으로 프레임 드랍 요인을 제거했습니다.
+  * ALL PERFECT 판정(승리 배너·풀콤보 효과음 뮤트·기록 배지)을 한 곳으로 모으고, 게임 업데이트로 판정 수를 못 읽게 되면 AP로 오판하지 않습니다. 배틀 중 노트 스킨 파일을 바꿔도 화면의 노트가 깨지지 않고(옛 스킨은 씬 전환 때 해제), 배틀 진행바 갱신의 매 프레임 할당을 없앴으며 진행바 비활성 시에도 BGA 영상이 독립 재생됩니다.
   * 곡 선택 화면 진입 직후 ALL 태그 목록이 0곡으로 비던 버그(`RefreshStageDisplayMusics(-1)` 오차단)를 수정했습니다(`TagRefreshRules`).
   * BGA-BGM 동기화 정밀도를 강화하고(1ms 시작 시크, 15ms 데드밴드·게인 1.2, 일시정지 복귀 시 `playbackSpeed=1f` 복원 및 0.5초 쿨다운), 배틀 스트리밍 BGM에도 3초 은퇴 유예·지연 스윕을 적용하고 메뉴 BGM `UnityWebRequest` 중지 정리 및 Spine 스킨 하위 네이티브 리소스(`Material`/`Texture2D`/`SpineAtlasAsset`/`TextAsset`) 완전 해제로 장시간 플레이 크래시·VRAM 누수를 차단했습니다.
   * 배틀 중 BMS 수정 시 기존 최고 기록이 덮어써지던 지문 불일치 버그와 `config.txt` 파싱 실패 시 기본값 덮어쓰기 위험, 고스트 노트 `GameRestart` 알파 복원 불능, Verbose 모드 아이템 노트 `effect == null` NRE 등을 수정했습니다.
@@ -195,10 +196,11 @@
 │   │   └── DiscordPresenceManager.cs
 │   ├── Patches/              # Harmony 런타임 패치 클래스들
 │   │   ├── Battle/           # 인게임 배틀 제어 및 연출
-│   │   │   ├── Mechanics/    # 오토플레이, 피버 차단, 보스 런타임 스왑, 고스트/노트 애니메이션 동기화
+│   │   │   ├── Mechanics/    # 오토플레이, 강제 퍼펙트, 피버 차단, 보스 스왑, 고스트/노트 동기화
 │   │   │   │   ├── AutoPlayPatch.cs
 │   │   │   │   ├── BossPatch*.cs
 │   │   │   │   ├── ChangeFeverValuePatch.cs
+│   │   │   │   ├── ForcePerfectPatch.cs
 │   │   │   │   ├── GhostNoteAlphaHold.cs
 │   │   │   │   ├── MouseTouchBridgePatch.cs
 │   │   │   │   └── NoteAnimationSyncPatch.cs
@@ -234,15 +236,18 @@
 │   │   │   ├── PatchHealthCheck*.cs
 │   │   │   └── PatchInstaller.cs  # 패치 적용 (JIT 실패·대상 누락·Prepare 비활성 격리)
 │   │   ├── Hwa/              # Hwa 리소스, 매니페스트, BGM 스왑, 동기화
+│   │   │   ├── AudioManager_PlayBgm_Patch.cs
+│   │   │   ├── AudioSource_SetClip_Patch.cs
 │   │   │   ├── HwaManifest.cs
 │   │   │   ├── HwaManifestLoader.cs
-│   │   │   ├── HwaMenuBgmController.cs
+│   │   │   ├── HwaMenuBgmController*.cs
 │   │   │   ├── HwaResourceManager*.cs
 │   │   │   └── HwaSyncManager.cs
 │   │   ├── Sandbox/          # 오프라인 샌드박스 (DLC 잠금 해제 및 검증 우회 토글, 공식 서버 요청 차단)
 │   │   │   ├── OfflineCustomSandbox.cs
 │   │   │   └── OfflineNetworkSandboxPatch.cs
-│   │   ├── Scene/            # 씬 전환 흐름 제어, 배틀 씬 초기화, 씬 배경 스왑 노트 보호
+│   │   ├── Scene/            # 씬 전환 흐름 제어, 배틀 씬 초기화, 크리스마스 강제, 씬 스왑 노트 보호
+│   │   │   ├── ChristmasFestivalPatch.cs
 │   │   │   ├── GameMusicScene*.cs
 │   │   │   ├── SceneFlowPatch.cs
 │   │   │   └── SceneDiagnosticLogger.cs / ScenePatchHelpers.cs
@@ -255,6 +260,7 @@
 │   │       ├── Menu/         # 홈 화면 진단, 메뉴 BGM 정지
 │   │       ├── Music/        # 곡 셀 앨범아트, 태그, 핫스왑, 덤프
 │   │       │   ├── CoverImageManager.cs
+│   │       │   ├── MusicButtonAreaTitlePatch.cs
 │   │       │   ├── MusicButtonCellPatch.cs
 │   │       │   ├── MusicStageCellPatch.cs
 │   │       │   ├── PnlMusicOverride.cs
@@ -279,9 +285,11 @@
 │   ├── Spine/                # Spine 커스텀 스킨(캐릭터·노트) 주입 및 아키텍처 제어
 │   │   ├── CustomSkinInjector.cs
 │   │   ├── NoteSkinInjector.cs
+│   │   ├── NoteSkinRules.cs
 │   │   ├── Patch_Inject_BlackGirlBattle.cs
 │   │   ├── Patch_SkinNameProbe.cs
-│   │   └── Patch_SpineActionContract.cs
+│   │   ├── Patch_SpineActionContract.cs
+│   │   └── SkinFolderRules.cs
 │   ├── Properties/           # AssemblyInfo (어셈블리 메타데이터·버전; MelonInfo/MelonGame은 MainMod.cs)
 │   ├── Resources/            # DLL 내장 리소스 (tag_icon.png)
 │   ├── MainMod.cs            # MelonLoader 진입점 (MelonMod)
@@ -295,12 +303,17 @@
 │   │   └── MODDING.md                  # 전체 모딩 빌드 및 연동 기초
 │   ├── architecture/         # 시스템 구조와 코드 지도
 │   │   ├── ARCHITECTURE.md             # 유지보수 지도 및 핵심 흐름 요약
+│   │   ├── AUDIT_2026-11-14.md         # 전수 감사 결함·수정 누적 기록
 │   │   ├── MOD_SYSTEM_BLUEPRINT.md     # 통합 시스템 설계도 및 기술 명세서
 │   │   ├── CODE_REFERENCE.md           # C# 패치 코드 상세 분석 참고서
 │   │   └── CAST_AND_CUSTOM_TAG_GUIDE.md # 커스텀 태그 및 캐스트 제어 가이드
 │   ├── guides/               # 제작·설정·운영 가이드
+│   │   ├── CHECKLIST.md                # 코드 변경·릴리즈 전 실수 방지 체크리스트
 │   │   ├── CUSTOM_CHART_GUIDE.md       # 커스텀 차트 환경 가이드
+│   │   ├── CUSTOM_SKIN_GUIDE.md        # Spine 캐릭터·노트 커스텀 스킨 가이드
+│   │   ├── DT_RECOMMENDED_TABLE.md     # 노트 계열별 dt 권장표 및 보정 규칙
 │   │   ├── BMS_PARSING.md              # BMS 채보 데이터 분석 및 파싱 명세
+│   │   ├── MOBILE_TOUCH_AND_INPUT_GUIDE.md # 모바일 터치 복원 및 마우스/터치 브리지 명세
 │   │   ├── OFFLINE_CUSTOM_SANDBOX_GUIDE.md # 오프라인 샌드박스 플래그 설정법
 │   │   ├── DISCORD_RICH_PRESENCE.md    # 디스코드 리치 프레젠스 연동 명세
 │   │   └── LOGGING_AND_TROUBLESHOOTING.md # 로그 분석 및 트러블슈팅 가이드
@@ -341,8 +354,8 @@
 | `EnableJudgmentBar` | `true` | 화면 하단 판정 타임라인 시각화 그래프 UI 표시 |
 | `EnableDiscordRPC` | `true` | Discord Rich Presence 실시간 상태 연동. 끄면 `DiscordPresenceManager` 전송과 `DiscordManagerDebugPatch` 상태 가로채기 훅이 모두 비활성화됩니다([상세](docs/guides/DISCORD_RICH_PRESENCE.md)) |
 | `EnableHpTextMod` | `true` | 배틀 체력바 텍스트 워터마크 표시 |
-| `EnableAPMod` | `true` | 올 퍼펙트 배너 및 결과 화면 처리. 끄면 ALL PERFECT 골드 배너 교체만 건너뛰며, 정확도 계산 오버라이드·배틀 미디어 정지·커스텀 곡 기록 저장은 이 값과 무관하게 동작합니다 |
-| `EnableAllPerfectSound` | `true` | 올 퍼펙트 달성 시 시그니처 효과음 재생 |
+| `EnableAPMod` | `true` | 올 퍼펙트 배너 및 결과 화면 처리. 끄면 ALL PERFECT 골드 배너 교체만 건너뛰며, 정확도 계산 오버라이드·스테이지 종료 표시·커스텀 곡 기록 저장은 이 값과 무관하게 동작합니다(배틀 미디어는 승리 배너에서 끊지 않고 `End`/`Exit`/`Release`에서 정지) |
+| `EnableAllPerfectSound` | `true` | 올 퍼펙트 달성 시 기본 풀콤보 효과음(`sfx_full_combo`)을 뮤트하여 올 퍼펙트 배너 연출과 겹치지 않게 합니다 |
 | `EnableAutoPlay` | `true` | 오토 플레이 패치 활성화 |
 | `EnableForcePerfect` | `true` | All-Perfect 파라미터 모드 (강제 퍼펙트 판정) 활성화 |
 | `EnableBattleMedia` | `true` | 배틀 커스텀 BGA 비디오/미디어 재생기 활성화 |
@@ -397,7 +410,7 @@ dotnet build "muse dash test\muse dash test.csproj" --configuration Debug -p:Gam
 ## 🧪 로직 테스트
 
 모드 본체는 IL2CPP 어셈블리(`Il2CppAssemblies`)를 참조하므로 게임 밖에서 로드할 수 없습니다.
-대신 게임에 의존하지 않는 순수 로직(`Bms/` 전체, `HwaManifestLoader`, 오프셋 판정, `DBStageInfoExperimentChart.Schema`, `ScenePatchHelpers`, `Core/`의 `AccuracyMath`·`CustomRecordStore.Serialization`·`PlayRecordMerge`·`RecordArchive`·`ChartFingerprint`·`GameVersionCheck`·`TextFileDecoder`·`TextNormalizer`·`MusicDecimalText`·`SongAudioFiles`·`HiddenUnlockText`·`FileStampCache`·`AtomicFile`·`CustomContentIds`·`SaveSelectionRules`·`TagRefreshRules`·`SafeAccess`·`UnlockAllMasterGuard`, `Spine/`의 `NoteSkinRules`·`SkinFolderRules`)만 별도 테스트 프로젝트에 **소스 링크**해서 게임 없이 검증합니다. (현재 222개, 자체 러너라 `dotnet test`가 아니라 아래 명령으로 실행하며, GitHub Actions CI [`.github/workflows/logic-tests.yml`](.github/workflows/logic-tests.yml)에서 푸시/PR마다 Windows 러너로 자동 실행됩니다.)
+대신 게임에 의존하지 않는 순수 로직(`Bms/` 전체, `HwaManifestLoader`, 오프셋 판정, `DBStageInfoExperimentChart.Schema`, `ScenePatchHelpers`, `Core/`의 `AccuracyMath`·`CustomRecordStore.Serialization`·`PlayRecordMerge`·`RecordArchive`·`ChartFingerprint`·`GameVersionCheck`·`TextFileDecoder`·`TextNormalizer`·`MusicDecimalText`·`SongAudioFiles`·`HiddenUnlockText`·`FileStampCache`·`AtomicFile`·`EmbeddedResource`·`FeatureGuard`·`CustomContentIds`·`SaveSelectionRules`·`TagRefreshRules`·`SafeAccess`·`UnlockAllMasterGuard`, `Spine/`의 `NoteSkinRules`·`SkinFolderRules`)만 별도 테스트 프로젝트에 **소스 링크**해서 게임 없이 검증합니다. (현재 241개, 자체 러너라 `dotnet test`가 아니라 아래 명령으로 실행하며, GitHub Actions CI [`.github/workflows/logic-tests.yml`](.github/workflows/logic-tests.yml)에서 푸시/PR마다 Windows 러너로 자동 실행됩니다.)
 
 ```powershell
 .\run-logic-tests.bat

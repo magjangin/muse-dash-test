@@ -10,22 +10,25 @@ namespace muse_dash_test.Patches
     public static class VictoryFlowGuard
     {
         private static bool isEndReached = false;
+        private static int guardGeneration;
 
         public static void StartGuard()
         {
             isEndReached = false;
-            MelonCoroutines.Start(CheckTimeout());
+            int gen = ++guardGeneration;
+            MelonCoroutines.Start(CheckTimeout(gen));
         }
 
         public static void MarkCompleted()
         {
             isEndReached = true;
+            guardGeneration++;
         }
 
-        private static System.Collections.IEnumerator CheckTimeout()
+        private static System.Collections.IEnumerator CheckTimeout(int generation)
         {
             yield return new UnityEngine.WaitForSeconds(6.0f);
-            if (!isEndReached)
+            if (generation == guardGeneration && !isEndReached)
             {
                 ModLogger.Msg("ℹ️ [APMod.Guard] 승리 연출 후 결과 화면 진입이 스킵되었거나 이탈(재시작/퇴장)되었습니다.");
             }
@@ -67,43 +70,51 @@ namespace muse_dash_test.Patches
             if (!ModConfig.EnableAPMod) return;
             try
             {
-                ModLogger.Msg("[APMod] PnlVictory2dManager.OnShowVictory Postfix 감지!");
-                VictoryFlowGuard.StartGuard();
-
-                if (__instance == null)
-                {
-                    ModLogger.Msg("[APMod] __instance가 null입니다!");
-                    return;
-                }
-
-                var comp = __instance.m_CurVictoryComp;
-                if (comp == null)
-                {
-                    ModLogger.Msg("[APMod] m_CurVictoryComp가 null입니다!");
-                    return;
-                }
-
-                var fcGo = comp.fullCombo; // PnlFullComboText GameObject
-                if (fcGo == null)
-                {
-                    ModLogger.Msg("[APMod] comp.fullCombo가 null입니다.");
-                    return;
-                }
-
-                if (IsAllPerfect())
-                {
-                    ModLogger.Msg("[APMod] ★ALL PERFECT 달성!★ 승리 배너 수정 프로세스 개시.");
-                    ShowAllPerfectBanner(fcGo.transform);
-                }
-                else
-                {
-                    ModLogger.Msg("[APMod] 일반 풀콤보 또는 퍼펙트 미달성. 기존 FULL COMBO 문자 복원 활성화.");
-                    RestoreFullComboBanner(fcGo.transform);
-                }
+                TryUpdateVictoryBanner(__instance);
             }
             catch (Exception ex)
             {
                 ModLogger.Error($"[APMod] OnShowVictory Postfix 예외 발생: {ex}");
+            }
+        }
+
+        // 배너 UI 필드(m_CurVictoryComp/fullCombo)가 게임 업데이트로 바뀌더라도 상위 OnShowVictory Postfix가
+        // JIT 실패로 제외되어 위 TrySaveCustomRecord(커스텀 곡 기록 저장)까지 꺼지지 않도록 분리합니다.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void TryUpdateVictoryBanner(Il2CppAssets.Scripts.UI.GameMain.PnlVictory2dManager instance)
+        {
+            ModLogger.Msg("[APMod] PnlVictory2dManager.OnShowVictory Postfix 감지!");
+            VictoryFlowGuard.StartGuard();
+
+            if (instance == null)
+            {
+                ModLogger.Msg("[APMod] __instance가 null입니다!");
+                return;
+            }
+
+            var comp = instance.m_CurVictoryComp;
+            if (comp == null)
+            {
+                ModLogger.Msg("[APMod] m_CurVictoryComp가 null입니다!");
+                return;
+            }
+
+            var fcGo = comp.fullCombo; // PnlFullComboText GameObject
+            if (fcGo == null)
+            {
+                ModLogger.Msg("[APMod] comp.fullCombo가 null입니다.");
+                return;
+            }
+
+            if (IsAllPerfect())
+            {
+                ModLogger.Msg("[APMod] ★ALL PERFECT 달성!★ 승리 배너 수정 프로세스 개시.");
+                ShowAllPerfectBanner(fcGo.transform);
+            }
+            else
+            {
+                ModLogger.Msg("[APMod] 일반 풀콤보 또는 퍼펙트 미달성. 기존 FULL COMBO 문자 복원 활성화.");
+                RestoreFullComboBanner(fcGo.transform);
             }
         }
 

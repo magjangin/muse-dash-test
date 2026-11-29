@@ -133,11 +133,12 @@ H:\muse dash hwa\skin test\
 `생성 완료` 줄은 스킨마다 한 줄이라 `LogLevel = "Verbose"`에서만 나옵니다. `노트 스킨 주입 N개째` 줄은 기본 수준(Info)에서도 나옵니다.
 
 ```text
-[CustomSkinInjector] note:0411_road 커스텀 SkeletonDataAsset 생성 완료 (scale 0.01)
+[CustomSkinInjector] note:0411_road 커스텀 SkeletonDataAsset 생성 완료 (scale 0.01, material=0411_road_Material)
 [NoteSkin] 노트 스킨 주입 1개째 (0411_road, 041102_road_nor_2)
 ```
 
 - `scale 0.01`이 아니면 배율 관행이 깨진 것입니다(씬 04·05 노트 기준).
+- 배틀 도중 `skin test/note/…` 파일을 덮어써 새 에셋이 만들어지면, 풀링되어 화면에 남아 있는 노트가 깨지지 않도록 옛 에셋은 `NoteSkinInjector.RetiredAssets`에 보관했다가 다음 씬 전환(`ResetSceneCache`) 때 하위 리소스(`Material`·`Texture2D`·`SpineAtlasAsset`·`TextAsset`)까지 일괄 해제합니다.
 - 노트가 반 크기·2배 크기로 나오면 위 관행부터 의심하십시오.
 - `생성 완료` 줄 없이 `[ERROR] ... 예외`가 있으면 파일 형식이나 아틀라스 페이지 이름을 보십시오.
 

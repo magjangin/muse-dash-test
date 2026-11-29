@@ -1,7 +1,7 @@
 using MelonLoader;
 using System;
 using System.Reflection;
-using System.Text;
+using System.Runtime.CompilerServices;
 using Il2CppAssets.Scripts.Database;
 using Il2CppAssets.Scripts.UI.Panels;
 using UnityEngine;
@@ -72,32 +72,7 @@ public static partial class PnlStagePatchHelper
     {
         try
         {
-            var pnlStage = UnityEngine.Object.FindObjectOfType<PnlStage>();
-            if (pnlStage != null)
-            {
-                foreach (var field in typeof(PnlStage).GetFields(InstanceMembers))
-                {
-                    if (field.FieldType == typeof(Il2CppAssets.Scripts.Database.MusicInfo))
-                    {
-                        var info = field.GetValue(pnlStage) as Il2CppAssets.Scripts.Database.MusicInfo;
-                        if (info != null && !string.IsNullOrEmpty(info.uid))
-                        {
-                            return info.uid;
-                        }
-                    }
-                }
-                foreach (var prop in typeof(PnlStage).GetProperties(InstanceMembers))
-                {
-                    if (prop.PropertyType == typeof(Il2CppAssets.Scripts.Database.MusicInfo) && prop.GetIndexParameters().Length == 0 && prop.CanRead)
-                    {
-                        var info = prop.GetValue(pnlStage) as Il2CppAssets.Scripts.Database.MusicInfo;
-                        if (info != null && !string.IsNullOrEmpty(info.uid))
-                        {
-                            return info.uid;
-                        }
-                    }
-                }
-            }
+            return FindSelectedMusicUidOnStageCore();
         }
         catch (System.Exception ex)
         {
@@ -106,7 +81,73 @@ public static partial class PnlStagePatchHelper
         return null;
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static string FindSelectedMusicUidOnStageCore()
+    {
+        var pnlStage = UnityEngine.Object.FindObjectOfType<PnlStage>();
+        if (pnlStage != null)
+        {
+            foreach (var field in typeof(PnlStage).GetFields(InstanceMembers))
+            {
+                if (field.FieldType == typeof(Il2CppAssets.Scripts.Database.MusicInfo))
+                {
+                    var info = field.GetValue(pnlStage) as Il2CppAssets.Scripts.Database.MusicInfo;
+                    if (info != null && !string.IsNullOrEmpty(info.uid))
+                    {
+                        return info.uid;
+                    }
+                }
+            }
+            foreach (var prop in typeof(PnlStage).GetProperties(InstanceMembers))
+            {
+                if (prop.PropertyType == typeof(Il2CppAssets.Scripts.Database.MusicInfo) && prop.GetIndexParameters().Length == 0 && prop.CanRead)
+                {
+                    var info = prop.GetValue(pnlStage) as Il2CppAssets.Scripts.Database.MusicInfo;
+                    if (info != null && !string.IsNullOrEmpty(info.uid))
+                    {
+                        return info.uid;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     private static readonly string[] NormalizedExperimentModeTitles = { "\uc2e4\ud5d8\ubaa8\ub4dc", "experimentmod", "\u5b9e\u9a8c\u6a21\u5f0f", "\u5be6\u9a57\u6a21\u5f0f", "\u5b9f\u9a13\u30e2\u30fc\u30c9" };
+
+    /// <summary>
+    /// 현재 선택된 태그 인덱스(<c>m_CurSelectedTagIndex == 1999</c>)를 우선 확인하고,
+    /// 읽지 못하는 경우에만 제목 문자열(<paramref name="fallbackTitle"/>)로 실험 모드 활성 여부를 판정합니다.
+    /// </summary>
+    public static bool ResolveExperimentModeActive(string fallbackTitle)
+    {
+        try
+        {
+            if (TryReadIsCustomTagSelected(out bool selected))
+            {
+                return selected;
+            }
+        }
+        catch (Exception ex)
+        {
+            ModLogger.Verbose($"[PnlStage.ExperimentMode] 태그 인덱스 조회 폴백: {ex.GetType().Name}");
+        }
+
+        return IsExperimentModeTitle(fallbackTitle);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static bool TryReadIsCustomTagSelected(out bool isCustomTag)
+    {
+        var db = GlobalDataBase.dbMusicTag;
+        if (db == null)
+        {
+            isCustomTag = false;
+            return false;
+        }
+        isCustomTag = db.m_CurSelectedTagIndex == CustomContentIds.TagIndex;
+        return true;
+    }
 
     public static bool IsExperimentModeTitle(string title)
     {
@@ -115,15 +156,10 @@ public static partial class PnlStagePatchHelper
             return false;
         }
 
-        string normalized = NormalizeExperimentModeTitle(title);
-        if (string.IsNullOrEmpty(normalized))
+        // ALL 태그 스크롤 시 지나는 수많은 앨범 헤더마다 StringBuilder/문자열 할당이 일어나지 않도록 공백 무시 비교로 판정합니다.
+        for (int i = 0; i < NormalizedExperimentModeTitles.Length; i++)
         {
-            return false;
-        }
-
-        foreach (var candidate in NormalizedExperimentModeTitles)
-        {
-            if (string.Equals(candidate, normalized, StringComparison.Ordinal))
+            if (EqualsIgnoringWhitespaceOrdinalIgnoreCase(title, NormalizedExperimentModeTitles[i]))
             {
                 return true;
             }
@@ -132,25 +168,21 @@ public static partial class PnlStagePatchHelper
         return false;
     }
 
-    private static string NormalizeExperimentModeTitle(string title)
+    private static bool EqualsIgnoringWhitespaceOrdinalIgnoreCase(string input, string normalizedLowerTarget)
     {
-        if (string.IsNullOrWhiteSpace(title))
+        int tIdx = 0;
+        int tLen = normalizedLowerTarget.Length;
+
+        for (int i = 0; i < input.Length; i++)
         {
-            return string.Empty;
+            char ch = input[i];
+            if (char.IsWhiteSpace(ch)) continue;
+            if (tIdx >= tLen) return false;
+            if (char.ToLowerInvariant(ch) != normalizedLowerTarget[tIdx]) return false;
+            tIdx++;
         }
 
-        var sb = new StringBuilder(title.Length);
-        foreach (char ch in title.Trim())
-        {
-            if (char.IsWhiteSpace(ch))
-            {
-                continue;
-            }
-
-            sb.Append(char.ToLowerInvariant(ch));
-        }
-
-        return sb.ToString();
+        return tIdx == tLen;
     }
 
     public static void SyncExperimentModeFromStage(PnlStage stage)
@@ -159,9 +191,8 @@ public static partial class PnlStagePatchHelper
         {
             if (stage == null) return;
             var titleText = stage.titleOwn;
-            if (titleText == null) return;
-            string text = titleText.text ?? string.Empty;
-            bool isExp = IsExperimentModeTitle(text);
+            string text = titleText != null ? (titleText.text ?? string.Empty) : string.Empty;
+            bool isExp = ResolveExperimentModeActive(text);
 
             bool previous = CustomPlaySession.Current.IsExperimentModeActive;
             if (isExp != previous)

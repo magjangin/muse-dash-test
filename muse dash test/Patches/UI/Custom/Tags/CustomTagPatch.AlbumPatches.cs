@@ -15,9 +15,11 @@ namespace muse_dash_test
         /// <summary>
         /// 태그 화면 로딩 시 발생할 수 있는 1000개 앨범 순회 병목 렉을 해결하는 성능 최적화 패치입니다.
         /// </summary>
-        [HarmonyPatch(typeof(MusicTagManager), nameof(MusicTagManager.InitDatas))]
+        [HarmonyPatch(typeof(MusicTagManager), nameof(MusicTagManager.InitDatas), new Type[0])]
         internal static class Fix1000AlbumsPatch
         {
+            private static bool Prepare() => ModConfig.EnableCustomTag;
+
             private static void Postfix()
             {
                 try
@@ -258,13 +260,19 @@ namespace muse_dash_test
             {
                 try
                 {
-                    var db = GlobalDataBase.dbMusicTag;
-                    return db != null && db.m_CurSelectedTagIndex == CustomTagRegistry.TagUid;
+                    return IsCustomTagSelectedCore();
                 }
                 catch (Exception)
                 {
                     return false;
                 }
+            }
+
+            [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+            private static bool IsCustomTagSelectedCore()
+            {
+                var db = GlobalDataBase.dbMusicTag;
+                return db != null && db.m_CurSelectedTagIndex == CustomTagRegistry.TagUid;
             }
         }
 

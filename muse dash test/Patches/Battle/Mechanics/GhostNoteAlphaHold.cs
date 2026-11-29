@@ -37,8 +37,24 @@ namespace muse_dash_test
     /// </summary>
     internal static class GhostNoteVisibility
     {
+        private const float RevalidateSeconds = 2f;
+        private static float checkedAt = -999f;
+        private static bool cachedEnabled;
+
+        internal static void ResetCache()
+        {
+            checkedAt = -999f;
+        }
+
         internal static bool IsEnabledForCurrentSong()
         {
+            float now = UnityEngine.Time.realtimeSinceStartup;
+            if (now - checkedAt < RevalidateSeconds)
+            {
+                return cachedEnabled;
+            }
+            checkedAt = now;
+
             try
             {
                 string uid = CustomPlaySession.Current.LastKnownMusicUid;
@@ -47,7 +63,8 @@ namespace muse_dash_test
                     var manifest = HwaResourceManager.GetManifest(uid);
                     if (manifest != null && manifest.ShowGhostNotes.HasValue)
                     {
-                        return manifest.ShowGhostNotes.Value;
+                        cachedEnabled = manifest.ShowGhostNotes.Value;
+                        return cachedEnabled;
                     }
                 }
             }
@@ -56,7 +73,8 @@ namespace muse_dash_test
                 ModLogger.Verbose($"[GhostNoteAlphaHold] IsEnabledForCurrentSong 조회 예외: {ex.GetType().Name}: {ex.Message}");
             }
 
-            return InputOverlay.showGhostNotes;
+            cachedEnabled = InputOverlay.showGhostNotes;
+            return cachedEnabled;
         }
     }
 
@@ -78,10 +96,15 @@ namespace muse_dash_test
                 var note = controller.m_MusicData?.noteData;
                 if (note != null)
                 {
-                    if (note.type == GhostType) return true;
-                    if (note.type != 0 || !string.IsNullOrEmpty(note.uid))
+                    uint type = note.type;
+                    if (type == GhostType) return true;
+                    // type != 0이면 일반 노트(1)/톱니(2)/롱노트(3)/하트(6)/음표(7)/샌드백(8) 등으로 정체가 확정된 노트이므로
+                    // 불필요한 note.uid IL2CPP 문자열 마샬링과 gameObject 이름 조회를 건너뛰고 즉시 false를 돌려줍니다.
+                    if (type != 0) return false;
+                    string uid = note.uid;
+                    if (!string.IsNullOrEmpty(uid))
                     {
-                        return IsGhostUid(note.uid);
+                        return IsGhostUid(uid);
                     }
                 }
             }
@@ -118,7 +141,7 @@ namespace muse_dash_test
     /// 고스트 노트의 비행 애니메이션에서 알파 키를 걷어냅니다.
     /// `PlayByKey`는 `public` + `string`/`bool`이라 이 프로젝트에서 안전이 확인된 훅 모양입니다.
     /// </summary>
-    [HarmonyLib.HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.PlayByKey))]
+    [HarmonyLib.HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.PlayByKey), new Type[] { typeof(string), typeof(bool) })]
     public class SpineActionController_PlayByKey_GhostNote_Patch
     {
         /// <summary>노트가 날아오는 동안 재생되는 액션 키.</summary>
@@ -156,6 +179,7 @@ namespace muse_dash_test
         internal static void ResetCache()
         {
             opaqueAnimations.Clear();
+            GhostNoteVisibility.ResetCache();
         }
 
         public static void Postfix(SpineActionController __instance, string actionKey)

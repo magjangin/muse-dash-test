@@ -74,8 +74,16 @@ namespace muse_dash_test
 
             private static bool _loggedIndexDiagnostics;
             private static bool _loggedIndexResolveFailure;
-
             private static bool _loggedPrefixFailure;
+            // 가상 곡의 BaseDataObject.listIndex는 등록 후 불변이므로 UID별로 캐시해
+            // 선택 곡 현지화 조회마다 반복되던 GetMusicInfoFromAll + MusicInfoWrapper 리플렉션 박싱을 제거합니다.
+            private static readonly Dictionary<string, int?> VirtualSongListIndices =
+                new Dictionary<string, int?>(StringComparer.Ordinal);
+
+            internal static void ResetListIndexCache()
+            {
+                VirtualSongListIndices.Clear();
+            }
 
             // MusicInfo.GetLocal 패치와 같은 이유로 예외는 첫 1회만 기록하고 원본 조회로 넘깁니다.
             private static bool Prefix(DBConfigLocalALBUM __instance, int index, ref LocalALBUMInfo __result)
@@ -153,8 +161,15 @@ namespace muse_dash_test
             /// </remarks>
             private static bool IsIndexOwnedByVirtualSong(string uid, int index)
             {
-                var info = GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(uid);
-                int? listIndex = info != null ? new MusicInfoWrapper(info).listIndex : null;
+                if (!VirtualSongListIndices.TryGetValue(uid, out int? listIndex))
+                {
+                    var info = GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(uid);
+                    if (info != null)
+                    {
+                        listIndex = new MusicInfoWrapper(info).listIndex;
+                        VirtualSongListIndices[uid] = listIndex;
+                    }
+                }
 
                 if (listIndex == null)
                 {

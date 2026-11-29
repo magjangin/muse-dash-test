@@ -50,6 +50,8 @@ public class PnlPreparation_OnEnable_Patch
 [HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.OnDownloadBestReport))]
 public class PnlPreparation_OnDownloadBestReport_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomTag;
+
     public static void Prefix(Il2Cpp.PnlPreparation __instance)
     {
         try
@@ -175,6 +177,8 @@ public class PnlPreparation_OnDownloadBestReport_Patch
 [HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.RefreshUi))]
 public class PnlPreparation_RefreshUi_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomTag;
+
     public static void Postfix(Il2Cpp.PnlPreparation __instance)
     {
         try
@@ -202,10 +206,13 @@ public class PnlPreparation_RefreshUi_Patch
 [HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.GameStart))]
 public class PnlPreparation_GameStart_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomTag;
+
     public static void Postfix(Il2Cpp.PnlPreparation __instance)
     {
         try
         {
+            if (!CustomContentIds.IsVirtualSong(CustomPlaySession.Current.LastKnownMusicUid)) return;
             PnlMusicDiagnostics.ApplyPrepMusicInfo(__instance, "PnlPreparation.GameStart");
         }
         catch (Exception ex)
@@ -219,10 +226,13 @@ public class PnlPreparation_GameStart_Patch
 [HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.OnBattleStart))]
 public class PnlPreparation_OnBattleStart_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomTag;
+
     public static void Postfix(Il2Cpp.PnlPreparation __instance)
     {
         try
         {
+            if (!CustomContentIds.IsVirtualSong(CustomPlaySession.Current.LastKnownMusicUid)) return;
             PnlMusicDiagnostics.ApplyPrepMusicInfo(__instance, "PnlPreparation.OnBattleStart");
         }
         catch (Exception ex)

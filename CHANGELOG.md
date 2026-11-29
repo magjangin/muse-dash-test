@@ -3,6 +3,37 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.4] - 감사 19차: 일본어 Shift-JIS BMS 디코딩·레디고 생략 싱크·BGA/미리듣기/디스코드 버그 수정, 업데이트 내성·UMPC 핫패스·문서 전면 보강
+
+저장소 전체 C# 소스(166개)·테스트·스크립트·문서를 전수 정밀 재감사하고, 실제 게임 로그(`26-11-28_15-10-13.log`)와 `Decompiled/`·`Unity.InputSystem.dll` 대조로 찾아낸 버그·리소스 누수·업데이트 취약점·UMPC 프레임 병목·문서 불일치를 일괄 해소했습니다.
+
+### 고친 것 (버그 · 싱크 · 세이브 · 리소스 보호)
+- **일본어 Shift-JIS BMS·`info.txt` CP949 오디코딩(文字化け) 수정 (`TextFileDecoder`)**: CP949(통합완성형 UHC)의 선행·후행 바이트 범위가 Shift-JIS 히라가나·가타카나·1수준 한자 바이트 쌍 대부분을 희귀 확장 한글 음절로 포함해 `#TITLE テスト` 같은 일본어 BMS가 예외 없이 깨진 희귀 한글(`"긡긚긣"`)로 읽히던 문제를 고쳤습니다. CP949와 Shift-JIS가 둘 다 엄격 디코딩에 성공하면 KS X 1001 상용 한글·자모·한자 점수와 Shift-JIS 전각 가나·한자 점수를 비교해 인코딩을 정확히 판별합니다(한국어 CP949 한글·한자는 그대로 `cp949` 유지).
+- **레디·고 생략 설정 시 배틀 미디어 미주입 및 지연 로드 싱크 오차 수정 (`BattleStartSyncPatch`, `HwaBattleMediaController`)**: 게임 설정에서 레디·고 연출이 생략되면 `PnlReadyToggle.PlayReadyGo`가 호출되지 않아 `FixedOffset`까지 숙주 곡 음소거가 풀리고, 지연 로드 보정이 음수 `delay`·`offset`을 빼먹어 영구 싱크 오차가 생기던 문제를 수정했습니다. `PnlReadyToggle.OnStageStart` Postfix를 보조 주입 지점으로 추가하고, `gameMusicStarted` 이후 도착한 BGM은 `Math.Max(0, delay + timeFromMusicStart - offset)`으로 정확히 시크합니다.
+- **진행바 비활성 시 BGA 영상 미재생 회귀 수정 (`HwaSyncManager`)**: v0.17.3 슬라이더 캐시 리팩토링에서 `sldProgress`가 비활성·미탐색이면 BGA 시작(`TryStartVideoAtMusicTime`)과 드리프트 동기화까지 건너뛰던 조기 반환을 분리하고, `NaN`/`Infinity` 방어를 추가했습니다.
+- **오디오 없는 가상 곡 선택 시 이전 커스텀 미리듣기 잔류 수정 (`HwaMenuBgmController`, `AudioManager_PlayBgm_Patch`, `AudioSource_SetClip_Patch`)**: `.ogg`가 없는 가상 곡으로 옮길 때도 이전 커스텀 미리듣기 보호 훅이 숙주 미리듣기를 막고 옛 클립을 계속 재생하던 문제를 `ShouldProtectCustomMenuBgm`으로 바로잡고, `menuSource.clip` 대입 전에 `injectedMenuClip`을 먼저 기록해 Postfix 오인 은퇴를 차단했습니다.
+- **기타 런타임·리소스·세이브 결함 수정**:
+  - `DiscordPresenceManager` 재진입 가드(`IsSendingModPresence`)를 추가해 모드가 보낸 Presence를 `DiscordManagerDebugPatch`가 게임 호출로 오인해 `"In Menu"`로 덮어쓰던 경쟁을 차단하고, 미초기화 시 불필요한 `Shutdown()` 로그를 없앴습니다.
+  - `CustomPlaySession.RememberBattleChart`/`TakeBattleChartFingerprint`에 `(uid, difficulty)` 쌍을 함께 보관해 배틀 중단 후 다른 곡·난이도 결과 저장 시 옛 지문이 섞이지 않게 하고, `CustomRecordStore.Serialization` JSON 파서에 역이스케이프(`\"`, `\\`, `\n`, `\uXXXX`)를 추가했습니다.
+  - `SaveDataManagerPatch` 세이브 정화 대상에 `full_combo_music`·`fail_count` 및 `Account` 하위 리스트(`History`, `ForceSelectedHistory`, `Collections`, `Hides`, `UnlockMasters`, `UnlockAlbums`, `Brightnesses`, `LevelConfig`, `UnlockStages`)를 보강했습니다.
+  - `HwaBattleMediaController`의 진행 중 배틀 BGM 코루틴·`UnityWebRequest` 중지 시 명시적 `Abort()`/`Dispose()` 해제, 비디오 재진입 시 쿼드 파괴 전 `Stop()`, `CustomSkinInjector` 아틀라스 머티리얼 `DontUnloadUnusedAsset` 설정, `EmbeddedResource` 0바이트 파일 자가 복구 및 원자적 쓰기, `MainMod`의 `Init.HwaFolder` 순서 교정(`PatchHealthCheck` 덤프 삭제 방지), `HywStageManager` 첫 프레임 워터마크 미복구·승리 화면 조기 종료 판정 수정, `StageBattleComponentPatch` `GameRestart` 허위 경고 억제, `HwaManifestLoader` 하위 폴더 존재 시 `info.txt` 최우선 선택을 적용했습니다.
+
+### 업데이트 내성 강화
+- **패치 사전 검증·JIT 격리·리플렉션 폴백 확대**: `PatchInstaller`가 `CreateClassProcessor` 전에 대상 메서드 존재(`InspectPatchClassTargets`)를 먼저 확인하고, 다중 메서드 패치 클래스의 개별 어트리뷰트 `TypeLoadException`을 격리했습니다. `ModReflection`은 읽기 전용/쓰기 전용 프로퍼티 뒤에 숨은 백킹 필드(`m_X`/`_x`/`<X>k__BackingField`) 폴백과 1회 경고를 지원합니다.
+- **비활성 기능 `Prepare()` 게이트 및 명시적 파라미터 타입 확대**: `BattleStartSyncPatch`(`EnableBattleMedia`), `DBStageInfoPatch`(`EnableCustomChart`), `GameMusicSceneInitPatch`/`GameMusicScenePreLoadEnemyPatch`/`SceneFlowPatch`, `SetSelectedMusicNameTxtPatch`/`MusicButtonAreaTitlePatch`/`PnlMusicTagPatch` 등에 `Prepare()`와 오버로드 안전 `Type[]` 명시를 확대하고, `APModPatch`·`ForcePerfectPatch`·`StageBattleComponentPatch`·`SaveDataManagerPatch`·`CustomPlaySession.LastKnownMusicUid`에 `NoInlining`/예외 격리를 보강했습니다.
+- **`SignatureDumper` 리플렉션 방어**: 손상된 메타데이터 기본값의 `FormatException` 방어, `DBNull`/`Missing` 스킵, 문자·문자열 리터럴 이스케이프, `build.bat`/`release.ps1` `GamePath` 끝 슬래시 정규화를 적용했습니다.
+
+### 병목 및 UMPC 프레임 할당 최적화
+- **UMPC 멀티터치 매 프레임 IL2CPP 래퍼·박싱 약 2,600회/초 제거 (`TouchInput`)**: `Touchscreen.Pointer` 인스턴스별로 10개 슬롯의 `TouchPressControl`·`Vector2Control` 참조를 캐시(`InputSystemSlotCache`)해 매 프레임 `touches` `ReadOnlyArray` 생성과 슬롯별 `press`/`position` 래퍼·GC 핸들 할당을 제거했습니다.
+- **배틀·승리 화면·채보 주입 핫패스 경량화**:
+  - `HywStageManager`가 승리/실패 화면 진입 후 매초 160회씩 `GameObject.Find`를 돌던 현상을 `stageEnded` 래치와 `HealthBarFinder` 0.5초 재탐색 쿨다운으로 차단하고, 비-Verbose에서 `GetComponentInParent<Canvas>()` 탐색을 생략했습니다.
+  - `GhostNoteAlphaHold`의 곡별 가시성 판정 2초 캐시 및 비-고스트 노트(`type != 0`) `note.uid` 문자열 마샬링 생략, `Patch_Inject_BlackGirlBattle`의 비-캐릭터 컨트롤러 포인터 캐시(`NonCharacterControllers`)로 노트 풀 재사용 시 `gameObject.name` 마샬링 제거, `MouseTouchBridgePatch`의 `StandloneController`↔`InputManager` 중복 실행 방지 가드(`_inInputManagerCall` + Finalizer), `ChangeFeverValuePatch` Postfix 트램펄린 제거를 적용했습니다.
+  - `DBStageInfoExperimentChart`에서 홀드 중간 마디 생성 시 `start` 복제 재사용(마디당 27필드 마샬링 제거), `RecountNoteTypes` 홀드 마디 `uid` 마샬링 생략, `MoveNote` 값 타입 1회 읽기, 공식 곡 미등록 노트 스캔의 Verbose 전환(씬 10~12 포함)을 적용했습니다.
+
+### 문서 및 테스트
+- `README.md`(`EnableAllPerfectSound`·`EnableAPMod` 설명 교정, 폴더 트리 누락 파일 추가), `AGENTS.md`, `CODE_REFERENCE.md`, `ARCHITECTURE.md`, `MOD_SYSTEM_BLUEPRINT.md`, `MODDING.md`, `LOGGING_AND_TROUBLESHOOTING.md`(`F8` `KeysoundProbe` 섹션 추가), `CUSTOM_CHART_GUIDE.md`, `CUSTOM_SKIN_GUIDE.md`, `CHECKLIST.md`, 실험·역추론·Muse Dash 2 대비 문서의 코드 줄 번호 및 동작 설명을 현행 소스와 일치시켰습니다.
+- `Assert.Equal`의 `NaN`/`Infinity` 처리와 테스트 러너의 비공개/비-`void` 테스트 누락 검증을 추가하고, Shift-JIS/CP949 디코딩·JSON 역이스케이프·스킨 JSON 바이트 검사·오프셋/매니페스트 우선순위 등 단위 테스트 10종을 보강했습니다(총 241개 통과).
+
 ## [0.17.3] - 감사 18차: AP 판정 일원화·업데이트 오판 방지, 노트 스킨 교체 안전화, 배틀 프레임 할당 제거
 
 v0.17.2에서 새로 들어간 코드(1,136줄)를 실기 전에 다시 정독해 고친 묶음입니다.

@@ -99,6 +99,7 @@ namespace muse_dash_test
         /// 곡 로딩 시 StageBattleComponent가 생성해 둔 틱별 사전 판정 테이블(m_TimeNodeOrders)의
         /// 판정 결과(result)를 원천적으로 Perfect로 조작합니다. isPerfectNode는 그대로 둡니다(파일 머리 주석 참고).
         /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         internal static int PromoteTimeNodeOrders(StageBattleComponent stageBattle)
         {
             if (stageBattle == null) return 0;
@@ -191,7 +192,7 @@ namespace muse_dash_test
     /// [1단계: 원천 조작] 곡 로딩 시점에 StageBattleComponent.InitTimeNodeOrder가 완료된 직후,
     /// 사전 생성된 틱별 판정 테이블(m_TimeNodeOrders)의 판정 파라미터를 Perfect로 일괄 조작합니다.
     /// </summary>
-    [HarmonyLib.HarmonyPatch(typeof(Il2CppFormulaBase.StageBattleComponent), nameof(Il2CppFormulaBase.StageBattleComponent.InitTimeNodeOrder))]
+    [HarmonyLib.HarmonyPatch(typeof(Il2CppFormulaBase.StageBattleComponent), nameof(Il2CppFormulaBase.StageBattleComponent.InitTimeNodeOrder), new Type[0])]
     public class StageBattleComponent_InitTimeNodeOrder_ForcePerfect_Patch
     {
         public static bool Prepare() => ModConfig.EnableForcePerfect;

@@ -103,6 +103,7 @@ flowchart TD
 | 파일 | 역할 |
 | --- | --- |
 | `DBStageInfoExperimentChart.Bms.cs` | BMS 노트를 내부 `ExperimentNoteSpec`으로 변환 |
+| `DBStageInfoExperimentChart.DtTable.cs` | 노트 계열별 dt 권장표 대조 및 선택적 보정 |
 | `DBStageInfoExperimentChart.Resolve.cs` | UID, 프리팹, 효과음, 노트 타입 해석 |
 | `DBStageInfoExperimentChart.Sorting.cs` | 노트 정렬 및 double 상태 보정 |
 | `DBStageInfoExperimentChart.Schema.cs` | 스펙/상수/헬퍼 모델 |

@@ -95,7 +95,7 @@ MelonLoader 모드 진입점 클래스입니다.
   * 곡 플레이 종료 직후 화면에 풀콤보 텍스트 배너가 활성화되는 순간(`OnShowVictory`)에 개입합니다.
   * 캐싱해 둔 `TaskStageTarget` 객체 참조를 통해 **Great 0, Miss 0, Full Combo (정확도 100%)** 조건이 완벽히 만족되는지(`isAllPerfect`) 판정합니다.
   * **올 퍼펙트 달성 시**: 기본 출력되는 `"F-U-L-L C-O-M-B-O"` 알파벳 이미지들을 모두 비활성화하고, 새 `"CustomAPText"` GameObject를 추가해 골드 단색(`RGBA(1, 0.85, 0, 1)`)과 검은 외곽선·그림자가 적용된 **"ALL PERFECT !"** 텍스트를 대신 표시합니다.
-* **`EnableAPMod` 스위치**: `AddScore`·`IsFullCombo` 훅과 `OnShowVictory`의 배너 교체는 `ModConfig.EnableAPMod`가 꺼져 있으면 건너뜁니다. 반면 정확도 오버라이드 및 `GetAccuracy`에서의 `ActiveTarget` 캐싱, 그리고 `OnShowVictory` 앞부분의 **배틀 미디어 정지·스테이지 종료 표시(`HywStageManager.MarkStageEnded`)·커스텀 곡 기록 저장(`CustomRecordStore.SaveResult`)** 은 `EnableAPMod` 게이트보다 먼저 실행되므로 스위치를 꺼도 정상 동작합니다.
+* **`EnableAPMod` 스위치**: `AddScore`·`IsFullCombo` 훅과 `OnShowVictory`의 배너 교체는 `ModConfig.EnableAPMod`가 꺼져 있으면 건너뜁니다. 반면 정확도 오버라이드 및 `GetAccuracy`에서의 `ActiveTarget` 캐싱, 그리고 `OnShowVictory` 앞부분의 **스테이지 종료 표시(`HywStageManager.MarkStageEnded`)·커스텀 곡 기록 저장(`CustomRecordStore.SaveResult`)** 은 `EnableAPMod` 게이트보다 먼저 실행되므로 스위치를 꺼도 정상 동작합니다(배틀 BGM/BGA는 승리 배너에서 끊지 않고 바닐라처럼 곡 꼬리를 끝까지 들려준 뒤 `End`/`Exit`/`Release`에서 정지합니다).
 
 ### 📂 [Battle/Mechanics/AutoPlayPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/AutoPlayPatch.cs)
 * **`DBSkill_SetAutoPlay_Patch`**: 스킬 오토플레이 여부를 결정하는 `DBSkill.SetAutoPlay` 메서드를 후킹해, 전달된 인자를 설정값(`InputOverlay.forceAutoPlay`)으로 덮어씁니다. `ModConfig.EnableAutoPlay`가 꺼져 있으면 `Prepare()`에서 훅 자체가 설치되지 않습니다. `config.txt`의 `오토플레이` 값은 게임 시작 직후 첫 로드부터 반영되며, 게임 도중 저장하면 다음 판부터 즉시 적용됩니다.
@@ -160,12 +160,12 @@ PC 환경에서 마우스 클릭 및 터치스크린 입력을 가로채어 모�
 ### 📂 [UI/ProgressBarPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/ProgressBarPatch.cs) [v0.12.1]
 * **`PnlBattle.MusicProgressInit` 및 진행바 동기화**: 커스텀 곡 플레이 시 호스트 원본 곡 길이가 아닌 실제 커스텀 차트 및 음원 총 길이에 맞춰 인게임 진행바(`sldProgress`)를 정확히 동기화합니다. DOTween 세터 메서드 동적 폴백과 타임라인 보정을 포함합니다. (상세는 9절 참조)
 
-### 📂 [Battle/UI/HwaBattleMediaController.cs](../../muse%20dash%20test/Patches/Battle/UI/HwaBattleMediaController.cs) & [Lifecycle.cs](../../muse%20dash%20test/Patches/Battle/UI/HwaBattleMediaController.Lifecycle.cs) [NEW]
-커스텀 BGM(오디오) 및 BGA(비디오)의 플레이어 재생 상태를 유기적으로 동기화 및 관리하는 오디오/비디오 컨트롤러입니다. 배틀 진입 시 카메라 아래에 `VideoBackgroundQuad`(3D Quad)를 만들고 `VideoPlayer`를 붙여 커스텀 MP4를 배경으로 재생하며, 결과 화면(Victory) 전환 시 미디어를 강제 정지시킵니다.
+### 📂 [Battle/UI/HwaBattleMediaController.cs](../../muse%20dash%20test/Patches/Battle/UI/HwaBattleMediaController.cs), [Lifecycle.cs](../../muse%20dash%20test/Patches/Battle/UI/HwaBattleMediaController.Lifecycle.cs) & [Video.cs](../../muse%20dash%20test/Patches/Battle/UI/HwaBattleMediaController.Video.cs) [NEW]
+커스텀 BGM(스트리밍 오디오) 및 BGA(비디오)의 준비·재생·은퇴를 관리하는 오디오/비디오 컨트롤러입니다. 레디·고(`PlayReadyGo` 또는 생략 시 `OnStageStart`)에서 BGM을 스트리밍 로드하고 카메라 아래 `VideoBackgroundQuad`에 `VideoPlayer`를 `Prepare()`한 뒤, 게임이 음악을 시작하는 `FixedOffset`에서 재생을 시작합니다. 배틀 종료(`End`/`Exit`/`Release`) 시 미디어를 정지하고, 스트리밍 BGM 클립은 FMOD 비동기 리더 충돌을 피하기 위해 3초 유예(`RetireGraceSeconds`) 후 파괴하며 중단된 `UnityWebRequest`도 명시적으로 `Abort()`/`Dispose()`합니다.
 
-### 📂 [Hwa/HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Hwa/HwaMenuBgmController.cs) [NEW]
-* 곡 선택 및 플레이 준비 화면에서 가상/커스텀 곡을 선택할 때 배경음악(BGM) 및 데모 음원을 곡 폴더의 OGG 파일로 비동기 핫스왑(Hot-swap) 적용 및 관리하는 오디오 제어기입니다. 어느 OGG를 쓸지는 배틀 BGM과 같은 규칙(`SongAudioFiles`: 설정 txt와 같은 이름 → `bgm`/`battle`/`music`/`song` 키워드 → 이름순 첫 파일)으로 고릅니다.
-* 빠른 스크롤 스킵 및 오디오 재생 겹침 방지 장치가 내장되어 작동 안전성을 높였습니다.
+### 📂 [Hwa/HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Hwa/HwaMenuBgmController.cs) & [SourceAndMemory.cs](../../muse%20dash%20test/Patches/Hwa/HwaMenuBgmController.SourceAndMemory.cs) [NEW]
+* 곡 선택 및 플레이 준비 화면에서 가상/커스텀 곡을 선택할 때 배경음악(BGM) 및 데모 음원을 곡 폴더의 OGG 파일로 비동기 스트리밍 핫스왑(Hot-swap) 적용 및 관리하는 오디오 제어기입니다. 어느 OGG를 쓸지는 배틀 BGM과 같은 규칙(`SongAudioFiles`: 설정 txt와 같은 이름 → `bgm`/`battle`/`music`/`song` 키워드 → 이름순 첫 파일)으로 고르며, `.ogg`가 없는 가상 곡으로 옮기면 이전 커스텀 미리듣기를 은퇴시키고 숙주 미리듣기를 허용합니다.
+* 빠른 스크롤 스킵, 중단된 `UnityWebRequest` 즉시 `Abort()`/`Dispose()`, 밀려난 스트리밍 클립 3초 유예 해제 장치가 내장되어 있습니다.
 
 ### 📂 [UI/Custom/InputOverlay.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.cs) [NEW]
 (부속 파일: [Colors.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Colors.cs), [Config.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Config.cs), [ConfigFile.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.ConfigFile.cs), [Patches.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Patches.cs), [Render.cs](../../muse%20dash%20test/Patches/UI/Custom/InputOverlay.Render.cs))
@@ -185,6 +185,7 @@ PC 환경에서 마우스 클릭 및 터치스크린 입력을 가로채어 모�
 ### 📂 [Stage/DBStageInfoExperimentChart.cs](../../muse%20dash%20test/Patches/Database/Stage/DBStageInfoExperimentChart.cs) (partial 분할)
 롱노트 마디 연산, 보스 투사체 속도 보정, 특수 씬 전환 인덱스(`IbmsId`) 매핑 등 복잡한 차트 가공 로직을 담당하며, 책임별로 다음 partial 파일들로 분할되어 있습니다.
 * `.Bms.cs` — BMS 노트를 내부 `ExperimentNoteSpec`으로 변환
+* `.DtTable.cs` — 노트 계열별 dt 권장표 대조 및 선택적 자동 보정(`dt를 권장 표로 고치기`)
 * `.Resolve.cs` — UID·프리팹·효과음·노트 타입 해석
 * `.Sorting.cs` — 노트 정렬 및 double 상태 보정
 * `.Schema.cs` — 스펙/상수/헬퍼 모델

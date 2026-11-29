@@ -84,12 +84,9 @@ namespace muse_dash_test
                 // (커스텀 곡을 고른 채 곡 선택/준비 메뉴에 머물 때도 battleActive == false라 프레임당 0비용)
                 if (!battleActive || !CustomPlaySession.Current.ShouldApplyExperimentChart) return;
 
-                if (!TryGetProgressSlider(out var sld, out GameObject sldGo)) return;
-                if (!sldGo.activeInHierarchy) return;
-
-                // 진행바는 매 프레임 갱신합니다. 게임 트윈은 호스트 곡 길이라 짧은 호스트에서는 중간에 멈추는데,
-                // 그 뒤를 0.1초 간격으로만 갱신하면 바가 계단처럼 움직였습니다.
-                ProgressBarPatch.UpdateProgress(sld);
+                // 진행바 갱신은 슬라이더가 없거나 비활성(UI 숨김, 콜라보 UI 교체 전환, 업데이트 필드명 변경 등)이더라도
+                // 아래 BGA 비디오 시작·싱크를 가로막지 않도록 분리합니다. 배틀 자체를 벗어난 경우에만 반환합니다.
+                if (!TryUpdateProgressBar()) return;
 
                 // BGA 시작은 매 프레임 확인합니다(음악 시작 순간을 놓치지 않게). 캐시된 참조라 BGA 없는 곡에서도 값쌉니다.
                 VideoPlayer bgaPlayer = GetOrFindBgaPlayer();
@@ -121,40 +118,49 @@ namespace muse_dash_test
         }
 
         /// <summary>
-        /// 배틀 진행바 슬라이더와 그 GameObject를 돌려줍니다(<see cref="cachedProgressSlider"/> 주석).
-        /// 배틀 패널이 없으면(배틀 밖) 예전과 같이 <see cref="ResetCache"/>로 BGA·슬라이더 캐시를 버리고 false입니다.
-        /// 슬라이더가 아직 없으면 다음 프레임에 다시 찾습니다(1초 대기 없음).
+        /// 배틀 진행바를 갱신합니다(<see cref="cachedProgressSlider"/> 주석).
+        /// 배틀 컨텍스트 자체가 사라졌으면 <see cref="ResetCache"/>로 캐시를 버리고 <c>false</c>를 반환합니다.
+        /// 배틀 안인데 슬라이더만 없거나 비활성인 경우에는 진행바 갱신만 건너뛰고 <c>true</c>를 돌려주어 BGA 싱크가 계속 돌게 합니다.
         /// </summary>
-        private static bool TryGetProgressSlider(out UnityEngine.UI.Slider sld, out GameObject sldGo)
+        private static bool TryUpdateProgressBar()
         {
             float now = Time.unscaledTime;
             if (now < nextProgressSliderLookupTime
                 && cachedProgressSlider != null
                 && cachedProgressSliderGo != null)
             {
-                sld = cachedProgressSlider;
-                sldGo = cachedProgressSliderGo;
+                if (cachedProgressSliderGo.activeInHierarchy)
+                {
+                    ProgressBarPatch.UpdateProgress(cachedProgressSlider);
+                }
                 return true;
             }
 
-            sld = null;
-            sldGo = null;
             var pnl = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
             var comps = pnl != null ? pnl.CurrentBattleUIComp : null;
             if (comps == null)
             {
-                // 배틀 밖입니다. 다음 배틀에서 BGA 플레이어·슬라이더를 새로 찾도록 캐시를 버립니다.
-                ResetCache();
-                return false;
+                var stage = Il2CppFormulaBase.StageBattleComponent.instance;
+                if (stage == null || !stage.isInGame)
+                {
+                    // 배틀 밖입니다. 다음 배틀에서 BGA 플레이어·슬라이더를 새로 찾도록 캐시를 버립니다.
+                    ResetCache();
+                    return false;
+                }
+                return true;
             }
 
-            sld = comps.sldProgress;
-            sldGo = sld != null ? sld.gameObject : null;
+            var sld = comps.sldProgress;
+            var sldGo = sld != null ? sld.gameObject : null;
             cachedProgressSlider = sld;
             cachedProgressSliderGo = sldGo;
             bool found = sld != null && sldGo != null;
             nextProgressSliderLookupTime = found ? now + ProgressSliderRevalidateSeconds : 0f;
-            return found;
+            if (found && sldGo.activeInHierarchy)
+            {
+                ProgressBarPatch.UpdateProgress(sld);
+            }
+            return true;
         }
 
         /// <summary>
@@ -197,8 +203,8 @@ namespace muse_dash_test
 
             HwaBattleMediaController.videoStartedAtMusic = true;
             float videoDuration = (float)bgaPlayer.length;
-            float startTime = videoDuration > 0.5f && bgaPlayer.isLooping ? masterTime % videoDuration : masterTime;
-            if (startTime > 0.001f) bgaPlayer.time = startTime;
+            float startTime = IsFinite(videoDuration) && videoDuration > 0.5f && bgaPlayer.isLooping ? masterTime % videoDuration : masterTime;
+            if (IsFinite(startTime) && startTime > 0.001f) bgaPlayer.time = startTime;
             bgaPlayer.playbackSpeed = 1f;
             bgaPlayer.Play();
             // 시작 시크가 끝날 때까지 video.time은 0을 돌려줍니다. 바로 보정하면 같은 위치로 한 번 더 시크했습니다
@@ -241,12 +247,13 @@ namespace muse_dash_test
             if (syncCooldownTimer > 0f) return;
 
             float videoDuration = (float)bgaPlayer.length;
-            if (videoDuration <= 0.5f || !TryGetMasterPlaybackTime(out float masterTime)) return;
+            if (!IsFinite(videoDuration) || videoDuration <= 0.5f || !TryGetMasterPlaybackTime(out float masterTime)) return;
 
             float expectedVideoTime = bgaPlayer.isLooping
                 ? (masterTime % videoDuration)
                 : Mathf.Min(masterTime, videoDuration);
             float currentVideoTime = (float)bgaPlayer.time;
+            if (!IsFinite(currentVideoTime) || !IsFinite(expectedVideoTime)) return;
             float diff = currentVideoTime - expectedVideoTime; // + : 영상이 앞섬
 
             // 루프 경계를 넘나드는 순간의 위상차는 반대쪽으로 접습니다.
@@ -304,17 +311,22 @@ namespace muse_dash_test
             if (bgmSource != null && bgmSource.clip != null && bgmSource.isPlaying)
             {
                 masterTime = bgmSource.time;
-                return masterTime >= 0f;
+                return IsFinite(masterTime) && masterTime >= 0f;
             }
 
             var stage = Il2CppFormulaBase.StageBattleComponent.instance;
             if (stage != null && stage.isInGame)
             {
                 masterTime = stage.timeFromMusicStart;
-                return masterTime >= 0f;
+                return IsFinite(masterTime) && masterTime >= 0f;
             }
 
             return false;
+        }
+
+        private static bool IsFinite(float value)
+        {
+            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
     }
 }

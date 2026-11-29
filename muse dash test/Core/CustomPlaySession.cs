@@ -36,8 +36,15 @@ namespace muse_dash_test
             {
                 if (!string.IsNullOrEmpty(SelectedMusicUid)) return SelectedMusicUid;
 
-                string onStage = PnlStagePatchHelper.FindSelectedMusicUidOnStage();
-                if (!string.IsNullOrEmpty(onStage)) return onStage;
+                try
+                {
+                    string onStage = PnlStagePatchHelper.FindSelectedMusicUidOnStage();
+                    if (!string.IsNullOrEmpty(onStage)) return onStage;
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Verbose($"[CustomPlaySession] 스테이지 선택 곡 조회 폴백: {ex.GetType().Name}: {ex.Message}");
+                }
 
                 return LastClickedMusicUid;
             }
@@ -72,29 +79,34 @@ namespace muse_dash_test
             }
         }
 
-        // 배틀 시작 때 주입한 채보의 지문을 고정해 둡니다. 결과 저장 때 파일을 다시 읽으면, 플레이 도중 BMS를 고친 경우
-        // 옛 점수에 새 지문이 붙습니다(ChartFingerprint 참고). 그래서 저장은 이 값을 씁니다.
+        // 배틀 시작 때 주입한 채보의 지문을 (곡 UID, 난이도) 쌍으로 고정해 둡니다. 결과 저장 때 파일을 다시 읽으면,
+        // 플레이 도중 BMS를 고친 경우 옛 점수에 새 지문이 붙습니다(ChartFingerprint 참고). 그래서 저장은 이 값을 씁니다.
         private string battleChartUid = string.Empty;
+        private int battleChartDifficulty;
         private string battleChartFingerprint;
 
-        public void RememberBattleChart(string uid, string fingerprint)
+        public void RememberBattleChart(string uid, int difficulty, string fingerprint)
         {
             battleChartUid = uid ?? string.Empty;
+            battleChartDifficulty = difficulty;
             battleChartFingerprint = fingerprint;
         }
 
         /// <summary>
-        /// 이번 배틀에서 고정한 지문을 돌려주고 비웁니다. 같은 곡의 값이 없으면 null입니다(호출부가 파일을 읽어 대신합니다).
+        /// 이번 배틀에서 고정한 지문을 돌려주고 비웁니다. 같은 곡·난이도의 값이 없으면 null입니다(호출부가 파일을 읽어 대신합니다).
         /// </summary>
-        public string TakeBattleChartFingerprint(string uid)
+        public string TakeBattleChartFingerprint(string uid, int difficulty)
         {
             string value = null;
-            if (!string.IsNullOrEmpty(uid) && string.Equals(battleChartUid, uid, StringComparison.Ordinal))
+            if (!string.IsNullOrEmpty(uid)
+                && battleChartDifficulty == difficulty
+                && string.Equals(battleChartUid, uid, StringComparison.Ordinal))
             {
                 value = battleChartFingerprint;
             }
 
             battleChartUid = string.Empty;
+            battleChartDifficulty = 0;
             battleChartFingerprint = null;
             return value;
         }
@@ -108,7 +120,7 @@ namespace muse_dash_test
         }
 
         /// <summary>
-        /// 배틀 종료/이탈 시 실험 차트 적용 결정을 초기화합니다.
+        /// 배틀 종료/이탈 시 실험 차트 적용 결정과 미소비 배틀 지문을 초기화합니다.
         /// RememberMusicSelection은 곡 선택 시점에만 호출되므로, 이 메서드가 없으면
         /// 도중에 나가도 ShouldApplyExperimentChart가 직전 값(true)으로 남아 다음 곡
         /// 선택 전까지 stale 상태가 됩니다.
@@ -117,6 +129,9 @@ namespace muse_dash_test
         {
             bool prevShouldApply = ShouldApplyExperimentChart;
             ShouldApplyExperimentChart = false;
+            battleChartUid = string.Empty;
+            battleChartDifficulty = 0;
+            battleChartFingerprint = null;
             LastApplyDecisionReasonCode = "BATTLE_EXIT_RESET";
             LastApplyDecisionDescription = "배틀 종료/이탈로 실험 차트 적용 결정 초기화";
             ModConfig.VerboseLog($"[CustomPlaySession.Debug] ResetApplyDecision 호출: prevShouldApply={prevShouldApply}, newShouldApply=false");

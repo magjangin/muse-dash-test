@@ -21,7 +21,7 @@ namespace muse_dash_test.Patches.UI.Welcome
         /// <summary>
         /// 업데이트가 필요한지 판단하는 로직 메서드를 후킹하여 강제로 false(업데이트 불필요)를 반환합니다.
         /// </summary>
-        [HarmonyPatch(typeof(VersionHelper), nameof(VersionHelper.CheckNeedUpdate))]
+        [HarmonyPatch(typeof(VersionHelper), nameof(VersionHelper.CheckNeedUpdate), new Type[0])]
         public static class VersionHelper_CheckNeedUpdate_Patch
         {
             public static bool Prefix(ref bool __result)
@@ -35,7 +35,7 @@ namespace muse_dash_test.Patches.UI.Welcome
         /// <summary>
         /// 서버 네트워크 버전 체크 요청을 인터셉트하여 s_NeedUpdateValue를 false로 갱신하고 콜백에 false를 전달합니다.
         /// </summary>
-        [HarmonyPatch(typeof(VersionHelper), nameof(VersionHelper.CheckVersion))]
+        [HarmonyPatch(typeof(VersionHelper), nameof(VersionHelper.CheckVersion), new Type[] { typeof(Il2CppSystem.Action<bool>) })]
         public static class VersionHelper_CheckVersion_Patch
         {
             public static bool Prefix(Il2CppSystem.Action<bool> callback)
@@ -57,7 +57,7 @@ namespace muse_dash_test.Patches.UI.Welcome
         /// <summary>
         /// 업데이트 안내 팝업 및 팁 표시 로직을 차단합니다.
         /// </summary>
-        [HarmonyPatch(typeof(VersionHelper), nameof(VersionHelper.CheckUpdateStateAndShowConfirm))]
+        [HarmonyPatch(typeof(VersionHelper), nameof(VersionHelper.CheckUpdateStateAndShowConfirm), new Type[0])]
         public static class VersionHelper_CheckUpdateStateAndShowConfirm_Patch
         {
             public static bool Prefix()
@@ -67,7 +67,7 @@ namespace muse_dash_test.Patches.UI.Welcome
             }
         }
 
-        [HarmonyPatch(typeof(VersionHelper), nameof(VersionHelper.ShowUpdateTip))]
+        [HarmonyPatch(typeof(VersionHelper), nameof(VersionHelper.ShowUpdateTip), new Type[0])]
         public static class VersionHelper_ShowUpdateTip_Patch
         {
             public static bool Prefix()
@@ -77,7 +77,7 @@ namespace muse_dash_test.Patches.UI.Welcome
             }
         }
 
-        [HarmonyPatch(typeof(VersionHelper), nameof(VersionHelper.ShowUpdateConfirmPopup))]
+        [HarmonyPatch(typeof(VersionHelper), nameof(VersionHelper.ShowUpdateConfirmPopup), new Type[0])]
         public static class VersionHelper_ShowUpdateConfirmPopup_Patch
         {
             public static bool Prefix()
@@ -91,7 +91,7 @@ namespace muse_dash_test.Patches.UI.Welcome
         // 2. 패널별 버전 수신 핸들러 (WelcomeSelect, OptionSelect) 후킹
         // -------------------------------------------------------------
 
-        [HarmonyPatch(typeof(WelcomeSelect), nameof(WelcomeSelect.OnGetRecommendVersion))]
+        [HarmonyPatch(typeof(WelcomeSelect), nameof(WelcomeSelect.OnGetRecommendVersion), new Type[] { typeof(bool) })]
         public static class WelcomeSelect_OnGetRecommendVersion_Patch
         {
             public static bool Prefix(ref bool isRecommendVersionReleased)
@@ -102,7 +102,7 @@ namespace muse_dash_test.Patches.UI.Welcome
             }
         }
 
-        [HarmonyPatch(typeof(WelcomeSelect), nameof(WelcomeSelect.OnEnable))]
+        [HarmonyPatch(typeof(WelcomeSelect), nameof(WelcomeSelect.OnEnable), new Type[0])]
         public static class WelcomeSelect_OnEnable_Patch
         {
             public static void Postfix(WelcomeSelect __instance)
@@ -111,7 +111,7 @@ namespace muse_dash_test.Patches.UI.Welcome
             }
         }
 
-        [HarmonyPatch(typeof(WelcomeSelect), nameof(WelcomeSelect.Start))]
+        [HarmonyPatch(typeof(WelcomeSelect), nameof(WelcomeSelect.Start), new Type[0])]
         public static class WelcomeSelect_Start_Patch
         {
             public static void Postfix(WelcomeSelect __instance)
@@ -120,7 +120,7 @@ namespace muse_dash_test.Patches.UI.Welcome
             }
         }
 
-        [HarmonyPatch(typeof(WelcomeSelect), nameof(WelcomeSelect.AdjustWelcomeUI))]
+        [HarmonyPatch(typeof(WelcomeSelect), nameof(WelcomeSelect.AdjustWelcomeUI), new Type[0])]
         public static class WelcomeSelect_AdjustWelcomeUI_Patch
         {
             public static void Postfix(WelcomeSelect __instance)
@@ -129,7 +129,7 @@ namespace muse_dash_test.Patches.UI.Welcome
             }
         }
 
-        [HarmonyPatch(typeof(Il2Cpp.OptionSelect), nameof(Il2Cpp.OptionSelect.OnGetRecommendVersion))]
+        [HarmonyPatch(typeof(Il2Cpp.OptionSelect), nameof(Il2Cpp.OptionSelect.OnGetRecommendVersion), new Type[] { typeof(bool) })]
         public static class OptionSelect_OnGetRecommendVersion_Patch
         {
             public static bool Prefix(ref bool showRecommendSign)
