@@ -42,7 +42,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         }
 
         // 노트 목록은 스펙 계산(BMS 변환 포함)이 끝난 뒤에 비웁니다. 변환 중 예외가 나도 원본 목록이 남습니다.
-        var runtimeSpecs = BuildRuntimeExperimentNotes(ExperimentNotes);
+        System.Collections.Generic.List<ExperimentNoteSpec> runtimeSpecs = null;
         bool usedBmsSpecs = false;
         if (UseBmsInjection && muse_dash_test.HwaResourceManager.TryGetCachedHwaBmsChart(activeUid, difficulty, out var bmsChart, out string bmsDescription))
         {
@@ -57,6 +57,10 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
             {
                 ModLogger.Warning($"[ExperimentChart.Bms] BMS 차트를 찾았지만 변환된 노트가 없어 기존 ExperimentNotes를 사용합니다: {bmsDescription}");
             }
+        }
+        if (runtimeSpecs == null)
+        {
+            runtimeSpecs = BuildRuntimeExperimentNotes(ExperimentNotes);
         }
 
         // 원본 목록을 보관한 뒤 비웁니다. 노트 수 상한을 넘거나 주입 중 예외가 나면 이 보관본으로 되돌립니다.
@@ -145,6 +149,29 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
             if (noteData == null) continue;
 
             int type = (int)noteData.type;
+            if (type == NoteTypes.Long)
+            {
+                // 롱노트 조각(수백 개)은 하트/음표/보스/씬토글일 수 없으므로 IL2CPP 문자열(uid) 마샬링을 생략합니다.
+                longCount++;
+                if (note.isLongPressing)
+                {
+                    longBodyCount++;
+                }
+                else if (note.isLongPressEnd)
+                {
+                    longTailCount++;
+                    totalStandard++;
+                    longDenominatorCount++;
+                }
+                else
+                {
+                    longHeadCount++;
+                    totalStandard++;
+                    longDenominatorCount++;
+                }
+                continue;
+            }
+
             string uid = noteData.uid ?? string.Empty;
 
             // 추가 진단 집계 (유형 매칭 또는 UID 접두사 검사)
@@ -174,26 +201,6 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
             else if (isBlue)
             {
                 totalBlueNotes++;
-            }
-            else if (type == NoteTypes.Long)
-            {
-                longCount++;
-                if (note.isLongPressing)
-                {
-                    longBodyCount++;
-                }
-                else if (note.isLongPressEnd)
-                {
-                    longTailCount++;
-                    totalStandard++;
-                    longDenominatorCount++;
-                }
-                else
-                {
-                    longHeadCount++;
-                    totalStandard++;
-                    longDenominatorCount++;
-                }
             }
             else
             {
@@ -275,11 +282,12 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         for (int i = 1; i <= middleCount; i++)
         {
             double middleTick = startTick + (LongMiddleStep * i);
-            var middle = CloneMusicData(template);
+            // start는 이미 동일 spec에 대한 ApplyNoteSpec + ResetRuntimeFlags가 반영된 상태이므로,
+            // 0.1초 간격 몸통마다 27개 필드 재해석(ApplyNoteSpec)을 반복하지 않고 start에서 복제해 위치만 갱신합니다.
+            var middle = CloneMusicData(start);
             MoveNote(ref middle, musicList.Count, middleTick, 0.0, spec);
-            ApplyNoteSpec(ref middle, spec);
-            ResetRuntimeFlags(ref middle);
             middle.isLongPressing = true;
+            middle.isLongPressEnd = false;
             middle.longPressPTick = startTickDecimal;
             middle.endIndex = endIndex;
             middle.longPressNum = longPressCount;
@@ -433,21 +441,18 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         note.dt = (Il2CppSystem.Decimal)normalizedDt;
         note.showTick = (Il2CppSystem.Decimal)normalizedShowTick;
 
-        if (note.noteData != null)
+        // noteData/configData는 IL2CPP 값 타입이라 getter 호출 자체가 il2cpp_value_box로 새 박스에 복사해 돌려줍니다.
+        // null 검사 때 한 번, 지역 변수 대입 때 한 번 두 번 읽지 않도록 1회만 꺼내 고친 뒤 setter로 되돌려 씁니다.
+        var noteData = note.noteData;
+        if (noteData != null)
         {
-            // noteData/configData는 IL2CPP 값 타입이라, getter가 부모를 가리키는 게 아니라
-            // il2cpp_value_box로 '새 박스에 복사'해서 돌려줍니다(생성 코드 확인:
-            // MusicData.get_noteData → new NoteConfigData(il2cpp_value_box(...))).
-            // 그래서 note.noteData.id = x 처럼 바로 쓰면 그 값은 임시 박스에만 남고 버려집니다.
-            // 반드시 지역 변수로 받아 고친 뒤 setter로 되돌려 써야 노트에 반영됩니다.
-            var noteData = note.noteData;
             noteData.id = objId.ToString(System.Globalization.CultureInfo.InvariantCulture);
             note.noteData = noteData;
         }
 
-        if (note.configData != null)
+        var configData = note.configData;
+        if (configData != null)
         {
-            var configData = CloneMusicConfigData(note.configData);
             configData.id = objId;
             configData.time = (Il2CppSystem.Decimal)(isBossEvent ? normalizedConfigTime : normalizedTick);
             configData.length = (Il2CppSystem.Decimal)NormalizeChartValue(length);

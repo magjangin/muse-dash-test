@@ -15,10 +15,20 @@ namespace muse_dash_test
     {
         public static bool Prepare() => OfflineCustomSandbox.IsEnabled;
 
+        private const string SandboxBannerText = "오프라인 샌드박스";
+        private static IntPtr cachedNoNetPtr;
+        private static UnityEngine.UI.Text[] cachedNoNetTexts;
+
+        public static void ResetCache()
+        {
+            cachedNoNetPtr = IntPtr.Zero;
+            cachedNoNetTexts = null;
+        }
+
         // ----------------------------------------------------------------------
         // 1. StandardNetworkRequest 원천 차단 (버전 체크, 통계 피드백, IAP 검증 등)
         // ----------------------------------------------------------------------
-        [HarmonyPatch(typeof(StandardNetworkRequest), nameof(StandardNetworkRequest.SendRequest))]
+        [HarmonyPatch(typeof(StandardNetworkRequest), nameof(StandardNetworkRequest.SendRequest), new Type[0])]
         [HarmonyPrefix]
         public static bool StandardNetworkRequest_SendRequest_Prefix(StandardNetworkRequest __instance)
         {
@@ -66,15 +76,21 @@ namespace muse_dash_test
                     if (__instance.loadingTipSwitch != null) __instance.loadingTipSwitch.SetActive(false);
                     if (__instance.noNet != null)
                     {
-                        __instance.noNet.SetActive(true);
-                        var texts = __instance.noNet.GetComponentsInChildren<UnityEngine.UI.Text>(true);
-                        if (texts != null && texts.Length > 0)
+                        if (!__instance.noNet.activeSelf) __instance.noNet.SetActive(true);
+                        IntPtr ptr = __instance.noNet.Pointer;
+                        if (ptr != cachedNoNetPtr || cachedNoNetTexts == null)
                         {
-                            foreach (var t in texts)
+                            cachedNoNetPtr = ptr;
+                            cachedNoNetTexts = __instance.noNet.GetComponentsInChildren<UnityEngine.UI.Text>(true);
+                        }
+                        if (cachedNoNetTexts != null)
+                        {
+                            for (int i = 0; i < cachedNoNetTexts.Length; i++)
                             {
-                                if (t != null)
+                                var t = cachedNoNetTexts[i];
+                                if (t != null && !string.Equals(t.text, SandboxBannerText, StringComparison.Ordinal))
                                 {
-                                    t.text = "오프라인 샌드박스";
+                                    t.text = SandboxBannerText;
                                 }
                             }
                         }

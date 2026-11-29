@@ -57,6 +57,8 @@ public class SceneChangeController_ChangeScene_Patch
 [HarmonyLib.HarmonyPatch(typeof(Il2Cpp.SceneChangeController), nameof(Il2Cpp.SceneChangeController.ChangeNote), new Type[] { typeof(int) })]
 public class SceneChangeController_ChangeNote_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomChart;
+
     public static bool Prefix(Il2Cpp.SceneChangeController __instance, ref int sceneInfo)
     {
         try

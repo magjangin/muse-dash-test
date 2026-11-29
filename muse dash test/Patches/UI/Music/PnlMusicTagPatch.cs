@@ -36,7 +36,7 @@ namespace muse_dash_test
                         continue;
                     }
 
-                    SetCellTitleText(cell, musicInfo.name, musicInfo.name);
+                    SetCellTitleText(cell, musicInfo.name);
                 }
             }
             catch (Exception ex)
@@ -45,7 +45,7 @@ namespace muse_dash_test
             }
         }
 
-        private static int SetCellTitleText(MusicButtonCell cell, string title, string originalTitle)
+        private static int SetCellTitleText(MusicButtonCell cell, string title)
         {
             var go = cell?.gameObject;
             if (go == null)
@@ -66,7 +66,7 @@ namespace muse_dash_test
                     objectName.IndexOf("TxtTitle", StringComparison.OrdinalIgnoreCase) >= 0 ||
                     objectName.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0;
 
-                if (!looksLikeTitle && text.text != originalTitle)
+                if (!looksLikeTitle)
                     continue;
 
                 if (text.text != title)

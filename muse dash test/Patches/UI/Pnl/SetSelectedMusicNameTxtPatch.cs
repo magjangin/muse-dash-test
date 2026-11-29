@@ -75,9 +75,11 @@ namespace muse_dash_test
 
     // 이 컴포넌트는 선택 곡 한 곡의 이름만 그립니다. 그리는 동안 도는 인덱스 기반 현지화 조회는
     // 선택 곡 자신을 위한 것이므로 스코프를 열어 둡니다(실측: Awake/OnEnable 사이에 index=4 조회 1건).
-    [HarmonyPatch(typeof(Il2Cpp.SetSelectedMusicNameTxt), nameof(Il2Cpp.SetSelectedMusicNameTxt.Awake))]
+    [HarmonyPatch(typeof(Il2Cpp.SetSelectedMusicNameTxt), nameof(Il2Cpp.SetSelectedMusicNameTxt.Awake), new Type[0])]
     internal static class SetSelectedMusicNameTxt_Awake_Patch
     {
+        private static bool Prepare() => ModConfig.EnableCustomTag;
+
         private static void Prefix() => SelectedSongLocalizationScope.Enter();
 
         private static void Postfix(Il2Cpp.SetSelectedMusicNameTxt __instance)
@@ -90,9 +92,11 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyPatch(typeof(Il2Cpp.SetSelectedMusicNameTxt), nameof(Il2Cpp.SetSelectedMusicNameTxt.OnEnable))]
+    [HarmonyPatch(typeof(Il2Cpp.SetSelectedMusicNameTxt), nameof(Il2Cpp.SetSelectedMusicNameTxt.OnEnable), new Type[0])]
     internal static class SetSelectedMusicNameTxt_OnEnable_Patch
     {
+        private static bool Prepare() => ModConfig.EnableCustomTag;
+
         private static void Prefix() => SelectedSongLocalizationScope.Enter();
 
         private static void Postfix(Il2Cpp.SetSelectedMusicNameTxt __instance)

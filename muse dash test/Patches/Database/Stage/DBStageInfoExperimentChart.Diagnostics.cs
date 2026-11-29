@@ -42,12 +42,10 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
     /// </summary>
     public static void LogUnregisteredOriginalChartNotes(Il2CppSystem.Collections.Generic.List<MusicData> musicList)
     {
+        // 공식 곡을 플레이할 때마다 수백~수천 노트의 값 타입 박싱·문자열 마샬링을 일으키므로 Verbose일 때만 훑습니다.
+        if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
         if (musicList == null || musicList.Count == 0) return;
 
-        // 공식 곡을 고를 때마다 도는 진단입니다. 고유 타입마다 한 줄씩 나가는 상세 열거는 Verbose이고,
-        // Info에는 미등록 노트가 있을 때만 요약 한 줄을 남깁니다. 상세 줄은 필드마다 IL2CPP를 다시 읽으므로
-        // 꺼져 있으면 아예 읽지 않습니다.
-        bool verbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
         var loggedUids = new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase);
         int newNoteTotalCount = 0;
 
@@ -62,14 +60,12 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
             string uid = noteData.uid ?? string.Empty;
             uint noteTypeVal = (uint)noteData.type;
 
-            // 표준 NoteType (0:None ~ 17:SceneHideOff) 범위 및 모드 표준 UID 패턴인지 검사
+            // 표준 NoteType (0:None ~ 17:SceneHideOff) 범위 및 모드 표준 UID 패턴(01~12번 씬 포함)인지 검사
             bool isStandardType = noteTypeVal <= 17;
             bool isKnownUidPrefix = isStandardType && (
                 uid.StartsWith("0001", StringComparison.Ordinal) || uid.StartsWith("0002", StringComparison.Ordinal) || uid.StartsWith("0003", StringComparison.Ordinal) ||
                 uid.StartsWith("0004", StringComparison.Ordinal) || uid.StartsWith("0017", StringComparison.Ordinal) ||
-                (uid.Length >= 6 && (uid.StartsWith("01", StringComparison.Ordinal) || uid.StartsWith("02", StringComparison.Ordinal) || uid.StartsWith("03", StringComparison.Ordinal) ||
-                                     uid.StartsWith("04", StringComparison.Ordinal) || uid.StartsWith("05", StringComparison.Ordinal) || uid.StartsWith("06", StringComparison.Ordinal) ||
-                                     uid.StartsWith("07", StringComparison.Ordinal) || uid.StartsWith("08", StringComparison.Ordinal) || uid.StartsWith("09", StringComparison.Ordinal)))
+                IsStandardScenePrefix(uid)
             );
 
             // 표준 노트(기본 몬스터/블록/홀드/보스/HP/점수/씬체인지)가 아닌 새로운 노트인 경우
@@ -81,7 +77,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
                 string key = $"{uid}_type{noteTypeVal}";
 
                 // 콘솔 중복 출력을 방지하며 고유한 신규 노트 타입/UID만 상세 출력
-                if (loggedUids.Add(key) && verbose)
+                if (loggedUids.Add(key))
                 {
                     string ibmsId = SafeLogValue(() => noteData.ibms_id);
                     string prefab = SafeLogValue(() => noteData.prefab_name);
@@ -104,12 +100,20 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
 
         if (newNoteTotalCount > 0)
         {
-            ModLogger.Msg($"[OfficialSceneContext] ★ 원본 차트 신규/미등록 노트 서치 완료: 감지 노트={newNoteTotalCount}개, 고유 타입={loggedUids.Count}개 ★");
+            ModLogger.Verbose($"[OfficialSceneContext] ★ 원본 차트 신규/미등록 노트 서치 완료: 감지 노트={newNoteTotalCount}개, 고유 타입={loggedUids.Count}개 ★");
         }
         else
         {
             ModLogger.Verbose("[OfficialSceneContext] ★ 원본 차트 신규/미등록 노트 서치 완료: 감지 노트=0개 ★");
         }
+    }
+
+    private static bool IsStandardScenePrefix(string uid)
+    {
+        if (uid == null || uid.Length < 6) return false;
+        char c0 = uid[0], c1 = uid[1];
+        return (c0 == '0' && c1 >= '1' && c1 <= '9')
+            || (c0 == '1' && c1 >= '0' && c1 <= '2');
     }
 
     public static void DumpSortedBmsBossContext(Il2CppSystem.Collections.Generic.List<MusicData> musicList, int startIndex)

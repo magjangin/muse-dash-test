@@ -27,6 +27,9 @@ namespace muse_dash_test
         private static AudioSource injectedAudioSource;
         private static AudioSource cachedFallbackBgmSource;
         private static bool fallbackBgmLookupAttempted;
+        // MelonCoroutines.Stop은 C# 이터레이터의 finally를 실행하지 않으므로 배틀 BGM 로드 코루틴과 요청도 추적해 중지 시 명시 해제합니다.
+        private static object activeBattleBgmCoroutine;
+        private static UnityWebRequest activeBattleRequest;
         // 우리가 직접 주입한 커스텀 배틀 BGM 클립만 추적합니다(해제 대상 한정).
         private static AudioClip injectedClip;
         // 이전 배틀에서 썼던 커스텀 클립들을 모아 두었다가, 어떤 AudioSource도 더 이상 참조하지 않고
@@ -41,8 +44,31 @@ namespace muse_dash_test
         }
 
         internal static bool HasRetiredClips => retiredClips.Count > 0;
+        internal static bool IsBattleMediaInjectionStarted => battleMediaInjectionStarted;
         internal static AudioSource ActiveAudioSource => injectedAudioSource;
         internal static AudioClip ActiveAudioClip => injectedClip;
+
+        private static void StopActiveBattleCoroutine()
+        {
+            if (activeBattleBgmCoroutine != null)
+            {
+                MelonCoroutines.Stop(activeBattleBgmCoroutine);
+                activeBattleBgmCoroutine = null;
+            }
+            if (activeBattleRequest != null)
+            {
+                try
+                {
+                    activeBattleRequest.Abort();
+                    activeBattleRequest.Dispose();
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Verbose($"[HwaBattleMediaController] 진행 중 UnityWebRequest 정리 예외(무시): {ex.Message}");
+                }
+                activeBattleRequest = null;
+            }
+        }
 
         public static void ResetState()
         {
@@ -56,6 +82,7 @@ namespace muse_dash_test
             cachedFallbackBgmSource = null;
             fallbackBgmLookupAttempted = false;
             mediaGeneration++;
+            StopActiveBattleCoroutine();
             // 여기서 즉시 Destroy하면 아직 새 클립이 로드되기 전이라 AudioManager.bgm.clip이 파괴된 클립을 가리켜
             // 재시작/결과창이 멈춥니다(b14b0a5 참고). 대신 은퇴 목록에 옮겨 두고 AudioManager.bgm.clip이 다른 클립으로
             // 교체된 뒤에 DestroyUnreferencedRetiredClips에서 안전하게 해제합니다.
@@ -254,10 +281,11 @@ namespace muse_dash_test
             }
 
             ModLogger.Msg($"[HwaBattleMediaController] 대상 AudioSource 선택: {DescribeAudioSource(targetSource)}");
-            MelonCoroutines.Start(LoadAndApplyClip(targetSource, oggPath, mediaGeneration));
+            StopActiveBattleCoroutine();
+            activeBattleBgmCoroutine = MelonCoroutines.Start(LoadAndApplyClip(targetSource, oggPath, uid, mediaGeneration));
         }
 
-        private static IEnumerator LoadAndApplyClip(AudioSource targetSource, string oggPath, int generation)
+        private static IEnumerator LoadAndApplyClip(AudioSource targetSource, string oggPath, string uid, int generation)
         {
             string uri = null;
             bool uriReady = false;
@@ -277,6 +305,7 @@ namespace muse_dash_test
             }
 
             UnityWebRequest request = new UnityWebRequest(uri, "GET");
+            activeBattleRequest = request;
             try
             {
                 DownloadHandlerAudioClip handler = new DownloadHandlerAudioClip(uri, AudioType.OGGVORBIS);
@@ -322,6 +351,7 @@ namespace muse_dash_test
                 }
 
                 RetireClip(injectedClip);
+                injectedClip = clip;
                 targetSource.clip = clip;
                 targetSource.loop = true;
                 targetSource.playOnAwake = false;
@@ -330,17 +360,29 @@ namespace muse_dash_test
                 targetSource.Stop();
                 if (gameMusicStarted)
                 {
-                    // 레디·고 훅 누락 또는 디스크 지연으로 FixedOffset 이후에 로드가 끝났다면
-                    // 0초부터 틀지 않고 게임 음악 경과 시각에 맞춰 1회 시크한 뒤 재생합니다.
+                    // 디스크 지연 등으로 FixedOffset 이후에 로드가 끝났다면 게임의 getMusicOffset 공식
+                    // (delay + timeFromMusicStart - offset)과 동일한 음악 타임라인 위치로 1회 시크한 뒤 재생합니다.
+                    // 음수 delay 대기 후 FixedOffset 직후에는 timeFromMusicStart가 이미 |delay|초만큼 흘러 있으므로,
+                    // delay·offset을 빼먹고 timeFromMusicStart만 넣으면 곡 앞부분이 잘리고 채보보다 앞서 재생됩니다.
                     try
                     {
                         var stage = Il2CppFormulaBase.StageBattleComponent.instance;
                         if (stage != null && stage.isInGame)
                         {
                             float elapsed = stage.timeFromMusicStart;
-                            if (elapsed > 0.01f && clip.length > 0.1f && elapsed < clip.length - 0.05f)
+                            var manifest = HwaResourceManager.GetManifest(uid);
+                            var stageInfo = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
+                            float delay = manifest?.Delay.HasValue == true
+                                ? (float)manifest.Delay.Value
+                                : (stageInfo != null ? stageInfo.floatDelay : 0f);
+                            float offset = manifest?.Offset.HasValue == true
+                                ? (float)manifest.Offset.Value
+                                : stage.offset;
+                            float targetTime = delay + elapsed - offset;
+                            if (!float.IsNaN(targetTime) && !float.IsInfinity(targetTime)
+                                && targetTime > 0.005f && clip.length > 0.1f && targetTime < clip.length - 0.05f)
                             {
-                                targetSource.time = elapsed;
+                                targetSource.time = targetTime;
                             }
                         }
                     }
@@ -351,7 +393,6 @@ namespace muse_dash_test
                     targetSource.Play();
                 }
                 injectedAudioSource = targetSource;
-                injectedClip = clip;
                 DestroyUnreferencedRetiredClips("new battle BGM applied");
                 ProgressBarPatch.OnCustomAudioClipLoaded(clip.length);
 
@@ -363,6 +404,14 @@ namespace muse_dash_test
             }
             finally
             {
+                if (ReferenceEquals(activeBattleRequest, request))
+                {
+                    activeBattleRequest = null;
+                }
+                if (generation == mediaGeneration)
+                {
+                    activeBattleBgmCoroutine = null;
+                }
                 request.Dispose();
             }
         }
@@ -431,6 +480,8 @@ namespace muse_dash_test
                 AudioSource source = gameObject.AddComponent<AudioSource>();
                 source.playOnAwake = false;
                 source.loop = true;
+                cachedFallbackBgmSource = source;
+                fallbackBgmLookupAttempted = true;
                 return source;
             }
             catch (Exception ex)

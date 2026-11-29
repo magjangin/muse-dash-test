@@ -42,7 +42,7 @@
 
 ## 5. 실측 결과: 콜라보 종료일 전체 목록 (측정일 2026-08-03)
 
-> 이 표는 **2026-08-03 시점의 스냅샷**입니다. "상태" 칸은 그날 기준이라 지금과 다릅니다(예: `neon_abyss`의 종료일 2026-08-17은 이미 지났습니다). 최신 값이 필요하면 `CollabEndTimeDumpPatch`의 로그를 다시 보세요(게임 시작 때 Info 레벨로 전체를 덤프합니다).
+> 이 표는 **2026-08-03 시점의 스냅샷**입니다. "상태" 칸은 그날 기준이라 지금과 다릅니다(예: `neon_abyss`의 종료일 2026-08-17은 이미 지났습니다). 최신 값이 필요하면 `LogLevel = "Verbose"`로 켠 뒤 `CollabEndTimeDumpPatch`의 로그를 다시 보세요(Verbose 전용 패치라 기본 로그 수준에서는 훅이 걸리지 않습니다).
 
 `DlcUIExtensionInfo`에 실제로 항목이 있던 11개 (jsonIndex 오름차순):
 
@@ -92,4 +92,4 @@ DBConfigDlcUIExtension.Deserialize(json)
 
 ## 8. 참고: 관련 진단 패치
 
-- [CollabEndTimeDumpPatch.cs](../../muse%20dash%20test/Patches/Diagnostics/CollabEndTimeDumpPatch.cs) — `DBConfigDlcUIExtension.Deserialize` Postfix에서 위 5번 표를 그대로 로그로 덤프함(이름 매칭 포함, `AlbumJsonIndexDefine` 전체 역조회 포함). 게임을 켤 때마다 Info 레벨로 약 50줄을 남기는 진단 전용 패치다.
+- [CollabEndTimeDumpPatch.cs](../../muse%20dash%20test/Patches/Diagnostics/CollabEndTimeDumpPatch.cs) — `DBConfigDlcUIExtension.Deserialize` Postfix에서 위 5번 표를 그대로 로그로 덤프함(이름 매칭 포함, `AlbumJsonIndexDefine` 전체 역조회 포함). `LogLevel = "Verbose"`일 때만 활성화되어 시작 시 약 50줄을 남기는 진단 전용 패치다.

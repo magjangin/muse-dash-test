@@ -62,7 +62,7 @@ namespace muse_dash_test
             return map;
         }
 
-        [HarmonyPatch(typeof(DBConfigDlcUIExtension), nameof(DBConfigDlcUIExtension.Deserialize))]
+        [HarmonyPatch(typeof(DBConfigDlcUIExtension), nameof(DBConfigDlcUIExtension.Deserialize), new Type[] { typeof(string) })]
         [HarmonyPostfix]
         public static void PostfixDeserialize(DBConfigDlcUIExtension __instance)
         {

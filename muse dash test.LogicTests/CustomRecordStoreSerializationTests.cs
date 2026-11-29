@@ -38,6 +38,7 @@ namespace muse_dash_test.LogicTests
             Assert.Equal(7, parsed.playCount);
             Assert.Equal("2026-11-18T00:00:00Z", parsed.savedAtUtc);
             Assert.Equal("abc123", parsed.chartFingerprint);
+            Assert.Equal("Test \"Song\" Folder", parsed.songFolder);
         }
 
         public static void BuildJson_EmptyFingerprintDefaultsToNoChart()

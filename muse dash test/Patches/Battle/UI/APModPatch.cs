@@ -71,50 +71,11 @@ namespace muse_dash_test.Patches
 
                 // HUD에서 게임플레이용 꾸밈 폰트를 캐싱합니다.
                 // AttemptedFontCache(순수 bool)를 먼저 검사해 캐싱 완료 후 매 타격 Unity op_Equality(IL2CPP) 호출을 막습니다.
-                if (!VictoryDataCache.AttemptedFontCache && VictoryDataCache.PremiumFont == null)
+                // 콜라보 HUD 필드(djmaxText/arkNightText)가 게임 업데이트로 바뀌더라도 위 RememberTarget 훅 전체가
+                // JIT 실패로 제외되지 않도록 NoInlining 헬퍼로 분리합니다.
+                if (!VictoryDataCache.AttemptedFontCache)
                 {
-                    var battleInstance = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
-                    if (battleInstance != null && battleInstance.currentComps != null && battleInstance.currentComps.scoreValue != null)
-                    {
-                        var scoreValue = battleInstance.currentComps.scoreValue;
-                        
-                        // UI 컴포넌트가 아직 초기화되지 않았으면 타격마다 조회하지 않고 다음 기회로 미룹니다.
-                        if (scoreValue.text == null && scoreValue.djmaxText == null && scoreValue.arkNightText == null)
-                        {
-                            return;
-                        }
-
-                        VictoryDataCache.AttemptedFontCache = true;
-                        Font font = null;
-                        
-                        ModLogger.Verbose($"[APMod.Debug.Font] HUD 폰트 캐싱 시도 시작 - textObj={scoreValue.text != null}, djmaxTextObj={scoreValue.djmaxText != null}, arkNightTextObj={scoreValue.arkNightText != null}");
-                        
-                        if (scoreValue.text != null) 
-                        {
-                            font = scoreValue.text.font;
-                            if (font != null) ModLogger.Verbose($"[APMod.Debug.Font] 일반 폰트 획득 완료: '{font.name}'");
-                        }
-                        if (font == null && scoreValue.djmaxText != null) 
-                        {
-                            font = scoreValue.djmaxText.font;
-                            if (font != null) ModLogger.Verbose($"[APMod.Debug.Font] DJMAX 폰트 획득 완료: '{font.name}'");
-                        }
-                        if (font == null && scoreValue.arkNightText != null) 
-                        {
-                            font = scoreValue.arkNightText.font;
-                            if (font != null) ModLogger.Verbose($"[APMod.Debug.Font] 아크나이츠 폰트 획득 완료: '{font.name}'");
-                        }
-
-                        if (font != null)
-                        {
-                            VictoryDataCache.PremiumFont = font;
-                            ModLogger.Verbose($"[APMod] 게임플레이 HUD에서 최종 메인 시그니처 폰트 캐싱 완료: '{font.name}'");
-                        }
-                        else
-                        {
-                            ModLogger.Warning("[APMod.Debug.Font] HUD 텍스트 컴포넌트들을 찾았으나 Font 리소스가 null 상태입니다.");
-                        }
-                    }
+                    TryCacheHudFont();
                 }
             }
             catch (Exception ex)
@@ -122,10 +83,67 @@ namespace muse_dash_test.Patches
                 ModLogger.Error($"[APMod] AddScore Prefix 예외 발생: {ex}");
             }
         }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void TryCacheHudFont()
+        {
+            try
+            {
+                if (VictoryDataCache.PremiumFont != null) return;
+
+                var battleInstance = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
+                if (battleInstance != null && battleInstance.currentComps != null && battleInstance.currentComps.scoreValue != null)
+                {
+                    var scoreValue = battleInstance.currentComps.scoreValue;
+
+                    // UI 컴포넌트가 아직 초기화되지 않았으면 타격마다 조회하지 않고 다음 기회로 미룹니다.
+                    if (scoreValue.text == null && scoreValue.djmaxText == null && scoreValue.arkNightText == null)
+                    {
+                        return;
+                    }
+
+                    VictoryDataCache.AttemptedFontCache = true;
+                    Font font = null;
+
+                    ModLogger.Verbose($"[APMod.Debug.Font] HUD 폰트 캐싱 시도 시작 - textObj={scoreValue.text != null}, djmaxTextObj={scoreValue.djmaxText != null}, arkNightTextObj={scoreValue.arkNightText != null}");
+
+                    if (scoreValue.text != null)
+                    {
+                        font = scoreValue.text.font;
+                        if (font != null) ModLogger.Verbose($"[APMod.Debug.Font] 일반 폰트 획득 완료: '{font.name}'");
+                    }
+                    if (font == null && scoreValue.djmaxText != null)
+                    {
+                        font = scoreValue.djmaxText.font;
+                        if (font != null) ModLogger.Verbose($"[APMod.Debug.Font] DJMAX 폰트 획득 완료: '{font.name}'");
+                    }
+                    if (font == null && scoreValue.arkNightText != null)
+                    {
+                        font = scoreValue.arkNightText.font;
+                        if (font != null) ModLogger.Verbose($"[APMod.Debug.Font] 아크나이츠 폰트 획득 완료: '{font.name}'");
+                    }
+
+                    if (font != null)
+                    {
+                        VictoryDataCache.PremiumFont = font;
+                        ModLogger.Verbose($"[APMod] 게임플레이 HUD에서 최종 메인 시그니처 폰트 캐싱 완료: '{font.name}'");
+                    }
+                    else
+                    {
+                        ModLogger.Warning("[APMod.Debug.Font] HUD 텍스트 컴포넌트들을 찾았으나 Font 리소스가 null 상태입니다.");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                VictoryDataCache.AttemptedFontCache = true;
+                ModLogger.Verbose($"[APMod.Debug.Font] HUD 폰트 캐싱 생략: {ex.GetType().Name}: {ex.Message}");
+            }
+        }
     }
 
     // 정확도를 물어볼 때 TaskStageTarget 인스턴스를 캐싱하고, 커스텀 곡이면 정확도를 덮어씁니다.
-    [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.GetAccuracy))]
+    [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.GetAccuracy), new Type[0])]
     public class TaskStageTarget_GetAccuracy_Patch
     {
         public static void Postfix(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget __instance, ref float __result)
@@ -183,7 +201,7 @@ namespace muse_dash_test.Patches
         }
     }
 
-    [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.GetTrueAccuracy))]
+    [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.GetTrueAccuracy), new Type[0])]
     public class TaskStageTarget_GetTrueAccuracy_Patch
     {
         public static bool Prepare() => ModConfig.EnableCustomChart;
@@ -204,7 +222,7 @@ namespace muse_dash_test.Patches
         }
     }
 
-    [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.GetTrueAccuracyNew))]
+    [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.GetTrueAccuracyNew), new Type[0])]
     public class TaskStageTarget_GetTrueAccuracyNew_Patch
     {
         public static bool Prepare() => ModConfig.EnableCustomChart;
@@ -226,7 +244,7 @@ namespace muse_dash_test.Patches
     }
 
     // 풀콤보 여부를 확인할 때 TaskStageTarget 인스턴스를 캐싱합니다.
-    [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.IsFullCombo))]
+    [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.IsFullCombo), new Type[0])]
     public class TaskStageTarget_IsFullCombo_Patch
     {
         public static void Postfix(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget __instance, bool __result)

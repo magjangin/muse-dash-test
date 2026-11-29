@@ -316,43 +316,9 @@ namespace muse_dash_test
             return true;
         }
 
-        public static bool TryGetCachedHwaSearchTerms(string uid, out string sourceUid, out string sourceTitle, out string sourceArtist, out string sourceAlbum, out string description)
-        {
-            HwaManifest manifest = GetManifest(uid);
-            if (manifest == null)
-            {
-                sourceUid = null;
-                sourceTitle = null;
-                sourceArtist = null;
-                sourceAlbum = null;
-                description = string.Empty;
-                return false;
-            }
-
-            sourceUid = manifest.Uid;
-            sourceTitle = manifest.Title;
-            sourceArtist = manifest.Artist;
-            sourceAlbum = manifest.Album;
-            description = HwaManifestLoader.DescribeManifest(manifest);
-            return true;
-        }
-
         public static bool TryGetHwaPrimarySong(string uid, out string title, out string artist, out string levelDesigner, out int diff1, out int diff2, out int diff3, out int diff4, out int diff5)
         {
             return TryGetHwaPrimarySongCore(GetManifest(uid), out title, out artist, out levelDesigner, out diff1, out diff2, out diff3, out diff4, out diff5);
-        }
-
-        public static bool TryGetHwaPrimarySong(string uid, out string title, out string artist, out string levelDesigner, out int diff1, out int diff2, out int diff3, out int diff4, out int diff5, out string description)
-        {
-            HwaManifest manifest = GetManifest(uid);
-            if (!TryGetHwaPrimarySongCore(manifest, out title, out artist, out levelDesigner, out diff1, out diff2, out diff3, out diff4, out diff5))
-            {
-                description = string.Empty;
-                return false;
-            }
-
-            description = HwaManifestLoader.DescribeManifest(manifest);
-            return true;
         }
 
         private static bool TryGetHwaPrimarySongCore(HwaManifest manifest, out string title, out string artist, out string levelDesigner, out int diff1, out int diff2, out int diff3, out int diff4, out int diff5)

@@ -148,12 +148,34 @@ public class PnlReportCard_RefreshBestRecord_Patch
             }
             else
             {
-                ModLogger.Warning($"[PnlReportCard.RefreshBestRecord.Debug] 커스텀 앨범 커버(cover.png) 로드 실패: uid={uid}");
+                // cover.png가 없는 커스텀 곡을 볼 때 직전 곡의 커스텀 자켓이 그대로 남지 않도록 숙주 커버로 복원합니다.
+                UnityEngine.Sprite hostSprite = TryResolveHostCoverSprite(uid);
+                if (hostSprite != null)
+                {
+                    instance.imgCover.sprite = hostSprite;
+                }
+                ModLogger.Verbose($"[PnlReportCard.RefreshBestRecord.Debug] 커스텀 앨범 커버(cover.png) 없음, 숙주 커버 사용: uid={uid}, hostFound={hostSprite != null}");
             }
         }
         else
         {
             ModLogger.Warning("[PnlReportCard.RefreshBestRecord.Debug] imgCover 컴포넌트가 null입니다. 앨범 커버 반영 불가.");
+        }
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static UnityEngine.Sprite TryResolveHostCoverSprite(string uid)
+    {
+        try
+        {
+            var musicInfo = GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(uid);
+            if (musicInfo == null) return null;
+            string coverKey = !string.IsNullOrEmpty(musicInfo.coverName) ? musicInfo.coverName : musicInfo.cover;
+            return !string.IsNullOrEmpty(coverKey) ? PnlReportCard.GetSprite(coverKey) : null;
+        }
+        catch
+        {
+            return null;
         }
     }
 

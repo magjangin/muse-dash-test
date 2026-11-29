@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Il2Cpp;
 using MelonLoader;
@@ -22,7 +23,7 @@ namespace muse_dash_test
             cachedPnlBattle = null;
         }
 
-        [HarmonyPatch(typeof(DiscordManager), nameof(DiscordManager.InitDiscord))]
+        [HarmonyPatch(typeof(DiscordManager), nameof(DiscordManager.InitDiscord), new Type[0])]
         [HarmonyPrefix]
         public static void InitDiscord_Prefix(DiscordManager __instance)
         {
@@ -36,7 +37,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(DiscordManager), nameof(DiscordManager.SetUpdateActivity))]
+        [HarmonyPatch(typeof(DiscordManager), nameof(DiscordManager.SetUpdateActivity), new Type[] { typeof(bool), typeof(string) })]
         [HarmonyPrefix]
         public static void SetUpdateActivity_Prefix(DiscordManager __instance, ref bool isPlaying, ref string levelInfo)
         {
@@ -45,6 +46,10 @@ namespace muse_dash_test
                 // 기능이 꺼져 있으면 게임이 보내는 Discord 상태 인자를 바꾸지 않습니다. 예전에는 이 게이트가 없어
                 // EnableDiscordRPC=false여도 "In Menu" 등으로 인자가 덮였습니다.
                 if (!ModConfig.EnableDiscordRPC) return;
+
+                // 모드 자체(DiscordPresenceManager.SetResults / UpdateForSelection / UpdateForPlaying / SetIdleState)가
+                // 직접 구성해 보낸 상태 문구는 다시 가로채거나 "In Menu"로 덮어쓰지 않고 그대로 통과시킵니다.
+                if (DiscordPresenceManager.IsSendingModPresence) return;
 
                 bool isSelectionActive = AudioSource_SetClip_Patch.IsStageSelectionContextActive();
                 // 곡 선택/준비 화면 활성 상태에서는 배틀 중이 아니므로, 매 곡 변경마다 FindObjectOfType<PnlBattle>() 씬 전체 스캔을 건너뜁니다.
@@ -60,31 +65,37 @@ namespace muse_dash_test
                 }
 
                 string currentUid = CustomPlaySession.Current.LastKnownMusicUid;
+                bool logVerbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 
-                ModLogger.Verbose("[DiscordHook.SetUpdateActivity.Prefix] ----------------------------------------");
-                ModLogger.Verbose($"  - isPlaying (입력값): {isPlaying}");
-                ModLogger.Verbose($"  - isSelectionActive (곡선택 패널): {isSelectionActive}");
-                ModLogger.Verbose($"  - isInBattle (배틀 여부): {isInBattle}");
-                ModLogger.Verbose($"  - levelInfo (원본 전달값): '{levelInfo ?? "(null)"}'");
-                ModLogger.Verbose($"  - Current Selected UID: '{currentUid}'");
+                if (logVerbose)
+                {
+                    ModLogger.Verbose("[DiscordHook.SetUpdateActivity.Prefix] ----------------------------------------");
+                    ModLogger.Verbose($"  - isPlaying (입력값): {isPlaying}");
+                    ModLogger.Verbose($"  - isSelectionActive (곡선택 패널): {isSelectionActive}");
+                    ModLogger.Verbose($"  - isInBattle (배틀 여부): {isInBattle}");
+                    ModLogger.Verbose($"  - levelInfo (원본 전달값): '{levelInfo ?? "(null)"}'");
+                    ModLogger.Verbose($"  - Current Selected UID: '{currentUid}'");
+                }
 
                 if (!string.IsNullOrEmpty(currentUid))
                 {
-                    DiscordPresenceManager.ResolveSongDetails(currentUid, out string title, out string artist);
-                    ModLogger.Verbose($"  - ResolveSongDetails 해석 결과: Title='{title}', Artist='{artist}'");
-
                     bool isCustom = CustomContentIds.IsVirtualSong(currentUid) || HwaResourceManager.IsRegisteredCustomHostUid(currentUid);
-                    ModLogger.Verbose($"  - IsCustomRelated: {isCustom}");
-
-                    if (isCustom && !string.IsNullOrEmpty(title))
+                    if (isCustom || logVerbose)
                     {
-                        string oldInfo = levelInfo;
-                        string statusTag = isInBattle ? "플레이 중" : "곡 선택 중";
-                        levelInfo = $"{title} - {artist} ({statusTag})";
+                        DiscordPresenceManager.ResolveSongDetails(currentUid, out string title, out string artist);
+                        ModLogger.Verbose($"  - ResolveSongDetails 해석 결과: Title='{title}', Artist='{artist}'");
+                        ModLogger.Verbose($"  - IsCustomRelated: {isCustom}");
 
-                        // isPlaying이 false면 게임 내부 C++ 코드에서 'In Menu'로 강제 덮어쓰므로 true로 전환
-                        isPlaying = true;
-                        ModLogger.Verbose($"  - [가로채기 성공] levelInfo: '{oldInfo}' ➔ '{levelInfo}', isPlaying -> true 전환 (상태: {statusTag})");
+                        if (isCustom && !string.IsNullOrEmpty(title))
+                        {
+                            string oldInfo = levelInfo;
+                            string statusTag = isInBattle ? "플레이 중" : "곡 선택 중";
+                            levelInfo = $"{title} - {artist} ({statusTag})";
+
+                            // isPlaying이 false면 게임 내부 C++ 코드에서 'In Menu'로 강제 덮어쓰므로 true로 전환
+                            isPlaying = true;
+                            ModLogger.Verbose($"  - [가로채기 성공] levelInfo: '{oldInfo}' ➔ '{levelInfo}', isPlaying -> true 전환 (상태: {statusTag})");
+                        }
                     }
                 }
                 ModLogger.Verbose("[DiscordHook.SetUpdateActivity.Prefix] ----------------------------------------");
@@ -95,7 +106,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(DiscordManager), nameof(DiscordManager.SetUpdateActivity))]
+        [HarmonyPatch(typeof(DiscordManager), nameof(DiscordManager.SetUpdateActivity), new Type[] { typeof(bool), typeof(string) })]
         [HarmonyPostfix]
         public static void SetUpdateActivity_Postfix(DiscordManager __instance, bool isPlaying, string levelInfo)
         {
@@ -109,7 +120,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(DiscordManager), nameof(DiscordManager.Destroy))]
+        [HarmonyPatch(typeof(DiscordManager), nameof(DiscordManager.Destroy), new Type[0])]
         [HarmonyPrefix]
         public static void Destroy_Prefix()
         {
@@ -135,21 +146,24 @@ namespace muse_dash_test
                     return true;
                 }
 
-                if (cachedPnlBattle == null)
-                {
-                    cachedPnlBattle = UnityEngine.Object.FindObjectOfType<PnlBattle>();
-                }
-                if (cachedPnlBattle != null && cachedPnlBattle.gameObject != null && cachedPnlBattle.gameObject.activeInHierarchy)
-                {
-                    return true;
-                }
+                return IsPnlBattleActiveCore();
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[DiscordHook.IsInBattleStageContext] 예외 발생: {ex.Message}");
+                ModLogger.Verbose($"[DiscordHook.IsInBattleStageContext] 예외 폴백: {ex.GetType().Name}: {ex.Message}");
             }
 
             return false;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool IsPnlBattleActiveCore()
+        {
+            if (cachedPnlBattle == null)
+            {
+                cachedPnlBattle = UnityEngine.Object.FindObjectOfType<PnlBattle>();
+            }
+            return cachedPnlBattle != null && cachedPnlBattle.gameObject != null && cachedPnlBattle.gameObject.activeInHierarchy;
         }
     }
 }

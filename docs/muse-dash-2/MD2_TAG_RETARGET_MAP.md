@@ -278,7 +278,7 @@ CustomTagInfo.tag_name = Dictionary<언어코드, 번역된이름>
 
 위 표들은 기능별로 골라 적은 것이라 빠진 훅이 많습니다. 아래는 **현재 모드 DLL이 실제로 거는 대상 전부**입니다. 모드 DLL을 6.7.0 `Il2CppAssemblies`에 붙여 Harmony와 같은 규칙(그 클래스에 직접 선언된 멤버만 찾기)으로 해석한 결과이며, 패치 클래스 119개·대상 161건(같은 대상에 Prefix/Postfix가 둘 다 있으면 2건)이 전부 해석되고 파라미터 연결도 맞았습니다. MD2 작업 때는 이 목록이 "옮길 것 전체"입니다.
 
-> **2026-09-28 집계 이후 추가된 대상**(위 숫자에는 없고, 아래 표에는 반영함, 2026-10-25 코드 대조): `StageBattleComponent.IsIgnoreCurrentNoteChecking(string)`·`GameMusicScene.IsIgnoreCurrentNoteChecking(int, string)`(씬 전환 노트 보호), `PnlBattle._MusicProgressInit_b__48_1(float)`·`StageBattleComponent.GetTimeProgress()`(진행바), `SpineActionController.PlayByKey` 두 번째 Postfix(스폰 지연 보정), `DataManager.Save()` Postfix. 숫자를 다시 맞추려면 위와 같은 방식으로 재집계해야 합니다.
+> **2026-09-28 집계 이후 추가된 대상**(위 숫자에는 없고, 아래 표에는 반영함, 2026-11-29 코드 대조): `StageBattleComponent.GetMusicDataFromStageInfo(MusicInfo)`(숙주 없는 난이도 대체), `PnlReadyToggle.PlayReadyGo`·`OnStageStart`(배틀 미디어 주입 시작), `StageBattleComponent.IsIgnoreCurrentNoteChecking(string)`·`GameMusicScene.IsIgnoreCurrentNoteChecking(int, string)`(씬 전환 노트 보호), `GameMusicScene.SceneFestival(string)`·`Boss.BossFestival(string)`·`BattleHelper.isChristmas` getter(크리스마스 연출), `PnlBattle._MusicProgressInit_b__48_1(float)`·`StageBattleComponent.GetTimeProgress()`(진행바), `SpineActionController.PlayByKey` 두 번째 Postfix(스폰 지연 보정), `AudioManager.PlayBGM`(메뉴 BGM 방어), `MusicTagManager.RefreshStageDisplayMusics(int)`(커스텀 태그 보호), `DataManager.Save()` Postfix(`SaveSelectionGuard`/`UnlockAllMasterGuard`), `KeysoundProbe` 관찰 훅들. 숫자를 다시 맞추려면 위와 같은 방식으로 재집계해야 합니다.
 
 위험 신호는 위와 같습니다. 🔴 UI 계층·로그로만 확인 가능, 🟡 데이터·로직 계층, 🟢 Unity 표준 API라 거의 그대로.
 

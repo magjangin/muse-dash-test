@@ -5,6 +5,8 @@ using muse_dash_test;
 [HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlRecord), nameof(Il2Cpp.PnlRecord.RefreshRecord))]
 public class PnlRecord_RefreshRecord_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomTag;
+
     public static void Prefix(Il2Cpp.PnlRecord __instance)
     {
         try

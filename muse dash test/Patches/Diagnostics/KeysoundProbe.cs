@@ -293,13 +293,19 @@ namespace muse_dash_test
         {
             try
             {
-                var stage = StageBattleComponent.instance;
-                return stage != null ? stage.timeFromMusicStart : -1f;
+                return ReadStageTimeCore();
             }
             catch (Exception)
             {
                 return -1f;
             }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static float ReadStageTimeCore()
+        {
+            var stage = StageBattleComponent.instance;
+            return stage != null ? stage.timeFromMusicStart : -1f;
         }
 
         private static string DescribeSource(AudioSource source)
@@ -318,20 +324,28 @@ namespace muse_dash_test
         /// <summary>
         /// 일반 노트 타격 연출. 이 안에서 키음 호출이 0번이면(홀드 제외) "타격했는데 키음 호출 없음"으로 남깁니다.
         /// </summary>
-        [HarmonyPatch(typeof(AttacksController), nameof(AttacksController.ShowAttackEffect))]
+        [HarmonyPatch(typeof(AttacksController), nameof(AttacksController.ShowAttackEffect),
+            new Type[] { typeof(int), typeof(uint), typeof(bool) })]
         internal static class ShowAttackEffectHook
         {
             public static void Prefix()
             {
-                // 원본이 예외로 빠져나가면 Postfix가 건너뛰어져 깊이가 내려가지 않습니다. 그대로 두면 배틀 끝까지 모든 키음이
-                // '타격 연출 안'으로 잡히고 '키음 호출 없음' 검사가 꺼진 채 남으므로, 프레임이 바뀌었으면 남은 깊이를 버립니다
-                // (SelectedSongLocalizationScope와 같은 자가 복구).
-                int frame = Time.frameCount;
-                if (attackEffectDepth > 0 && frame != attackEffectFrame) attackEffectDepth = 0;
-                attackEffectFrame = frame;
+                try
+                {
+                    // 원본이 예외로 빠져나가면 Postfix가 건너뛰어져 깊이가 내려가지 않습니다. 그대로 두면 배틀 끝까지 모든 키음이
+                    // '타격 연출 안'으로 잡히고 '키음 호출 없음' 검사가 꺼진 채 남으므로, 프레임이 바뀌었으면 남은 깊이를 버립니다
+                    // (SelectedSongLocalizationScope와 같은 자가 복구).
+                    int frame = Time.frameCount;
+                    if (attackEffectDepth > 0 && frame != attackEffectFrame) attackEffectDepth = 0;
+                    attackEffectFrame = frame;
 
-                attackEffectDepth++;
-                if (attackEffectDepth == 1) keysoundsInAttackEffect = 0;
+                    attackEffectDepth++;
+                    if (attackEffectDepth == 1) keysoundsInAttackEffect = 0;
+                }
+                catch (Exception ex)
+                {
+                    LogErrorOnce("ShowAttackEffect.Prefix", ex);
+                }
             }
 
             public static void Postfix(int id, uint resultCode)
@@ -360,10 +374,11 @@ namespace muse_dash_test
             if (md.isLongPressType) return; // 홀드는 게임이 여기서 키음을 안 냅니다(다른 경로)
             var note = md.noteData;
             uint noteType = note != null ? note.type : 0u;
-            string key = note != null ? note.key_audio : null;
             // 샌드백(연타, type 8)은 게임이 ShowAttackEffect에서 일부러 건너뛰고 MultHitEnemyController.OnControllerAttacked에서
             // 소리를 냅니다(ISIL). 2026-11-21 실기에서 "호출 없음" 588건이 전부 type 8이었고 사용자는 소리를 들었습니다(오탐).
+            // 연타 타격마다 버려질 key_audio 문자열을 먼저 마샬링하지 않도록 type 검사 뒤에 읽습니다.
             if (noteType == MultiHitNoteType) return;
+            string key = note != null ? note.key_audio : null;
 
             attackEffectsWithoutKeysound++;
             if (attackEffectsWithoutKeysound <= MaxLinesPerKind)

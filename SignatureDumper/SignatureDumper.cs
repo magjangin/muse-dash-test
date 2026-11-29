@@ -263,15 +263,30 @@ namespace SignatureDumper
             string prefix = "";
             if (p.IsOut) prefix = "out ";
             else if (p.ParameterType.IsByRef) prefix = "ref ";
-            else if (p.GetCustomAttributes(typeof(ParamArrayAttribute), false).Any()) prefix = "params ";
+            else
+            {
+                try
+                {
+                    if (p.GetCustomAttributes(typeof(ParamArrayAttribute), false).Any()) prefix = "params ";
+                }
+                catch { }
+            }
 
             string typeName = GetTypeName(p.ParameterType.IsByRef ? p.ParameterType.GetElementType() : p.ParameterType);
             string def = "";
 
-            if (p.HasDefaultValue)
+            try
             {
-                def = $" = {FormatLiteralValue(p.DefaultValue)}";
+                if (p.HasDefaultValue)
+                {
+                    object rawDefault = p.DefaultValue;
+                    if (!(rawDefault is DBNull) && !(rawDefault is Missing))
+                    {
+                        def = $" = {FormatLiteralValue(rawDefault)}";
+                    }
+                }
             }
+            catch { }
 
             return $"{prefix}{typeName} {p.Name}{def}";
         }
@@ -279,11 +294,45 @@ namespace SignatureDumper
         private static string FormatLiteralValue(object value)
         {
             if (value == null) return "null";
-            if (value is string s) return $"\"{s}\"";
+            if (value is string s) return $"\"{EscapeStringLiteral(s)}\"";
+            if (value is char c) return $"'{EscapeCharLiteral(c)}'";
             if (value is bool b) return b ? "true" : "false";
             if (value is float f) return f.ToString(CultureInfo.InvariantCulture) + "f";
             if (value is IFormattable formattable) return formattable.ToString(null, CultureInfo.InvariantCulture);
             return value.ToString();
+        }
+
+        private static string EscapeCharLiteral(char c)
+        {
+            switch (c)
+            {
+                case '\\': return "\\\\";
+                case '\'': return "\\'";
+                case '\0': return "\\0";
+                case '\n': return "\\n";
+                case '\r': return "\\r";
+                case '\t': return "\\t";
+                default: return char.IsControl(c) ? $"\\u{(int)c:X4}" : c.ToString();
+            }
+        }
+
+        private static string EscapeStringLiteral(string s)
+        {
+            var sb = new StringBuilder(s.Length);
+            foreach (char c in s)
+            {
+                switch (c)
+                {
+                    case '\\': sb.Append("\\\\"); break;
+                    case '"': sb.Append("\\\""); break;
+                    case '\0': sb.Append("\\0"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    default: sb.Append(c); break;
+                }
+            }
+            return sb.ToString();
         }
 
         private string GetFieldModifiers(FieldInfo f)

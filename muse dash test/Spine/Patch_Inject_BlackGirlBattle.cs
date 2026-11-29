@@ -29,6 +29,16 @@ namespace muse_dash_test
             { "violin_girl_battle_ghost(Clone)", "char_3_violin" },
         };
 
+        // Init에서 캐릭터 대상이 아님이 확인된 SpineActionController(대부분 노트·적 오브젝트) 포인터 집합입니다.
+        // OnControllerStart는 실시간 배틀 도중 각 노트가 출발할 때마다 호출되므로, 여기서 포인터로 바로 걸러내어
+        // 매 노트 스폰마다 gameObject 래퍼 + go.name 문자열 마샬링이 일어나는 것을 막습니다. 씬 전환 시 비웁니다.
+        private static readonly HashSet<IntPtr> NonCharacterControllers = new HashSet<IntPtr>();
+
+        public static void ResetSceneCache()
+        {
+            NonCharacterControllers.Clear();
+        }
+
         public static void TryInject(SpineActionController instance)
         {
             // EnableSpineSkin의 유일한 집행 지점입니다. 주입 훅이 Init/OnControllerStart 두 곳이라
@@ -41,6 +51,7 @@ namespace muse_dash_test
             // 이 함수는 노트가 생길 때마다(SpineActionController.Init) 불리므로, 이름(IL2CPP 문자열 마샬링)을 읽기 전에 봅니다.
             if (!InputOverlay.enableCharacterSkin) return;
             if (instance is null) return;
+            if (NonCharacterControllers.Contains(instance.Pointer)) return;
 
             try
             {
@@ -59,12 +70,16 @@ namespace muse_dash_test
             var go = instance.gameObject;
             if (go == null) return;
             string objName = go.name;
-            if (objName == null || !TargetToBaseName.TryGetValue(objName, out var baseName)) return;
+            if (objName == null || !TargetToBaseName.TryGetValue(objName, out var baseName))
+            {
+                NonCharacterControllers.Add(instance.Pointer);
+                return;
+            }
 
             var ska = instance.skeletonAnimation;
             if (ska == null)
             {
-                ModLogger.Msg("[Inject] skeletonAnimation이 null이라 주입 스킵");
+                ModLogger.Verbose("[Inject] skeletonAnimation이 null이라 주입 스킵");
                 return;
             }
 
@@ -80,7 +95,6 @@ namespace muse_dash_test
             var customAsset = CustomSkinInjector.GetOrBuild(baseName, role, source);
             if (customAsset == null)
             {
-                ModLogger.Msg($"[Inject] {baseName} customAsset이 null이라 주입 스킵");
                 return;
             }
 

@@ -31,8 +31,9 @@ public class Boss_Play_Patch
                         newScene = 5;
                     }
 
-                    // 교체 전후 상태를 디버그 로그용으로 남깁니다 (VerboseLog 활성화 시에만).
-                    if (ModConfig.EnableVerboseLog)
+                    bool logVerbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+                    // 교체 전후 상태를 디버그 로그용으로 남깁니다 (Verbose 활성화 시에만).
+                    if (logVerbose)
                     {
                         LogBossState(__instance, "① swap 요청 직전");
                     }
@@ -50,7 +51,7 @@ public class Boss_Play_Patch
                         CustomPlaySession.Current.IsDynamicBossSwap = false;
                     }
 
-                    if (ModConfig.EnableVerboseLog)
+                    if (logVerbose)
                     {
                         LogBossState(__instance, "② InitBossObject 직후");
                     }
@@ -60,7 +61,7 @@ public class Boss_Play_Patch
 
                     __instance.Play("in", playAnimator);
 
-                    if (ModConfig.EnableVerboseLog)
+                    if (logVerbose)
                     {
                         LogBossState(__instance, "③ Play(in) 직후");
                     }
@@ -117,20 +118,14 @@ public class Boss_Play_Patch
             if (!wasActive)
             {
                 target.SetActive(true);
-                if (ModConfig.EnableVerboseLog)
-                {
-                    ModLogger.Msg($"[DynamicSwap] {label}: '{target.name}'이(가) 꺼져 있어 강제로 켰습니다.");
-                }
+                ModLogger.Verbose($"[DynamicSwap] {label}: '{target.name}'이(가) 꺼져 있어 강제로 켰습니다.");
             }
 
             var parent = target.transform != null ? target.transform.parent : null;
             if (parent != null && !parent.gameObject.activeSelf)
             {
                 parent.gameObject.SetActive(true);
-                if (ModConfig.EnableVerboseLog)
-                {
-                    ModLogger.Msg($"[DynamicSwap] {label}: 부모 '{parent.gameObject.name}'이(가) 꺼져 있어 강제로 켰습니다.");
-                }
+                ModLogger.Verbose($"[DynamicSwap] {label}: 부모 '{parent.gameObject.name}'이(가) 꺼져 있어 강제로 켰습니다.");
             }
         }
         catch (Exception ex)
@@ -142,18 +137,18 @@ public class Boss_Play_Patch
     /// <summary>보스 교체 각 단계의 실제 상태를 한 줄로 남깁니다. 스왑이 안 보일 때 원인 지점을 특정하기 위한 계측입니다.</summary>
     private static void LogBossState(Il2Cpp.Boss boss, string phase)
     {
-        if (!ModConfig.EnableVerboseLog) return;
+        if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
 
         if (boss == null)
         {
-            ModLogger.Msg($"[DynamicSwap.State] {phase}: boss=(null)");
+            ModLogger.Verbose($"[DynamicSwap.State] {phase}: boss=(null)");
             return;
         }
 
         // boss.go는 여기서 항상 KeyNotFoundException을 던지므로 찍지 않습니다
         // (사유는 ForceActivateBossObjects 주석 참고). 대신 그 원인이 되는
         // curBossIndex와 bossObjects 키를 나란히 남겨 불일치가 눈에 보이게 합니다.
-        ModLogger.Msg(
+        ModLogger.Verbose(
             $"[DynamicSwap.State] {phase}: " +
             $"curBossObject={Describe(SafeGet(() => boss.m_CurBossObject, "m_CurBossObject"))}, " +
             $"curBossIndex={SafeGet(() => boss.m_CurBossIndex.ToString(), "m_CurBossIndex") ?? "?"}, " +

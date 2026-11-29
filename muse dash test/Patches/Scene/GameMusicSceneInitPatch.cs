@@ -23,6 +23,7 @@ using System.Collections.Generic;
     new Type[] { typeof(string) })]
 public class StageBattleComponent_IsIgnoreCurrentNoteChecking_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomChart;
     private static bool loggedError;
 
     public static bool Prefix(string prefabName, ref bool __result)
@@ -53,6 +54,7 @@ public class StageBattleComponent_IsIgnoreCurrentNoteChecking_Patch
     new Type[] { typeof(int), typeof(string) })]
 public class GameMusicScene_IsIgnoreCurrentNoteChecking_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomChart;
     private static bool loggedError;
 
     public static bool Prefix(int curScene, string notePrefabName, ref bool __result)
@@ -83,12 +85,11 @@ public class GameMusicScene_IsIgnoreCurrentNoteChecking_Patch
     new Type[] { typeof(Il2CppSystem.Decimal) })]
 public class GameMusicScene_InitTimer_Patch
 {
-    private static bool EnableDebugLogs => true;
+    public static bool Prepare() => ModConfig.EnableCustomChart;
     private static readonly HashSet<string> loggedGhostUids = new HashSet<string>(StringComparer.Ordinal);
 
     private static void LogDebug(string message)
     {
-        if (!EnableDebugLogs) return;
         SceneDiagnosticLogger.Log("GameMusicScene.InitTimer", message, 20);
     }
 
@@ -111,7 +112,7 @@ public class GameMusicScene_InitTimer_Patch
                 ModLogger.Msg($"[GameMusicScene.InitTimer] 장시간 커스텀 곡 타이머 한도 확장: {currentTotal:F1}s -> {requiredTotal:F1}s");
             }
 
-            if (EnableDebugLogs && ModLogger.IsLevelEnabled(ModLogLevel.Info) && SceneDiagnosticLogger.ShouldLog("GameMusicScene.InitTimer.Prefix", 20))
+            if (ModLogger.IsLevelEnabled(ModLogLevel.Info) && SceneDiagnosticLogger.ShouldLog("GameMusicScene.InitTimer.Prefix", 20))
             {
                 int frame = SafeAccess.Get(() => UnityEngine.Time.frameCount, 0, "GameMusicScene.InitTimer.frame");
                 ModLogger.Msg($"[GameMusicScene.InitTimer] PRE frame={frame}, total={total}");
