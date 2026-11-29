@@ -63,6 +63,17 @@ namespace muse_dash_test.LogicTests
             Assert.False(AccuracyMath.IsAllPerfect(true, unreadable, 0), "unreadable Great must not be AP");
             Assert.False(AccuracyMath.IsAllPerfect(true, 0, unreadable), "unreadable Miss must not be AP");
             Assert.False(AccuracyMath.IsAllPerfect(true, unreadable, unreadable), "unreadable both must not be AP");
+            Assert.False(AccuracyMath.IsAllPerfect(true, 0, 0, unreadable, 1.0f), "unreadable Cool must not be AP");
+        }
+
+        public static void IsAllPerfect_RequiresZeroCoolAndFullTrueAccuracy()
+        {
+            Assert.True(AccuracyMath.IsAllPerfect(true, 0, 0, 0, 1.0f), "FC + Great/Miss/Cool 0 + 100% accuracy must be AP");
+            Assert.False(AccuracyMath.IsAllPerfect(true, 0, 0, 1, 1.0f), "Cool 1 must not be AP");
+            // 음표·하트 누락 시 콤보가 유지되어 FC=true, Great=0, Miss=0이어도 100% 미만(은별)이면 AP가 아닙니다.
+            Assert.False(AccuracyMath.IsAllPerfect(true, 0, 0, 0, 0.998f), "missing heart/blue note (99.8%) must not be AP");
+            Assert.False(AccuracyMath.IsAllPerfect(true, 0, 0, 0, 0.9995f), "99.95% (rounds to 100.0% at 3 decimals) must not be AP");
+            Assert.False(AccuracyMath.IsAllPerfect(true, 0, 0, 0, float.NaN), "NaN accuracy must not be AP");
         }
 
         public static void CountForRecord_ClampsUnreadableToZero()
