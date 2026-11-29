@@ -91,7 +91,8 @@
 * **커스텀 태그 끄기 (`EnableCustomTag`) [v0.16.0]** ✅
   * `MelonPreferences.cfg`의 `EnableCustomTag=false`면 곡 선택창의 '실험 모드' 태그·가상 앨범·곡을 만들지 않습니다(게임을 새로 켜야 반영).
 
-* **감사 6~17차 및 ALL 태그 목록 수정·싱크 정밀화·네이티브 리소스·업데이트 내성 보강 [v0.16.1 ~ v0.17.2]** ✅
+* **감사 6~18차 및 ALL 태그 목록 수정·싱크 정밀화·네이티브 리소스·업데이트 내성 보강 [v0.16.1 ~ v0.17.3]** ✅
+  * ALL PERFECT 판정(승리 배너·풀콤보 효과음 뮤트·기록 배지)을 한 곳으로 모으고, 게임 업데이트로 판정 수를 못 읽게 되면 AP로 오판하지 않습니다. 배틀 중 노트 스킨 파일을 바꿔도 화면의 노트가 깨지지 않고(옛 스킨은 씬 전환 때 해제), 배틀 진행바 갱신의 매 프레임 할당을 없앴습니다.
   * 곡 선택 화면 진입 직후 ALL 태그 목록이 0곡으로 비던 버그(`RefreshStageDisplayMusics(-1)` 오차단)를 수정했습니다(`TagRefreshRules`).
   * BGA-BGM 동기화 정밀도를 강화하고(1ms 시작 시크, 15ms 데드밴드·게인 1.2, 일시정지 복귀 시 `playbackSpeed=1f` 복원 및 0.5초 쿨다운), 배틀 스트리밍 BGM에도 3초 은퇴 유예·지연 스윕을 적용하고 메뉴 BGM `UnityWebRequest` 중지 정리 및 Spine 스킨 하위 네이티브 리소스(`Material`/`Texture2D`/`SpineAtlasAsset`/`TextAsset`) 완전 해제로 장시간 플레이 크래시·VRAM 누수를 차단했습니다.
   * 배틀 중 BMS 수정 시 기존 최고 기록이 덮어써지던 지문 불일치 버그와 `config.txt` 파싱 실패 시 기본값 덮어쓰기 위험, 고스트 노트 `GameRestart` 알파 복원 불능, Verbose 모드 아이템 노트 `effect == null` NRE 등을 수정했습니다.

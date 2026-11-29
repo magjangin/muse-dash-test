@@ -55,6 +55,12 @@ namespace muse_dash_test
         // 우리가 만든 에셋의 포인터. 이미 바꾼 노트를 다시 바꾸지 않으려고 씁니다.
         private static readonly HashSet<IntPtr> OwnAssets = new HashSet<IntPtr>();
 
+        // 스킨 파일이 바뀌어 새 에셋으로 갈아 끼운 옛 에셋. 풀링된 노트(같은 배틀에서 재사용됨)가 아직 이 에셋의
+        // 머티리얼·텍스처로 그리고 있을 수 있어 즉시 파괴하지 않고, 그 노트들이 씬과 함께 사라지는 씬 전환
+        // (ResetSceneCache) 때 파괴합니다. 감사 17차에서 하위 머티리얼·텍스처까지 파괴하게 된 뒤로, 배틀 중에
+        // 스킨 파일을 덮어쓰면 화면의 노트가 지워진 머티리얼로 그려질 수 있었습니다(OwnAssets에서도 그때까지 빼지 않음).
+        private static readonly List<SkeletonDataAsset> RetiredAssets = new List<SkeletonDataAsset>();
+
         // 키: 에셋 포인터 + 요구 애니메이션 이름 목록. 값: 빠진 이름(없으면 빈 목록).
         private static readonly Dictionary<string, List<string>> ContractVerdicts = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         private static readonly HashSet<string> WarnedContracts = new HashSet<string>(StringComparer.Ordinal);
@@ -126,6 +132,27 @@ namespace muse_dash_test
             PointerContracts.Clear();
             ContractVerdicts.Clear();
             WarnedContracts.Clear();
+            DestroyRetiredAssets();
+        }
+
+        /// <summary>교체된 옛 에셋(<see cref="RetiredAssets"/>)을 하위 네이티브 리소스까지 파괴합니다. 씬 전환 때만 부릅니다.</summary>
+        private static void DestroyRetiredAssets()
+        {
+            if (RetiredAssets.Count == 0) return;
+
+            int count = RetiredAssets.Count;
+            for (int i = 0; i < RetiredAssets.Count; i++)
+            {
+                var asset = RetiredAssets[i];
+                if (asset is null) continue;
+                OwnAssets.Remove(asset.Pointer);
+                if (asset != null)
+                {
+                    CustomSkinInjector.DestroyRuntimeAsset(asset);
+                }
+            }
+            RetiredAssets.Clear();
+            ModLogger.Verbose($"[NoteSkin] 교체된 옛 노트 스킨 에셋 {count}개를 씬 전환 때 해제했습니다.");
         }
 
         public static void TryInject(SpineActionController sac)
@@ -279,13 +306,16 @@ namespace muse_dash_test
                 return entry.Asset;
             }
 
-            if (entry?.Asset is not null)
+            if (entry?.Asset is not null && entry.Asset != null)
             {
+                // 지금 파괴하지 않습니다. 풀링된 노트가 아직 옛 에셋으로 그리는 중일 수 있습니다(RetiredAssets 주석).
+                // OwnAssets에도 남겨 둬, 옛 에셋을 든 노트를 원본으로 오인해 이름을 다시 해석하지 않게 합니다.
+                RetiredAssets.Add(entry.Asset);
+            }
+            else if (entry?.Asset is not null)
+            {
+                // 이미 파괴된 에셋이면 포인터만 정리합니다(주소가 재사용될 수 있음).
                 OwnAssets.Remove(entry.Asset.Pointer);
-                if (entry.Asset != null)
-                {
-                    CustomSkinInjector.DestroyRuntimeAsset(entry.Asset);
-                }
             }
 
             // 계약 판정은 에셋 포인터로 묶여 있어, 에셋을 새로 만들면 같은 주소가 다시 쓰일 수 있습니다.

@@ -20,6 +20,32 @@ namespace muse_dash_test.Patches
             AttemptedFontCache = false;
         }
 
+        /// <summary>
+        /// 판정 수(<c>PerfectResult</c>/<c>GreatResult</c>/<c>MissResult</c> 등)를 리플렉션으로 읽습니다.
+        /// 멤버를 못 찾으면 <see cref="AccuracyMath.UnreadableJudgeCount"/>(-1)를 돌려줍니다(0이면 AP로 오판됨).
+        /// </summary>
+        internal static int ReadJudgeCount(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget target, string memberName)
+        {
+            return ModReflection.GetInt(target, memberName, AccuracyMath.UnreadableJudgeCount);
+        }
+
+        /// <summary>
+        /// 이번 결과가 ALL PERFECT인지 판정합니다. 배너·효과음 뮤트·기록 저장이 같은 판정을 쓰도록 한 곳에 둡니다
+        /// (예전엔 세 곳에 따로 있었고 한 곳만 컴파일 타임 필드 접근이었습니다).
+        /// </summary>
+        internal static bool IsAllPerfect(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget target, out bool isFullCombo, out int great, out int miss)
+        {
+            isFullCombo = false;
+            great = AccuracyMath.UnreadableJudgeCount;
+            miss = AccuracyMath.UnreadableJudgeCount;
+            if (target is null) return false;
+
+            isFullCombo = target.IsFullCombo();
+            great = ReadJudgeCount(target, "GreatResult");
+            miss = ReadJudgeCount(target, "MissResult");
+            return AccuracyMath.IsAllPerfect(isFullCombo, great, miss);
+        }
+
         internal static void RememberTarget(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget instance, string source)
         {
             if (instance is null) return;

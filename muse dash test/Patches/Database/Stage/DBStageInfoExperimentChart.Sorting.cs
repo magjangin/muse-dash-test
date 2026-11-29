@@ -252,14 +252,4 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
 
         ModLogger.Msg($"[ExperimentChart.Bms] 더블 상태 적용 완료: pairs={doubleGroupCount}, notes={musicList.Count - startIndex}");
     }
-
-    public static string GetDoubleExclusionReason(MusicData note)
-    {
-        var noteData = note?.noteData;
-        if (noteData == null) return "missing-note-data";
-        if (noteData.type != NoteTypes.Normal) return "non-normal";
-        if (note.isLongPressing) return "long-press-middle";
-        if (note.isLongPressEnd) return "long-press-end";
-        return null;
-    }
 }

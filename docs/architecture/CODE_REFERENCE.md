@@ -36,7 +36,7 @@ MelonLoader 모드 진입점 클래스입니다.
 * **`OnInitializeMelon()`**: 먼저 `DeviceDetector.Detect()`, `ModConfig.Load()`, `OfflineCustomSandbox.Initialize()`를 실행해 패치 클래스의 `Prepare()`가 하드웨어·설정·오프라인 샌드박스·로그 레벨을 읽을 수 있게 한 뒤, `PatchInstaller.ApplyAll`로 패치를 겁니다(깨진 패치를 걸지 않기 위해 MelonLoader의 자동 `PatchAll`이 아닙니다). 이어서 `FeatureGuard` 격리 아래 `PatchHealthCheck.Run`, `GameVersionCheck`, `HwaResourceManager`(매니페스트·채보 선읽기 및 `hwa` 폴더 감시), 스킨/태그 초기화 등을 수행합니다.
 * **`OnUpdate()`**: 매 프레임 `FeatureGuard`로 격리한 작업들을 돌립니다 — `config.txt` 핫리로드 확인(`InputOverlay.LoadConfigIfNeeded`), 배틀 동기화(`HwaSyncManager`), 배틀 스테이지 감지와 체력바 워터마크 재적용(`HywStageManager`, 0.1초 주기), 실험 스테이지 갱신, 히트포인트 설치, 그리고 배틀 중 F8 키음 진단 덤프(`KeysoundProbe.PollMarkKey`). (Discord Presence는 매 프레임이 아니라 이벤트마다 보냅니다.)
 * **`OnGUI()`**: 배틀 중 `Repaint` 이벤트에서만 입력 오버레이와 판정바를 그립니다.
-* **`OnSceneWasLoaded()`**: 씬 로드 로그를 남기고, `FeatureGuard.RearmAll()`로 자동 비활성화된 기능에 재시도 기회를 주며, 입력 오버레이·판정바·히트포인트·결과 화면 캐시·메뉴 BGM 캐시·Discord 상태 캐시(`DiscordManagerDebugPatch.ResetCache`)·노트 스킨 포인터 캐시(`NoteSkinInjector.ResetSceneCache`)·`GameMusicScene_Run_Patch.ResetCache`·`HwaSyncManager.OnSceneChanged`·오프셋 UID 캐시를 초기화합니다.
+* **`OnSceneWasLoaded()`**: 씬 로드 로그를 남기고, `FeatureGuard.RearmAll()`로 자동 비활성화된 기능에 재시도 기회를 주며, 입력 오버레이·판정바·히트포인트·결과 화면 캐시·메뉴 BGM 캐시·Discord 상태 캐시(`DiscordManagerDebugPatch.ResetCache`)·노트 스킨 포인터 캐시와 교체된 옛 스킨 에셋(`NoteSkinInjector.ResetSceneCache`)·`GameMusicScene_Run_Patch.ResetCache`·`HwaSyncManager.OnSceneChanged`·오프셋 UID 캐시를 초기화합니다.
 
 ### 📂 [Bms/BmsParser.cs](../../muse%20dash%20test/Bms/BmsParser.cs)
 인게임 차트에 쓰이는 BMS(Be-Music Source) 형태의 노트를 해석하고 분석하기 위한 파서 모듈입니다. BMS 데이터 포맷 규격을 디코딩하여 곡 분석 작업을 보조합니다.
@@ -80,6 +80,8 @@ MelonLoader 모드 진입점 클래스입니다.
 
 > 소스 파일 600줄 규칙([AGENTS.md](../../AGENTS.md))에 따라 세 파일로 나뉘어 있습니다. 캐시와 `TaskStageTarget` 훅은 [APModPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.cs), 정확도 공식은 [APModPatch.Accuracy.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.Accuracy.cs), 결과 화면 배너 연출과 기록 저장은 [APModPatch.VictoryBanner.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.VictoryBanner.cs)에 있습니다.
 * **`VictoryDataCache`**: 인게임 상태(`TaskStageTarget`)와 스코어 폰트(`Font`)를 결과 화면(Victory)에서 다시 쓸 수 있도록 보관하는 정적 캐시입니다.
+  * **ALL PERFECT 판정은 `VictoryDataCache.IsAllPerfect` 한 곳**입니다(v0.17.3). 승리 배너, 풀콤보 효과음 뮤트(`AllPerfectSound`), 커스텀 기록 저장(`TrySaveCustomRecord`)이 모두 이것을 부르고, 수식은 게임 비의존인 `AccuracyMath.IsAllPerfect`(테스트 대상)에 있습니다.
+  * 판정 수는 `ReadJudgeCount`가 리플렉션으로 읽고, 못 읽으면 `AccuracyMath.UnreadableJudgeCount`(-1)를 돌려줍니다. **0으로 물러나면 안 됩니다** — 업데이트로 멤버 이름이 바뀌면 모든 풀콤보가 AP로 오판됩니다. 기록에 쓸 때만 `AccuracyMath.CountForRecord`로 0으로 바꿉니다.
 * **`TaskStageTarget_AddScore_Patch` (Prefix)**:
   * 노트 처리로 인해 스코어가 업데이트되는 런타임 이벤트(`TaskStageTarget.AddScore`)를 후킹합니다.
   * 실행 스레드 차단 없이 활성화된 `TaskStageTarget` 객체 참조를 정적 캐시에 자동 등록합니다.
@@ -394,7 +396,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `TextFileDecoder.cs` | BMS·`info.txt`를 BOM → 엄격 UTF-8 → CP949 → Shift-JIS 순으로 가려 읽음(메모장 ANSI 저장 대비) |
 | `EmbeddedResource.cs` | 어셈블리에 박은 리소스(태그 아이콘)를 게임 폴더로 꺼냄(짧은 읽기 방지) |
 | `SafeAccess.cs` | 진단·방어적 조회의 예외 삼킴 + Verbose 원인 기록 |
-| `AccuracyMath.cs` | 커스텀 곡 정확도 수식(게임 비의존) |
+| `AccuracyMath.cs` | 커스텀 곡 정확도 수식과 ALL PERFECT 판정(`IsAllPerfect`, 못 읽은 판정 수 `UnreadableJudgeCount` = -1)(게임 비의존) |
 | `PlayRecordMerge.cs` | 이전 기록과 새 판을 합치는 규칙(최고 기록과 달성 배지 분리) |
 | `CustomRecordStore.Serialization.cs` | 커스텀 기록 JSON 직렬화와 채보 지문 필드 |
 | `MusicDecimalText.cs` | 게임 `Decimal.ToString()` 결과를 로케일 무관하게 double로 되돌림 |
@@ -447,7 +449,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `HwaMenuBgmController.SourceAndMemory.cs` | 메뉴 미리듣기 소스 탐색과 밀려난 스트리밍 클립의 유예 해제 |
 | `HwaManifest.cs` · `HwaManifestLoader.cs` | 곡 `info.txt` 모델과 파서 |
 | `HwaResourceManager.Bms.cs` · `HwaResourceManager.Watcher.cs` | 채보 로드, BMS 파일 실시간 감시(디바운스·재시도·감시 오류 시 전체 재로드) |
-| `HwaSyncManager.cs` | 배틀 중 진행바 매 프레임 동기화와 BGA 영상 드리프트 속도 미세 조절·시크 |
+| `HwaSyncManager.cs` | 배틀 중 진행바 매 프레임 동기화(슬라이더 캐시: Unity 생존 검사 + 1초 재검증)와 BGA 영상 드리프트 속도 미세 조절·시크 |
 
 ### `Patches/Sandbox/` · `Patches/Scene/`
 | 파일 | 역할 |
@@ -483,7 +485,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | 파일 | 역할 |
 | --- | --- |
 | `CustomSkinInjector.cs` | 스킨 세트 폴더 해석, 원본 머티리얼을 복사한 런타임 아틀라스·`SkeletonDataAsset` 생성·캐시 |
-| `NoteSkinInjector.cs` · `NoteSkinRules.cs` | 크리스마스 곡 노트 스킨 주입과 그 규칙(배율·이름) |
+| `NoteSkinInjector.cs` · `NoteSkinRules.cs` | 크리스마스 곡 노트 스킨 주입과 그 규칙(배율·이름). 파일이 바뀌어 교체된 옛 에셋은 풀링 노트가 쓰는 중일 수 있어 씬 전환(`ResetSceneCache`) 때 해제 |
 | `SkinFolderRules.cs` | 스킨 종류별 폴더 규칙·캐릭터 역할(`main`/`ghost`) |
 | `Patch_Inject_BlackGirlBattle.cs` | `SpineActionController.Init`/`OnControllerStart` Postfix 캐릭터·노트 스킨 주입(`InjectHelper`) |
 | `Patch_SpineActionContract.cs` · `Patch_SkinNameProbe.cs` | 프리팹 액션 계약서 덤프, 스킨 이름 진단(Verbose) |

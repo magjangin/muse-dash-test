@@ -127,12 +127,12 @@ namespace muse_dash_test.Patches
                     return;
                 }
 
-                int perfect = ModReflection.GetInt(target, "PerfectResult");
-                int great = ModReflection.GetInt(target, "GreatResult");
-                int miss = ModReflection.GetInt(target, "MissResult");
+                // 판정 수를 못 읽으면(-1) AP로 기록하지 않고, 저장 값만 0으로 둡니다(AccuracyMath.UnreadableJudgeCount).
+                int perfect = AccuracyMath.CountForRecord(VictoryDataCache.ReadJudgeCount(target, "PerfectResult"));
+                bool isAllPerfect = VictoryDataCache.IsAllPerfect(target, out bool isFullCombo, out int rawGreat, out int rawMiss);
+                int great = AccuracyMath.CountForRecord(rawGreat);
+                int miss = AccuracyMath.CountForRecord(rawMiss);
                 float accuracy = target.GetAccuracy();
-                bool isFullCombo = target.IsFullCombo();
-                bool isAllPerfect = isFullCombo && great == 0 && miss == 0;
 
                 // 실제 점수/최대콤보를 게임 필드(m_Score, m_MaxCombo)에서 직접 읽습니다. (추정 공식 대신)
                 int score = ModReflection.GetInt(target, "Score");
@@ -164,13 +164,15 @@ namespace muse_dash_test.Patches
                 return false;
             }
 
-            bool isFullCombo = VictoryDataCache.ActiveTarget.IsFullCombo();
-            int greatCount = VictoryDataCache.ActiveTarget.m_GreatResult;
-            int missCount = VictoryDataCache.ActiveTarget.m_MissResult;
+            var target = VictoryDataCache.ActiveTarget;
+            bool isAllPerfect = VictoryDataCache.IsAllPerfect(target, out bool isFullCombo, out int greatCount, out int missCount);
 
-            ModLogger.Verbose($"[APMod.Debug.Victory] 판정 결과 확인 - FC={isFullCombo}, Great={greatCount}, Miss={missCount}, Accuracy={VictoryDataCache.ActiveTarget.GetAccuracy()}");
+            if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+            {
+                ModLogger.Verbose($"[APMod.Debug.Victory] 판정 결과 확인 - FC={isFullCombo}, Great={greatCount}, Miss={missCount}, Accuracy={target.GetAccuracy()}");
+            }
 
-            return isFullCombo && greatCount == 0 && missCount == 0;
+            return isAllPerfect;
         }
 
         // 기존 "FULL COMBO!" 문자들을 숨기고 커스텀 "ALL PERFECT!" 배너를 표시합니다.
