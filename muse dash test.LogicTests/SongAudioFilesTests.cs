@@ -66,7 +66,8 @@
             finally
             {
                 SongAudioFiles.ClearCache();
-                System.IO.Directory.Delete(dir, true);
+                try { if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true); }
+                catch (System.IO.IOException) { }
             }
         }
     }

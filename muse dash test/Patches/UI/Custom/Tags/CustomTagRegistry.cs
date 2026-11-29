@@ -35,6 +35,7 @@ namespace muse_dash_test
         public static void RegisterAll(MusicTagManager musicTagManager)
         {
             if (musicTagManager == null) return;
+            CustomTagPatch.DBConfigLocalALBUM_GetLocalAlbumInfoByIndex_Patch.ResetListIndexCache();
 
             // 실행 시점에 게임 내 UID 및 태그 최대값을 수집하고 안전 범위를 계산하여 로그에 출력합니다.
             AnalyzeMaxUids();

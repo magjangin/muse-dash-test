@@ -85,9 +85,9 @@ namespace muse_dash_test
                         }
                     }
 
-                    // 클립 대입 차단은 곡 선택/준비 화면 안이거나 가상 곡 로딩 중일 때 적용합니다.
+                    // 클립 대입 차단은 곡 선택/준비 화면 안이거나 가상 곡 로딩 중이고 실제 대체 커스텀 BGM이 있을 때만 적용합니다.
                     bool isVirtualLoading = !string.IsNullOrEmpty(HwaMenuBgmController.CurrentLoadingUid) && CustomContentIds.IsVirtualSong(HwaMenuBgmController.CurrentLoadingUid);
-                    if ((inStageSelectionContext || isVirtualLoading) && CustomContentIds.IsVirtualSong(selectedUid))
+                    if ((inStageSelectionContext || isVirtualLoading) && HwaMenuBgmController.ShouldProtectCustomMenuBgm(selectedUid))
                     {
                         bool isCustomClip = IsCustomOggClip(value);
                         if (!isCustomClip)
@@ -131,12 +131,18 @@ namespace muse_dash_test
 
         private static bool IsCustomOggClip(AudioClip clip)
         {
-            if (clip == null || string.IsNullOrEmpty(clip.name))
+            if (clip == null)
             {
                 return false;
             }
 
-            return clip.name.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase);
+            AudioClip injectedMenu = HwaMenuBgmController.InjectedMenuClip;
+            if (injectedMenu != null && clip.Pointer == injectedMenu.Pointer) return true;
+            AudioClip injectedBattle = HwaBattleMediaController.ActiveAudioClip;
+            if (injectedBattle != null && clip.Pointer == injectedBattle.Pointer) return true;
+
+            string clipName = clip.name;
+            return !string.IsNullOrEmpty(clipName) && clipName.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase);
         }
 
         public static void ResetCache()

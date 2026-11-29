@@ -31,6 +31,63 @@ namespace muse_dash_test
         internal static string CurrentLoadingUid => currentLoadingUid;
         internal static AudioClip InjectedMenuClip => injectedMenuClip;
 
+        /// <summary>
+        /// 해당 가상 곡 폴더에 실제로 재생할 커스텀 <c>.ogg</c> 파일이 있는지 확인합니다(30초 캐시된 <see cref="SongAudioFiles"/> 사용).
+        /// </summary>
+        internal static bool HasCustomBgmFile(string uid)
+        {
+            return !string.IsNullOrEmpty(ResolveCustomBgmOggPath(uid));
+        }
+
+        /// <summary>
+        /// 원본 메뉴 BGM(<c>PlayBGM</c>/<c>StopBGM</c>/<c>AudioSource.clip</c>)을 차단해야 하는지 판정합니다.
+        /// CHECKLIST 원칙("원본을 막았으면 대체품을 넣었는가?")에 따라, 가상 곡이더라도 대체할 커스텀 <c>.ogg</c>가 없으면
+        /// 원본을 막지 않고 호스트 곡 미리듣기가 재생되게 합니다.
+        /// </summary>
+        internal static bool ShouldProtectCustomMenuBgm(string uid)
+        {
+            if (string.IsNullOrEmpty(uid) || !CustomContentIds.IsVirtualSong(uid)) return false;
+            return IsCustomMenuBgmActive || HasCustomBgmFile(uid);
+        }
+
+        private static string ResolveCustomBgmOggPath(string uid)
+        {
+            if (string.IsNullOrEmpty(uid) || !CustomContentIds.IsVirtualSong(uid)) return null;
+            if (!HwaResourceManager.TryGetSongDirectory(uid, out string songDir) || string.IsNullOrEmpty(songDir)) return null;
+            string oggPath = SongAudioFiles.ResolveBgmOggPath(songDir);
+            return !string.IsNullOrWhiteSpace(oggPath) && File.Exists(oggPath) ? oggPath : null;
+        }
+
+        private static void ReleaseActiveCustomMenuClip(string reason)
+        {
+            if (injectedMenuClip == null) return;
+            try
+            {
+                AudioSource src = GameBgmSource.TryGetWithNameFallback(out _);
+                if (src != null && src.clip == injectedMenuClip)
+                {
+                    src.Stop();
+                    isStoppingMenuBgm = true;
+                    try
+                    {
+                        src.clip = null;
+                    }
+                    finally
+                    {
+                        isStoppingMenuBgm = false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[MenuBGM] 이전 커스텀 클립 해제 예외({reason}): {ex.Message}");
+            }
+
+            RetireMenuClip(injectedMenuClip);
+            injectedMenuClip = null;
+            DestroyUnreferencedRetiredClips(reason);
+        }
+
         private static void StopActiveMenuCoroutine()
         {
             if (activeMenuBgmCoroutine != null)
@@ -70,6 +127,21 @@ namespace muse_dash_test
                 return;
             }
 
+            string oggPath = ResolveCustomBgmOggPath(uid);
+            if (string.IsNullOrEmpty(oggPath))
+            {
+                // .ogg가 없는 가상 곡(빈 hwa 폴백 슬롯 1999-1~3, 또는 호스트 음원을 그대로 쓰는 커스텀 곡):
+                // 원본 미리듣기를 막지 않고 직전에 주입된 커스텀 클립도 내려 이전 곡 소리가 따라오지 않게 합니다.
+                currentLoadingUid = null;
+                activeMenuBgmUid = null;
+                isCustomMenuBgmActive = false;
+                monitorGeneration++;
+                StopActiveMenuCoroutine();
+                ReleaseActiveCustomMenuClip("virtual song without custom ogg");
+                ModLogger.Verbose($"[MenuBGM] uid={uid}에 커스텀 ogg가 없어 호스트 미리듣기를 유지합니다.");
+                return;
+            }
+
             if ((activeMenuBgmUid == uid || currentLoadingUid == uid) && injectedMenuClip != null)
             {
                 AudioSource currentSource = FindMenuAudioSource();
@@ -90,7 +162,7 @@ namespace muse_dash_test
             // 되돌아온 경우 낡은 코루틴이 자기가 낡았다는 걸 알 수 없습니다(아래 코루틴 주석 참고).
             int generation = ++monitorGeneration;
             ModLogger.Verbose($"[MenuBGM] BGM 변경 트리거: uid={uid}, generation={generation}");
-            activeMenuBgmCoroutine = MelonCoroutines.Start(LoadAndPlayCustomMenuBgm(uid, generation));
+            activeMenuBgmCoroutine = MelonCoroutines.Start(LoadAndPlayCustomMenuBgm(uid, oggPath, generation));
         }
 
         public static void StopMenuMonitoring(string reason)
@@ -170,21 +242,17 @@ namespace muse_dash_test
         /// 코루틴이 그대로 통과했습니다. 그 결과 A 코루틴 두 개가 같은 ogg를 로드하고 둘 다
         /// Play()를 불러 재생이 겹치고 클립 하나가 즉시 누수됐습니다.</para>
         /// </summary>
-        private static IEnumerator LoadAndPlayCustomMenuBgm(string uid, int generation)
+        private static IEnumerator LoadAndPlayCustomMenuBgm(string uid, string oggPath, int generation)
         {
             try
             {
-                string songDir;
-                if (!HwaResourceManager.TryGetSongDirectory(uid, out songDir) || string.IsNullOrEmpty(songDir))
-                {
-                    yield break;
-                }
-
-                // 배틀 BGM과 같은 규칙으로 고릅니다(SongAudioFiles). 미리듣기와 본 플레이가 다른 파일을 틀지 않게 합니다.
-                string oggPath = SongAudioFiles.ResolveBgmOggPath(songDir);
                 if (string.IsNullOrWhiteSpace(oggPath) || !File.Exists(oggPath))
                 {
-                    ModLogger.Warning($"[MenuBGM] ogg 파일을 찾지 못했습니다: folder={songDir}");
+                    if (generation == monitorGeneration)
+                    {
+                        isCustomMenuBgmActive = false;
+                        activeMenuBgmUid = null;
+                    }
                     yield break;
                 }
 
@@ -225,6 +293,11 @@ namespace muse_dash_test
 
                     if (!string.IsNullOrWhiteSpace(request.error))
                     {
+                        if (generation == monitorGeneration)
+                        {
+                            isCustomMenuBgmActive = false;
+                            activeMenuBgmUid = null;
+                        }
                         ModLogger.Error($"[MenuBGM] OGG 로드 실패: {oggPath}, error={request.error}");
                         yield break;
                     }
@@ -257,11 +330,11 @@ namespace muse_dash_test
                         AudioClip previousInjected = injectedMenuClip;
 
                         menuSource.Stop();
+                        injectedMenuClip = customClip;
+                        isCustomMenuBgmActive = true;
                         menuSource.clip = customClip;
                         menuSource.loop = true;
                         menuSource.Play();
-                        injectedMenuClip = customClip;
-                        isCustomMenuBgmActive = true;
 
                         // 직전에 우리가 주입했던 클립은 즉시 파괴하지 않고 은퇴 큐에 보관한 뒤 안전하게 지연 해제합니다.
                         // FMOD가 이전 클립 재생/버퍼 정리를 끝내기 전에 즉시 Destroy하면 0xc0000005 크래시가 발생할 수 있습니다.
@@ -282,6 +355,11 @@ namespace muse_dash_test
                         {
                             MelonCoroutines.Start(MonitorAudioSource(menuSource, uid, customClip.name, generation));
                         }
+                    }
+                    else if (generation == monitorGeneration)
+                    {
+                        isCustomMenuBgmActive = false;
+                        activeMenuBgmUid = null;
                     }
                 }
                 finally

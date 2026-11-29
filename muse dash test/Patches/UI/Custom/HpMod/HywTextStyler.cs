@@ -9,6 +9,11 @@ namespace muse_dash_test
         private const string WatermarkText = "made in 화영왕";
         private static IntPtr lastStyledTextPointer;
 
+        public static void ResetCache()
+        {
+            lastStyledTextPointer = IntPtr.Zero;
+        }
+
         public static void ApplyMadeByHywStyle(Text textComponent)
         {
             if (textComponent == null) return;

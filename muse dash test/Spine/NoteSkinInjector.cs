@@ -306,6 +306,14 @@ namespace muse_dash_test
                 return entry.Asset;
             }
 
+            // 스킨 파일이 애초에 없는 노트 스켈레톤을 처음 확인한 경우(entry == null && stamp == 0)에는
+            // 새 에셋을 만들거나 기존 포인터를 교체하지 않으므로, 다른 노트의 계약 판정·중복 경고 억제 캐시를 지우지 않고 바로 기록합니다.
+            if (entry == null && stamp == 0)
+            {
+                Sets[key] = new SetEntry { Asset = null, Stamp = 0, CheckedAt = now, Failed = false };
+                return null;
+            }
+
             if (entry?.Asset is not null && entry.Asset != null)
             {
                 // 지금 파괴하지 않습니다. 풀링된 노트가 아직 옛 에셋으로 그리는 중일 수 있습니다(RetiredAssets 주석).

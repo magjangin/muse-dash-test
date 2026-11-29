@@ -11,7 +11,6 @@
 [PatchHealth] 패치 대상 N개 전부 정상 해석되었습니다.
 모드가 로드되었습니다.
 씬이 로드되었습니다: ...
-DBStageInfo.SetRuntimeMusicData 호출됨: activeUid=...
 [ExperimentChart] 적용 시작: uid=..., reason=...
 [ExperimentChart.Bms] BMS 변환 완료: notes=..., specs=..., matchedPairs=...
 실험 차트 적용 완료: N개 노트 ...
@@ -30,7 +29,7 @@ Il2Cpp.Boss.InitBossObject: ... 적용 -> name=..., scene=...   (보스가 있�
 | `[GameVersion] 게임 6.7.0 (검증 버전과 같음)` | Info | 실행 중인 게임 버전과 MelonLoader 버전(0.7.3)이 모드를 실기 검증한 환경과 일치합니다. 게임 버전, `GameAssembly.dll` 크기, 또는 MelonLoader 버전이 다르면 Warning으로 바뀌며 [CHECKLIST.md](CHECKLIST.md) 5절을 확인해야 합니다. |
 | `모드가 로드되었습니다.` | Info | MelonLoader가 DLL을 정상 로드했습니다. |
 | `씬이 로드되었습니다` | Info | Unity 씬 전환이 감지됐습니다. |
-| `DBStageInfo.SetRuntimeMusicData 호출됨` | Info | 게임이 런타임 차트 데이터를 만들었습니다(공식곡도 찍힙니다). |
+| `DBStageInfo.SetRuntimeMusicData 호출됨` | **Verbose** | 게임이 런타임 차트 데이터를 만들었습니다(공식곡도 찍히며, 기본 수준에서는 아래 `[ExperimentChart]` 줄이 나옵니다). |
 | `[ExperimentChart] 적용 시작` / `적용 건너뜀` | Info | 커스텀 차트를 적용하는 판인지, 순정 판인지 결정된 결과와 사유입니다. |
 | `[ExperimentChart.Dt] 'dt를 권장 표로 고치기' 활성화/비활성화` | Info / Warning | `info.txt` 설정에 따라 노트 `_dt`를 권장표로 덮어쓴 개수, `비활성화` 명시 시의 보정 대상 미리보기, 또는 허용 범위 밖 `_dt` 경고를 출력합니다([DT_RECOMMENDED_TABLE.md](DT_RECOMMENDED_TABLE.md)). |
 | `실험 노트 추가` | **Verbose** | 노트 하나가 실제 `MusicData`로 들어갔습니다(노트마다 한 줄이라 Verbose에만 남깁니다). |
@@ -254,7 +253,7 @@ LevelDesignerNameTextObjectNames
 [APMod.Debug.Accuracy] m_MusicCount=0, m_PerfectResult=351, m_GreatResult=0, m_MissResult=0, m_CoolResult=0, m_HitCount=351, m_LongPressCount=10, m_LongPressHitCount=10, m_EnergyCount=0, GetAccuracy()=0.854000, GetTrueAccuracy()=0.914062, GetTrueAccuracyNew()=0.854015
 ```
 * **확인할 점**:
-  * `m_GreatResult`와 `m_MissResult`가 모두 0이어야 All Perfect 조건이 만족됩니다.
+  * `m_GreatResult`와 `m_MissResult`가 모두 0이어야 All Perfect 조건이 만족됩니다(게임 업데이트 등으로 리플렉션 조회에 실패하면 `AccuracyMath.UnreadableJudgeCount`인 `-1`이 되어 AP로 오판되지 않으며, 기록 파일 저장 시에만 `0`으로 정규화됩니다).
   * 커스텀 차트의 실제 노트 종류별 집계가 올바르게 작동했는지 `[APMod.Accuracy] Custom chart note counts: Standard=..., Gears=..., Hearts=..., BlueNotes=...` 로그를 통해 교차 검증합니다.
 
 ### 2. HUD 폰트 캐싱 상태 점검
@@ -301,9 +300,14 @@ LogLevel = "Auto" # "Auto", "Silent", "Error", "Warning", "Info", "Verbose"
 | --- | --- | --- |
 | `DBStageInfo_SetRuntimeMusicData_Patch.DebugExperimentNotes` (`DBStageInfoPatch.cs`) | `false` | `true`로 바꾸고 다시 빌드하면 노트 생성 전후 상태를 Info로 자세히 출력하고 호출 스택까지 남깁니다. |
 | `SpineActionContract.DumpEnabled` (`Spine/Patch_SpineActionContract.cs`) | `false` | `true`로 바꾸고 다시 빌드하면 배틀 캐릭터의 액션·애니메이션 목록을 `spine contract/` 폴더에 txt로 덤프합니다. 꺼져 있으면 폴더도 만들지 않습니다. |
-| `GameMusicScene_InitTimer_Patch` / `GameMusicScene_PreLoadEnemy_Patch`의 `EnableDebugLogs` | `true`(하드코딩) | 씬 변형·풀 빌드 진단 로그(Info)입니다. `LogLevel`을 `Warning`/`Error`/`Silent`로 내리면 함께 꺼집니다. |
+| `GameMusicScene_InitTimer_Patch` / `GameMusicScene_PreLoadEnemy_Patch`의 `EnableDebugLogs` | `true`(하드코딩) | `InitTimer`는 Info(비-Verbose에서는 비어 있는 분포 생략), `PreLoadEnemy`는 `Prepare()` 게이트가 걸린 **Verbose 전용** 진단 로그입니다. |
 
-> `DumpMusicList`는 스위치가 아니라 함수입니다. 공식곡을 로드할 때마다 원본 차트의 미등록 노트를 훑습니다(README의 "특수 기믹 곡 스캔" 조사용). Info에는 미등록 노트가 있을 때만 `서치 완료` 요약 한 줄이 남고, 고유 타입별 상세 줄은 Verbose입니다. 이전 문서가 안내하던 `DumpStageBattleComponentProperties`/`DumpStageInfo`는 코드에서 제거되었습니다. 노트 상세 덤프(`StageBattleMusicDataDump`)는 호출하는 곳 없이 남아 있다가 지웠습니다. `StageBattleComponent`를 리플렉션으로 전부 훑는 진단이라 [CHECKLIST.md](CHECKLIST.md)의 "깊게 훑는 진단" 항목에 걸리기도 합니다. 꼭 필요하면 커밋 `e896584`의 `StageBattleComponentPatch.cs`에서 되살리되, 기본값 off로 두십시오.
+> `DumpMusicList`는 스위치가 아니라 함수입니다. **`LogLevel = "Verbose"`일 때만** 공식곡을 로드할 때 원본 차트의 미등록 노트(씬 01~12 범위 밖 또는 특수 타입)를 훑습니다(README의 "특수 기믹 곡 스캔" 조사용). 이전 문서가 안내하던 `DumpStageBattleComponentProperties`/`DumpStageInfo`는 코드에서 제거되었습니다. 노트 상세 덤프(`StageBattleMusicDataDump`)는 호출하는 곳 없이 남아 있다가 지웠습니다. `StageBattleComponent`를 리플렉션으로 전부 훑는 진단이라 [CHECKLIST.md](CHECKLIST.md)의 "깊게 훑는 진단" 항목에 걸리기도 합니다. 꼭 필요하면 커밋 `e896584`의 `StageBattleComponentPatch.cs`에서 되살리되, 기본값 off로 두십시오.
+
+### 4. 키음 누락 계측 (`[KeysoundProbe]`, 배틀 중 `F8`)
+타격했는데 히트음이 안 들리는 것처럼 느껴질 때 원인을 추적하는 관찰 전용 계측기(`KeysoundProbe`)입니다. 오디오 동작 자체는 바꾸지 않습니다.
+* **배틀 종료 요약**: 동시치기에서 서로 다른 히트음이 같은 프레임에 겹치거나(`sameFrameConflict`), Unity `AudioSource` 미도달·재생 직후 정지 등 의심 사건이 1건 이상 있었던 판에서만 `[KeysoundProbe] 배틀 종료 요약:` 줄이 Info로 한 줄 남습니다(개별 발생 로그는 Verbose).
+* **실시간 수동 덤프 (`F8`)**: 배틀 도중 키보드 **`F8`** 을 누르면 최근 키음 이벤트 16건과 현재 오디오 소스 상태를 즉시 로그에 덤프합니다.
 
 ## 빌드가 실패할 때
 
@@ -399,8 +403,8 @@ System.NullReferenceException: Object reference not set to an instance of an obj
 **게임 쪽으로 보는 이유와 한계**
 
 - 예외가 난 곳은 게임 코드이고, 모드에는 괴도 린을 따로 다루는 코드가 없습니다.
-- 모든 기능을 꺼도 났습니다. 다만 기능을 꺼도 `PatchInstaller`가 Harmony 패치는 전부 겁니다. 그래서 `TouchResult` 훅은 남아 있었고,
-  빨간 줄은 그 훅을 지나가는 예외를 Il2CppInterop이 찍은 것입니다. **모드 DLL을 뺀 순정 상태로는 확인하지 않았으므로 확정은 아닙니다.**
+- 모든 기능을 꺼도 났습니다. 당시(v0.16 이전)에는 기능을 꺼도 `PatchInstaller`가 Harmony 패치를 전부 걸어서 `TouchResult` 훅이 남아 있었고,
+  빨간 줄은 그 훅을 지나가는 예외를 Il2CppInterop이 찍은 것입니다(현재는 주요 선택 기능 패치들이 `Prepare()` 게이트로 비활성 시 미설치됩니다). **모드 DLL을 뺀 순정 상태로는 확인하지 않았으므로 확정은 아닙니다.**
 
 **게임 코드 단서** (`Decompiled/`)
 

@@ -14,8 +14,8 @@ namespace muse_dash_test
         }
 
         private bool isInStage = false;
+        private bool stageEnded = false;
         private UnityEngine.UI.Text targetTextComponent = null;
-        private string lastText = "";
 
         // 워터마크 복구 검사 주기. 매 프레임 텍스트를 읽지 않기 위한 스로틀입니다.
         private float noteEventTimer = 0f;
@@ -25,22 +25,50 @@ namespace muse_dash_test
         public static bool IsInStageStatic { get; private set; } = false;
 
         /// <summary>
+        /// 새 스테이지 로드(`StageBattleComponent.Load`) 또는 씬 전환 시 종료 래치를 풀어 다음 판 체력바 감지를 재개합니다.
+        /// </summary>
+        public void NotifyBattleLoaded()
+        {
+            stageEnded = false;
+            HealthBarFinder.ResetCache();
+            HywTextStyler.ResetCache();
+        }
+
+        public static void OnSceneChanged()
+        {
+            instance?.ResetForSceneChange();
+            HealthBarFinder.ResetCache();
+            HywTextStyler.ResetCache();
+        }
+
+        private void ResetForSceneChange()
+        {
+            stageEnded = false;
+            isInStage = false;
+            IsInStageStatic = false;
+            targetTextComponent = null;
+            noteEventTimer = 0f;
+        }
+
+        /// <summary>
         /// 승리 연출, 결과 화면 진입, 강제 이탈 시 외부에서 즉시 스테이지 종료 상태로 전환합니다.
+        /// 결과 화면 체류 중 GameMain 씬이 유지되어도 FindHealthBar(16개 이름 씬 스캔)가 반복되지 않도록 래치를 세웁니다.
         /// </summary>
         public void MarkStageEnded()
         {
+            stageEnded = true;
             LeaveStage("[HywHpTextMod] 스테이지 종료 감지 (이벤트 트리거).");
         }
 
         /// <summary>스테이지 안이었다면 종료 상태로 바꾸고 캐시를 비웁니다. 이미 밖이면 아무것도 하지 않습니다.</summary>
         private void LeaveStage(string logMessage)
         {
+            HywTextStyler.ResetCache();
             if (!isInStage) return;
 
             isInStage = false;
             IsInStageStatic = false;
             targetTextComponent = null;
-            lastText = "";
             ModLogger.Msg(logMessage);
         }
 
@@ -49,11 +77,17 @@ namespace muse_dash_test
             try
             {
                 var pnl = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
-                bool isBattleActive = pnl != null && pnl.CurrentBattleUIComp != null;
+                bool isBattleActive = pnl != null && pnl.CurrentBattleUIComp != null && pnl.gameObject != null && pnl.gameObject.activeInHierarchy;
 
                 if (!isBattleActive)
                 {
+                    stageEnded = false;
                     LeaveStage("[HywHpTextMod] 스테이지 종료 감지.");
+                    return;
+                }
+
+                if (stageEnded)
+                {
                     return;
                 }
 
@@ -81,7 +115,6 @@ namespace muse_dash_test
                         isInStage = true;
                         IsInStageStatic = true;
                         targetTextComponent = null;
-                        lastText = "";
                         
                         // 아래는 워터마크 적용만 EnableHpTextMod에 묶습니다.
                         // 위의 isInStage/IsInStageStatic 추적은 입력 오버레이·판정바·HitPoint 설치와
@@ -96,7 +129,6 @@ namespace muse_dash_test
                     {
                         // 재시작 감지 (이전 스테이지 컴포넌트가 파괴됨)
                         targetTextComponent = null;
-                        lastText = "";
                         ModLogger.Msg("[HywHpTextMod] 스테이지 재시작 감지: UI를 다시 덮어씁니다.");
                         ModifyHealthBar();
                     }
@@ -127,16 +159,10 @@ namespace muse_dash_test
             {
                 string currentText = targetTextComponent.text;
                 
-                // 노트 관련 이벤트로 인한 텍스트 변경 감지
-                if (currentText != lastText && currentText != "made in 화영왕")
+                // 초기 체력과 같은 문자열("250/250" 등)로 되돌아온 경우에도 누락 없이 즉시 복구합니다.
+                if (!string.Equals(currentText, "made in 화영왕", System.StringComparison.Ordinal))
                 {
-                    // 즉시 원하는 텍스트로 변경
                     targetTextComponent.text = "made in 화영왕";
-                    lastText = "made in 화영왕";
-                }
-                else if (currentText == "made in 화영왕")
-                {
-                    lastText = currentText;
                 }
             }
         }
@@ -155,23 +181,25 @@ namespace muse_dash_test
 
                 // 텍스트 컴포넌트 저장
                 targetTextComponent = textComponent;
-                lastText = textComponent.text;
 
-                // 텍스트 렌더링 상태 분석 디버그 로그 추가 (부모 캔버스 소팅 방식 점검)
-                Canvas parentCanvas = textComponent.GetComponentInParent<Canvas>();
-                if (parentCanvas != null)
+                // 텍스트 렌더링 상태 분석 디버그 로그(Verbose가 켜져 있을 때만 상위 Canvas 탐색 수행)
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
-                    ModLogger.Verbose($"[HywHpTextMod.Debug] 체력바 텍스트 렌더링 상태 상세 분석:");
-                    ModLogger.Verbose($"  - Parent Canvas: {parentCanvas.name}");
-                    ModLogger.Verbose($"  - Render Mode: {parentCanvas.renderMode}");
-                    ModLogger.Verbose($"  - Sorting Layer Name: {parentCanvas.sortingLayerName}");
-                    ModLogger.Verbose($"  - Sorting Order: {parentCanvas.sortingOrder}");
-                    ModLogger.Verbose($"  - Local Position: {textComponent.transform.localPosition}");
-                    ModLogger.Verbose($"  - World Position: {textComponent.transform.position}");
-                }
-                else
-                {
-                    ModLogger.Warning("[HywHpTextMod.Debug] 체력바 텍스트의 상위 Canvas를 찾을 수 없습니다.");
+                    Canvas parentCanvas = textComponent.GetComponentInParent<Canvas>();
+                    if (parentCanvas != null)
+                    {
+                        ModLogger.Verbose($"[HywHpTextMod.Debug] 체력바 텍스트 렌더링 상태 상세 분석:");
+                        ModLogger.Verbose($"  - Parent Canvas: {parentCanvas.name}");
+                        ModLogger.Verbose($"  - Render Mode: {parentCanvas.renderMode}");
+                        ModLogger.Verbose($"  - Sorting Layer Name: {parentCanvas.sortingLayerName}");
+                        ModLogger.Verbose($"  - Sorting Order: {parentCanvas.sortingOrder}");
+                        ModLogger.Verbose($"  - Local Position: {textComponent.transform.localPosition}");
+                        ModLogger.Verbose($"  - World Position: {textComponent.transform.position}");
+                    }
+                    else
+                    {
+                        ModLogger.Verbose("[HywHpTextMod.Debug] 체력바 텍스트의 상위 Canvas를 찾을 수 없습니다.");
+                    }
                 }
                 
                 // 텍스트 스타일 적용

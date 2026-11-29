@@ -25,8 +25,12 @@ public class PnlStage_OnEnable_Patch
                     IVariable val = account["IsUnlockAllMaster"];
                     if (val != null)
                     {
-                        UnlockAllMasterGuard.CaptureOnce(val.GetResult<bool>());
-                        VariableUtils.SetResult(val, (Il2CppSystem.Object)true);
+                        bool current = val.GetResult<bool>();
+                        UnlockAllMasterGuard.CaptureOnce(current);
+                        if (!current)
+                        {
+                            VariableUtils.SetResult(val, (Il2CppSystem.Object)true);
+                        }
                         ModConfig.VerboseLog("[🔓 FixLocksPatch] PnlStage.OnEnable - IsUnlockAllMaster를 true로 설정 완료!");
                     }
                 }
@@ -273,8 +277,12 @@ public class PnlStage_RefreshDiffUI_Patch
                     val = account["IsUnlockAllMaster"];
                     if (val != null)
                     {
-                        UnlockAllMasterGuard.CaptureOnce(val.GetResult<bool>());
-                        VariableUtils.SetResult(val, (Il2CppSystem.Object)true);
+                        bool current = val.GetResult<bool>();
+                        UnlockAllMasterGuard.CaptureOnce(current);
+                        if (!current)
+                        {
+                            VariableUtils.SetResult(val, (Il2CppSystem.Object)true);
+                        }
                         success = true;
                     }
                 }

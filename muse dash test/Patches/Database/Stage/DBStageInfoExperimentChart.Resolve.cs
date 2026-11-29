@@ -234,11 +234,6 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         };
     }
 
-    public static bool IsSceneToggleNote(MusicData note)
-    {
-        return note != null && IsSceneToggleNote(note.noteData);
-    }
-
     public static bool IsSceneToggleNote(NoteConfigData noteData)
     {
         if (noteData == null) return false;
@@ -262,11 +257,6 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
     public static double NormalizeChartValue(double value)
     {
         return System.Math.Round(value, ChartDecimals, System.MidpointRounding.AwayFromZero);
-    }
-
-    public static double GetEffectiveDt(MusicData note)
-    {
-        return GetEffectiveDt(note, null);
     }
 
     public static double GetEffectiveDt(MusicData note, ExperimentNoteSpec spec)

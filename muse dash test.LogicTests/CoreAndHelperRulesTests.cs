@@ -123,7 +123,83 @@ namespace muse_dash_test.LogicTests
             finally
             {
                 ChartFingerprint.ClearCache();
-                if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true);
+                try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true); }
+                catch (IOException) { }
+            }
+        }
+
+        public static void AssertEqual_FloatAndDoubleRejectNaNAndMismatchedInfinity()
+        {
+            Assert.Throws<AssertionException>(() => Assert.Equal(1.0f, float.NaN));
+            Assert.Throws<AssertionException>(() => Assert.Equal(float.NaN, 1.0f));
+            Assert.Throws<AssertionException>(() => Assert.Equal(1.0, double.NaN));
+            Assert.Throws<AssertionException>(() => Assert.Equal(float.PositiveInfinity, float.NegativeInfinity));
+            Assert.Equal(float.NaN, float.NaN);
+            Assert.Equal(double.PositiveInfinity, double.PositiveInfinity);
+        }
+
+        public static void FeatureGuard_TripsCircuitBreakerAndRearmsOnSceneChange()
+        {
+            string feature = "UnitTest.Feature." + Guid.NewGuid().ToString("N");
+            try
+            {
+                ModConfig.StubFeatureChecker = null;
+                int runs = 0;
+                for (int i = 0; i < 5; i++)
+                {
+                    bool ok = FeatureGuard.Run(feature, () =>
+                    {
+                        runs++;
+                        throw new InvalidOperationException("boom");
+                    }, maxConsecutiveFailures: 3);
+                    Assert.False(ok);
+                }
+
+                // 3회 연속 실패에서 서킷 브레이커가 내려가 4·5회차는 본문을 실행하지 않아야 합니다.
+                Assert.Equal(3, runs);
+
+                // 씬 전환(RearmAll) 후에는 다시 1회 실행 기회를 얻고 성공하면 정상 복구됩니다.
+                FeatureGuard.RearmAll();
+                Assert.True(FeatureGuard.Run(feature, () => runs++, maxConsecutiveFailures: 3));
+                Assert.Equal(4, runs);
+            }
+            finally
+            {
+                ModConfig.StubFeatureChecker = null;
+            }
+        }
+
+        public static void EmbeddedResource_ExtractsTagIconHealsZeroByteAndPreservesCustomFile()
+        {
+            string tempDir = Path.Combine(Path.GetTempPath(), "md_embed_test_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                string iconPath = Path.Combine(tempDir, EmbeddedResource.TagIconFileName);
+                Assert.True(EmbeddedResource.EnsureTagIcon(tempDir));
+                Assert.True(File.Exists(iconPath));
+                long extractedSize = new FileInfo(iconPath).Length;
+                Assert.True(extractedSize > 64, "추출된 tag_icon.png 크기가 비정상입니다.");
+
+                // 사용자가 직접 바꾼 비어 있지 않은 아이콘 파일은 덮어쓰지 않고 보존해야 합니다.
+                byte[] customBytes = { 1, 2, 3, 4, 5 };
+                File.WriteAllBytes(iconPath, customBytes);
+                Assert.True(EmbeddedResource.EnsureTagIcon(tempDir));
+                Assert.Equal(5, (int)new FileInfo(iconPath).Length);
+
+                // 반대로 이전 강제 종료 등으로 0바이트 빈 파일만 남은 경우에는 다시 추출해 복구해야 합니다.
+                File.WriteAllBytes(iconPath, Array.Empty<byte>());
+                Assert.True(EmbeddedResource.EnsureTagIcon(tempDir));
+                Assert.Equal(extractedSize, new FileInfo(iconPath).Length);
+
+                // 없는 내장 리소스 이름은 false를 돌려주고 찌꺼기 파일을 남기지 않습니다.
+                string missingTarget = Path.Combine(tempDir, "missing.png");
+                Assert.False(EmbeddedResource.EnsureExtracted("muse_dash_test.Resources.no_such_file.png", missingTarget));
+                Assert.False(File.Exists(missingTarget));
+            }
+            finally
+            {
+                try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true); }
+                catch (IOException) { }
             }
         }
     }

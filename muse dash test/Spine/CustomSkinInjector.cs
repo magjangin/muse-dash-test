@@ -72,6 +72,11 @@ namespace muse_dash_test
         // 캐시 키(세트|역할)별로 처음 본 원본 머티리얼. 캐시가 비워진 뒤 다시 만들 때, 오브젝트가 이미 우리 에셋을 들고 있어
         // 원본 머티리얼을 다시 읽을 수 없으므로 여기서 꺼내 씁니다.
         private static readonly Dictionary<string, Material> SourceMaterials = new Dictionary<string, Material>(StringComparer.Ordinal);
+        // 기본 빈 캐릭터 폴더 상태에서 매 배틀(본체·ghost × Init/OnControllerStart)마다 디스크 조회와 안내 로그가 반복되지 않도록
+        // 부재 확인 시각(2초 유효)과 최초 1회 안내 여부를 기억합니다. 파일을 새로 넣으면 2초 뒤 즉시 인식됩니다.
+        private const float MissingRevalidateSeconds = 2f;
+        private static readonly Dictionary<string, float> MissingCheckedAt = new Dictionary<string, float>(StringComparer.Ordinal);
+        private static readonly HashSet<string> LoggedMissingSets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
         /// 캐릭터 스킨 에셋을 만들거나 캐시에서 꺼냅니다. <paramref name="role"/>은 같은 세트를 다른 머티리얼로 그리는 오브젝트를
@@ -88,18 +93,38 @@ namespace muse_dash_test
             if (Cache.TryGetValue(key, out var existing) && existing != null)
                 return existing;
 
+            float now = Time.realtimeSinceStartup;
+            if (MissingCheckedAt.TryGetValue(key, out float checkedAt) && now - checkedAt < MissingRevalidateSeconds)
+                return null;
+
             if (materialSource == null && SourceMaterials.TryGetValue(key, out var remembered) && remembered != null)
                 materialSource = remembered;
 
             var dir = GetSetDirectory(SkinKind.Character, baseName);
+            string pngPath = Path.Combine(dir, baseName + ".png");
+            string atlasPath = Path.Combine(dir, baseName + ".atlas");
+            string jsonPath = Path.Combine(dir, baseName + ".json");
+            if (!File.Exists(pngPath) || !File.Exists(atlasPath) || !File.Exists(jsonPath))
+            {
+                MissingCheckedAt[key] = now;
+                if (LoggedMissingSets.Add(baseName))
+                {
+                    ModLogger.Verbose($"[CustomSkinInjector] 캐릭터 스킨 파일 없음(기본 상태, 이후 생략): {dir}");
+                }
+                return null;
+            }
+
+            MissingCheckedAt.Remove(key);
+            LoggedMissingSets.Remove(baseName);
             var skeletonDataAsset = BuildAsset(
                 baseName + ":" + role,
-                Path.Combine(dir, baseName + ".png"),
-                Path.Combine(dir, baseName + ".atlas"),
-                Path.Combine(dir, baseName + ".json"),
+                pngPath,
+                atlasPath,
+                jsonPath,
                 0.01f, // 원본 캐릭터 0.005의 2배. 스킨 파일 좌표가 원본의 절반이라는 관행(NoteSkinRules.HalfImportFactor)과 짝입니다.
                 materialSource);
             if (skeletonDataAsset != null) Cache[key] = skeletonDataAsset;
+            else MissingCheckedAt[key] = now;
             return skeletonDataAsset;
         }
 
@@ -161,7 +186,7 @@ namespace muse_dash_test
 
                 // 대용량(수백 KB~수 MB) 스킨 .json을 검사 때 한 번, 로드 때 한 번 두 번 읽지 않도록 1회만 읽고 디코딩합니다.
                 byte[] jsonBytes = AtomicFile.ReadAllBytesShared(jsonPath);
-                if (InspectSkinJsonBytes(jsonBytes, out string jsonText, out string warningMsg))
+                if (NoteSkinRules.InspectSkinJsonBytes(jsonBytes, out string jsonText, out string warningMsg))
                 {
                     string banner = string.Format(
                         "\n================================================================================\n" +
@@ -206,6 +231,17 @@ namespace muse_dash_test
                     return null;
                 }
                 atlasAsset.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                // 씬 전환 시 Resources.UnloadUnusedAssets()가 SkeletonDataAsset은 남긴 채 내부 Material만 회수해
+                // 재진입 시 마젠타/투명 노트가 되지 않도록 복제된 아틀라스 머티리얼에도 동일 플래그를 겁니다.
+                var atlasMaterials = atlasAsset.materials;
+                if (atlasMaterials != null)
+                {
+                    for (int i = 0; i < atlasMaterials.Length; i++)
+                    {
+                        var mat = atlasMaterials[i];
+                        if (mat != null) mat.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                    }
+                }
 
                 skeletonTextAsset = new TextAsset(jsonText ?? string.Empty);
                 skeletonTextAsset.hideFlags = HideFlags.DontUnloadUnusedAsset;
@@ -392,66 +428,14 @@ namespace muse_dash_test
                 }
                 Cache.Clear();
                 SourceMaterials.Clear();
+                MissingCheckedAt.Clear();
+                LoggedMissingSets.Clear();
                 ModLogger.Verbose("[CustomSkinInjector] Spine 스킨 캐시 및 네이티브 에셋을 전면 초기화했습니다.");
             }
             catch (Exception ex)
             {
                 ModLogger.Warning($"[CustomSkinInjector] 스킨 캐시 초기화 중 예외: {ex.Message}");
             }
-        }
-
-        /// <summary>
-        /// JSON 스킨 파일 바이트가 난독화·바이너리(.skel)·암호화 형식인지 감지하고, 감지 시 경고 이유를 반환합니다.
-        /// <see cref="BuildAsset"/>가 파일을 한 번만 읽어 이 검사와 디코딩에 함께 씁니다(예전 파일 경로판 검사는 이중 읽기라 지웠습니다).
-        /// </summary>
-        internal static bool InspectSkinJsonBytes(byte[] bytes, out string decodedText, out string reason)
-        {
-            decodedText = null;
-            reason = null;
-
-            if (bytes == null || bytes.Length == 0)
-            {
-                decodedText = string.Empty;
-                reason = "파일 크기가 0바이트입니다.";
-                return true;
-            }
-
-            // UTF-8 BOM(EF BB BF)으로 저장된 정상 JSON이 바이너리(0xEF)로 오탐되지 않도록 건너뜁니다.
-            int bomOffset = (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) ? 3 : 0;
-            decodedText = Encoding.UTF8.GetString(bytes, bomOffset, bytes.Length - bomOffset);
-
-            // 1. 바이너리 / 암호화 / 비-JSON 헤더 탐색
-            int firstCharIdx = bomOffset;
-            while (firstCharIdx < bytes.Length && (bytes[firstCharIdx] == ' ' || bytes[firstCharIdx] == '\t' || bytes[firstCharIdx] == '\r' || bytes[firstCharIdx] == '\n'))
-            {
-                firstCharIdx++;
-            }
-
-            if (firstCharIdx >= bytes.Length)
-            {
-                reason = "파일에 공백 문자만 있어 유효한 JSON 데이터가 없습니다.";
-                return true;
-            }
-
-            if (bytes[firstCharIdx] != '{' && bytes[firstCharIdx] != '[')
-            {
-                reason = $"JSON 시작 문자가 아닙니다 ('{{' 또는 '[' 대신 0x{bytes[firstCharIdx]:X2} 감지 -> 바이너리 .skel 또는 암호화 파일일 가능성 높음)";
-                return true;
-            }
-
-            // 2. Spine 키 구성 검사 (bones, slots, skins, skeleton)
-            bool hasBones = decodedText.IndexOf("\"bones\"", StringComparison.Ordinal) >= 0 || decodedText.IndexOf("'bones'", StringComparison.Ordinal) >= 0;
-            bool hasSlots = decodedText.IndexOf("\"slots\"", StringComparison.Ordinal) >= 0 || decodedText.IndexOf("'slots'", StringComparison.Ordinal) >= 0;
-            bool hasSkins = decodedText.IndexOf("\"skins\"", StringComparison.Ordinal) >= 0 || decodedText.IndexOf("'skins'", StringComparison.Ordinal) >= 0;
-            bool hasSkeleton = decodedText.IndexOf("\"skeleton\"", StringComparison.Ordinal) >= 0 || decodedText.IndexOf("'skeleton'", StringComparison.Ordinal) >= 0;
-
-            if (!hasBones && !hasSlots && !hasSkins && !hasSkeleton)
-            {
-                reason = "Spine 핵심 필드(\"bones\", \"slots\", \"skins\", \"skeleton\")가 탐색되지 않았습니다. 변형/난독화된 JSON 구조입니다.";
-                return true;
-            }
-
-            return false;
         }
     }
 }

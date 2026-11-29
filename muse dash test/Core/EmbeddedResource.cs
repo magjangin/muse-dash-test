@@ -34,7 +34,8 @@ namespace muse_dash_test
             try
             {
                 if (string.IsNullOrWhiteSpace(targetPath)) return false;
-                if (File.Exists(targetPath)) return true;
+                var existing = new FileInfo(targetPath);
+                if (existing.Exists && existing.Length > 0) return true;
 
                 // 두 호출부 중 한쪽(AlbumTagTogglePatch)은 폴더를 직접 만들지 않고 MainMod의
                 // 초기화 블록에 기대고 있었습니다. 그 블록은 FeatureGuard로 감싸여 있어 조용히
@@ -51,9 +52,12 @@ namespace muse_dash_test
                         return false;
                     }
 
-                    using (var file = File.Create(targetPath))
+                    // 추출 도중 강제 종료/디스크 풀로 0바이트·손상 PNG가 남아 이후 영구 고착되지 않도록
+                    // 메모리에 끝까지 읽은 뒤 AtomicFile로 임시 파일을 거쳐 원자적으로 배치합니다.
+                    using (var buffer = new MemoryStream())
                     {
-                        stream.CopyTo(file);
+                        stream.CopyTo(buffer);
+                        AtomicFile.WriteAllBytes(targetPath, buffer.ToArray());
                     }
                 }
 

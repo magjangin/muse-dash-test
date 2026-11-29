@@ -118,7 +118,7 @@ namespace muse_dash_test
         }
 
         // 1. StageBattleComponent.FixedOffset 후킹 및 커스텀 오프셋(소수점 최대 7자리 보존) 주입
-        [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.FixedOffset))]
+        [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.FixedOffset), new Type[0])]
         [HarmonyPostfix]
         public static void PostfixFixedOffset(StageBattleComponent __instance)
         {
@@ -147,7 +147,7 @@ namespace muse_dash_test
         }
 
         // 2. StageBattleComponent.FixedMusicOffset 후킹 및 커스텀 오프셋 주입
-        [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.FixedMusicOffset))]
+        [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.FixedMusicOffset), new Type[] { typeof(UnityEngine.AudioSource) })]
         [HarmonyPostfix]
         public static void PostfixFixedMusicOffset(StageBattleComponent __instance, UnityEngine.AudioSource bgm)
         {

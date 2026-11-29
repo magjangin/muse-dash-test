@@ -415,9 +415,12 @@ new ExperimentNoteSpec { Label = "씬 변환 노트", Uid = "000401", NoteType =
 - **전환 목적지 씬**(어디로 갈지) = `ibms_id`가 결정
 - **노트가 속한 씬**(`noteData.scene`) = 반드시 실제 로드된 씬이어야 함 → 그래서 `Scene`을 비워 복제 원본의 씬을 상속시킴
 
-### BMS 원본 `zzxxyy`와 프리로드 처리
+### BMS 원본 `zzxxyy`와 프리로드 처리 (현행 설계 및 과거 실험 기록)
 
-BMS UID는 `zzxxyy` 구조로 봅니다. 여기서 앞 두 자리 `zz`는 단순한 장식이 아니라, 실제 노트 프리팹/스파인 리소스 선택에 관여합니다. 씬 전환 노트가 있는 차트에서는 게임이 중간에 후속 노트의 UID를 현재 씬 기준으로 다시 만질 수 있으므로, **BMS 원본 `zz`를 따로 보존한 뒤 프리로드 직전에 다시 반영해야** 합니다.
+> [!NOTE]
+> **현행 동작 요약**: 현재 모드는 아래 구형 `SceneZzTransformTracker` 사후 복구 방식 대신, `StageBattleComponent.IsIgnoreCurrentNoteChecking(string)`과 `GameMusicScene.IsIgnoreCurrentNoteChecking(int, string)`을 `true`로 패치하고 `SceneChangeController.ChangeNote` 원본을 차단해, **게임이 `musicList` 노트의 `noteData`·`configData.note_uid`를 씬 번호로 덮어쓰지 못하게 원천 보호**합니다([SCENE_BACKGROUND_SWAP.md](SCENE_BACKGROUND_SWAP.md)). 아래 흐름과 `[SceneZzTransformTracker]` 로그는 그 해법에 도달하기 전에 검증했던 역사적 기록입니다(`PreLoadEnemy` 로그는 현재 Verbose 전용).
+
+BMS UID는 `zzxxyy` 구조로 봅니다. 여기서 앞 두 자리 `zz`는 단순한 장식이 아니라, 실제 노트 프리팹/스파인 리소스 선택에 관여합니다. 씬 전환 노트가 있는 차트에서는 게임이 중간에 후속 노트의 UID를 현재 씬 기준으로 다시 만질 수 있으므로, **BMS 원본 `zz`가 덮어써지지 않게 유지해야** 합니다.
 
 처리 흐름:
 

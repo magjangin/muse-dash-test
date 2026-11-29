@@ -130,7 +130,10 @@ if ($Publish) {
 
 # ---------------------------------------------------------------- 3. 빌드·테스트
 $gameArgs = @()
-if ($GamePath) { $gameArgs = @("-p:GamePath=$GamePath") }
+if ($GamePath) {
+    $cleanGamePath = $GamePath.TrimEnd('\', '/')
+    $gameArgs = @("-p:GamePath=$cleanGamePath")
+}
 
 Step 'Release 빌드 (게임 Mods 폴더로 복사하지 않음)'
 $buildOut = Invoke-Captured dotnet (@('build', 'muse dash test\muse dash test.csproj', '-c', 'Release', '-p:SkipDeploy=true', '-nologo') + $gameArgs)

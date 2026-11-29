@@ -7,6 +7,7 @@ namespace HarmonyLib
     {
         public HarmonyPatch() { }
         public HarmonyPatch(System.Type type, string name) { }
+        public HarmonyPatch(System.Type type, string name, System.Type[] argumentTypes) { }
         public HarmonyPatch(System.Type type, string name, MethodType method) { }
     }
     public class HarmonyPostfix : System.Attribute { }
@@ -31,9 +32,9 @@ namespace Il2CppSystem
 {
     public class Decimal
     {
-        private double value;
-        public static explicit operator Decimal(double value) => new Decimal { value = value };
-        public override string ToString() => value.ToString();
+        public double Value { get; private set; }
+        public static explicit operator Decimal(double value) => new Decimal { Value = value };
+        public override string ToString() => Value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 }
 namespace muse_dash_test
@@ -41,6 +42,13 @@ namespace muse_dash_test
     public static class ModConfig
     {
         public static bool EnableCustomChart { get; set; } = true;
+        public static Func<bool> StubFeatureChecker { get; set; }
+
+        internal static bool TryGetFeatureChecker(string feature, out Func<bool> checkFunc)
+        {
+            checkFunc = StubFeatureChecker;
+            return checkFunc != null;
+        }
     }
 
     public class CustomPlaySession

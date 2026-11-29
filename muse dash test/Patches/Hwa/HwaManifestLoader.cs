@@ -55,19 +55,27 @@ namespace muse_dash_test
 
                 Array.Sort(txtFiles, StringComparer.OrdinalIgnoreCase);
                 string preferred = null;
+                string fallbackInfo1 = null;
                 foreach (var file in txtFiles)
                 {
                     string fileName = Path.GetFileName(file);
-                    if (string.Equals(fileName, "info.txt", StringComparison.OrdinalIgnoreCase) || string.Equals(fileName, "info1.txt", StringComparison.OrdinalIgnoreCase))
+                    if (string.Equals(fileName, "info.txt", StringComparison.OrdinalIgnoreCase))
                     {
                         preferred = file;
                         break;
                     }
-
+                    if (fallbackInfo1 == null && string.Equals(fileName, "info1.txt", StringComparison.OrdinalIgnoreCase))
+                    {
+                        fallbackInfo1 = file;
+                    }
                     if (preferred == null)
                     {
                         preferred = file;
                     }
+                }
+                if (preferred != null && !string.Equals(Path.GetFileName(preferred), "info.txt", StringComparison.OrdinalIgnoreCase) && fallbackInfo1 != null)
+                {
+                    preferred = fallbackInfo1;
                 }
 
                 if (string.IsNullOrWhiteSpace(preferred) || !File.Exists(preferred))

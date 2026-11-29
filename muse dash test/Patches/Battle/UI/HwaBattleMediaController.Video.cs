@@ -36,6 +36,12 @@ namespace muse_dash_test
                 Transform existingQuad = mainCam.transform.Find("VideoBackgroundQuad");
                 if (existingQuad != null && existingQuad.gameObject != null)
                 {
+                    VideoPlayer oldVp = existingQuad.GetComponent<VideoPlayer>();
+                    if (oldVp != null)
+                    {
+                        oldVp.Stop();
+                        oldVp.targetMaterialRenderer = null;
+                    }
                     // Destroy는 프레임 끝에 처리되므로 같은 프레임에 새로 만드는 VideoBackgroundQuad와 이름 충돌하지 않게 부모에서 분리합니다.
                     existingQuad.SetParent(null, false);
                     UnityEngine.Object.Destroy(existingQuad.gameObject);
@@ -88,7 +94,7 @@ namespace muse_dash_test
                 videoPlayer.Prepare();
                 ModLogger.Msg("[HwaBattleMediaController.Video] BGA 비디오 준비를 시작했습니다(음악 시작 때 BGM 위치에서 재생, 영상 오디오 켬).");
 
-                MelonCoroutines.Start(MonitorVideoPlayback(videoPlayer));
+                MelonCoroutines.Start(MonitorVideoPlayback(videoPlayer, mediaGeneration));
             }
             catch (Exception ex)
             {
@@ -120,11 +126,11 @@ namespace muse_dash_test
             return sharedVideoMaterial;
         }
 
-        private static IEnumerator MonitorVideoPlayback(VideoPlayer vp)
+        private static IEnumerator MonitorVideoPlayback(VideoPlayer vp, int generation)
         {
             if (vp == null) yield break;
             yield return new WaitForSeconds(1.0f);
-            if (vp == null) yield break;
+            if (generation != mediaGeneration || vp == null) yield break;
 
             ModLogger.Msg($"[HwaBattleMediaController.Video.Debug] 1초 후 비디오 재생 상태 상세 점검:");
             ModLogger.Msg($"  - isPlaying: {vp.isPlaying}");

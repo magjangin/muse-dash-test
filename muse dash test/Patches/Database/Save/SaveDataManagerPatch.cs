@@ -3,6 +3,7 @@ using MelonLoader;
 using Il2CppAssets.Scripts.PeroTools.Nice.Datas;
 using Il2CppAssets.Scripts.PeroTools.Nice.Interface;
 using Il2CppSystem.Collections.Generic;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace muse_dash_test
@@ -12,7 +13,7 @@ namespace muse_dash_test
     /// DataManager.Save() 시점에 인메모리 DB에서 모든 가상 데이터(필드, 최고점수 리스트, 최근플레이 리스트 등)를
     /// 정밀하게 제거하여 원본 세이브 파일의 순수성을 보장하는 하모니 패치 클래스입니다.
     /// </summary>
-    [HarmonyPatch(typeof(DataManager), nameof(DataManager.Save))]
+    [HarmonyPatch(typeof(DataManager), nameof(DataManager.Save), new System.Type[0])]
     public static class SaveDataManagerPatch
     {
         [HarmonyPrefix]
@@ -41,8 +42,9 @@ namespace muse_dash_test
                 // 1. 제네릭 컬렉션 필드 클렌징 (Account, Task, IAP, StageAchievement 등)
                 int totalRemovedFields = CleanCollectionFields(datas);
 
-                // 2. Achievement 컬렉션 내부 리스트 및 다차원 데이터 클렌징 (최고점수, 최근 플레이, 패스 기록 등)
+                // 2. Achievement 및 Account 컬렉션 내부 리스트 클렌징 (최고점수, 최근 플레이, 패스/풀콤보/실패 기록, 즐겨찾기/히스토리 등)
                 CleanAchievementLists(datas);
+                CleanAccountLists(datas);
 
                 ModLogger.Verbose($"[SaveDataManagerPatch] 세이브 데이터 정밀 정화 완료(제거 필드 {totalRemovedFields}개). 깨끗한 상태로 안전하게 저장을 계속 진행합니다.");
             }
@@ -95,12 +97,60 @@ namespace muse_dash_test
             // 2-2. recentPassLevelData 최근 플레이 리스트 클렌징
             CleanAchievementDataList(fields, "recentPassLevelData", "가상 곡 기록");
 
-            // 2-3. easy_pass, hard_pass, master_pass 난이도별 클리어 곡 리스트 클렌징
+            // 2-3. fail_count 실패 횟수 리스트 클렌징
+            CleanAchievementDataList(fields, "fail_count", "가상 곡 실패 기록");
+
+            // 2-4. easy_pass, hard_pass, master_pass, full_combo_music 문자열 리스트 클렌징
             CleanAchievementPassLists(fields);
+        }
+
+        private static readonly string[] AccountStringListKeys =
+        {
+            "History", "ForceSelectedHistory", "Collections", "Hides", "UnlockMasters", "UnlockAlbums"
+        };
+
+        private static readonly string[] AccountDataListKeys =
+        {
+            "Brightnesses", "LevelConfig", "UnlockStages"
+        };
+
+        private static void CleanAccountLists(Il2CppSystem.Collections.Generic.Dictionary<string, IData> datas)
+        {
+            if (!datas.TryGetValue("Account", out IData accountData)) return;
+
+            var fields = accountData?.fields;
+            if (fields == null) return;
+
+            foreach (var sk in AccountStringListKeys)
+            {
+                if (!fields.TryGetValue(sk, out IVariable strVar) || strVar == null) continue;
+                var strList = VariableUtils.GetResult<Il2CppSystem.Collections.Generic.List<string>>(strVar);
+                if (strList == null) continue;
+
+                int removed = CleanStringList(strList);
+                if (removed > 0)
+                {
+                    ModLogger.Msg($"[SaveDataManagerPatch] -> Account.{sk} 리스트에서 가상 항목 {removed}개 클렌징 완료.");
+                }
+            }
+
+            foreach (var dk in AccountDataListKeys)
+            {
+                CleanNamedDataList(fields, "Account", dk, "가상 곡 설정");
+            }
         }
 
         private static void CleanAchievementDataList(
             Il2CppSystem.Collections.Generic.Dictionary<string, IVariable> fields,
+            string fieldKey,
+            string logLabel)
+        {
+            CleanNamedDataList(fields, "Achievement", fieldKey, logLabel);
+        }
+
+        private static void CleanNamedDataList(
+            Il2CppSystem.Collections.Generic.Dictionary<string, IVariable> fields,
+            string sectionName,
             string fieldKey,
             string logLabel)
         {
@@ -112,11 +162,11 @@ namespace muse_dash_test
             int removed = CleanIDataList(dataList);
             if (removed > 0)
             {
-                ModLogger.Msg($"[SaveDataManagerPatch] -> Achievement.{fieldKey} 리스트에서 {logLabel} {removed}개 클렌징 완료.");
+                ModLogger.Msg($"[SaveDataManagerPatch] -> {sectionName}.{fieldKey} 리스트에서 {logLabel} {removed}개 클렌징 완료.");
             }
         }
 
-        private static readonly string[] AchievementPassKeys = { "easy_pass", "hard_pass", "master_pass" };
+        private static readonly string[] AchievementPassKeys = { "easy_pass", "hard_pass", "master_pass", "full_combo_music" };
 
         private static void CleanAchievementPassLists(Il2CppSystem.Collections.Generic.Dictionary<string, IVariable> fields)
         {
@@ -195,17 +245,26 @@ namespace muse_dash_test
                 var item = list[i];
                 if (item == null) continue;
 
-                // 1. SavedSongResult 형변환 시도 (성공하면 이미 정식 uid를 판별했으므로 2단계 fields 딕셔너리 조회를 생략합니다)
-                var songResult = item.TryCast<Il2Cpp.SavedSongResult>();
-                if (songResult != null)
+                // 1. SavedSongResult 형변환 시도 (NoInlining으로 격리해 게임 업데이트로 SavedSongResult가 바뀌어도 아래 2단계 폴백이 살게 함)
+                if (!_savedSongResultUnavailable)
                 {
-                    string uid = songResult.uid;
-                    if (CustomContentIds.IsVirtualContent(uid))
+                    try
                     {
-                        list.RemoveAt(i);
-                        removedCount++;
+                        if (TryGetSavedSongResultUid(item, out string fastUid))
+                        {
+                            if (CustomContentIds.IsVirtualContent(fastUid))
+                            {
+                                list.RemoveAt(i);
+                                removedCount++;
+                            }
+                            continue;
+                        }
                     }
-                    continue;
+                    catch (System.Exception ex)
+                    {
+                        _savedSongResultUnavailable = true;
+                        ModLogger.Verbose($"[SaveDataManagerPatch] SavedSongResult 직접 조회 비활성화, fields 폴백 전환: {ex.GetType().Name}");
+                    }
                 }
 
                 // 2. 제네릭 IData fields 기반 Fallback 대조
@@ -225,6 +284,21 @@ namespace muse_dash_test
                 }
             }
             return removedCount;
+        }
+
+        private static bool _savedSongResultUnavailable;
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool TryGetSavedSongResultUid(IData item, out string uid)
+        {
+            var songResult = item.TryCast<Il2Cpp.SavedSongResult>();
+            if (songResult != null)
+            {
+                uid = songResult.uid;
+                return true;
+            }
+            uid = null;
+            return false;
         }
 
         /// <summary>

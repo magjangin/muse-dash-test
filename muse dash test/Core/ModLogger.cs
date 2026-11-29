@@ -70,17 +70,6 @@ namespace muse_dash_test
         }
 
         /// <summary>
-        /// 태그가 포함된 일반 정보 로그를 출력합니다. (LogLevel이 Info 이상일 때만 출력)
-        /// </summary>
-        public static void Msg(string tag, string msg)
-        {
-            if (CurrentLogLevel >= ModLogLevel.Info)
-            {
-                MelonLogger.Msg($"[{tag}] {msg}");
-            }
-        }
-
-        /// <summary>
         /// 경고 로그를 출력합니다. (LogLevel이 Warning 이상일 때만 출력)
         /// </summary>
         public static void Warning(string msg)

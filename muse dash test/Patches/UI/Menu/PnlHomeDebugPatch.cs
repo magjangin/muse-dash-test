@@ -19,7 +19,7 @@ namespace muse_dash_test.Patches.UI.Menu
             if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
             try
             {
-                MenuPanelDebugHelper.LogPanelState("PnlMenu.OnEnable", __instance != null ? __instance.gameObject : null);
+                MenuPanelDebugHelper.LogPanelState("PnlMenu.OnEnable");
             }
             catch (Exception ex)
             {
@@ -30,7 +30,7 @@ namespace muse_dash_test.Patches.UI.Menu
 
     public static class MenuPanelDebugHelper
     {
-        public static void LogPanelState(string eventName, GameObject sourceGo)
+        public static void LogPanelState(string eventName)
         {
             if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
             {

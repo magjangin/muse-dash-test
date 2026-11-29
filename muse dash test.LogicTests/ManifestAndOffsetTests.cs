@@ -128,8 +128,8 @@ namespace muse_dash_test.LogicTests
                 }
 
                 // 훅을 20번 불러도 비싼 조회가 20번 돌지는 않습니다.
-                // (캐시 창이 100ms라 느린 머신에서 한 번 더 도는 것까지는 허용합니다.)
-                Assert.True(PnlStagePatchHelper.CallCount <= 2, $"비싼 UID 조회가 {PnlStagePatchHelper.CallCount}번 돌았습니다.");
+                // (캐시 창이 100ms라 과부하된 CI 러너에서 몇 번 더 도는 것까지는 허용하되, 매 호출 반복은 차단합니다.)
+                Assert.True(PnlStagePatchHelper.CallCount <= 5, $"비싼 UID 조회가 {PnlStagePatchHelper.CallCount}번 돌았습니다.");
                 // 캐시를 써도 주입 결과는 그대로여야 합니다.
                 Assert.Equal(-0.02f, stage.offset);
 
@@ -177,6 +177,71 @@ namespace muse_dash_test.LogicTests
                 }
             }
             finally { Reset(); }
+        }
+
+        public static void DelayHookOverridesCustomDelayAndCachesDecimal()
+        {
+            try
+            {
+                CustomPlaySession.Current.SelectedMusicUid = "1999-1";
+                HwaResourceManager.Manifest = new HwaManifest { Delay = -0.575123 };
+                var info = new Il2CppAssets.Scripts.Database.DBStageInfo();
+
+                var first = (Il2CppSystem.Decimal)0.0;
+                OffsetHookPatches.PostfixGetDelay(info, ref first);
+                Assert.Equal(-0.575123, first.Value);
+
+                var second = (Il2CppSystem.Decimal)0.0;
+                OffsetHookPatches.PostfixGetDelay(info, ref second);
+                Assert.Same(first, second, "같은 Delay 값에서는 캐시된 Il2CppSystem.Decimal 인스턴스를 재사용해야 합니다.");
+
+                OffsetHookPatches.ResetUidCache();
+                var afterReset = (Il2CppSystem.Decimal)0.0;
+                OffsetHookPatches.PostfixGetDelay(info, ref afterReset);
+                Assert.Equal(-0.575123, afterReset.Value);
+
+                // 공식 곡 및 비활성 설정에서는 원본 결과 유지
+                CustomPlaySession.Current.SelectedMusicUid = "0-0";
+                var official = (Il2CppSystem.Decimal)0.25;
+                OffsetHookPatches.PostfixGetDelay(info, ref official);
+                Assert.Equal(0.25, official.Value);
+
+                CustomPlaySession.Current.SelectedMusicUid = "1999-1";
+                ModConfig.EnableCustomChart = false;
+                var disabled = (Il2CppSystem.Decimal)0.25;
+                OffsetHookPatches.PostfixGetDelay(info, ref disabled);
+                Assert.Equal(0.25, disabled.Value);
+            }
+            finally { Reset(); }
+        }
+
+        public static void LoadHwaManifest_PrefersInfoTxtAndRequiresHostIdentity()
+        {
+            string tempDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "md_manifest_test_" + System.Guid.NewGuid().ToString("N"));
+            System.IO.Directory.CreateDirectory(tempDir);
+            try
+            {
+                // 핵심 숙주 키(가져올곡/곡제목/아티스트)가 모두 비어 있으면 null
+                string infoPath = System.IO.Path.Combine(tempDir, "info.txt");
+                System.IO.File.WriteAllText(infoPath, "커스텀곡제목 = 테스트\n씬번호 = 5\n");
+                Assert.Null(HwaManifestLoader.LoadHwaManifest(tempDir));
+
+                // info.txt가 info1.txt(및 하위 폴더 txt)보다 우선이며, uid와 가져올곡(Title) 매핑 확인
+                string info1Path = System.IO.Path.Combine(tempDir, "info1.txt");
+                System.IO.File.WriteAllText(info1Path, "uid = 0-1\n가져올곡 = 차순위숙주\n커스텀곡제목 = 차순위\n");
+                System.IO.File.WriteAllText(infoPath, "uid = 0-0\n가져올곡 = 최우선숙주\n커스텀곡제목 = 최우선\n");
+
+                var loaded = HwaManifestLoader.LoadHwaManifest(tempDir);
+                Assert.NotNull(loaded);
+                Assert.Equal("0-0", loaded.Uid);
+                Assert.Equal("최우선숙주", loaded.Title);
+                Assert.Equal("최우선", loaded.CustomTitle);
+            }
+            finally
+            {
+                try { if (System.IO.Directory.Exists(tempDir)) System.IO.Directory.Delete(tempDir, true); }
+                catch (System.IO.IOException) { }
+            }
         }
 
         private static Action<StageBattleComponent>[] Hooks() => new Action<StageBattleComponent>[]

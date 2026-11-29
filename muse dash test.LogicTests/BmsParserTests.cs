@@ -263,10 +263,9 @@ namespace muse_dash_test.LogicTests
         public static void ParseFile_ReadsChartFromDiskAndKeepsSourcePath()
         {
             string path = Path.Combine(Path.GetTempPath(), $"md-logic-tests-{Guid.NewGuid():N}.bms");
-            File.WriteAllText(path, "#TITLE Disk Chart\n#BPM 120\n#00113:01\n", Encoding.UTF8);
-
             try
             {
+                File.WriteAllText(path, "#TITLE Disk Chart\n#BPM 120\n#00113:01\n", Encoding.UTF8);
                 var chart = BmsParser.ParseFile(path);
 
                 Assert.Equal("Disk Chart", chart.Title);
@@ -275,7 +274,7 @@ namespace muse_dash_test.LogicTests
             }
             finally
             {
-                File.Delete(path);
+                if (File.Exists(path)) File.Delete(path);
             }
         }
 

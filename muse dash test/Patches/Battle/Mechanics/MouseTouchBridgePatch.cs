@@ -43,7 +43,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
         /// <summary>
         /// 모바일 터치 모드 활성화 시 마우스 커서가 숨겨지지 않도록 항상 표시 상태를 유지합니다.
         /// </summary>
-        [HarmonyPatch(typeof(HideCursor), nameof(HideCursor.Update))]
+        [HarmonyPatch(typeof(HideCursor), nameof(HideCursor.Update), new Type[0])]
         [HarmonyPrefix]
         public static bool HideCursor_Update_Prefix()
         {
@@ -97,10 +97,16 @@ namespace muse_dash_test.Patches.Battle.Mechanics
 
         #region StandloneController Patches
 
+        // InputManager.GetButton*은 내부에서 m_Controller.GetButton*(StandloneController)을 호출합니다.
+        // 중첩 호출 동안 StandloneController 쪽 Postfix를 건너뛰어 매 프레임 동일 리스트를 두 번씩 재계산하지 않게 합니다.
+        [ThreadStatic]
+        private static bool _inInputManagerCall;
+
         [HarmonyPatch(typeof(StandloneController), nameof(StandloneController.GetButtonDown), new Type[] { typeof(MDButtonType) })]
         [HarmonyPostfix]
         public static void Standlone_GetButtonDown_Postfix(StandloneController __instance, MDButtonType buttonName, ref List<int> __result)
         {
+            if (_inInputManagerCall) return;
             InjectButtonDown(buttonName, ref __result);
         }
 
@@ -108,6 +114,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
         [HarmonyPostfix]
         public static void Standlone_GetButton_Postfix(StandloneController __instance, MDButtonType buttonName, ref List<int> __result)
         {
+            if (_inInputManagerCall) return;
             InjectButtonHold(buttonName, ref __result);
         }
 
@@ -115,6 +122,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
         [HarmonyPostfix]
         public static void Standlone_GetButtonUp_Postfix(StandloneController __instance, MDButtonType buttonName, ref List<int> __result)
         {
+            if (_inInputManagerCall) return;
             InjectButtonUp(buttonName, ref __result);
         }
 
@@ -123,25 +131,52 @@ namespace muse_dash_test.Patches.Battle.Mechanics
         #region InputManager Patches
 
         [HarmonyPatch(typeof(InputManager), nameof(InputManager.GetButtonDown), new Type[] { typeof(MDButtonType) })]
+        [HarmonyPrefix]
+        public static void InputManager_GetButtonDown_Prefix() => _inInputManagerCall = true;
+
+        [HarmonyPatch(typeof(InputManager), nameof(InputManager.GetButtonDown), new Type[] { typeof(MDButtonType) })]
         [HarmonyPostfix]
         public static void InputManager_GetButtonDown_Postfix(MDButtonType buttonName, ref List<int> __result)
         {
+            _inInputManagerCall = false;
             InjectButtonDown(buttonName, ref __result);
         }
+
+        [HarmonyPatch(typeof(InputManager), nameof(InputManager.GetButtonDown), new Type[] { typeof(MDButtonType) })]
+        [HarmonyFinalizer]
+        public static void InputManager_GetButtonDown_Finalizer() => _inInputManagerCall = false;
+
+        [HarmonyPatch(typeof(InputManager), nameof(InputManager.GetButton), new Type[] { typeof(MDButtonType) })]
+        [HarmonyPrefix]
+        public static void InputManager_GetButton_Prefix() => _inInputManagerCall = true;
 
         [HarmonyPatch(typeof(InputManager), nameof(InputManager.GetButton), new Type[] { typeof(MDButtonType) })]
         [HarmonyPostfix]
         public static void InputManager_GetButton_Postfix(MDButtonType buttonName, ref List<int> __result)
         {
+            _inInputManagerCall = false;
             InjectButtonHold(buttonName, ref __result);
         }
+
+        [HarmonyPatch(typeof(InputManager), nameof(InputManager.GetButton), new Type[] { typeof(MDButtonType) })]
+        [HarmonyFinalizer]
+        public static void InputManager_GetButton_Finalizer() => _inInputManagerCall = false;
+
+        [HarmonyPatch(typeof(InputManager), nameof(InputManager.GetButtonUp), new Type[] { typeof(MDButtonType) })]
+        [HarmonyPrefix]
+        public static void InputManager_GetButtonUp_Prefix() => _inInputManagerCall = true;
 
         [HarmonyPatch(typeof(InputManager), nameof(InputManager.GetButtonUp), new Type[] { typeof(MDButtonType) })]
         [HarmonyPostfix]
         public static void InputManager_GetButtonUp_Postfix(MDButtonType buttonName, ref List<int> __result)
         {
+            _inInputManagerCall = false;
             InjectButtonUp(buttonName, ref __result);
         }
+
+        [HarmonyPatch(typeof(InputManager), nameof(InputManager.GetButtonUp), new Type[] { typeof(MDButtonType) })]
+        [HarmonyFinalizer]
+        public static void InputManager_GetButtonUp_Finalizer() => _inInputManagerCall = false;
 
         #endregion
 
@@ -179,18 +214,14 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                 // 그대로 두면 손가락 하나가 터치와 마우스 양쪽으로 세어져 이중 판정이 납니다.
                 bool ignoreMouse = TouchInput.ShouldIgnoreMouse();
 
-                // 1. 마우스 좌클릭 처리
+                // 1. 마우스 좌클릭 처리 (직전 result.Clear()로 비어 있으므로 Contains 중복 검사는 불필요)
                 if (!ignoreMouse && Input.GetMouseButtonDown(0))
                 {
                     _btn0IsAir = CalculateIsAir(Input.mousePosition);
 
-                    if (_btn0IsAir && buttonName == MDButtonType.BATTLE_AIR)
+                    if ((_btn0IsAir && buttonName == MDButtonType.BATTLE_AIR) || (!_btn0IsAir && buttonName == MDButtonType.BATTLE_GROUND))
                     {
-                        if (!result.Contains(0)) result.Add(0);
-                    }
-                    else if (!_btn0IsAir && buttonName == MDButtonType.BATTLE_GROUND)
-                    {
-                        if (!result.Contains(0)) result.Add(0);
+                        result.Add(0);
                     }
                 }
 
@@ -199,13 +230,9 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                 {
                     _btn1IsAir = CalculateIsAir(Input.mousePosition);
 
-                    if (_btn1IsAir && buttonName == MDButtonType.BATTLE_AIR)
+                    if ((_btn1IsAir && buttonName == MDButtonType.BATTLE_AIR) || (!_btn1IsAir && buttonName == MDButtonType.BATTLE_GROUND))
                     {
-                        if (!result.Contains(1)) result.Add(1);
-                    }
-                    else if (!_btn1IsAir && buttonName == MDButtonType.BATTLE_GROUND)
-                    {
-                        if (!result.Contains(1)) result.Add(1);
+                        result.Add(1);
                     }
                 }
 
@@ -253,26 +280,18 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                 // 마우스 좌클릭 홀드 (점프 체공 및 롱노트 유지)
                 if (!ignoreMouse && Input.GetMouseButton(0))
                 {
-                    if (_btn0IsAir && buttonName == MDButtonType.BATTLE_AIR)
+                    if ((_btn0IsAir && buttonName == MDButtonType.BATTLE_AIR) || (!_btn0IsAir && buttonName == MDButtonType.BATTLE_GROUND))
                     {
-                        if (!result.Contains(0)) result.Add(0);
-                    }
-                    else if (!_btn0IsAir && buttonName == MDButtonType.BATTLE_GROUND)
-                    {
-                        if (!result.Contains(0)) result.Add(0);
+                        result.Add(0);
                     }
                 }
 
                 // 마우스 우클릭 홀드
                 if (!ignoreMouse && Input.GetMouseButton(1))
                 {
-                    if (_btn1IsAir && buttonName == MDButtonType.BATTLE_AIR)
+                    if ((_btn1IsAir && buttonName == MDButtonType.BATTLE_AIR) || (!_btn1IsAir && buttonName == MDButtonType.BATTLE_GROUND))
                     {
-                        if (!result.Contains(1)) result.Add(1);
-                    }
-                    else if (!_btn1IsAir && buttonName == MDButtonType.BATTLE_GROUND)
-                    {
-                        if (!result.Contains(1)) result.Add(1);
+                        result.Add(1);
                     }
                 }
 
@@ -318,26 +337,18 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                 // 마우스 좌클릭 릴리즈
                 if (!ignoreMouse && Input.GetMouseButtonUp(0))
                 {
-                    if (_btn0IsAir && buttonName == MDButtonType.BATTLE_AIR)
+                    if ((_btn0IsAir && buttonName == MDButtonType.BATTLE_AIR) || (!_btn0IsAir && buttonName == MDButtonType.BATTLE_GROUND))
                     {
-                        if (!result.Contains(0)) result.Add(0);
-                    }
-                    else if (!_btn0IsAir && buttonName == MDButtonType.BATTLE_GROUND)
-                    {
-                        if (!result.Contains(0)) result.Add(0);
+                        result.Add(0);
                     }
                 }
 
                 // 마우스 우클릭 릴리즈
                 if (!ignoreMouse && Input.GetMouseButtonUp(1))
                 {
-                    if (_btn1IsAir && buttonName == MDButtonType.BATTLE_AIR)
+                    if ((_btn1IsAir && buttonName == MDButtonType.BATTLE_AIR) || (!_btn1IsAir && buttonName == MDButtonType.BATTLE_GROUND))
                     {
-                        if (!result.Contains(1)) result.Add(1);
-                    }
-                    else if (!_btn1IsAir && buttonName == MDButtonType.BATTLE_GROUND)
-                    {
-                        if (!result.Contains(1)) result.Add(1);
+                        result.Add(1);
                     }
                 }
 
