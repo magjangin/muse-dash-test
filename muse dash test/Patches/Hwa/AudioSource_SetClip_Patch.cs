@@ -151,11 +151,6 @@ namespace muse_dash_test
             gameBgmPointerFrame = -1;
         }
 
-        internal static void SetMenuPanelActive(bool active)
-        {
-            isMenuPanelActive = active;
-        }
-
         internal static void RegisterMenuPanel(Il2CppAssets.Scripts.UI.Panels.PnlMenu panel)
         {
             if (panel != null)

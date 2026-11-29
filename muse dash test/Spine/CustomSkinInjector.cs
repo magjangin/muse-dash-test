@@ -401,25 +401,9 @@ namespace muse_dash_test
         }
 
         /// <summary>
-        /// JSON 스킨 파일이 난독화되어 있거나 바이너리/암호화된 형식인지 감지하고, 감지 시 경고 이유를 반환합니다.
+        /// JSON 스킨 파일 바이트가 난독화·바이너리(.skel)·암호화 형식인지 감지하고, 감지 시 경고 이유를 반환합니다.
+        /// <see cref="BuildAsset"/>가 파일을 한 번만 읽어 이 검사와 디코딩에 함께 씁니다(예전 파일 경로판 검사는 이중 읽기라 지웠습니다).
         /// </summary>
-        public static bool CheckObfuscatedJson(string jsonPath, string baseName, out string reason)
-        {
-            reason = null;
-            if (!File.Exists(jsonPath)) return false;
-
-            try
-            {
-                byte[] bytes = AtomicFile.ReadAllBytesShared(jsonPath);
-                return InspectSkinJsonBytes(bytes, out _, out reason);
-            }
-            catch (Exception ex)
-            {
-                reason = $"파일 탐색 예외: {ex.Message}";
-                return true;
-            }
-        }
-
         internal static bool InspectSkinJsonBytes(byte[] bytes, out string decodedText, out string reason)
         {
             decodedText = null;
