@@ -21,6 +21,8 @@ namespace muse_dash_test
     public static class TextFileDecoder
     {
         private static readonly UTF8Encoding StrictUtf8 = new UTF8Encoding(false, throwOnInvalidBytes: true);
+        private static readonly Encoding StrictCp949;
+        private static readonly Encoding StrictShiftJis;
 
         static TextFileDecoder()
         {
@@ -32,6 +34,9 @@ namespace muse_dash_test
             {
                 // 등록 실패 시 아래 GetStrictCodePage가 null을 돌려주고 UTF-8로 읽습니다.
             }
+
+            StrictCp949 = GetStrictCodePage(949);
+            StrictShiftJis = GetStrictCodePage(932);
         }
 
         /// <summary>파일을 읽어 문자열로 돌려줍니다. 다른 프로그램이 쓰는 중이어도 읽을 수 있게 공유 모드로 엽니다.</summary>
@@ -72,14 +77,15 @@ namespace muse_dash_test
                 return text;
             }
 
-            foreach (int codePage in new[] { 949, 932 })
+            if (StrictCp949 != null && TryDecode(StrictCp949, bytes, out text))
             {
-                Encoding strict = GetStrictCodePage(codePage);
-                if (strict != null && TryDecode(strict, bytes, out text))
-                {
-                    encodingName = codePage == 949 ? "cp949" : "shift_jis";
-                    return text;
-                }
+                encodingName = "cp949";
+                return text;
+            }
+            if (StrictShiftJis != null && TryDecode(StrictShiftJis, bytes, out text))
+            {
+                encodingName = "shift_jis";
+                return text;
             }
 
             encodingName = "utf-8-lossy";
@@ -89,7 +95,9 @@ namespace muse_dash_test
         /// <summary>UTF-8 말고 다른 인코딩으로 읽었는지(로그에 한 줄 남길 만한지) 판정합니다.</summary>
         public static bool IsLegacyEncoding(string encodingName)
         {
-            return encodingName == "cp949" || encodingName == "shift_jis" || encodingName == "utf-8-lossy";
+            return string.Equals(encodingName, "cp949", StringComparison.Ordinal)
+                || string.Equals(encodingName, "shift_jis", StringComparison.Ordinal)
+                || string.Equals(encodingName, "utf-8-lossy", StringComparison.Ordinal);
         }
 
         private static Encoding GetStrictCodePage(int codePage)

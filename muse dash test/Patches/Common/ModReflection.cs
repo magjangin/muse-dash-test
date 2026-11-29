@@ -43,17 +43,26 @@ namespace muse_dash_test
 
         private static readonly MethodInfo Il2CppTryCastMethod = typeof(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase)
             .GetMethod("TryCast", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
+        private static readonly Dictionary<Type, MethodInfo> TryCastMethodCache = new Dictionary<Type, MethodInfo>();
 
         /// <summary>
         /// Il2Cpp 객체 래퍼를 지정한 Il2Cpp 대상 타입으로 안전하게 제네릭 <c>TryCast&lt;T&gt;()</c> 변환합니다.
-        /// 메서드 조회를 1회 캐싱하고 실패 시 null을 반환합니다.
+        /// 닫힌 제네릭 메서드(<c>TryCast&lt;T&gt;</c>)까지 타입별로 캐싱하고 실패 시 null을 반환합니다.
         /// </summary>
         public static object TryCastIl2Cpp(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase objBase, Type targetType, string logContext = "ModReflection")
         {
             if (objBase == null || targetType == null || Il2CppTryCastMethod == null) return null;
             try
             {
-                var generic = Il2CppTryCastMethod.MakeGenericMethod(targetType);
+                MethodInfo generic;
+                lock (CacheLock)
+                {
+                    if (!TryCastMethodCache.TryGetValue(targetType, out generic))
+                    {
+                        generic = Il2CppTryCastMethod.MakeGenericMethod(targetType);
+                        TryCastMethodCache[targetType] = generic;
+                    }
+                }
                 return generic.Invoke(objBase, null);
             }
             catch (Exception ex)
@@ -278,6 +287,28 @@ namespace muse_dash_test
             return null;
         }
 
+        /// <summary>
+        /// 파생 클래스의 <c>new</c> 필드 숨김으로 <see cref="AmbiguousMatchException"/>이 날 때
+        /// 현재 타입부터 상속 계층을 따라 올라가며 가장 가까운 필드를 반환합니다.
+        /// </summary>
+        private static FieldInfo SafeGetField(Type type, string name, BindingFlags flags)
+        {
+            try
+            {
+                return type.GetField(name, flags);
+            }
+            catch (AmbiguousMatchException)
+            {
+                var declaredFlags = flags | BindingFlags.DeclaredOnly;
+                for (Type cur = type; cur != null; cur = cur.BaseType)
+                {
+                    var f = cur.GetField(name, declaredFlags);
+                    if (f != null) return f;
+                }
+                return null;
+            }
+        }
+
         private static MemberInfo ResolveMember(Type type, string memberName)
         {
             if (type == null || string.IsNullOrEmpty(memberName)) return null;
@@ -296,23 +327,23 @@ namespace muse_dash_test
                 if (prop != null) return prop;
 
                 // 패턴 2: 정확한 필드명
-                var field = type.GetField(memberName, flags);
+                var field = SafeGetField(type, memberName, flags);
                 if (field != null) return field;
 
                 // 패턴 3: C# 컴파일러 백킹 필드 패턴 (_[name]_k__BackingField)
                 string backingFieldName = $"_{memberName}_k__BackingField";
-                field = type.GetField(backingFieldName, flags);
+                field = SafeGetField(type, backingFieldName, flags);
                 if (field != null) return field;
 
                 // 패턴 4: Unity/PeroTools 등에서 많이 쓰이는 m_ 접두사 패턴 (필드 및 프로퍼티 자동 감지)
                 string mPrefixName1 = $"m_{memberName}";
-                field = type.GetField(mPrefixName1, flags);
+                field = SafeGetField(type, mPrefixName1, flags);
                 if (field != null) return field;
                 prop = SafeGetNonIndexedProperty(type, mPrefixName1, flags);
                 if (prop != null) return prop;
 
                 string mPrefixName2 = $"m_{char.ToUpperInvariant(memberName[0])}{memberName.Substring(1)}";
-                field = type.GetField(mPrefixName2, flags);
+                field = SafeGetField(type, mPrefixName2, flags);
                 if (field != null) return field;
                 prop = SafeGetNonIndexedProperty(type, mPrefixName2, flags);
                 if (prop != null) return prop;

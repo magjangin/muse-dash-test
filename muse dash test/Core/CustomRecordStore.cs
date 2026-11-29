@@ -163,8 +163,16 @@ namespace muse_dash_test
                 // 전체 노트 수로 채우면 안 됩니다(neon: 노트 888, 최고 콤보 863 — 음표 25개 차이).
                 if (isFullCombo && maxCombo <= 0) maxCombo = ComboNoteCount(noteCount, hearts, blueNotes);
 
+                // 0. 배틀 시작 시 고정한 채보 지문을 먼저 확보합니다.
+                //    배틀 도중 에디터로 BMS를 수정한 경우 LoadResult가 디스크의 새 지문으로 비교하면
+                //    existing == null이 되어 기존 최고 기록을 아카이브도 없이 덮어쓸 수 있으므로,
+                //    로드·아카이브·저장 모두 동일한 배틀 지문을 일관되게 사용합니다.
+                string battleFingerprint = CustomPlaySession.Current.TakeBattleChartFingerprint(uid)
+                    ?? ChartFingerprint.ForUid(uid, difficulty);
+                string savedFingerprint = battleFingerprint ?? ChartFingerprint.NoChart;
+
                 // 1. 기존 기록을 읽어와 최고 점수 비교 및 플레이 횟수 누적을 수행합니다.
-                var existing = LoadResult(uid, difficulty);
+                var existing = LoadResultInternal(uid, difficulty, battleFingerprint);
 
                 int updatedPlayCount = (existing != null && existing.playCount > 0) ? existing.playCount + 1 : 1;
 
@@ -195,19 +203,13 @@ namespace muse_dash_test
                 int finalMiss = isNewHighScore || existing == null ? miss : existing.miss;
                 string finalSavedAt = isNewHighScore || existing == null ? DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture) : existing.savedAtUtc;
 
-                // 지문은 배틀 시작 때 고정한 값을 씁니다. 고정된 값이 없을 때만 지금 파일을 읽습니다.
-                // 계산에 실패해도(null) 기록 저장 자체는 막지 않습니다.
-                string fingerprint = CustomPlaySession.Current.TakeBattleChartFingerprint(uid)
-                    ?? ChartFingerprint.ForUid(uid, difficulty)
-                    ?? ChartFingerprint.NoChart;
-
                 string recordKey = ResolveRecordKey(uid);
                 string filePath = RecordPathFor(recordKey, difficulty);
                 string json = BuildJson(uid, finalNoteCount, finalStandard, finalGears, finalHearts, finalBlueNotes,
                     finalPerfect, finalGreat, finalMiss, finalScore, finalMaxCombo, finalAccuracy,
-                    finalIsFullCombo, finalIsAllPerfect, updatedPlayCount, finalSavedAt, fingerprint, recordKey);
+                    finalIsFullCombo, finalIsAllPerfect, updatedPlayCount, finalSavedAt, savedFingerprint, recordKey);
 
-                ArchiveIfDifferentChart(filePath, fingerprint);
+                ArchiveIfDifferentChart(filePath, savedFingerprint);
                 KeepBackupBeforeOverwrite(filePath);
 
                 // 쓰는 도중 크래시가 나도 옛 기록이 잘리지 않도록 임시 파일을 거쳐 교체합니다(AtomicFile 참고).
@@ -268,7 +270,7 @@ namespace muse_dash_test
                 string backupPath = filePath + ".bak";
                 if (File.Exists(filePath) && !File.Exists(backupPath))
                 {
-                    File.Copy(filePath, backupPath);
+                    AtomicFile.CopyAtomicShared(filePath, backupPath, overwrite: false);
                 }
             }
             catch (Exception ex)
@@ -292,7 +294,7 @@ namespace muse_dash_test
         ///
         /// <para>키는 uid가 아니라 <b>파일 경로</b>입니다. uid는 폴더 순번이라 밀릴 수 있고, 경로는
         /// <see cref="FindExistingRecordPath"/>가 매번 지금의 곡 폴더 이름으로 다시 해석합니다.
-        /// 보관하는 것은 파싱 결과뿐이고, 채보 지문 대조(<see cref="BelongsToCurrentChart"/>)는 매번 다시 합니다.</para>
+        /// 보관하는 것은 파싱 결과뿐이고, 채보 지문 대조(<see cref="BelongsToCurrentChartWithFingerprint"/>)는 매번 다시 합니다.</para>
         /// </summary>
         private static readonly FileStampCache<PlayRecord> RecordCache = new FileStampCache<PlayRecord>();
 
@@ -310,11 +312,6 @@ namespace muse_dash_test
         /// <para>판정에 실패했을 때(지문 계산 예외)는 <b>통과시킵니다</b>. 일시적인 파일 읽기 실패로
         /// 멀쩡한 기록을 숨기는 쪽이 더 나쁘기 때문입니다.</para>
         /// </summary>
-        private static bool BelongsToCurrentChart(PlayRecord record, string uid, int difficulty, string filePath, bool warn = true)
-        {
-            return BelongsToCurrentChartWithFingerprint(record, uid, difficulty, filePath, ChartFingerprint.ForUid(uid, difficulty), warn);
-        }
-
         private static bool BelongsToCurrentChartWithFingerprint(PlayRecord record, string uid, int difficulty, string filePath, string current, bool warn = true)
         {
             if (record == null) return false;
@@ -353,9 +350,15 @@ namespace muse_dash_test
 
         /// <summary>
         /// record/{uid}_{difficulty}.json 에서 플레이 기록을 로드합니다.
-        /// 지금 채보의 기록이 아니면 null을 돌려줍니다(<see cref="BelongsToCurrentChart"/>).
+        /// 지금 채보의 기록이 아니면 null을 돌려줍니다(<see cref="BelongsToCurrentChartWithFingerprint"/>).
         /// </summary>
         public static PlayRecord LoadResult(string uid, int difficulty)
+        {
+            if (string.IsNullOrEmpty(uid)) return null;
+            return LoadResultInternal(uid, difficulty, ChartFingerprint.ForUid(uid, difficulty));
+        }
+
+        private static PlayRecord LoadResultInternal(string uid, int difficulty, string currentFingerprint)
         {
             try
             {
@@ -366,9 +369,6 @@ namespace muse_dash_test
 
                 // 보관본을 호출자가 고쳐도 다음 조회에 번지지 않도록 사본을 돌려줍니다.
                 var record = RecordCache.GetOrLoad(filePath, ReadRecordFile, out bool readFromDisk)?.Clone();
-
-                // 슬롯 1회 조회 안에서 지문 계산과 파일 메타데이터 확인을 1회로 한정합니다.
-                string currentFingerprint = ChartFingerprint.ForUid(uid, difficulty);
 
                 if (!BelongsToCurrentChartWithFingerprint(record, uid, difficulty, filePath, currentFingerprint, warn: false))
                 {

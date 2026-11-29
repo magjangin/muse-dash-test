@@ -13,6 +13,8 @@ namespace muse_dash_test
     [HarmonyPatch]
     public static class OfflineNetworkSandboxPatch
     {
+        public static bool Prepare() => OfflineCustomSandbox.IsEnabled;
+
         // ----------------------------------------------------------------------
         // 1. StandardNetworkRequest 원천 차단 (버전 체크, 통계 피드백, IAP 검증 등)
         // ----------------------------------------------------------------------

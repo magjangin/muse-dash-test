@@ -59,23 +59,21 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
             short oldObjId = runtimeNotes[i].ObjId;
             int newIndex = startIndex + i;
 
-            note.objId = (short)newIndex;
-            references.Relink(note, oldObjId);
-
             // noteData/configData는 IL2CPP 값 타입이고 getter가 사본을 박싱해 돌려주므로,
-            // 지역 변수로 받아 고친 뒤 setter로 되돌려 써야 합니다. 바로 쓰면 버려집니다.
-            // (MoveNote의 같은 주석 참고. 이게 없으면 objId/endIndex/doubleIdx만 재번호되고
-            //  noteData.id / configData.id는 정렬 전 번호로 남습니다.)
-            if (note.noteData != null)
+            // 한 번만 꺼내 Relink 판정과 id 재번호에 함께 쓴 뒤 setter로 되돌려 씁니다.
+            var noteData = note.noteData;
+            note.objId = (short)newIndex;
+            references.Relink(note, noteData, oldObjId);
+
+            if (noteData != null)
             {
-                var noteData = note.noteData;
                 noteData.id = newIndex.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 note.noteData = noteData;
             }
 
-            if (note.configData != null)
+            var configData = note.configData;
+            if (configData != null)
             {
-                var configData = note.configData;
                 configData.id = newIndex;
                 note.configData = configData;
             }
@@ -142,10 +140,10 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         }
 
         /// <summary>옛 objId로 보관한 참조를 새 인덱스로 변환해 note에 다시 채워 넣습니다.</summary>
-        public void Relink(MusicData note, short oldObjId)
+        public void Relink(MusicData note, NoteConfigData noteData, short oldObjId)
         {
             note.isDouble = _oldDoubleStates.TryGetValue(oldObjId, out bool wasDouble) && wasDouble;
-            note.doubleIdx = note.noteData?.type == NoteTypes.Boss ? -1 : 0;
+            note.doubleIdx = noteData?.type == NoteTypes.Boss ? -1 : 0;
 
             if (note.isDouble
                 && _oldDoubleIndices.TryGetValue(oldObjId, out int oldDoubleIndex)
@@ -154,7 +152,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
                 note.doubleIdx = newDoubleIndex;
             }
 
-            if (IsSceneToggleNote(note))
+            if (IsSceneToggleNote(noteData))
             {
                 note.doubleIdx = -1;
             }
@@ -186,63 +184,54 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
             return;
         }
 
-        var groupsByTick = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<int>>(System.StringComparer.Ordinal);
+        var groupsByTick = new System.Collections.Generic.Dictionary<string, (System.Collections.Generic.List<int> Road, System.Collections.Generic.List<int> Air)>(System.StringComparer.Ordinal);
 
+        // 첫 순회에서 Normal(비-롱노트)만 골라 지상/공중 리스트에 오름차순으로 바로 분류합니다.
+        // (롱노트 조각·기어·아이템·보스에 대한 tick 문자열 마샬링, 2차 루프 noteData 재박싱, 불필요한 Sort를 모두 제거)
         for (int i = startIndex; i < musicList.Count; i++)
         {
             var note = musicList[i];
-            if (note?.noteData == null)
+            if (note == null || note.isLongPressing || note.isLongPressEnd)
+            {
+                continue;
+            }
+
+            var noteData = note.noteData;
+            if (noteData == null || noteData.type != NoteTypes.Normal)
             {
                 continue;
             }
 
             string tickKey = note.tick.ToString();
-            if (!groupsByTick.TryGetValue(tickKey, out var indices))
+            if (!groupsByTick.TryGetValue(tickKey, out var group))
             {
-                indices = new System.Collections.Generic.List<int>();
-                groupsByTick[tickKey] = indices;
+                group = (new System.Collections.Generic.List<int>(1), new System.Collections.Generic.List<int>(1));
+                groupsByTick[tickKey] = group;
             }
 
-            indices.Add(i);
+            if (noteData.pathway == 1)
+            {
+                group.Air.Add(i);
+            }
+            else
+            {
+                group.Road.Add(i);
+            }
         }
 
         int doubleGroupCount = 0;
         foreach (var group in groupsByTick.Values)
         {
-            if (group == null || group.Count < 2)
+            int pairCount = System.Math.Min(group.Road.Count, group.Air.Count);
+            if (pairCount == 0)
             {
                 continue;
             }
 
-            group.Sort();
-            var roadIndices = new System.Collections.Generic.List<int>();
-            var airIndices = new System.Collections.Generic.List<int>();
-
-            for (int i = 0; i < group.Count; i++)
-            {
-                int noteIndex = group[i];
-                var note = musicList[noteIndex];
-                var noteData = note?.noteData;
-                if (noteData == null || noteData.type != NoteTypes.Normal || note.isLongPressing || note.isLongPressEnd)
-                {
-                    continue;
-                }
-
-                if (noteData.pathway == 1)
-                {
-                    airIndices.Add(noteIndex);
-                }
-                else
-                {
-                    roadIndices.Add(noteIndex);
-                }
-            }
-
-            int pairCount = System.Math.Min(roadIndices.Count, airIndices.Count);
             for (int i = 0; i < pairCount; i++)
             {
-                int roadIndex = roadIndices[i];
-                int airIndex = airIndices[i];
+                int roadIndex = group.Road[i];
+                int airIndex = group.Air[i];
                 var roadNote = musicList[roadIndex];
                 var airNote = musicList[airIndex];
 

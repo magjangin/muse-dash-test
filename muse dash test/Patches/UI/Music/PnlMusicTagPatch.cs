@@ -17,8 +17,6 @@ namespace muse_dash_test
                     return;
                 }
 
-                int appliedCount = 0;
-
                 for (int i = 0; i < viewItems.Count; i++)
                 {
                     var cell = viewItems[i]?.m_Cell;
@@ -38,7 +36,7 @@ namespace muse_dash_test
                         continue;
                     }
 
-                    appliedCount += SetCellTitleText(cell, musicInfo.name, musicInfo.name);
+                    SetCellTitleText(cell, musicInfo.name, musicInfo.name);
                 }
             }
             catch (Exception ex)
@@ -85,6 +83,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(PnlMusicTag), nameof(PnlMusicTag.RefreshScrollViewItem))]
     internal static class PnlMusicTag_RefreshScrollViewItem_Patch
     {
+        private static bool Prepare() => ModConfig.EnableCustomTag;
+
         private static void Postfix(PnlMusicTag __instance)
         {
             try

@@ -10,9 +10,11 @@ namespace muse_dash_test
     [HarmonyLib.HarmonyPatch(typeof(Il2CppUI.Panels.PnlInputs.PCInputModules.PnlInputKeyboard), nameof(Il2CppUI.Panels.PnlInputs.PCInputModules.PnlInputKeyboard.OnClickBtnCustomComplete), new Type[] { typeof(string) })]
     public static class PnlInputKeyboard_OnClickBtnCustomComplete_Patch
     {
+        public static bool Prepare() => ModConfig.EnableInputOverlay;
+
         public static void Postfix(string keyName)
         {
-            ModLogger.Msg($"[InputOverlay.Hook] OnClickBtnCustomComplete 호출됨: keyName={keyName}");
+            ModLogger.Verbose($"[InputOverlay.Hook] OnClickBtnCustomComplete 호출됨: keyName={keyName}");
             InputOverlay.ResetCache();
         }
     }
@@ -20,9 +22,11 @@ namespace muse_dash_test
     [HarmonyLib.HarmonyPatch(typeof(Il2CppUI.Panels.PnlInputs.PCInputModules.PnlInputKeyboard), nameof(Il2CppUI.Panels.PnlInputs.PCInputModules.PnlInputKeyboard.OnCancelCustomize))]
     public static class PnlInputKeyboard_OnCancelCustomize_Patch
     {
+        public static bool Prepare() => ModConfig.EnableInputOverlay;
+
         public static void Postfix()
         {
-            ModLogger.Msg("[InputOverlay.Hook] OnCancelCustomize 호출됨");
+            ModLogger.Verbose("[InputOverlay.Hook] OnCancelCustomize 호출됨");
             InputOverlay.ResetCache();
         }
     }

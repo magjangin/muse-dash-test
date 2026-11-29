@@ -255,6 +255,8 @@ namespace muse_dash_test
     [HarmonyPatch]
     public class PnlBattle_MusicProgressSetter_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomChart;
+
         public static MethodBase TargetMethod()
         {
             try
@@ -303,6 +305,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.GetTimeProgress))]
     public class StageBattleComponent_GetTimeProgress_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomChart;
+
         public static void Postfix(ref float __result)
         {
             try

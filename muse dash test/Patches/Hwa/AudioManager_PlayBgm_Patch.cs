@@ -16,6 +16,8 @@ namespace muse_dash_test
     [HarmonyPatch]
     public static class AudioManager_PlayBgm_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomTag;
+
         private static IEnumerable<MethodBase> TargetMethods()
         {
             var methods = new List<MethodBase>();

@@ -84,6 +84,10 @@ namespace muse_dash_test
                 return;
             }
 
+            // Init 직후 OnControllerStart에서 동일 인스턴스에 이미 주입된 에셋이 다시 들어오면
+            // 메쉬·애니메이션 상태를 불필요하게 재초기화하지 않고 건너뜁니다.
+            if (current != null && current.Pointer == customAsset.Pointer) return;
+
             ska.skeletonDataAsset = customAsset;
             ska.Initialize(true);
             ModLogger.Msg($"[Inject] {objName}에 {baseName} 스킨 주입 완료 ({role}, {CustomSkinInjector.DescribeMaterial(CustomSkinInjector.PrimaryMaterialOf(customAsset))})");

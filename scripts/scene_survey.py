@@ -1,11 +1,11 @@
-import UnityPy, glob, os, collections, json, re, sys
+import UnityPy, glob, os, collections, json, sys
 UnityPy.config.FALLBACK_UNITY_VERSION="2019.4.41f1"
-D=r"H:\muse dash hwa\MuseDash_Data\StreamingAssets\aa\StandaloneWindows64"
+D=sys.argv[1] if len(sys.argv)>1 else os.environ.get("MUSE_DASH_AA_DIR", r"H:\muse dash hwa\MuseDash_Data\StreamingAssets\aa\StandaloneWindows64")
 out={}
 def survey(f):
     env=UnityPy.load(f)
     objs={o.path_id:o for o in env.objects}
-    gos={}; tr={}; comps=collections.defaultdict(list)
+    gos={}; comps=collections.defaultdict(list)
     for pid,o in objs.items():
         t=o.type.name
         if t=="GameObject":
@@ -24,12 +24,11 @@ def survey(f):
             parts.append(gos[goOfTr[t]].m_Name if goOfTr[t] in gos else "?"); t=father.get(t)
             if t==0: break
         return "/".join(reversed(parts))
-    scriptcache={}
     def cls(o):
         d=o.read()
         try:
             s=d.m_Script.read(); return s.m_ClassName
-        except Exception as e: return "?mono"
+        except Exception: return "?mono"
     res={}
     clips={}
     for pid,o in objs.items():
@@ -71,7 +70,9 @@ for f in sorted(glob.glob(D+r"\gamescene_*_assets_all_*.bundle")):
         res,clips=survey(f)
     except Exception as e:
         print(n,"ERR",e); continue
-    out[n]=dict(roots={k:v for k,v in res.items() if k.lower().startswith("scene") or True},clips=clips)
+    out[n]=dict(roots=res,clips=clips)
     print(n,[ (k,v["sprites"],len(v["spine"])) for k,v in res.items() if k.lower().startswith("scene")],flush=True)
-json.dump(out,open(os.path.join(os.environ.get("TEMP","."),"_scene_survey.json"),"w",encoding="utf8"),ensure_ascii=False,indent=1)
+out_path=os.path.join(os.environ.get("TEMP","."),"_scene_survey.json")
+with open(out_path,"w",encoding="utf8") as fp:
+    json.dump(out,fp,ensure_ascii=False,indent=1)
 

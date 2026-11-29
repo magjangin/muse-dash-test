@@ -43,27 +43,35 @@ namespace muse_dash_test
         {
             try
             {
-                if (string.IsNullOrEmpty(songDir) || !Directory.Exists(songDir))
+                if (string.IsNullOrEmpty(songDir))
                 {
                     return null;
                 }
 
                 long now = Environment.TickCount64;
-                long dirWriteTicks = Directory.GetLastWriteTimeUtc(songDir).Ticks;
+                bool hasFreshHit = false;
+                (string path, long tickMs, long dirWriteTicks) hit;
                 lock (ResolveCache)
                 {
-                    if (ResolveCache.TryGetValue(songDir, out var hit)
-                        && now - hit.tickMs < CacheTtlMs)
-                    {
-                        if (hit.path != null)
-                        {
-                            if (File.Exists(hit.path)) return hit.path;
-                        }
-                        else if (hit.dirWriteTicks == dirWriteTicks)
-                        {
-                            return null;
-                        }
-                    }
+                    hasFreshHit = ResolveCache.TryGetValue(songDir, out hit)
+                        && now - hit.tickMs < CacheTtlMs;
+                }
+
+                // 양수 캐시 히트는 락 밖에서 File.Exists 1회만 확인하고 즉시 반환합니다(Directory.Exists/GetLastWriteTimeUtc 생략).
+                if (hasFreshHit && hit.path != null)
+                {
+                    if (File.Exists(hit.path)) return hit.path;
+                }
+
+                if (!Directory.Exists(songDir))
+                {
+                    return null;
+                }
+
+                long dirWriteTicks = Directory.GetLastWriteTimeUtc(songDir).Ticks;
+                if (hasFreshHit && hit.path == null && hit.dirWriteTicks == dirWriteTicks)
+                {
+                    return null;
                 }
 
                 string[] oggFiles = Directory.GetFiles(songDir, "*.ogg", SearchOption.AllDirectories);

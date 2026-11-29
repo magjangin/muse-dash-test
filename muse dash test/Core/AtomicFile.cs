@@ -38,10 +38,46 @@ namespace muse_dash_test
             }
         }
 
+        public static void WriteAllBytes(string path, byte[] bytes)
+        {
+            string tempPath = path + ".tmp";
+            try
+            {
+                File.WriteAllBytes(tempPath, bytes);
+                File.Move(tempPath, path, overwrite: true);
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(tempPath))
+                    {
+                        File.Delete(tempPath);
+                    }
+                }
+                catch
+                {
+                }
+            }
+        }
+
+        /// <summary>
+        /// 원본을 공유 읽기 모드(<see cref="SharedReadMode"/>)로 읽어 대상 경로에 원자적으로 복사합니다.
+        /// 외부 에디터나 동기화 툴이 원본을 쓰기 공유로 열고 있어도 복사할 수 있고, 쓰기 도중 크래시가 나도 잘린 대상 파일이 남지 않습니다.
+        /// </summary>
+        public static void CopyAtomicShared(string sourcePath, string destinationPath, bool overwrite = true)
+        {
+            if (!overwrite && File.Exists(destinationPath)) return;
+            byte[] bytes = ReadAllBytesShared(sourcePath);
+            if (!overwrite && File.Exists(destinationPath)) return;
+            WriteAllBytes(destinationPath, bytes);
+        }
+
         private const FileShare SharedReadMode = FileShare.ReadWrite | FileShare.Delete;
 
         /// <summary>
         /// 다른 프로세스(에디터, 클라우드 동기화, 백업, 원자적 이름 변경 저장기)가 파일을 열고 있어도 공유 위반 없이 안전하게 바이트를 읽습니다.
+        /// 읽는 도중 다른 프로세스가 파일 끝에 데이터를 덧붙이더라도 초기 길이에 잘리지 않고 EOF까지 읽습니다.
         /// </summary>
         public static byte[] ReadAllBytesShared(string path)
         {
@@ -57,11 +93,24 @@ namespace muse_dash_test
                     if (read == 0) break;
                     totalRead += read;
                 }
-                if (totalRead != bytes.Length)
+
+                if (totalRead < bytes.Length)
                 {
                     System.Array.Resize(ref bytes, totalRead);
+                    return bytes;
                 }
-                return bytes;
+
+                // 읽는 사이에 파일이 커졌는지 1바이트만 더 확인합니다(일반적인 고정 크기 파일은 여기서 즉시 EOF = -1).
+                int extra = fs.ReadByte();
+                if (extra < 0) return bytes;
+
+                using (var ms = new MemoryStream(bytes.Length + 4096))
+                {
+                    ms.Write(bytes, 0, bytes.Length);
+                    ms.WriteByte((byte)extra);
+                    fs.CopyTo(ms);
+                    return ms.ToArray();
+                }
             }
         }
 

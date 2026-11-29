@@ -6,6 +6,8 @@ using muse_dash_test;
 [HarmonyLib.HarmonyPatch(typeof(Il2Cpp.Boss), nameof(Il2Cpp.Boss.Play), new Type[] { typeof(string), typeof(bool) })]
 public class Boss_Play_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomChart;
+
     public static bool Prefix(Il2Cpp.Boss __instance, string key, bool playAnimator)
     {
         try

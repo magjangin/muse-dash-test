@@ -25,6 +25,20 @@ namespace muse_dash_test
         private static VideoPlayer cachedBgaPlayer = null;
         private static float nextBgaSearchTime = 0f;
         private static bool loggedSyncError = false;
+        // 배틀 로드(ResetState)에서 켜고 StopMedia/씬 전환에서 꺼, 커스텀 곡을 선택한 채 메뉴에 머무는 동안
+        // 매 프레임 PnlBattle.instance IL2CPP 조회가 일어나지 않게 차단합니다.
+        private static bool battleActive = false;
+
+        public static void SetBattleActive(bool active)
+        {
+            battleActive = active;
+        }
+
+        public static void OnSceneChanged()
+        {
+            battleActive = false;
+            ResetCache();
+        }
 
         public static void ResetCache()
         {
@@ -33,6 +47,7 @@ namespace muse_dash_test
             cachedBgaPlayer = null;
             nextBgaSearchTime = 0f;
             loggedSyncError = false;
+            ResetDriftStats();
         }
 
         /// <summary>
@@ -54,10 +69,9 @@ namespace muse_dash_test
                     syncCooldownTimer = Math.Max(0f, syncCooldownTimer - Time.deltaTime);
                 }
 
-                // 커스텀 곡이 아니면 IL2CPP 조회(PnlBattle.instance 등)를 하나도 하지 않고 바로 나갑니다. 매 프레임 불리는데
-                // 예전에는 이 검사가 패널 조회 뒤에 있어 공식 곡 배틀과 메뉴에서도 프레임마다 래퍼를 만들었습니다.
-                // 캐시는 커스텀 곡에서만 쓰이고, 배틀을 불러올 때마다 HwaBattleMediaController.ResetState가 비웁니다.
-                if (!CustomPlaySession.Current.ShouldApplyExperimentChart) return;
+                // 커스텀 곡 배틀 중이 아니면 IL2CPP 조회(PnlBattle.instance 등)를 하나도 하지 않고 바로 나갑니다.
+                // (커스텀 곡을 고른 채 곡 선택/준비 메뉴에 머물 때도 battleActive == false라 프레임당 0비용)
+                if (!battleActive || !CustomPlaySession.Current.ShouldApplyExperimentChart) return;
 
                 var pnl = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
                 if (pnl == null || pnl.CurrentBattleUIComp == null)
@@ -183,6 +197,9 @@ namespace muse_dash_test
         /// </summary>
         private static void CorrectVideoDrift(VideoPlayer bgaPlayer)
         {
+            // 시크/일시정지 복귀 직후(쿨다운 중)에는 video.time이 아직 옛 값이라 보정·통계 모두 건너뜁니다.
+            if (syncCooldownTimer > 0f) return;
+
             float videoDuration = (float)bgaPlayer.length;
             if (videoDuration <= 0.5f || !TryGetMasterPlaybackTime(out float masterTime)) return;
 
@@ -198,9 +215,6 @@ namespace muse_dash_test
                 if (diff > videoDuration * 0.5f) diff -= videoDuration;
                 else if (diff < -videoDuration * 0.5f) diff += videoDuration;
             }
-
-            // 시크 직후(쿨다운 중)에는 video.time이 아직 옛 값이라 통계에도 넣지 않습니다.
-            if (syncCooldownTimer > 0f) return;
 
             float absDiff = Mathf.Abs(diff);
             RecordDrift(absDiff);
