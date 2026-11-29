@@ -51,3 +51,13 @@ float gap = (GameGlobal.gGameMusic.m_LastMusicTick / 1000f) - (float)tno.md.tick
 2. 색 기준: 고정 ±50/±130ms 대신 `resultCode`로 등급을 고르면 노트별 범위와 스킬 보정까지 반영됩니다.
 
 둘 다 코드 수정이 필요해 이번 점검에서는 기록만 했습니다. 고치기 전에 실기 로그로 1번의 실제 어긋남 크기(`m_LastMusicTick` vs `tickTime`)를 재 보면 우선순위를 정할 수 있습니다.
+
+---
+
+## 5. 2026-11-29 수정 반영 (`fix/judgment-detection`)
+
+위 결론 1·2와 `resultCode` 필터링 오류를 `JudgmentBar.cs`에 반영했습니다.
+
+- **타격 판정 필터링**: `resultCode == 0`만 거르던 것을 실제 타격 판정(`Cool=2`, `Great=3`, `Prefect=4`)만 통과시키도록 수정(`None=0`, `Miss=1`, `JumpOver=5`, `Fever=6` 제외).
+- **입력 시각 보정**: `GameGlobal.gTouch.tickTime`을 우선 사용하되, 오토플레이 등 `KeyHandler`를 거치지 않는 경로에서 갱신되지 않은 옛 `tickTime`을 쓰지 않도록 `m_LastMusicTick / 1000f`와 0.25초 이내일 때만 채택하고 그 밖에는 `m_LastMusicTick / 1000f`로 폴백.
+- **색상·문구 기준**: 일반 플레이에서는 `resultCode`(`Prefect` / `Great` / `Cool`)를 따라 노트별 판정 범위와 스킬 보정을 반영하고, 강제 퍼펙트(`ForcePerfect`)가 켜진 동안에만 기존 오차 기준(±50/±130ms)으로 실제 타이밍을 표시합니다.

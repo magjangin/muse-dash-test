@@ -4,6 +4,7 @@ using MelonLoader;
 using UnityEngine;
 using Il2CppGameLogic;
 using Il2CppFormulaBase;
+using Il2CppPeroPeroGames.GlobalDefines;
 
 namespace muse_dash_test
 {
@@ -99,25 +100,39 @@ namespace muse_dash_test
 
                 // 초 단위를 밀리초 단위로 변환
                 float offsetMs = gapInSeconds * 1000f;
-
-                // 판정에 따른 마커 색상 지정
-                Color tickColor = Color.white;
-
-                // 오차 절대값에 따라 판정 색상 정의
                 float absOffset = Math.Abs(offsetMs);
-                if (absOffset <= 50f)
+
+                // 일반 플레이에서는 게임이 실제로 판정한 등급(resultCode: 노트별 판정 범위·캐릭터 스킬 보정 반영)을
+                // 그대로 따라가며, 강제 퍼펙트 활성 시에는 resultCode가 강제 승격되므로 실제 타이밍(±50/±130ms)을 표시합니다.
+                bool useOffsetFallback = ModConfig.EnableForcePerfect && ForcePerfectState.Enabled;
+                bool isPerfect;
+                bool isGreat;
+                if (useOffsetFallback)
                 {
-                    // Perfect: 눈에 띄는 화사한 황금색
-                    tickColor = new Color(1f, 0.82f, 0f); 
-                }
-                else if (absOffset <= 130f)
-                {
-                    // Great: 산뜻한 연두/초록색
-                    tickColor = new Color(0.25f, 0.85f, 0.3f); 
+                    isPerfect = absOffset <= 50f;
+                    isGreat = !isPerfect && absOffset <= 130f;
                 }
                 else
                 {
-                    // 그 외 (Early/Late 및 Miss)
+                    isPerfect = result == (byte)TaskResult.Prefect;
+                    isGreat = result == (byte)TaskResult.Great;
+                }
+
+                // 판정에 따른 마커 색상 지정
+                Color tickColor;
+                if (isPerfect)
+                {
+                    // Perfect: 눈에 띄는 화사한 황금색
+                    tickColor = new Color(1f, 0.82f, 0f);
+                }
+                else if (isGreat)
+                {
+                    // Great: 산뜻한 연두/초록색
+                    tickColor = new Color(0.25f, 0.85f, 0.3f);
+                }
+                else
+                {
+                    // 그 외 (Cool / Early·Late)
                     if (offsetMs < 0f)
                     {
                         // Early: 시원한 하늘색
@@ -138,13 +153,24 @@ namespace muse_dash_test
                 // OnGUI 매 프레임 문자열 할당을 방지하기 위해 히트 등록 시점에 1회만 문자열 생성
                 if (InputOverlay.barResponsive)
                 {
-                    if (absOffset <= 5f) cachedMsText = "완벽해요! (0ms)";
-                    else if (absOffset <= 25f) cachedMsText = "정말 최고에요!";
-                    else if (absOffset <= 50f) cachedMsText = "퍼펙트!";
-                    else if (absOffset <= 90f) cachedMsText = "잘했어요!";
-                    else if (absOffset <= 130f) cachedMsText = "좋아요!";
-                    else if (offsetMs < 0f) cachedMsText = "조금 빨라요!";
-                    else cachedMsText = "조금 느려요!";
+                    if (isPerfect)
+                    {
+                        if (absOffset <= 5f) cachedMsText = "완벽해요! (0ms)";
+                        else if (absOffset <= 25f) cachedMsText = "정말 최고에요!";
+                        else cachedMsText = "퍼펙트!";
+                    }
+                    else if (isGreat)
+                    {
+                        cachedMsText = absOffset <= 90f ? "잘했어요!" : "좋아요!";
+                    }
+                    else if (offsetMs < 0f)
+                    {
+                        cachedMsText = "조금 빨라요!";
+                    }
+                    else
+                    {
+                        cachedMsText = "조금 느려요!";
+                    }
                 }
                 else
                 {
@@ -319,8 +345,15 @@ namespace muse_dash_test
                     return;
                 }
 
-                // Miss(0) 또는 타격/판정 정보가 유효하지 않은 경우 무시
-                if (resultCode == 0 || tno == null) return;
+                // 실제 타격 판정(Cool=2, Great=3, Prefect=4)만 판정바에 기록합니다.
+                // TaskResult: None=0, Miss=1, Cool=2, Great=3, Prefect=4, JumpOver=5, Fever=6
+                if (tno == null) return;
+                if (resultCode != (byte)TaskResult.Prefect
+                    && resultCode != (byte)TaskResult.Great
+                    && resultCode != (byte)TaskResult.Cool)
+                {
+                    return;
+                }
 
                 // 롱노트 누르고 있는 도중(isLongPressing), 롱노트 뗄 때(isLongPressEnd), 연타 도중(isMuling) 틱은 제외 (버그 방지)
                 if (tno.isLongPressing || tno.isLongPressEnd || tno.isMuling) return;
@@ -333,14 +366,27 @@ namespace muse_dash_test
                 // 예전에 있던 `tno.md == null` 검사는 박스 하나를 더 만들 뿐 늘 거짓이었습니다(CHECKLIST 참고).
                 var md = tno.md;
 
-                float lastMusicTick = music.m_LastMusicTick;
-
                 // Il2CppSystem.Decimal의 명시적 float 캐스트를 우선 사용하여 매 노트 타격마다
                 // md.tick.ToString() 문자열 할당이 발생하는 것을 방지합니다.
                 float tickVal = (float)md.tick;
 
-                // 오차(초 단위) 계산: (lastMusicTick / 1000f) - tickVal
-                float gap = (lastMusicTick / 1000f) - tickVal;
+                // 게임이 실제 판정 칸 조회에 쓰는 시각은 키 입력 순간 캡처한 GameGlobal.gTouch.tickTime입니다.
+                // 오토플레이 등 KeyHandler를 거치지 않는 경로에서는 tickTime이 갱신되지 않을 수 있으므로
+                // 마지막 음악 시각과 0.25초 이내일 때만 우선 사용하고, 아니면 m_LastMusicTick으로 폴백합니다.
+                float lastMusicSec = music.m_LastMusicTick / 1000f;
+                float inputTimeSec = lastMusicSec;
+                var touch = GameGlobal.gTouch;
+                if (touch != null)
+                {
+                    float touchTick = touch.tickTime;
+                    if (touchTick > 0f && Math.Abs(touchTick - lastMusicSec) <= 0.25f)
+                    {
+                        inputTimeSec = touchTick;
+                    }
+                }
+
+                // 오차(초 단위) 계산: inputTimeSec - tickVal
+                float gap = inputTimeSec - tickVal;
 
                 // 판정바 모듈에 등록
                 JudgmentBar.RegisterHit(gap, resultCode);
