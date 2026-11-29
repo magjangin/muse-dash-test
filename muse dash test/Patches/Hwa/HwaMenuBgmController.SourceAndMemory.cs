@@ -57,6 +57,7 @@ namespace muse_dash_test
                 : IntPtr.Zero;
 
             float now = Time.realtimeSinceStartup;
+            bool logVerbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
             for (int i = retiredMenuClips.Count - 1; i >= 0; i--)
             {
                 AudioClip candidate = retiredMenuClips[i].Clip;
@@ -77,12 +78,15 @@ namespace muse_dash_test
                     continue;
                 }
 
-                string candidateName = candidate.name;
+                string candidateName = logVerbose ? candidate.name : null;
                 retiredMenuClips.RemoveAt(i);
                 try
                 {
                     UnityEngine.Object.Destroy(candidate);
-                    ModLogger.Verbose($"[MenuBGM.Memory] 은퇴한 메뉴 BGM 클립 해제 완료 ({reason}): {candidateName}");
+                    if (logVerbose)
+                    {
+                        ModLogger.Verbose($"[MenuBGM.Memory] 은퇴한 메뉴 BGM 클립 해제 완료 ({reason}): {candidateName}");
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -121,12 +125,15 @@ namespace muse_dash_test
                     return null;
                 }
 
-                foreach (AudioSource source in sources)
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
-                    if (source == null) continue;
-                    string goName = source.gameObject != null ? source.gameObject.name : "(null)";
-                    string clipName = source.clip != null ? source.clip.name : "(null)";
-                    ModLogger.Verbose($"[MenuBGM] 후보 - GO: {goName}, Clip: {clipName}, Playing: {source.isPlaying}, Vol: {source.volume}, Mute: {source.mute}, SpatialBlend: {source.spatialBlend}, Enabled: {source.enabled}, Active: {source.gameObject?.activeInHierarchy}");
+                    foreach (AudioSource source in sources)
+                    {
+                        if (source == null) continue;
+                        string goName = source.gameObject != null ? source.gameObject.name : "(null)";
+                        string clipName = source.clip != null ? source.clip.name : "(null)";
+                        ModLogger.Verbose($"[MenuBGM] 후보 - GO: {goName}, Clip: {clipName}, Playing: {source.isPlaying}, Vol: {source.volume}, Mute: {source.mute}, SpatialBlend: {source.spatialBlend}, Enabled: {source.enabled}, Active: {source.gameObject?.activeInHierarchy}");
+                    }
                 }
 
                 AudioSource selectedSource = FindActiveSource(s => s.gameObject.name.Equals("BGM", StringComparison.OrdinalIgnoreCase));

@@ -256,32 +256,29 @@ namespace muse_dash_test
             }
 
             // 여기부터는 UID가 타입을 정하지 못했을 때만 쓰는 이름 기반 추정입니다.
+            // (0002/0003/xx02/xx04/xx17 UID는 위 UID 판정에서 typeResolvedFromUid=true로 이미 확정됨)
             if (typeResolvedFromUid)
             {
                 return;
             }
 
-            if (lowerName.Contains("heart") || lowerName.Contains("hp") || (info.Uid != null && info.Uid.StartsWith("0002", StringComparison.Ordinal)))
+            if (lowerName.Contains("heart") || lowerName.Contains("hp"))
             {
                 info.NoteType = 6;
                 info.KeyAudio = "sfx_hp";
             }
-            else if (lowerName.Contains("score") || lowerName.Contains("note") || (info.Uid != null && info.Uid.StartsWith("0003", StringComparison.Ordinal)))
+            else if (lowerName.Contains("score") || lowerName.Contains("note"))
             {
                 info.NoteType = 7;
                 info.KeyAudio = "sfx_score";
             }
-            else if (lowerName.Contains("sandbag") || (info.Uid != null && info.Uid.Substring(2, 2) == "04"))
+            else if (lowerName.Contains("sandbag"))
             {
                 info.NoteType = 8;
             }
-            else if (lowerName.Contains("hold") || lowerName.Contains("long") || (info.Uid != null && info.Uid.Substring(2, 2) == "02"))
+            else if (lowerName.Contains("hold") || lowerName.Contains("long"))
             {
                 info.NoteType = 3;
-            }
-            else if (info.Uid != null && info.Uid.Substring(2, 2) == "17")
-            {
-                info.NoteType = 4; // Ghost
             }
         }
 

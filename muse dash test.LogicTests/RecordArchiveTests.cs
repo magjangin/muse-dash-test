@@ -58,6 +58,22 @@ namespace muse_dash_test.LogicTests
             });
         }
 
+        public static void ArchiveCopy_SucceedsWhileRecordFileIsOpenedWithReadWriteShare()
+        {
+            WithTempDir(dir =>
+            {
+                string record = Path.Combine(dir, "song_2.json");
+                File.WriteAllText(record, "{\"score\": 12345}");
+
+                using (var fs = new FileStream(record, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+                {
+                    string archived = RecordArchive.ArchiveCopy(record, "aaaa", "bbbb");
+                    Assert.Equal(Path.Combine(dir, "archive", "song_2.aaaa.json"), archived);
+                    Assert.Equal("{\"score\": 12345}", File.ReadAllText(archived));
+                }
+            });
+        }
+
         private static void WithTempDir(Action<string> body)
         {
             string dir = Path.Combine(Path.GetTempPath(), "recordarchive-tests-" + Guid.NewGuid().ToString("N"));

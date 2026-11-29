@@ -138,6 +138,7 @@ namespace muse_dash_test
             return result;
         }
 
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static void CheckMusicTagManagerPatchHealth()
         {
             try
@@ -160,6 +161,7 @@ namespace muse_dash_test
             try
             {
                 string hwaPath = HwaResourceManager.HwaFolderPath;
+                Directory.CreateDirectory(hwaPath);
                 string dumpPath = Path.Combine(hwaPath, "tag_manager_dump.txt");
 
                 var methods = typeof(Il2Cpp.MusicTagManager).GetMethods(
@@ -213,6 +215,8 @@ namespace muse_dash_test
                 {
                     case MethodType.Constructor:
                         return AccessTools.Constructor(declaringType, argumentTypes);
+                    case MethodType.StaticConstructor:
+                        return declaringType.TypeInitializer;
                     case MethodType.Getter:
                         return !string.IsNullOrEmpty(methodName) ? AccessTools.PropertyGetter(declaringType, methodName) : null;
                     case MethodType.Setter:

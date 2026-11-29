@@ -94,6 +94,61 @@ namespace muse_dash_test.LogicTests
             });
         }
 
+        public static void WriteAllBytes_CreatesAndReplacesWithoutTempLeftover()
+        {
+            WithTempDir(dir =>
+            {
+                string path = Path.Combine(dir, "binary.dat");
+                byte[] first = new byte[] { 10, 20, 30, 40, 50 };
+                AtomicFile.WriteAllBytes(path, first);
+
+                Assert.Equal(first.Length, File.ReadAllBytes(path).Length);
+                Assert.False(File.Exists(path + ".tmp"), "임시 파일이 남으면 안 됩니다.");
+
+                byte[] second = new byte[] { 99, 88 };
+                AtomicFile.WriteAllBytes(path, second);
+
+                byte[] actual = File.ReadAllBytes(path);
+                Assert.Equal(2, actual.Length);
+                Assert.Equal((byte)99, actual[0]);
+                Assert.Equal((byte)88, actual[1]);
+                Assert.False(File.Exists(path + ".tmp"), "임시 파일이 남으면 안 됩니다.");
+            });
+        }
+
+        public static void CopyAtomicShared_CopiesWhileSourceOpenedWithReadWriteShare()
+        {
+            WithTempDir(dir =>
+            {
+                string src = Path.Combine(dir, "src.json");
+                string dst = Path.Combine(dir, "dst.json");
+                File.WriteAllText(src, "{\"score\": 777}", Encoding.UTF8);
+
+                using (var fs = new FileStream(src, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite))
+                {
+                    AtomicFile.CopyAtomicShared(src, dst, overwrite: true);
+                }
+
+                Assert.Equal("{\"score\": 777}", File.ReadAllText(dst, Encoding.UTF8));
+                Assert.False(File.Exists(dst + ".tmp"), "임시 파일이 남으면 안 됩니다.");
+            });
+        }
+
+        public static void CopyAtomicShared_RespectsOverwriteFalse()
+        {
+            WithTempDir(dir =>
+            {
+                string src = Path.Combine(dir, "src.json");
+                string dst = Path.Combine(dir, "dst.json.bak");
+                File.WriteAllText(src, "new-data", Encoding.UTF8);
+                File.WriteAllText(dst, "original-backup", Encoding.UTF8);
+
+                AtomicFile.CopyAtomicShared(src, dst, overwrite: false);
+
+                Assert.Equal("original-backup", File.ReadAllText(dst, Encoding.UTF8));
+            });
+        }
+
         private static void WithTempDir(Action<string> body)
         {
             string dir = Path.Combine(Path.GetTempPath(), "atomicfile-tests-" + Guid.NewGuid().ToString("N"));

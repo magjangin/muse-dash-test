@@ -35,6 +35,12 @@ namespace muse_dash_test
         private static readonly List<TouchContact> _contacts = new List<TouchContact>(10);
         private static int _cachedFrame = -1;
         private static bool _errorLogged;
+        private static bool _legacyErrorLogged;
+        private static bool _inputSystemDisabled;
+        private static bool _legacyDisabled;
+        private static int _inputSystemFailures;
+        private static int _legacyFailures;
+        private const int MaxConsecutiveBackendFailures = 10;
         private static bool _backendLogged;
         private static float _lastContactTime = float.NegativeInfinity;
 
@@ -102,16 +108,22 @@ namespace muse_dash_test
         /// </summary>
         private static bool TryReadInputSystem()
         {
+            if (_inputSystemDisabled) return false;
             try
             {
-                return ReadInputSystemCore();
+                bool ok = ReadInputSystemCore();
+                _inputSystemFailures = 0;
+                return ok;
             }
             catch (Exception ex)
             {
+                _inputSystemFailures++;
+                bool fatal = ex is MissingMemberException || ex is TypeLoadException || _inputSystemFailures >= MaxConsecutiveBackendFailures;
+                if (fatal) _inputSystemDisabled = true;
                 if (!_errorLogged)
                 {
                     _errorLogged = true;
-                    ModLogger.Warning($"[TouchInput] Input System 판독 실패, 레거시로 폴백합니다: {ex.GetType().Name}: {ex.Message}");
+                    ModLogger.Warning($"[TouchInput] Input System 판독 실패, 레거시로 폴백합니다{(fatal ? " (InputSystem 비활성화)" : string.Empty)}: {ex.GetType().Name}: {ex.Message}");
                 }
                 return false;
             }
@@ -131,9 +143,12 @@ namespace muse_dash_test
                 var t = touches[i];
                 if (t == null) continue;
 
-                bool began = t.press.wasPressedThisFrame;
-                bool ended = t.press.wasReleasedThisFrame;
-                bool held = t.press.isPressed;
+                var press = t.press;
+                if (press == null) continue;
+
+                bool began = press.wasPressedThisFrame;
+                bool ended = press.wasReleasedThisFrame;
+                bool held = press.isPressed;
 
                 // 눌리지도, 떼어지지도, 유지되지도 않은 슬롯은 비어 있는 것입니다.
                 if (!began && !ended && !held) continue;
@@ -159,16 +174,21 @@ namespace muse_dash_test
         /// </summary>
         private static void ReadLegacy()
         {
+            if (_legacyDisabled) return;
             try
             {
                 ReadLegacyCore();
+                _legacyFailures = 0;
             }
             catch (Exception ex)
             {
-                if (!_errorLogged)
+                _legacyFailures++;
+                bool fatal = ex is MissingMemberException || ex is TypeLoadException || _legacyFailures >= MaxConsecutiveBackendFailures;
+                if (fatal) _legacyDisabled = true;
+                if (!_legacyErrorLogged)
                 {
-                    _errorLogged = true;
-                    ModLogger.Warning($"[TouchInput] 레거시 판독 실패: {ex.GetType().Name}: {ex.Message}");
+                    _legacyErrorLogged = true;
+                    ModLogger.Warning($"[TouchInput] 레거시 판독 실패{(fatal ? " (Legacy 비활성화)" : string.Empty)}: {ex.GetType().Name}: {ex.Message}");
                 }
             }
         }

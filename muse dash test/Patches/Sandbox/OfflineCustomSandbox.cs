@@ -174,6 +174,8 @@ namespace muse_dash_test
         private static HashSet<uint> loggedDLCs = new HashSet<uint>();
         private static bool loggedError;
 
+        static bool Prepare() => OfflineCustomSandbox.IsEnabled;
+
         static bool Prefix(ref bool __result, AppId_t appID)
         {
             try
@@ -208,6 +210,8 @@ namespace muse_dash_test
     public class OfflineVerifyPatch
     {
         private static bool loggedError;
+
+        static bool Prepare() => OfflineCustomSandbox.IsEnabled;
 
         static bool Prefix(SteamManager __instance)
         {

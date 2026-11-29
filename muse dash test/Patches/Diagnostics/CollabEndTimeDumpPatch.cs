@@ -100,7 +100,7 @@ namespace muse_dash_test
                 // djmax처럼 위 목록(DlcUIExtensionInfo)엔 없던 콜라보도 여기서 다 훑어서
                 // 실제로 UI 확장 정보(=종료일 데이터)가 있는지 없는지 전부 보여준다.
                 ModLogger.Verbose($"[CollabEndTime] AlbumJsonIndexDefine 전체 {nameMap.Count}건 역조회:");
-                foreach (var pair in nameMap.OrderBy(p => p.Value))
+                foreach (var pair in nameMap.OrderBy(p => p.Value, StringComparer.Ordinal))
                 {
                     int jsonIndex = pair.Key;
                     string collabName = pair.Value;

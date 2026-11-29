@@ -59,6 +59,14 @@ function Invoke-Captured {
         & $Exe @Arguments 2>&1 | ForEach-Object { "$_" }
     }
 }
+function Invoke-CapturedStdout {
+    # JSON(gh --json)이나 단일 토큰(git rev-parse 등)을 읽을 때 stderr 경고가 stdout에 섞이지 않게 분리합니다.
+    param([string]$Exe, [string[]]$Arguments)
+    & {
+        $ErrorActionPreference = 'Continue'
+        & $Exe @Arguments 2>$null
+    }
+}
 function Write-Utf8NoBom($path, $text) {
     # Windows PowerShell 5.1 의 Set-Content -Encoding utf8 은 BOM 을 붙여 gh 릴리즈 노트 첫 글자가 깨질 수 있음
     [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding($false)))
@@ -85,12 +93,12 @@ Write-Host "버전 $version (태그 $tag)"
 # ---------------------------------------------------------------- 2. git·CI 상태 (게시할 때만 강제)
 Step 'git 상태 확인'
 Invoke-Native 'git fetch' git @('fetch', 'origin', '--tags', '--quiet')
-$dirty = git status --porcelain
-$branch = (git rev-parse --abbrev-ref HEAD).Trim()
-$head = (git rev-parse HEAD).Trim()
-$originMain = (git rev-parse origin/main).Trim()
-$localTag = git tag --list $tag
-$remoteTag = git ls-remote --tags origin "refs/tags/$tag"
+$dirty = Invoke-CapturedStdout git @('status', '--porcelain')
+$branch = ((Invoke-CapturedStdout git @('rev-parse', '--abbrev-ref', 'HEAD')) -join '').Trim()
+$head = ((Invoke-CapturedStdout git @('rev-parse', 'HEAD')) -join '').Trim()
+$originMain = ((Invoke-CapturedStdout git @('rev-parse', 'origin/main')) -join '').Trim()
+$localTag = Invoke-CapturedStdout git @('tag', '--list', $tag)
+$remoteTag = Invoke-CapturedStdout git @('ls-remote', '--tags', 'origin', "refs/tags/$tag")
 
 $problems = @()
 if ($dirty) { $problems += '작업 트리에 커밋하지 않은 변경이 있습니다.' }
@@ -109,8 +117,8 @@ if ($Publish) {
     if ($SkipCiCheck) { $ciLine = 'CI 확인 생략(-SkipCiCheck)' }
     else {
         # CHECKLIST 4절: CI 는 만든 날부터 빨간불이었는데 릴리즈 4개가 그대로 나갔습니다(2026-11-23).
-        $runsJson = Invoke-Captured gh @('run', 'list', '--repo', $repo, '--commit', $head, '--workflow', 'Logic Tests', '--json', 'status,conclusion,url')
-        if ($LASTEXITCODE -ne 0) { throw "gh run list 실패 (종료 코드 $LASTEXITCODE): $($runsJson -join ' ')" }
+        $runsJson = Invoke-CapturedStdout gh @('run', 'list', '--repo', $repo, '--commit', $head, '--workflow', 'Logic Tests', '--json', 'status,conclusion,url')
+        if ($LASTEXITCODE -ne 0) { throw "gh run list 실패 (종료 코드 $LASTEXITCODE)" }
         $runs = ($runsJson -join "`n") | ConvertFrom-Json
         $done = @($runs | Where-Object { $_.status -eq 'completed' })
         if (-not $done) { throw "HEAD($($head.Substring(0, 7)))의 CI(Logic Tests) 완료 기록이 없습니다. 끝날 때까지 기다리거나 -SkipCiCheck." }

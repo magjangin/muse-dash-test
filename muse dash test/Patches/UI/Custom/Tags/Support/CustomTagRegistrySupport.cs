@@ -159,7 +159,7 @@ namespace muse_dash_test
                                 if (!exists)
                                 {
                                     items.Add(clonedAlbum);
-                                    ModLogger.Msg("[CustomTagRegistry] [성공] 얇은 복제 방식으로 DBConfigAlbums.m_Items에 가상 앨범(1998-0) 주입 완료!");
+                                    ModLogger.Msg($"[CustomTagRegistry] [성공] 얇은 복제 방식으로 DBConfigAlbums.m_Items에 가상 앨범({CustomTagRegistry.AlbumUidString}) 주입 완료!");
                                 }
                             }
                         }

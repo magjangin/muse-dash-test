@@ -135,7 +135,7 @@ namespace muse_dash_test.Patches.UI.Welcome
             public static bool Prefix(ref bool showRecommendSign)
             {
                 showRecommendSign = false;
-                ModLogger.Msg("[UI.UpdateNotice] 🛡️ OptionSelect.OnGetRecommendVersion() 호출 감지 ➔ showRecommendSign = false 전달!");
+                ModLogger.Verbose("[UI.UpdateNotice] 🛡️ OptionSelect.OnGetRecommendVersion() 호출 감지 ➔ showRecommendSign = false 전달!");
                 return true;
             }
         }

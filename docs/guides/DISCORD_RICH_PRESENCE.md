@@ -60,9 +60,9 @@ Il2Cpp.DiscordManager.SetUpdateActivity(bool isPlaying, string levelInfo)
 - **[DiscordPresenceManager.cs](../../muse%20dash%20test/Integration/DiscordPresenceManager.cs)**:
   - UID 기반 곡 제목/아티스트 정보 해독 헬퍼 (`ResolveSongDetails`)
 - **[CustomPlaySession.cs](../../muse%20dash%20test/Core/CustomPlaySession.cs)**:
-  - 곡 탐색 및 선택 이벤트 시 `DiscordManager.instance.SetUpdateActivity` 즉시 유도 호출
+  - 곡 탐색 및 선택 이벤트 시 `DiscordPresenceManager.UpdateForSelection(uid)` 호출 (`EnableDiscordRPC` 게이트 적용)
 - **[HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Hwa/HwaMenuBgmController.cs)**:
-  - 곡 선택 패널 이탈(`StopCustomMenuBgm`) 시 원본 `DiscordManager.SetUpdateActivity(false, "In Menu")` 직접 호출로 빠른 갱신 보장
+  - 곡 선택 패널 이탈(`StopCustomMenuBgm`) 시 `DiscordPresenceManager.SetIdleState()` 호출로 메뉴 상태 복원 (`EnableDiscordRPC` 게이트 적용)
 - **[PnlBattleGameStartPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/PnlBattleGameStartPatch.cs)**:
   - 배틀 시작(`PnlBattle.GameStart` Postfix) 시 `DiscordPresenceManager.UpdateForPlaying` 호출
 - **[CustomRecordStore.cs](../../muse%20dash%20test/Core/CustomRecordStore.cs)**:
@@ -70,19 +70,19 @@ Il2Cpp.DiscordManager.SetUpdateActivity(bool isPlaying, string levelInfo)
 
 ---
 
-## 5. 설정 스위치와 개인정보 (2026-09-29 코드 대조)
+## 5. 설정 스위치와 개인정보 (2026-11-29 코드 대조)
 
-### `EnableDiscordRPC=false`로 꺼도 완전히 조용해지지 않습니다
+### `EnableDiscordRPC=false`로 끄면 모드 측 Discord 연동이 모두 멈춥니다
 
-`EnableDiscordRPC`(MelonPreferences)가 막는 것은 **`DiscordPresenceManager`를 거치는 전송**뿐입니다(`SendPresence`와 `Initialize`의 첫 줄 검사). 아래 세 곳은 이 스위치를 보지 않습니다.
+`EnableDiscordRPC`(MelonPreferences)를 `false`로 끄면 아래 경로들이 모두 비활성화됩니다.
 
-| 경로 | 하는 일 |
+| 경로 | 동작 |
 | :--- | :--- |
-| `CustomPlaySession.RememberMusicSelection` | 곡을 선택할 때마다 게임의 `DiscordManager.SetUpdateActivity(true, "곡명 - 아티스트")`를 **직접** 호출 (공식 곡 포함) |
-| `DiscordManagerDebugPatch.SetUpdateActivity_Prefix` | 게임이 보내는 상태를 가로채 홈 메뉴면 `In Menu`로, 커스텀 곡이면 `곡명 - 아티스트 (곡 선택 중/플레이 중)`로 바꿈 |
-| `HwaMenuBgmController.StopCustomMenuBgm` | 곡 선택 패널을 벗어날 때 `SetUpdateActivity(false, "In Menu")` 직접 호출 |
+| `DiscordPresenceManager` (`UpdateForSelection`, `UpdateForPlaying`, `SetResults`, `SetIdleState`) | `ModConfig.EnableDiscordRPC`가 `false`이면 즉시 반환하여 전송을 건너뜀 |
+| `CustomPlaySession.RememberMusicSelection` / `HwaMenuBgmController.StopCustomMenuBgm` | 직접 `DiscordManager`를 부르지 않고 `DiscordPresenceManager`를 통해 게이트를 거침 |
+| `DiscordManagerDebugPatch` (`SetUpdateActivity` Prefix/Postfix) | `Prepare()`가 `ModConfig.EnableDiscordRPC \|\| Verbose`를 검사하고, Prefix 첫 줄에서도 `EnableDiscordRPC`를 확인해 원본 인자를 변경하지 않음 |
 
-그래서 **Discord에 곡 정보를 내보내고 싶지 않다면 이 스위치만으로는 부족합니다.** 코드에 게이트를 추가하기 전까지는 게임 자체의 Discord 연동을 끄거나(Discord에서 게임 활동 표시 끄기) 모드를 빼야 확실합니다. 이 게이트 누락은 알려진 한계이며 코드는 아직 고치지 않았습니다.
+> **참고**: 게임 본체 자체의 기본 Discord Rich Presence 연동은 그대로 유지됩니다. 게임 자체의 활동 표시까지 숨기려면 Discord 앱 설정에서 '게임 활동 표시'를 끄세요.
 
 ### 무엇이 남에게 보이는가
 
@@ -93,5 +93,5 @@ Il2Cpp.DiscordManager.SetUpdateActivity(bool isPlaying, string levelInfo)
 
 ---
 
-*최종 작성일: 2026-07-25 · 2026-09-29 코드 대조 후 5장 추가*  
+*최종 작성일: 2026-07-25 · 2026-11-29 코드 대조 후 4~5장 현행화*  
 *작성자: 화영왕 (Hwa-young-wang) & Antigravity AI*

@@ -23,13 +23,14 @@ public class PnlPreparation_OnEnable_Patch
     {
         try
         {
-            PnlMusicDiagnostics.ApplyPrepMusicInfo(__instance, "PnlPreparation.OnEnable");
-            
             string selectedUid = CustomPlaySession.Current.LastKnownMusicUid;
-            if (CustomContentIds.IsVirtualSong(selectedUid))
+            if (!CustomContentIds.IsVirtualSong(selectedUid))
             {
-                HwaMenuBgmController.TriggerMenuBgmChange(selectedUid);
+                return;
             }
+
+            PnlMusicDiagnostics.ApplyPrepMusicInfo(__instance, "PnlPreparation.OnEnable");
+            HwaMenuBgmController.TriggerMenuBgmChange(selectedUid);
 
             CustomRecordUiPatchHelper.ApplyCustomRecordToPnlPreparation(__instance);
             MelonCoroutines.Start(CustomRecordUiPatchHelper.DelayedApplyPrep(__instance, 0.25f));
@@ -68,6 +69,11 @@ public class PnlPreparation_OnDownloadBestReport_Patch
         {
             ModConfig.VerboseLog($"[PnlPreparation.OnDownloadBestReport.Postfix] 처리 완료: instance={(__instance != null ? __instance.ToString() : "null")}");
             DumpRecordContext(__instance, "Postfix");
+            if (!CustomContentIds.IsVirtualSong(CustomPlaySession.Current.LastKnownMusicUid))
+            {
+                return;
+            }
+
             PnlMusicDiagnostics.ApplyPrepMusicInfo(__instance, "PnlPreparation.OnDownloadBestReport");
 
             CustomRecordUiPatchHelper.ApplyCustomRecordToPnlPreparation(__instance);
@@ -173,6 +179,11 @@ public class PnlPreparation_RefreshUi_Patch
     {
         try
         {
+            if (!CustomContentIds.IsVirtualSong(CustomPlaySession.Current.LastKnownMusicUid))
+            {
+                return;
+            }
+
             PnlMusicDiagnostics.ApplyPrepMusicInfo(__instance, "PnlPreparation.RefreshUi");
 
             CustomRecordUiPatchHelper.ApplyCustomRecordToPnlPreparation(__instance);

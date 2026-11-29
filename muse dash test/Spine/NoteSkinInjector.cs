@@ -116,6 +116,18 @@ namespace muse_dash_test
         private static float christmasGateCheckedAt = float.NegativeInfinity;
         private static string lastGateLog;
 
+        /// <summary>
+        /// 씬 전환 시 파괴될 수 있는 원본 에셋·액션 데이터 포인터 캐시를 비워
+        /// 포인터 누적과 네이티브 주소 재사용 오매칭을 방지합니다.
+        /// </summary>
+        public static void ResetSceneCache()
+        {
+            PointerAssets.Clear();
+            PointerContracts.Clear();
+            ContractVerdicts.Clear();
+            WarnedContracts.Clear();
+        }
+
         public static void TryInject(SpineActionController sac)
         {
             if (!ModConfig.EnableSpineSkin) return;
@@ -267,10 +279,13 @@ namespace muse_dash_test
                 return entry.Asset;
             }
 
-            if (entry?.Asset != null)
+            if (entry?.Asset is not null)
             {
                 OwnAssets.Remove(entry.Asset.Pointer);
-                UnityEngine.Object.Destroy(entry.Asset);
+                if (entry.Asset != null)
+                {
+                    CustomSkinInjector.DestroyRuntimeAsset(entry.Asset);
+                }
             }
 
             // 계약 판정은 에셋 포인터로 묶여 있어, 에셋을 새로 만들면 같은 주소가 다시 쓰일 수 있습니다.

@@ -15,6 +15,7 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(Il2Cpp.AlbumTagToggle), nameof(Il2Cpp.AlbumTagToggle.Init))]
     public class AlbumTagToggle_Init_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomTag;
         private static Texture2D cachedCustomTexture;
         private static bool hasFailedLoading = false;
 
@@ -132,6 +133,7 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(Il2Cpp.AlbumTagToggle), nameof(Il2Cpp.AlbumTagToggle.SetIconAsync), new Type[] { typeof(Texture2D) })]
     public class AlbumTagToggle_SetIconAsync_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomTag;
         public static bool Prefix(Il2Cpp.AlbumTagToggle __instance, ref Texture2D tex)
         {
             if (__instance == null) return true;
@@ -162,6 +164,7 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(Il2Cpp.AlbumTagToggle), nameof(Il2Cpp.AlbumTagToggle.SetStateIcon), new Type[] { typeof(bool), typeof(bool) })]
     public class AlbumTagToggle_SetStateIcon_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomTag;
         public static void Postfix(Il2Cpp.AlbumTagToggle __instance, bool weekFree, bool newAlbum)
         {
             if (__instance == null) return;

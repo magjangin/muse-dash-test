@@ -54,6 +54,11 @@ set "SOURCE_DLL=!SCRIPT_DIR!!PROJECT_DIR!\bin\!CONFIG!\net6.0\%DLL_NAME%"
 if not defined GAME_PATH (
     if exist "!DEFAULT_GAME_PATH!" (
         set "GAME_PATH=!DEFAULT_GAME_PATH!"
+    ) else (
+        echo [ERROR] GAME_PATH is not set and default path does not exist: !DEFAULT_GAME_PATH!
+        echo [ERROR] Set GAME_PATH environment variable to your Muse Dash install folder.
+        pause
+        exit /b 1
     )
 )
 
@@ -71,9 +76,15 @@ taskkill /IM VBCSCompiler.exe /F >nul 2>&1
 echo [INFO] Restoring NuGet packages...
 "!MSBUILD_PATH!" "!SOLUTION_PATH!" /p:Configuration=!CONFIG! /p:Platform="AnyCPU" /p:GamePath="!GAME_PATH!" /p:UseSharedCompilation=false /nr:false /t:Restore /v:minimal /nologo
 
-:: Build project
+if errorlevel 1 (
+    echo [ERROR] NuGet restore failed
+    pause
+    exit /b 1
+)
+
+:: Build project (SkipDeploy=true prevents duplicate Mods copy before the explicit copy step below)
 echo [INFO] Building project...
-"!MSBUILD_PATH!" "!SOLUTION_PATH!" /p:Configuration=!CONFIG! /p:Platform="AnyCPU" /p:GamePath="!GAME_PATH!" /p:UseSharedCompilation=false /nr:false /t:Build /v:minimal /nologo
+"!MSBUILD_PATH!" "!SOLUTION_PATH!" /p:Configuration=!CONFIG! /p:Platform="AnyCPU" /p:GamePath="!GAME_PATH!" /p:SkipDeploy=true /p:UseSharedCompilation=false /nr:false /t:Build /v:minimal /nologo
 
 if errorlevel 1 (
     echo.

@@ -64,7 +64,7 @@ namespace muse_dash_test.Patches
         /// </summary>
         public static bool IsResultContextActive()
         {
-            return VictoryDataCache.ActiveTarget != null;
+            return VictoryDataCache.ActiveTarget is not null;
         }
 
         /// <summary>
@@ -96,14 +96,17 @@ namespace muse_dash_test.Patches
         }
 
         /// <summary>현재 결과가 ALL PERFECT(풀콤보 + Great 0 + Miss 0)인지 판정합니다.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         public static bool IsAllPerfect()
         {
             var target = VictoryDataCache.ActiveTarget;
-            if (target == null) return false;
+            if (target is null) return false;
 
             try
             {
-                return target.IsFullCombo() && target.m_GreatResult == 0 && target.m_MissResult == 0;
+                return target.IsFullCombo()
+                    && ModReflection.GetInt(target, "GreatResult") == 0
+                    && ModReflection.GetInt(target, "MissResult") == 0;
             }
             catch (Exception ex)
             {

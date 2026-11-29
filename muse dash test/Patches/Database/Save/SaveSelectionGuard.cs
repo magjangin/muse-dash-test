@@ -47,7 +47,7 @@ namespace muse_dash_test
 
                 if (!SaveSelectionRules.AnyPointsToModContent(current))
                 {
-                    if (current.Count == SaveSelectionRules.Keys.Length)
+                    if (current.Count == SaveSelectionRules.Keys.Length && AllValuesNonEmpty(current))
                     {
                         foreach (var pair in current) lastVanilla[pair.Key] = pair.Value;
                     }
@@ -124,6 +124,15 @@ namespace muse_dash_test
                 ModLogger.Verbose($"[SaveSelectionGuard] {key} 읽기 실패: {ex.GetType().Name}: {ex.Message}");
                 return null;
             }
+        }
+
+        private static bool AllValuesNonEmpty(Dictionary<string, string> values)
+        {
+            foreach (var pair in values)
+            {
+                if (string.IsNullOrEmpty(pair.Value)) return false;
+            }
+            return true;
         }
 
         private static string DescribeValues(Dictionary<string, string> values)

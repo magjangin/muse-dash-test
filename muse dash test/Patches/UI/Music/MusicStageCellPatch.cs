@@ -13,6 +13,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(Il2Cpp.MusicStageCell), nameof(Il2Cpp.MusicStageCell.SetCoverLogic), new Type[] { typeof(Il2Cpp.MusicStageCell.MusicStageCellInfo) })]
     public class MusicStageCell_SetCoverLogic_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomTag;
+
         public static void Postfix(Il2Cpp.MusicStageCell __instance, Il2Cpp.MusicStageCell.MusicStageCellInfo cellInfo)
         {
             try

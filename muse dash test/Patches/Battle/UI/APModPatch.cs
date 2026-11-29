@@ -44,7 +44,8 @@ namespace muse_dash_test.Patches
                 if (!ModConfig.EnableAPMod) return;
 
                 // HUD에서 게임플레이용 꾸밈 폰트를 캐싱합니다.
-                if (VictoryDataCache.PremiumFont == null && !VictoryDataCache.AttemptedFontCache)
+                // AttemptedFontCache(순수 bool)를 먼저 검사해 캐싱 완료 후 매 타격 Unity op_Equality(IL2CPP) 호출을 막습니다.
+                if (!VictoryDataCache.AttemptedFontCache && VictoryDataCache.PremiumFont == null)
                 {
                     var battleInstance = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
                     if (battleInstance != null && battleInstance.currentComps != null && battleInstance.currentComps.scoreValue != null)
@@ -159,6 +160,8 @@ namespace muse_dash_test.Patches
     [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.GetTrueAccuracy))]
     public class TaskStageTarget_GetTrueAccuracy_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomChart;
+
         public static void Postfix(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget __instance, ref float __result)
         {
             try
@@ -178,6 +181,8 @@ namespace muse_dash_test.Patches
     [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.GetTrueAccuracyNew))]
     public class TaskStageTarget_GetTrueAccuracyNew_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomChart;
+
         public static void Postfix(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget __instance, ref float __result)
         {
             try

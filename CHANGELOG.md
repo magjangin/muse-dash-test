@@ -3,6 +3,32 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.2] - 감사 17차: 기록·FMOD/VRAM 누수·BGA 복귀 싱크 버그 수정, 업데이트 내성·핫패스·도구·문서 전면 보강
+
+### 고친 것 (버그 · 크래시 · 리소스 누수)
+- **배틀 중 BMS 수정 시 기존 최고 기록 덮어쓰기 버그 수정**: `CustomRecordStore.SaveResult()`가 로드 단계에서는 디스크의 현재 BMS 지문을, 저장·아카이브 단계에서는 배틀 시작 지문(`TakeBattleChartFingerprint`)을 쓰던 불일치를 해소해 로드·아카이브·저장이 모두 동일한 배틀 지문을 사용하도록 통일했습니다.
+- **배틀 스트리밍 BGM 즉시 파괴 크래시 위험 해소 (`HwaBattleMediaController`)**: 메뉴 BGM과 동일하게 `streamAudio = true` 배틀 BGM 클립에도 3초 은퇴 유예(`RetireGraceSeconds`)와 지연 스윕 코루틴을 적용해 FMOD 비동기 스트리머 UAF 크래시(`0xc0000005`)를 원천 차단했습니다.
+- **메뉴 BGM `UnityWebRequest` 네이티브 누수 및 공식 곡 전환 미은퇴 수정 (`HwaMenuBgmController`)**: `MelonCoroutines.Stop`이 `finally`를 실행하지 않아 빠른 곡 전환 시 `UnityWebRequest`가 누수되던 문제를 명시적 `Abort()`/`Dispose()` 추적으로 수정하고, 공식 곡으로 전환할 때도 이전 `injectedMenuClip`을 은퇴 처리하며 정지 중 `AudioSource_SetClip_Patch` 재진입 가드를 추가했습니다.
+- **Spine 커스텀 스킨 네이티브 VRAM 영구 누수 수정 (`CustomSkinInjector`, `NoteSkinInjector`)**: `DontUnloadUnusedAsset`이 걸린 하위 `Material`·`Texture2D`·`SpineAtlasAsset`·`TextAsset`까지 함께 해제하는 `DestroyRuntimeAsset`을 도입하고, 난독화 JSON 감지·PNG 디코딩 실패 시 즉시 정리 반환하며, 씬 전환 시 노트 스킨 포인터 캐시를 초기화(`ResetSceneCache`)합니다.
+- **일시정지 복귀 시 BGA 자가 드리프트 및 지연 로드 싱크 보정**: `ResumeMedia`가 비디오 재개 직전 `playbackSpeed = 1f`로 복구하도록 수정해 0.5초 쿨다운 동안 변속 상태가 유지되며 오차가 누적되던 문제를 해결했고, `HwaSyncManager.ResetCache()`에 `ResetDriftStats()`를 연동하며, 배틀 BGM 로드가 `FixedOffset` 이후 끝난 경우 `timeFromMusicStart` 위치로 1회 시크 후 재생하도록 보강했습니다.
+- **고스트 알파 복원 불능·크리스마스 5번 보스 누락·Verbose 아이템 노트 NRE 수정**: `GhostNoteAlphaHold.ResetCache()`가 `originalAlphas`를 지우지 않게 하여 `GameRestart`/공유 `SkeletonData` 재사용 시 고스트 알파 복원을 보장하고, `BossPatch`에서 숙주 씬 ≠ 5 + 크리스마스 활성 + BMS 첫 보스 `0501_boss` 조합을 `0501_boss_christmas`로 정규화했으며, `DBStageInfoExperimentChart` Verbose 로그의 `noteData.effect == null` NRE와 주입 예외 시 `originalNotes` 롤백·공식 행 아이템 노트 `noteData.id` 보존을 추가했습니다.
+- **`config.txt` 파싱 실패 덮어쓰기 방지 및 안내문 교정 (`InputOverlay.ConfigFile`)**: `EnsureCanonicalConfigFile()`이 이미 읽은 텍스트를 단일 파싱하고 파싱 실패 시 기본값으로 기존 `config.txt`를 덮어쓰지 않도록 수정했으며, 오토플레이 주석을 실제 동작(첫 로드부터 반영)에 맞게 바로잡았습니다.
+- **`SignatureDumper` 중첩 타입 덮어쓰기 및 시그니처 오출력 수정**: 중첩 타입 파일명에 선언 타입 체인(`Outer.Inner.cs`)을 포함해 덮어쓰기 소실을 막고, `const` 접근 제어자·`static` 프로퍼티·이벤트 접근 제어자를 정확히 출력하도록 수정했습니다.
+
+### 업데이트 내성 · 스레드 안전성 · 도구
+- **비활성·오프라인 샌드박스·진단 패치 `Prepare()` 확대 (25+개)**: `OfflineCustomSandbox.Initialize()`를 `PatchInstaller.ApplyAll` 앞으로 옮겨 오프라인 샌드박스·커스텀 태그·커스텀 차트·체력바·히든 가이드·입력 오버레이·Verbose 진단 훅들이 꺼진 상태에서 네이티브 트램펄린 자체를 걸지 않도록 확장했습니다.
+- **JIT 격리·부분 복구·리플렉션 내성 강화**: `PatchHealthCheck.CheckMusicTagManagerPatchHealth`(`NoInlining` + `DumpInitMethods` 폴더 생성 + `StaticConstructor` 지원), `PatchInstaller`(동적 타깃 JIT 부분 복구 및 어트리뷰트 병합), `ModReflection`(`TryCast` 닫힌 제네릭 캐싱 + `SafeGetField` `AmbiguousMatchException` 방어), `APModPatch.VictoryBanner`/`AllPerfectSound`/`BossPatch` 리플렉션·`NoInlining` 일원화, `TouchInput` 깨진 백엔드 자동 비활성화, `MainMod.HandleExperimentStageUpdate` 중복 `try/catch` 제거(`FeatureGuard` 정상 연동), `SaveSelectionGuard` 빈 값 오염 방지를 적용했습니다.
+- **스레드·원자적 I/O 보강**: `OffsetHookPatches`에 `SyncLock` 동기화 및 `EnableCustomChart`/숙주 곡 정합화를 적용하고, `AtomicFile.WriteAllBytes`/`CopyAtomicShared` 및 EOF 확장 읽기를 추가해 기록 `.bak`·아카이브 복사도 공유·원자적 방식으로 통일했습니다.
+- **릴리즈·빌드 스크립트 보강**: `tools/release.ps1`의 `gh run list` JSON·`git` 조회에서 PowerShell 5.1 `stderr` 혼입을 분리(`Invoke-CapturedStdout`)했고, `build.bat`의 이중 `Mods` 복사·`Restore` 오류 미검사·빈 `GAME_PATH` 경로 오작동을 수정했습니다.
+
+### 병목 및 메모리 할당 최적화
+- **채보 주입·정렬·더블 판정 파이프라인 경량화**: `DBStageInfoExperimentChart`의 단건 일반 노트 이중 복제 생략, 아이템 노트 불필요 `CloneNoteConfigData` 생략, `ApplyBmsDoubleState` 조기 필터링·`Sort()` 제거, `SortBmsNotesByShowTick`의 `noteData` 6회→1회 박싱 축소, `GameMusicScenePreLoadEnemyPatch` Verbose 게이트 전환.
+- **인게임 프레임·UI·입력 핫패스 최적화**: `HwaSyncManager` 메뉴 체류 시 `PnlBattle.instance` 조회 0화 및 쿨다운 조기 반환, `InputOverlay.Render`·`JudgmentBar` `OnGUI` 매 프레임 `GUIStyle.normal` IL2CPP 래퍼 할당 제거 및 `tickDuration <= 0` NaN 방어, `HywTextStyler` 포인터 캐시로 매 HP 틱 `GetComponent<Shadow>/<Outline>` 제거, `TouchInput` `t.press` 30→10회/프레임, `AudioSource_SetClip_Patch` Postfix `HasRetiredClips` 선행 체크, `APModPatch.AddScore` 단락 평가 순서 교정, `DiscordManagerDebugPatch` 곡 선택 중 `FindObjectOfType<PnlBattle>()` 생략, `CustomTagPatch.LocalizationPatches` 스코프 선검사, `PnlPreparationPatch` 공식 곡 지연 코루틴 제거, `SaveDataManagerPatch` 공식 곡 2차 조회 생략, `SongAudioFiles`·`TextFileDecoder`·`TextNormalizer` 캐시/문화권 최적화.
+
+### 문서 및 테스트
+- `README.md`, `AGENTS.md`, `CODE_REFERENCE.md`, `DISCORD_RICH_PRESENCE.md`, `CHECKLIST.md`, `AUDIT_2026-11-14.md`의 오래된 설명과 코드 불일치를 전면 현행화했습니다.
+- `AtomicFileTests`·`RecordArchiveTests`·`ManifestAndOffsetTests`에 단위 테스트 6종을 추가했습니다(총 228개 통과).
+
 ## [0.17.1] - BGA 영상-BGM 싱크 정밀도 대폭 향상·일시정지 복귀 위상 보호
 
 ### BGA 비디오 및 오디오 동기화 개선
