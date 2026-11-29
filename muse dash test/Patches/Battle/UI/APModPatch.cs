@@ -43,7 +43,9 @@ namespace muse_dash_test.Patches
             isFullCombo = target.IsFullCombo();
             great = ReadJudgeCount(target, "GreatResult");
             miss = ReadJudgeCount(target, "MissResult");
-            return AccuracyMath.IsAllPerfect(isFullCombo, great, miss);
+            int cool = ReadJudgeCount(target, "CoolResult");
+            float trueAccuracy = target.GetTrueAccuracyNew();
+            return AccuracyMath.IsAllPerfect(isFullCombo, great, miss, cool, trueAccuracy);
         }
 
         internal static void RememberTarget(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget instance, string source)
