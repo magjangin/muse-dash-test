@@ -49,14 +49,13 @@ namespace muse_dash_test
         }
 
         /// <summary>
-        /// Perfect로 승격할 판정인지 판단합니다. 실제 "타격 판정"인 Miss/Cool/Great만 대상입니다.
-        /// None(아직 판정 전), JumpOver(톱니 회피), Fever는 종류가 다른 결과이므로 건드리면
-        /// 정확도 분모와 톱니/피버 집계가 어긋납니다.
+        /// Perfect로 승격할 판정인지 판단합니다. 실제 타격 등급인 Cool/Great만 대상입니다.
+        /// Miss(미스)는 원문 정책대로 순정 유지하며, None(판정 전), JumpOver(톱니 회피), Fever는
+        /// 종류가 다른 결과이므로 건드리면 정확도 분모와 톱니/피버 집계가 어긋납니다.
         /// </summary>
         internal static bool ShouldPromote(uint result)
         {
-            return result == (uint)TaskResult.Miss
-                || result == (uint)TaskResult.Cool
+            return result == (uint)TaskResult.Cool
                 || result == (uint)TaskResult.Great;
         }
 
@@ -216,7 +215,8 @@ namespace muse_dash_test
     /// <summary>
     /// [2단계: 실시간 안전망] 터치 판정이 산출된 직후, 화면 표시·캐릭터 액션·집계로 흩어지기 전에 결과 값을 Perfect로 보정합니다.
     /// </summary>
-    [HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameTouchPlay), nameof(Il2CppGameLogic.GameTouchPlay.TouchResult))]
+    [HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameTouchPlay), nameof(Il2CppGameLogic.GameTouchPlay.TouchResult),
+        new Type[] { typeof(int), typeof(byte), typeof(uint), typeof(Il2CppFormulaBase.TimeNodeOrder), typeof(bool), typeof(bool) })]
     public class GameTouchPlay_TouchResult_ForcePerfect_Patch
     {
         public static bool Prepare() => ModConfig.EnableForcePerfect;
