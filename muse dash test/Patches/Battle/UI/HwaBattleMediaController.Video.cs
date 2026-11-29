@@ -36,6 +36,8 @@ namespace muse_dash_test
                 Transform existingQuad = mainCam.transform.Find("VideoBackgroundQuad");
                 if (existingQuad != null && existingQuad.gameObject != null)
                 {
+                    // Destroy는 프레임 끝에 처리되므로 같은 프레임에 새로 만드는 VideoBackgroundQuad와 이름 충돌하지 않게 부모에서 분리합니다.
+                    existingQuad.SetParent(null, false);
                     UnityEngine.Object.Destroy(existingQuad.gameObject);
                     ModLogger.Msg("[HwaBattleMediaController.Video] 기존 잔존 VideoBackgroundQuad 오브젝트를 삭제했습니다.");
                 }

@@ -59,48 +59,63 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
             }
         }
 
-        // 원본 목록을 보관한 뒤 비웁니다. 노트 수 상한을 넘으면 이 보관본으로 되돌립니다.
+        // 원본 목록을 보관한 뒤 비웁니다. 노트 수 상한을 넘거나 주입 중 예외가 나면 이 보관본으로 되돌립니다.
         var originalNotes = new System.Collections.Generic.List<MusicData>(sourceCount);
         for (int i = 0; i < sourceCount; i++)
         {
             originalNotes.Add(musicList[i]);
         }
 
-        musicList.Clear();
-        musicList.Add(anchor);
-
-        foreach (var spec in runtimeSpecs)
+        try
         {
-            AddExperimentNotes(musicList, sourceNote, spec);
-        }
-
-        // MusicData.objId는 short입니다. 노트들은 서로를 이 objId(=삽입 시 리스트 인덱스)로 가리키므로,
-        // short 범위를 넘기면 objId가 겹쳐 정렬 후 재연결(endIndex/doubleIdx)이 조용히 어긋납니다.
-        // 롱노트는 ceil(length / LongMiddleStep)개로 전개되어 노트 수가 빠르게 불어나므로 상한을 감시합니다.
-        if (musicList.Count > short.MaxValue)
-        {
-            // 상한을 넘긴 채보는 상호참조가 깨져 정상 동작하지 않습니다. 주입하지 않고 원본 목록으로 되돌립니다.
-            ModLogger.Error($"[ExperimentChart] 노트 수 {musicList.Count}개가 objId(short) 상한 {short.MaxValue}을 초과했습니다. " +
-                              "실험 차트를 적용하지 않고 원본 채보를 유지합니다. 롱노트 길이나 노트 수를 줄이세요.");
             musicList.Clear();
-            for (int i = 0; i < originalNotes.Count; i++)
+            musicList.Add(anchor);
+
+            foreach (var spec in runtimeSpecs)
             {
-                musicList.Add(originalNotes[i]);
+                AddExperimentNotes(musicList, sourceNote, spec);
             }
+
+            // MusicData.objId는 short입니다. 노트들은 서로를 이 objId(=삽입 시 리스트 인덱스)로 가리키므로,
+            // short 범위를 넘기면 objId가 겹쳐 정렬 후 재연결(endIndex/doubleIdx)이 조용히 어긋납니다.
+            // 롱노트는 ceil(length / LongMiddleStep)개로 전개되어 노트 수가 빠르게 불어나므로 상한을 감시합니다.
+            if (musicList.Count > short.MaxValue)
+            {
+                // 상한을 넘긴 채보는 상호참조가 깨져 정상 동작하지 않습니다. 주입하지 않고 원본 목록으로 되돌립니다.
+                ModLogger.Error($"[ExperimentChart] 노트 수 {musicList.Count}개가 objId(short) 상한 {short.MaxValue}을 초과했습니다. " +
+                                  "실험 차트를 적용하지 않고 원본 채보를 유지합니다. 롱노트 길이나 노트 수를 줄이세요.");
+                RestoreOriginalNotes(musicList, originalNotes);
+                RecountNoteTypes(musicList);
+                return;
+            }
+
+            if (usedBmsSpecs && musicList.Count > 1)
+            {
+                ApplyBmsDoubleState(musicList, 1);
+                SortBmsNotesByShowTick(musicList, 1);
+            }
+        }
+        catch (Exception ex)
+        {
+            ModLogger.Error($"[ExperimentChart] 채보 주입 중 예외 발생, 원본 채보로 복원합니다: {ex}");
+            RestoreOriginalNotes(musicList, originalNotes);
             RecountNoteTypes(musicList);
             return;
-        }
-
-        if (usedBmsSpecs && musicList.Count > 1)
-        {
-            ApplyBmsDoubleState(musicList, 1);
-            SortBmsNotesByShowTick(musicList, 1);
         }
 
         // 인게임 정확도 오버라이드를 위해 노트 타입별 개수를 집계해 세션에 저장합니다.
         RecountNoteTypes(musicList);
 
         ModLogger.Msg($"실험 차트 적용 완료: {musicList.Count}개 노트 ([0] 원본 유지, 원본 index {SourceNoteIndex} 복사 후 지정 노트로 변형)");
+    }
+
+    private static void RestoreOriginalNotes(Il2CppSystem.Collections.Generic.List<MusicData> musicList, System.Collections.Generic.List<MusicData> originalNotes)
+    {
+        musicList.Clear();
+        for (int i = 0; i < originalNotes.Count; i++)
+        {
+            musicList.Add(originalNotes[i]);
+        }
     }
 
     /// <summary>
@@ -199,7 +214,9 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
     public static void AddExperimentNotes(Il2CppSystem.Collections.Generic.List<MusicData> outputList, MusicData sourceNote, ExperimentNoteSpec spec)
     {
         int count = System.Math.Max(1, spec.Count);
-        var template = CloneMusicData(sourceNote);
+        // AddSingleNote/AddLongNote 내부에서 각각 CloneMusicData(template)를 수행하므로,
+        // 단건 일반 노트(BMS 노트 대부분)에서는 중간 템플릿 복제를 생략해 IL2CPP 값 타입 복사를 절반으로 줄입니다.
+        var template = (count == 1 && !spec.IsLong) ? sourceNote : CloneMusicData(sourceNote);
 
         DebugSpec("[ExperimentDebug] spec", spec);
         DebugNote("[ExperimentDebug] template before spec", template);
@@ -291,20 +308,30 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
             DebugNote("[ExperimentDebug] ApplyNoteSpec input", note);
         }
 
-        var noteData = CloneNoteConfigData(note.noteData) ?? new NoteConfigData();
+        var currentNoteData = note.noteData;
         var configData = CloneMusicConfigData(note.configData);
 
-        string uid = !string.IsNullOrEmpty(spec.Uid) ? spec.Uid : noteData.uid;
-        int noteType = spec.NoteType >= 0 ? spec.NoteType : (int)noteData.type;
+        string uid = !string.IsNullOrEmpty(spec.Uid) ? spec.Uid : currentNoteData?.uid;
+        int noteType = spec.NoteType >= 0 ? spec.NoteType : (int)(currentNoteData?.type ?? 0);
 
         // 음표·하트는 일반 노트를 복제해서 만들면 판정 관련 필드가 일반 노트 값으로 남아,
         // 먹는 아이템이 아니라 타격 판정(PERFECT)으로 집계됐습니다(neon: PERFECT 888 = 콤보 863 + 음표 25).
         // 공식 곡은 PERFECT와 최고 콤보가 같습니다. 게임의 공식 노트 표에서 해당 uid 행을 바탕으로 삼습니다.
+        NoteConfigData noteData;
         NoteConfigData official = null;
-        bool usesOfficialRow = IsItemNoteType(noteType) && TryCloneOfficialNoteConfig(uid, noteData, out official);
+        bool usesOfficialRow = IsItemNoteType(noteType) && TryCloneOfficialNoteConfig(uid, currentNoteData, out official);
         if (usesOfficialRow)
         {
+            // MoveNote가 미리 기록한 id를 유지합니다(비-BMS 폴백 경로에서는 SortBmsNotesByShowTick이 돌지 않으므로 필수).
+            if (currentNoteData != null && !string.IsNullOrEmpty(currentNoteData.id))
+            {
+                official.id = currentNoteData.id;
+            }
             noteData = official;
+        }
+        else
+        {
+            noteData = CloneNoteConfigData(currentNoteData) ?? new NoteConfigData();
         }
         int pathway = spec.Pathway >= 0 ? spec.Pathway : noteData.pathway;
 

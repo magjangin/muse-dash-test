@@ -16,13 +16,13 @@ namespace muse_dash_test
         // 패턴: 단어 + 0개 이상 공백 + 따옴표 계열 + 0개 이상 공백 + 축약어 접미사
         private static readonly Regex ContractionSuffixRegex = new Regex(
             @"\b([A-Za-z]+)\s*['’＇`´]\s*(re|ve|ll|d|m|s)\b",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         // 2. 부정 축약형 n't (don't, can't, won't, didn't, isn't, aren't 등):
         // 패턴: n으로 끝나는 단어 + 0개 이상 공백 + 따옴표 계열 + 0개 이상 공백 + t/T
         private static readonly Regex NegativeContractionRegex = new Regex(
             @"\b([A-Za-z]+?n)\s*['’＇`´]\s*(t)\b",
-            RegexOptions.Compiled | RegexOptions.IgnoreCase);
+            RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         /// <summary>
         /// 텍스트 내 영문 축약형의 비정상적 공백 분리(예: "you'   re" -> "you're", "don ' t" -> "don't")를

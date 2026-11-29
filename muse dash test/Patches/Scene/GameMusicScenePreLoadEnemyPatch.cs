@@ -8,7 +8,8 @@ using muse_dash_test;
 [HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameMusicScene), nameof(Il2CppGameLogic.GameMusicScene.PreLoadEnemy))]
 public class GameMusicScene_PreLoadEnemy_Patch
 {
-    private static bool EnableDebugLogs => true;
+    // 배틀 로드마다 최대 6,000~9,000회 noteData 박싱·문자열 할당이 발생하는 진단 스캔이므로 Verbose일 때만 실행합니다.
+    private static bool EnableDebugLogs => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 
     public static void Prefix(Il2CppGameLogic.GameMusicScene __instance)
     {

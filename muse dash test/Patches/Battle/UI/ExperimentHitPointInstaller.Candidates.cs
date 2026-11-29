@@ -135,7 +135,16 @@ namespace muse_dash_test
                 return false;
             }
 
-            return int.TryParse(sceneName.AsSpan(prefix.Length), NumberStyles.Integer, CultureInfo.InvariantCulture, out scene);
+            // "scene_05"뿐 아니라 "scene_05_christmas"처럼 접미사가 붙은 씬 이름에서도 앞쪽 씬 번호를 파싱합니다.
+            int start = prefix.Length;
+            int end = start;
+            while (end < sceneName.Length && sceneName[end] >= '0' && sceneName[end] <= '9')
+            {
+                end++;
+            }
+            if (end == start) return false;
+
+            return int.TryParse(sceneName.AsSpan(start, end - start), NumberStyles.Integer, CultureInfo.InvariantCulture, out scene);
         }
 
         private static bool TryParseHitPointScene(string name, out int scene)

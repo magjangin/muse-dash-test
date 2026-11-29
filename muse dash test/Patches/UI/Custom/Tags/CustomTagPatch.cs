@@ -17,6 +17,8 @@ namespace muse_dash_test
         [HarmonyPatch(typeof(MusicTagManager), nameof(MusicTagManager.InitAlbumTagInfo))]
         internal partial class MusicTagPatch
         {
+            private static bool Prepare() => ModConfig.EnableCustomTag;
+
             private static void Postfix(MusicTagManager __instance)
             {
                 // 스위치(EnableCustomTag)가 꺼져 있으면 태그·앨범·가상 곡을 아예 만들지 않아 곡 선택창이 바닐라와 같아집니다.

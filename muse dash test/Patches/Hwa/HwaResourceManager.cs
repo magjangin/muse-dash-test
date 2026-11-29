@@ -63,6 +63,10 @@ namespace muse_dash_test
             {
                 cachedBmsCharts.Clear();
             }
+            lock (hostMapsByUid)
+            {
+                hostMapsByUid.Clear();
+            }
             lock (virtualUids)
             {
                 virtualUids.Clear();

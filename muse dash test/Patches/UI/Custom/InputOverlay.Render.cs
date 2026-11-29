@@ -98,12 +98,11 @@ namespace muse_dash_test
             // 피버 바 위쪽이자 판정 텍스트 방해하지 않는 하단 중앙 구역
             float startY = screenHeight - (keyHeight * 2f) - spacing - offsetFromBottom;
 
-            // 텍스처 및 스타일 캐시 초기화 (씬 언로드로 배경 텍스처가 해제된 경우도 함께 감지)
+            // 텍스처 및 스타일 캐시 초기화
+            // (HideAndDontSave 텍스처 참조 자체를 직접 검사하고, 매 프레임 GUIStyle.normal.background
+            //  IL2CPP 래퍼 3중 할당을 피하기 위해 stylesDirty와 텍스처 null 검사만 수행합니다.)
             if (airActiveStyle == null || groundActiveStyle == null || inactiveStyle == null
-                || airActiveTex == null || groundActiveTex == null || inactiveTex == null
-                || airActiveStyle.normal.background == null
-                || groundActiveStyle.normal.background == null
-                || inactiveStyle.normal.background == null)
+                || airActiveTex == null || groundActiveTex == null || inactiveTex == null)
             {
                 UpdateTextures();
                 UpdateStyles();

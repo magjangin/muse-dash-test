@@ -29,9 +29,18 @@ namespace muse_dash_test
         private static bool fallbackBgmLookupAttempted;
         // 우리가 직접 주입한 커스텀 배틀 BGM 클립만 추적합니다(해제 대상 한정).
         private static AudioClip injectedClip;
-        // 이전 배틀에서 썼던 커스텀 클립들을 모아 두었다가, 어떤 AudioSource도 더 이상 참조하지 않을 때만 안전하게 Destroy합니다.
-        private static readonly List<AudioClip> retiredClips = new List<AudioClip>();
+        // 이전 배틀에서 썼던 커스텀 클립들을 모아 두었다가, 어떤 AudioSource도 더 이상 참조하지 않고
+        // FMOD 비동기 스트리머 유예 시간(RetireGraceSeconds)이 지난 뒤에만 안전하게 Destroy합니다.
+        private static readonly List<RetiredClip> retiredClips = new List<RetiredClip>();
+        private const float RetireGraceSeconds = 3f;
 
+        private struct RetiredClip
+        {
+            public AudioClip Clip;
+            public float RetiredAt;
+        }
+
+        internal static bool HasRetiredClips => retiredClips.Count > 0;
         internal static AudioSource ActiveAudioSource => injectedAudioSource;
         internal static AudioClip ActiveAudioClip => injectedClip;
 
@@ -56,6 +65,7 @@ namespace muse_dash_test
             ProgressBarPatch.BeginBattle(); // 지난 배틀의 '끝까지 채움'이 새 배틀 GetTimeProgress에 남지 않게
             KeysoundProbe.Reset();
             HwaSyncManager.ResetCache();
+            HwaSyncManager.SetBattleActive(true);
             if (logInfo)
             {
                 ModLogger.Msg($"[HwaBattleMediaController.Memory] ResetState 상태 초기화 완료 (추적 클립={clipDesc}, 은퇴 대기={retiredClips.Count}개, ManagedHeap={currentMem / 1048576f:F2}MB)");
@@ -78,15 +88,26 @@ namespace muse_dash_test
         private static void RetireClip(AudioClip clip)
         {
             if (clip == null) return;
-            if (!retiredClips.Contains(clip))
+            for (int i = 0; i < retiredClips.Count; i++)
             {
-                retiredClips.Add(clip);
+                if (retiredClips[i].Clip == clip) return;
             }
+
+            retiredClips.Add(new RetiredClip { Clip = clip, RetiredAt = Time.realtimeSinceStartup });
+            // 다른 곳에서 정리를 부르지 않아도 유예(3초)가 끝나면 안전하게 해제되도록 지연 스윕을 예약합니다.
+            MelonCoroutines.Start(SweepRetiredClipsAfterGrace());
+        }
+
+        private static IEnumerator SweepRetiredClipsAfterGrace()
+        {
+            yield return new WaitForSecondsRealtime(RetireGraceSeconds + 0.5f);
+            DestroyUnreferencedRetiredClips("retire grace elapsed");
         }
 
         /// <summary>
         /// 은퇴 목록(<see cref="retiredClips"/>)에 있는 이전 배틀 커스텀 클립 중,
-        /// 현재 활성 BGM <see cref="AudioSource"/>가 더 이상 물고 있지 않은 클립만 골라 안전하게 파괴합니다.
+        /// 현재 활성 BGM <see cref="AudioSource"/>가 더 이상 물고 있지 않고
+        /// FMOD 비동기 스트리머 유예 시간(<see cref="RetireGraceSeconds"/>)이 지난 클립만 골라 안전하게 파괴합니다.
         /// </summary>
         public static void DestroyUnreferencedRetiredClips(string reason)
         {
@@ -105,9 +126,12 @@ namespace muse_dash_test
                     activeFallbackClip = fallbackSource.clip;
                 }
 
+                float now = Time.realtimeSinceStartup;
+                bool logVerbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+
                 for (int i = retiredClips.Count - 1; i >= 0; i--)
                 {
-                    AudioClip candidate = retiredClips[i];
+                    AudioClip candidate = retiredClips[i].Clip;
                     if (candidate == null)
                     {
                         retiredClips.RemoveAt(i);
@@ -122,10 +146,20 @@ namespace muse_dash_test
                         continue;
                     }
 
-                    string candidateName = candidate.name;
+                    // streamAudio = true 클립을 교체 직후 바로 Destroy하면 FMOD 비동기 스트리머가
+                    // 버퍼를 읽는 도중 0xc0000005 크래시를 낼 수 있으므로 3초 유예 뒤 해제합니다.
+                    if (now - retiredClips[i].RetiredAt < RetireGraceSeconds)
+                    {
+                        continue;
+                    }
+
+                    string candidateName = logVerbose ? candidate.name : null;
                     retiredClips.RemoveAt(i);
                     UnityEngine.Object.Destroy(candidate);
-                    ModLogger.Verbose($"[HwaBattleMediaController.Memory] 은퇴한 배틀 BGM 클립 해제 완료 ({reason}): {candidateName}");
+                    if (logVerbose)
+                    {
+                        ModLogger.Verbose($"[HwaBattleMediaController.Memory] 은퇴한 배틀 BGM 클립 해제 완료 ({reason}): {candidateName}");
+                    }
                 }
             }
             catch (Exception ex)
@@ -296,6 +330,24 @@ namespace muse_dash_test
                 targetSource.Stop();
                 if (gameMusicStarted)
                 {
+                    // 레디·고 훅 누락 또는 디스크 지연으로 FixedOffset 이후에 로드가 끝났다면
+                    // 0초부터 틀지 않고 게임 음악 경과 시각에 맞춰 1회 시크한 뒤 재생합니다.
+                    try
+                    {
+                        var stage = Il2CppFormulaBase.StageBattleComponent.instance;
+                        if (stage != null && stage.isInGame)
+                        {
+                            float elapsed = stage.timeFromMusicStart;
+                            if (elapsed > 0.01f && clip.length > 0.1f && elapsed < clip.length - 0.05f)
+                            {
+                                targetSource.time = elapsed;
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        ModLogger.Verbose($"[HwaBattleMediaController] 지연 로드 시크 보정 생략: {ex.Message}");
+                    }
                     targetSource.Play();
                 }
                 injectedAudioSource = targetSource;

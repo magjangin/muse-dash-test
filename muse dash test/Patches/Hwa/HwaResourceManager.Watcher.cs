@@ -246,7 +246,10 @@ namespace muse_dash_test
                 return false;
             }
 
-            if (!TryGetSongDirectory(uid, out string songDir) || string.IsNullOrEmpty(songDir))
+            string songDir = !string.IsNullOrEmpty(manifest.SourcePath)
+                ? Path.GetDirectoryName(manifest.SourcePath)
+                : null;
+            if (string.IsNullOrEmpty(songDir))
             {
                 return false;
             }

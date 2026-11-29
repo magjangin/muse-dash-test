@@ -38,11 +38,17 @@ namespace Il2CppSystem
 }
 namespace muse_dash_test
 {
+    public static class ModConfig
+    {
+        public static bool EnableCustomChart { get; set; } = true;
+    }
+
     public class CustomPlaySession
     {
         public static CustomPlaySession Current { get; } = new();
         public string SelectedMusicUid;
         public string LastClickedMusicUid;
+        public bool ShouldApplyExperimentChart;
         // 실제 구현과 같은 순서입니다: SelectedMusicUid → PnlStage 탐색 → LastClickedMusicUid.
         public string LastKnownMusicUid
         {

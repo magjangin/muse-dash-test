@@ -111,10 +111,10 @@ public class GameMusicScene_InitTimer_Patch
                 ModLogger.Msg($"[GameMusicScene.InitTimer] 장시간 커스텀 곡 타이머 한도 확장: {currentTotal:F1}s -> {requiredTotal:F1}s");
             }
 
-            if (EnableDebugLogs)
+            if (EnableDebugLogs && ModLogger.IsLevelEnabled(ModLogLevel.Info) && SceneDiagnosticLogger.ShouldLog("GameMusicScene.InitTimer.Prefix", 20))
             {
                 int frame = SafeAccess.Get(() => UnityEngine.Time.frameCount, 0, "GameMusicScene.InitTimer.frame");
-                SceneDiagnosticLogger.Log("GameMusicScene.InitTimer.Prefix", $"[GameMusicScene.InitTimer] PRE frame={frame}, total={total}", 20);
+                ModLogger.Msg($"[GameMusicScene.InitTimer] PRE frame={frame}, total={total}");
             }
 
             var db = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
@@ -146,7 +146,7 @@ public class GameMusicScene_InitTimer_Patch
 
                 string uid = noteData.uid;
                 ScenePatchHelpers.CountZz(zzCounts, uid);
-                LogGhostNoteIfNeeded(note, uid);
+                LogGhostNoteIfNeeded(note, noteData, uid);
             }
             catch (Exception ex) { ModLogger.Verbose($"[GameMusicScene.GhostLog] 무시된 예외: {ex.Message}"); }
         }
@@ -154,19 +154,17 @@ public class GameMusicScene_InitTimer_Patch
         LogDebug($"[GameMusicScene.InitTimer] 무변형 순수 BMS zz 분포: {ScenePatchHelpers.FormatZzCounts(zzCounts)}");
     }
 
-    private static void LogGhostNoteIfNeeded(Il2CppGameLogic.MusicData note, string uid)
+    private static void LogGhostNoteIfNeeded(Il2CppGameLogic.MusicData note, Il2CppGameLogic.NoteConfigData nd, string uid)
     {
         try
         {
             if (!ScenePatchHelpers.IsGhostNoteUid(uid)) return;
             if (!loggedGhostUids.Add(uid)) return;
 
-            var nd = note.noteData;
             if (nd == null) return;
 
-            var inv = System.Globalization.CultureInfo.InvariantCulture;
-            ModLogger.Msg($"[GameMusicScene.InitTimer.Ghost] uid={uid}, prefab={nd.prefab_name ?? "(null)"}, scene={nd.scene ?? "(null)"}, " +
-                          $"type={nd.type}, pathway={nd.pathway}, tick={note.tick}, showTick={note.showTick}, dt={note.dt}");
+            ModLogger.Verbose($"[GameMusicScene.InitTimer.Ghost] uid={uid}, prefab={nd.prefab_name ?? "(null)"}, scene={nd.scene ?? "(null)"}, " +
+                              $"type={nd.type}, pathway={nd.pathway}, tick={note.tick}, showTick={note.showTick}, dt={note.dt}");
         }
         catch (Exception ex) { ModLogger.Verbose($"[GameMusicScene.GhostLog] 무시된 예외: {ex.Message}"); }
     }
@@ -175,14 +173,17 @@ public class GameMusicScene_InitTimer_Patch
 [HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameMusicScene), nameof(Il2CppGameLogic.GameMusicScene.InitSceneEvents))]
 public class GameMusicScene_InitSceneEvents_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomChart && ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+
     public static void Prefix(Il2CppGameLogic.GameMusicScene __instance)
     {
         try
         {
             if (!CustomPlaySession.Current.ShouldApplyExperimentChart) return;
+            if (!SceneDiagnosticLogger.ShouldLog("GameMusicScene.InitSceneEvents.PRE", 20)) return;
 
             int frame = SafeAccess.Get(() => UnityEngine.Time.frameCount, 0, "GameMusicScene.InitSceneEvents.PRE.frame");
-            SceneDiagnosticLogger.Log("GameMusicScene.InitSceneEvents", $"[GameMusicScene.InitSceneEvents] PRE frame={frame}, curSceneName={SafeCurSceneName(__instance)}", 20);
+            ModLogger.Verbose($"[GameMusicScene.InitSceneEvents] PRE frame={frame}, curSceneName={SafeCurSceneName(__instance)}");
         }
         catch (Exception ex) { ModLogger.Error($"[GameMusicScene.InitSceneEvents] Prefix 예외: {ex}"); }
     }
@@ -192,9 +193,10 @@ public class GameMusicScene_InitSceneEvents_Patch
         try
         {
             if (!CustomPlaySession.Current.ShouldApplyExperimentChart) return;
+            if (!SceneDiagnosticLogger.ShouldLog("GameMusicScene.InitSceneEvents.POST", 20)) return;
 
             int sceneCount = SafeAccess.Get(() => __instance != null && __instance.scenes != null ? __instance.scenes.Count : -1, -1, "GameMusicScene.InitSceneEvents.POST.scenes");
-            SceneDiagnosticLogger.Log("GameMusicScene.InitSceneEvents", $"[GameMusicScene.InitSceneEvents] POST scenes.Count={sceneCount}, curSceneName={SafeCurSceneName(__instance)}", 20);
+            ModLogger.Verbose($"[GameMusicScene.InitSceneEvents] POST scenes.Count={sceneCount}, curSceneName={SafeCurSceneName(__instance)}");
         }
         catch (Exception ex) { ModLogger.Error($"[GameMusicScene.InitSceneEvents] Postfix 예외: {ex}"); }
     }

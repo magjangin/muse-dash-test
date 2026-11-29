@@ -89,6 +89,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(BattleHelper), nameof(BattleHelper.isChristmas), MethodType.Getter)]
     internal static class BattleHelper_IsChristmas_Patch
     {
+        private static bool Prepare() => ModConfig.ForceChristmas;
+
         private static void Postfix(ref bool __result)
         {
             if (!__result && ModConfig.ForceChristmas)
@@ -126,8 +128,8 @@ namespace muse_dash_test
         {
             try
             {
-                if ((bossFestivalName != ChristmasFestival.Boss05 && bossFestivalName != ChristmasFestival.Boss05Christmas)
-                    || (__result != ChristmasFestival.Boss05 && __result != ChristmasFestival.Boss05Christmas)) return;
+                // 게임이 이미 크리스마스 보스로 반환했으면(진짜 12/24·25 등) 손대지 않고 중복 로그도 남기지 않습니다.
+                if (bossFestivalName != ChristmasFestival.Boss05 || __result != ChristmasFestival.Boss05) return;
                 if (!ChristmasFestival.ShouldForceForCurrentSong(out string reason)) return;
 
                 __result = ChristmasFestival.Boss05Christmas;

@@ -15,6 +15,8 @@ namespace muse_dash_test
         [HarmonyPatch(typeof(MusicInfo), nameof(MusicInfo.GetLocal), new Type[] { typeof(int) })]
         internal class MusicInfo_GetLocal_Patch
         {
+            private static bool Prepare() => ModConfig.EnableCustomTag;
+
             private static bool _loggedPrefixFailure;
 
             // 제목 조회는 곡 목록을 그릴 때마다 불립니다. 여기서 던지면 게임 UI 갱신이 끊기므로
@@ -61,6 +63,8 @@ namespace muse_dash_test
         [HarmonyPatch(typeof(DBConfigLocalALBUM), nameof(DBConfigLocalALBUM.GetLocalAlbumInfoByIndex), new Type[] { typeof(int) })]
         internal class DBConfigLocalALBUM_GetLocalAlbumInfoByIndex_Patch
         {
+            private static bool Prepare() => ModConfig.EnableCustomTag;
+
             /// <summary>
             /// 게임이 넘기는 index의 출처가 될 수 있는 후보 멤버들.
             /// 로컬라이제이션 DB는 언어별 테이블(m_LocalDic) 안의 행 번호로 조회되므로,
@@ -97,19 +101,19 @@ namespace muse_dash_test
                 string currentUid = SelectedSongLocalizationScope.DrawingUid ?? CustomPlaySession.Current.SelectedMusicUid;
                 if (!CustomContentIds.IsVirtualSong(currentUid)) return true;
 
+                // 목록 렌더링 등 선택 곡 스코프 바깥의 조회는 대부분 통과 대상입니다.
+                // Verbose가 꺼져 있으면 IsActive를 먼저 검사해 GetMusicInfoFromAll + MusicInfoWrapper 리플렉션 비용을 원천 제거합니다.
+                if (!SelectedSongLocalizationScope.IsActive && !ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                {
+                    return true;
+                }
+
                 LogIndexDiagnostics(currentUid, index);
 
                 // 인덱스를 검사하지 않으면 가상 곡이 선택돼 있는 동안 다른 곡을 대상으로 한 조회까지
                 // 커스텀 이름으로 응답해 버립니다(곡 목록 렌더링 등). 소유 행 번호만 가로챕니다.
                 if (!IsIndexOwnedByVirtualSong(currentUid, index)) return true;
 
-                // 행 번호만으로는 부족합니다. 가상 곡은 숙주의 얇은 복제본이라 행 번호(musicIndex=4)를
-                // 그대로 물려받아서, 앨범마다 같은 행 번호를 가진 곡이 또 있습니다. 그래서 곡 인덱스 화면이
-                // 그 곡들의 이름을 물어볼 때도 '아기상어'로 답해 버렸습니다.
-                // (실측 26-8-12_8-43-14.log — 10:05:36.565 조회는 직후 PnlStage.RefreshDiffUI[1999-1]로 이어지는
-                //  선택 곡 자신의 조회, 10:05:44.258·10:05:46.700·10:06:04.056·10:06:07.430 조회는 앞뒤로
-                //  MusicButtonAreaTitle만 있는 목록 렌더링 조회였습니다.)
-                // 지금 선택 곡 한 곡을 그리는 중일 때만 답합니다.
                 if (!SelectedSongLocalizationScope.IsActive)
                 {
                     SelectedSongLocalizationScope.LogRefusedOnce(

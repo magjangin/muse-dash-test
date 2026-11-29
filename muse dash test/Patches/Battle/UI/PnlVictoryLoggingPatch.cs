@@ -79,6 +79,7 @@ namespace muse_dash_test.Patches.Battle.UI
 
         private static void LogVictoryDetails(PnlVictory instance)
         {
+            if (!ModLogger.IsLevelEnabled(ModLogLevel.Info)) return;
             try
             {
                 string uid = CustomPlaySession.Current.LastKnownMusicUid;
@@ -89,8 +90,8 @@ namespace muse_dash_test.Patches.Battle.UI
                 if (target != null)
                 {
                     int perfect = ModReflection.GetInt(target, "PerfectResult");
-                    int great = target.m_GreatResult;
-                    int miss = target.m_MissResult;
+                    int great = ModReflection.GetInt(target, "GreatResult");
+                    int miss = ModReflection.GetInt(target, "MissResult");
                     int score = ModReflection.GetInt(target, "Score");
                     int maxCombo = ModReflection.GetInt(target, "MaxCombo");
                     float acc = target.GetAccuracy();

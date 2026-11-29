@@ -18,13 +18,16 @@ namespace muse_dash_test
     [HarmonyPatch]
     public static class OffsetHookPatches
     {
+        public static bool Prepare() => ModConfig.EnableCustomChart;
+
+        // 오프셋/딜레이 getter는 배틀 중 매우 빈번하며 워커 스레드에서 호출될 수도 있으므로
+        // 상태 캐시·로그 중복 억제 집합·16바이트 Decimal 캐시를 단일 락으로 동기화합니다.
+        private static readonly object SyncLock = new object();
+
         // 오프셋/딜레이 getter는 배틀 중 매우 빈번하게 호출됩니다. 동일 컨텍스트(곡/메서드)당
         // 로그를 1회만 출력해 매 호출 MelonLogger I/O로 인한 로그 폭발 및 프레임 드랍을 방지합니다.
         private static readonly System.Collections.Generic.HashSet<string> loggedOnce =
             new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
-
-        // 해당 key가 처음 출력되는 경우에만 true를 반환합니다. (HashSet.Add는 신규 추가 시 true)
-        private static bool LogOnce(string key) => loggedOnce.Add(key);
 
         // LogOnce의 키를 호출마다 문자열 보간으로 만들면 그 자체가 호출마다 힙 할당입니다.
         // 아래 훅들은 배틀 중 계속 도는 자리여서 그 할당이 그대로 GC 압력이 됩니다.
@@ -36,13 +39,16 @@ namespace muse_dash_test
 
         private static bool ShouldLogFor(ref string lastUid, string uid, string keyPrefix)
         {
-            if (string.Equals(lastUid, uid, StringComparison.Ordinal))
+            lock (SyncLock)
             {
-                return false;
-            }
+                if (string.Equals(lastUid, uid, StringComparison.Ordinal))
+                {
+                    return false;
+                }
 
-            lastUid = uid;
-            return LogOnce(keyPrefix + uid);
+                lastUid = uid;
+                return loggedOnce.Add(keyPrefix + uid);
+            }
         }
 
         // 폴백 조회 결과를 재사용하는 시간(ms).
@@ -72,9 +78,12 @@ namespace muse_dash_test
         /// </summary>
         public static void ResetUidCache()
         {
-            cachedFallbackUid = null;
-            cachedFallbackAtMs = long.MinValue;
-            hasCachedDelayDecimal = false;
+            lock (SyncLock)
+            {
+                cachedFallbackUid = null;
+                cachedFallbackAtMs = long.MinValue;
+                hasCachedDelayDecimal = false;
+            }
         }
 
         // 현재 로드된 가상 곡의 UID를 안전하게 조회하는 헬퍼 메서드
@@ -89,14 +98,23 @@ namespace muse_dash_test
             }
 
             long now = fallbackClock.ElapsedMilliseconds;
-            if (cachedFallbackAtMs == long.MinValue || now - cachedFallbackAtMs >= FallbackUidCacheMs)
+            lock (SyncLock)
             {
-                // 조회 순서는 LastKnownMusicUid 한 곳에만 둡니다(SelectedMusicUid → PnlStage → LastClickedMusicUid).
-                cachedFallbackUid = CustomPlaySession.Current.LastKnownMusicUid;
-                cachedFallbackAtMs = now;
-            }
+                if (cachedFallbackAtMs == long.MinValue || now - cachedFallbackAtMs >= FallbackUidCacheMs)
+                {
+                    // 조회 순서는 LastKnownMusicUid 한 곳에만 둡니다(SelectedMusicUid → PnlStage → LastClickedMusicUid).
+                    cachedFallbackUid = CustomPlaySession.Current.LastKnownMusicUid;
+                    cachedFallbackAtMs = now;
+                }
 
-            return cachedFallbackUid;
+                return cachedFallbackUid;
+            }
+        }
+
+        private static bool ShouldInjectOffsetForUid(string uid)
+        {
+            if (!ModConfig.EnableCustomChart || string.IsNullOrEmpty(uid)) return false;
+            return CustomContentIds.IsVirtualSong(uid) || CustomPlaySession.Current.ShouldApplyExperimentChart;
         }
 
         // 1. StageBattleComponent.FixedOffset 후킹 및 커스텀 오프셋(소수점 최대 7자리 보존) 주입
@@ -107,7 +125,7 @@ namespace muse_dash_test
             try
             {
                 string uid = GetCurrentSongUid();
-                if (!string.IsNullOrEmpty(uid) && CustomContentIds.IsVirtualSong(uid))
+                if (ShouldInjectOffsetForUid(uid))
                 {
                     HwaManifest manifest = HwaResourceManager.GetManifest(uid);
                     if (manifest != null && manifest.Offset.HasValue)
@@ -136,7 +154,7 @@ namespace muse_dash_test
             try
             {
                 string uid = GetCurrentSongUid();
-                if (!string.IsNullOrEmpty(uid) && CustomContentIds.IsVirtualSong(uid))
+                if (ShouldInjectOffsetForUid(uid))
                 {
                     HwaManifest manifest = HwaResourceManager.GetManifest(uid);
                     if (manifest != null && manifest.Offset.HasValue)
@@ -168,7 +186,7 @@ namespace muse_dash_test
             try
             {
                 string uid = GetCurrentSongUid();
-                if (!string.IsNullOrEmpty(uid) && CustomContentIds.IsVirtualSong(uid))
+                if (ShouldInjectOffsetForUid(uid))
                 {
                     HwaManifest manifest = HwaResourceManager.GetManifest(uid);
                     if (manifest != null && manifest.Delay.HasValue)
@@ -179,13 +197,18 @@ namespace muse_dash_test
 
                         // (Il2CppSystem.Decimal)double 변환은 매 호출 il2cpp_runtime_invoke(op_Explicit) 박싱을 일으키므로,
                         // 값이 바뀔 때만 변환해 재사용합니다(delay getter는 프레임당 수차례 호출됨).
-                        if (!hasCachedDelayDecimal || cachedDelaySource != customDelay)
+                        Il2CppSystem.Decimal delayDecimal;
+                        lock (SyncLock)
                         {
-                            cachedDelayDecimal = (Il2CppSystem.Decimal)customDelay;
-                            cachedDelaySource = customDelay;
-                            hasCachedDelayDecimal = true;
+                            if (!hasCachedDelayDecimal || cachedDelaySource != customDelay)
+                            {
+                                cachedDelayDecimal = (Il2CppSystem.Decimal)customDelay;
+                                cachedDelaySource = customDelay;
+                                hasCachedDelayDecimal = true;
+                            }
+                            delayDecimal = cachedDelayDecimal;
                         }
-                        __result = cachedDelayDecimal;
+                        __result = delayDecimal;
 
                         if (shouldLogDelay)
                             ModLogger.Msg($"[OffsetInject] DBStageInfo.delay Getter 오버라이드 완료. 곡={uid}, 기존={originalStr} -> 주입={customDelay}");

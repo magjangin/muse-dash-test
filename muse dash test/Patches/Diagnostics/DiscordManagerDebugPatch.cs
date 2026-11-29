@@ -47,7 +47,8 @@ namespace muse_dash_test
                 if (!ModConfig.EnableDiscordRPC) return;
 
                 bool isSelectionActive = AudioSource_SetClip_Patch.IsStageSelectionContextActive();
-                bool isInBattle = IsInBattleStageContext();
+                // 곡 선택/준비 화면 활성 상태에서는 배틀 중이 아니므로, 매 곡 변경마다 FindObjectOfType<PnlBattle>() 씬 전체 스캔을 건너뜁니다.
+                bool isInBattle = !isSelectionActive && IsInBattleStageContext();
 
                 // 곡 선택 패널도 아니고 배틀 중도 아니면 (홈 메뉴 복귀 시) "In Menu"로 명시적 덮어쓰기 전송
                 if (!isSelectionActive && !isInBattle)

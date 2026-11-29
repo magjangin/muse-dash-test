@@ -21,11 +21,12 @@
 
 - [ ] **스트리밍 `AudioClip`을 교체 직후에 `Destroy`하지 않았는가?**
       `streamAudio = true` 클립은 FMOD 비동기 스트리머가 버퍼를 읽는 동안 파괴되면 0xc0000005로 죽습니다.
-      밀려난 클립은 은퇴 목록에 넣고 유예(`HwaMenuBgmController.RetireGraceSeconds`, 3초) 뒤에 해제합니다.
+      밀려난 클립은 메뉴(`HwaMenuBgmController`)와 배틀(`HwaBattleMediaController`) 모두 은퇴 목록에 넣고 유예(`RetireGraceSeconds`, 3초) 뒤에 해제합니다.
+      또한 `MelonCoroutines.Stop`은 C# 이터레이터의 `finally`를 실행하지 않으므로, 코루틴 내부의 `UnityWebRequest`는 정적 참조로 추적해 중지 시 명시적으로 `Abort()`/`Dispose()`합니다.
       그렇다고 풀 디코딩(`streamAudio = false`)으로 피하지 마십시오. `GetContent`가 곡 전체를 메인 스레드에서 풀어
       곡 길이에 비례해 멈춥니다. `compressed = true`는 이 게임 빌드에서 효과가 없었습니다.
       (8351e5c: 곡 선택 휠 급회전 크래시를 풀 디코딩으로 막음 → 2026-11-12: 휠을 멈칫할 때마다 316~450ms 렉.
-      스트리밍 + 유예 해제로 `getContent` 0~1ms, 급회전·배틀 왕복 실기 확인)
+      스트리밍 + 유예 해제로 `getContent` 0~1ms, 급회전·배틀 왕복 실기 확인. 2026-11-29 감사 17차에서 배틀 BGM 3초 유예와 `activeMenuRequest` 명시 해제 보강)
 
 - [ ] **IL2CPP 패치 함정을 건드리지 않았는가?**
       `private` + `out` 조합이나 `virtual` 메서드 패치는 로그 한 줄 없이 네이티브 크래시가 납니다.
@@ -135,12 +136,12 @@
       (2026-11-11: 노트 스킨을 원본 배율 0.005로 읽었더니 반 크기로 나왔습니다. 스킨 JSON의 뼈대 위치가 원본 `.skel`의 정확히 ½이었고,
       캐릭터 주입기는 0.01 고정으로 이를 가려 왔습니다. [CUSTOM_SKIN_GUIDE.md](CUSTOM_SKIN_GUIDE.md))
 
-- [ ] **게임 에셋을 런타임에 새로 만들어 바꿔 끼울 때, 원본 머티리얼(셰이더·속성)을 이어받았는가?**
+- [ ] **게임 에셋을 런타임에 새로 만들어 바꿔 끼울 때, 원본 머티리얼(셰이더·속성)을 이어받고 파괴 시 하위 리소스까지 해제했는가?**
       텍스처만 바꿀 생각이어도 새 아틀라스를 셰이더 이름 하나로 만들면 원본 머티리얼의 효과가 통째로 빠집니다.
       원본 `AtlasAssetBase.PrimaryMaterial`을 `SpineAtlasAsset.CreateRuntimeInstance(…, Material, …)`에 넘기십시오.
       같은 세트라도 오브젝트마다 머티리얼이 다를 수 있으니(본체/분신) 캐시 키를 나눕니다.
-      (2026-11-20: 캐릭터 스킨을 `Spine/Skeleton`으로 만들어, 전용 셰이더로 반투명 하늘색이어야 할 동시치기 분신이
-      본체처럼 불투명하게 나왔습니다. 스킨을 처음 넣은 뒤로 계속 그랬는데, 분신은 동시치기 순간에만 보여 늦게 드러났습니다.)
+      또한 `HideFlags.DontUnloadUnusedAsset`을 건 `SkeletonDataAsset`을 파괴할 때는 `Destroy(asset)`만 부르면 하위 `Material`·`Texture2D`·`SpineAtlasAsset`·`TextAsset`이 VRAM에 영구 누수됩니다 — 반드시 `CustomSkinInjector.DestroyRuntimeAsset`을 쓰십시오.
+      (2026-11-20: 캐릭터 스킨을 `Spine/Skeleton`으로 만들어 분신이 불투명하게 나옴. 2026-11-29 감사 17차: `ClearCache`/`NoteSkinInjector` 재빌드·실패 경로 누수 보강)
 
 - [ ] **세이브 정화가 '키'뿐 아니라 '값'으로 가리키는 가상 콘텐츠도 잡는가?**
       가상 곡 uid가 필드 이름(키)으로 들어간 경우만 지우면, `Account.SelectedAlbumTagIndex=1999`처럼 **값**으로 가리키는 것이 남습니다.

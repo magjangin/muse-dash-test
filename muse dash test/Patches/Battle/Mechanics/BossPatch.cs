@@ -1,12 +1,14 @@
 using MelonLoader;
 using System;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using muse_dash_test;
 
 // Il2Cpp.Boss 후킹: InitBossObject() 및 SceneBossChange() (Play() 동적 스왑은 BossPatch.DynamicSwap.cs 참고)
 [HarmonyLib.HarmonyPatch(typeof(Il2Cpp.Boss), nameof(Il2Cpp.Boss.InitBossObject), new Type[] { typeof(string), typeof(int), typeof(bool) })]
 public class Boss_InitBossObject_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomChart;
     /*
      보스 노트의 prefab_name=empty_000은 보스 액션을 실행하는 빈 트리거입니다.
      실제 화면에 나오는 보스 프리팹은 이 InitBossObject의 name/scene 값으로 결정됩니다.
@@ -70,6 +72,7 @@ public class Boss_InitBossObject_Patch
         s_PrewarmedScenes.Clear();
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private static void PrewarmBmsBosses(Il2Cpp.Boss boss)
     {
         if (boss == null) return;
@@ -181,6 +184,14 @@ public class Boss_InitBossObject_Patch
             {
                 PrewarmBmsBosses(__instance);
 
+                // 숙주 씬이 5번이 아니더라도 크리스마스 활성 곡의 BMS 첫 보스가 5번 보스라면
+                // PrewarmBmsBosses와 동일하게 크리스마스 보스로 정규화합니다.
+                if (isChristmasSong && (firstBossName == ChristmasFestival.Boss05 || firstBossScene == 5))
+                {
+                    firstBossName = ChristmasFestival.Boss05Christmas;
+                    firstBossScene = 5;
+                }
+
                 ModLogger.Msg($"Il2Cpp.Boss.InitBossObject: BMS 첫 'in' 노트를 통한 동적 보스 매핑 적용 -> name={firstBossName}, scene={firstBossScene}");
                 name = firstBossName;
                 scene = firstBossScene;
@@ -229,6 +240,8 @@ public class Boss_InitBossObject_Patch
 [HarmonyLib.HarmonyPatch(typeof(Il2Cpp.Boss), nameof(Il2Cpp.Boss.SceneBossChange), new Type[] { typeof(int) })]
 public class Boss_SceneBossChange_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomChart;
+
     public static bool Prefix(Il2Cpp.Boss __instance, int idx)
     {
         try

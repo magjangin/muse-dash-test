@@ -145,7 +145,7 @@ namespace SignatureDumper
             {
                 Namespace = type.Namespace ?? "<global>",
                 Name = GetTypeName(type),
-                RawTypeName = type.Name,
+                RawTypeName = GetFileBaseName(type),
                 FullName = type.FullName ?? type.Name
             };
 
@@ -215,17 +215,25 @@ namespace SignatureDumper
                 var getMethod = prop.GetGetMethod(true);
                 var setMethod = prop.GetSetMethod(true);
 
-                string getStr = getMethod != null ? (getMethod.IsPublic ? "get; " : $"{GetMethodAccess(getMethod)} get; ") : "";
-                string setStr = setMethod != null ? (setMethod.IsPublic ? "set; " : $"{GetMethodAccess(setMethod)} set; ") : "";
-                string access = getMethod != null ? GetMethodAccess(getMethod) : (setMethod != null ? GetMethodAccess(setMethod) : "public");
+                string getAccess = getMethod != null ? GetMethodAccess(getMethod) : null;
+                string setAccess = setMethod != null ? GetMethodAccess(setMethod) : null;
+                string access = PickBroaderAccess(getAccess, setAccess);
+                bool isStatic = (getMethod != null && getMethod.IsStatic) || (setMethod != null && setMethod.IsStatic);
+                string staticMod = isStatic ? " static" : "";
 
-                info.Properties.Add($"{access} {pType} {prop.Name} {{ {getStr}{setStr}}}");
+                string getStr = getMethod != null ? (getAccess == access ? "get; " : $"{getAccess} get; ") : "";
+                string setStr = setMethod != null ? (setAccess == access ? "set; " : $"{setAccess} set; ") : "";
+
+                info.Properties.Add($"{access}{staticMod} {pType} {prop.Name} {{ {getStr}{setStr}}}");
             }
 
             foreach (var ev in type.GetEvents(flags))
             {
                 string eType = GetTypeName(ev.EventHandlerType);
-                info.Events.Add($"public event {eType} {ev.Name};");
+                var addMethod = ev.GetAddMethod(true) ?? ev.GetRemoveMethod(true);
+                string evAccess = addMethod != null ? GetMethodAccess(addMethod) : "public";
+                string evStatic = addMethod != null && addMethod.IsStatic ? " static" : "";
+                info.Events.Add($"{evAccess}{evStatic} event {eType} {ev.Name};");
             }
 
             foreach (var ctor in type.GetConstructors(flags))
@@ -281,11 +289,43 @@ namespace SignatureDumper
         private string GetFieldModifiers(FieldInfo f)
         {
             string access = f.IsPublic ? "public" : (f.IsPrivate ? "private" : (f.IsFamily ? "protected" : "internal"));
-            if (f.IsLiteral) return $"public const";
+            if (f.IsLiteral) return $"{access} const";
             if (f.IsStatic && f.IsInitOnly) return $"{access} static readonly";
             if (f.IsStatic) return $"{access} static";
             if (f.IsInitOnly) return $"{access} readonly";
             return access;
+        }
+
+        private static string GetFileBaseName(Type type)
+        {
+            if (type.DeclaringType == null) return type.Name;
+
+            var parts = new Stack<string>();
+            for (Type cur = type; cur != null; cur = cur.DeclaringType)
+            {
+                parts.Push(cur.Name);
+            }
+            return string.Join(".", parts);
+        }
+
+        private static string PickBroaderAccess(string first, string second)
+        {
+            if (string.IsNullOrEmpty(first)) return string.IsNullOrEmpty(second) ? "public" : second;
+            if (string.IsNullOrEmpty(second)) return first;
+            return AccessRank(first) >= AccessRank(second) ? first : second;
+        }
+
+        private static int AccessRank(string access)
+        {
+            switch (access)
+            {
+                case "public": return 5;
+                case "protected internal": return 4;
+                case "internal": return 3;
+                case "protected": return 2;
+                case "private protected": return 1;
+                default: return 0;
+            }
         }
 
         private string GetMethodAccess(MethodBase m)
