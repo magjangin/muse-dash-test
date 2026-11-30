@@ -34,6 +34,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
         /// 마우스의 _btn0IsAir / _btn1IsAir와 같은 역할입니다.
         /// </summary>
         private static readonly bool[] _touchSlotIsAir = new bool[16];
+        private static readonly bool[] _touchSlotHasLane = new bool[16];
 
         #region Cursor & Controller Override Patches
 
@@ -245,7 +246,10 @@ namespace muse_dash_test.Patches.Battle.Mechanics
 
                     bool isAir = CalculateIsAir(contact.Position);
                     if (contact.Id >= 0 && contact.Id < _touchSlotIsAir.Length)
+                    {
                         _touchSlotIsAir[contact.Id] = isAir;
+                        _touchSlotHasLane[contact.Id] = true;
+                    }
 
                     if (isAir && buttonName == MDButtonType.BATTLE_AIR)
                     {
@@ -377,13 +381,21 @@ namespace muse_dash_test.Patches.Battle.Mechanics
 
         /// <summary>
         /// 접점이 속한 판정 레인을 돌려줍니다.
-        /// 누르기 시작할 때 확정해 둔 값을 우선 쓰고, 슬롯 범위를 벗어난 예외적인 경우에만
-        /// 현재 좌표로 계산합니다.
+        /// 누르기 시작할 때 확정해 둔 값을 우선 쓰고, 슬롯이 아직 채워지지 않았거나
+        /// 같은 프레임에 시작·종료가 겹친 탭(<c>Began</c>)이면 현재 좌표로 계산해 슬롯에 기록합니다.
         /// </summary>
         private static bool LaneOf(TouchContact contact)
         {
             if (contact.Id >= 0 && contact.Id < _touchSlotIsAir.Length)
-                return _touchSlotIsAir[contact.Id];
+            {
+                if (_touchSlotHasLane[contact.Id] && !contact.Began)
+                    return _touchSlotIsAir[contact.Id];
+
+                bool isAir = CalculateIsAir(contact.Position);
+                _touchSlotIsAir[contact.Id] = isAir;
+                _touchSlotHasLane[contact.Id] = true;
+                return isAir;
+            }
 
             return CalculateIsAir(contact.Position);
         }

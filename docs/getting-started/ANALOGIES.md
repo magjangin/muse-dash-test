@@ -76,7 +76,7 @@
 ### 4.1 올 퍼펙트 배너 ➡️ "기존 간판을 끄고 새 간판으로 교체" 💡
 > **비유**: 곡이 끝나면 원래 뜨는 `FULL COMBO!` 낱개 글자판 11개를 모두 끄고, 그 자리에 미리 만들어 둔 `ALL PERFECT!` 간판을 대신 걸어 둡니다.
 
-**실제 의미**: 플레이 중에는 판정 레코드(`TaskStageTarget.AddScore`)를 가로채 `TaskStageTarget`과 게임 폰트(`LuckiestGuy-Regular`)를 캐싱해 둡니다. 결과 화면이 뜨는 순간(`OnShowVictory`) Great 0·Miss 0·풀콤보인지 판정하고, 조건이 맞으면 기본 `FULL COMBO` 이미지들을 비활성화한 뒤 골드 단색에 외곽선·그림자를 적용한 `ALL PERFECT !` 배너를 표시합니다. 조건 미달이면 순정 배너를 그대로 둡니다.
+**실제 의미**: 플레이 중에는 판정 레코드(`TaskStageTarget.AddScore`)를 가로채 `TaskStageTarget`과 게임 폰트(`LuckiestGuy-Regular`)를 캐싱해 둡니다. 결과 화면이 뜨는 순간(`OnShowVictory`) Great 0·Miss 0·Cool 0·풀콤보·실제 정확도 100%인지 판정하고, 조건이 맞으면 기본 `FULL COMBO` 이미지들을 비활성화한 뒤 골드 단색에 외곽선·그림자를 적용한 `ALL PERFECT !` 배너를 표시합니다. 조건 미달이면 순정 배너를 그대로 둡니다.
 
 → `APModPatch.cs` ([CODE_REFERENCE](../architecture/CODE_REFERENCE.md))
 

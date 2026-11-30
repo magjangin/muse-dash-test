@@ -124,7 +124,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
 
     /// <summary>
     /// musicList의 노트 타입별 개수(Standard/Gear/Heart/Blue)를 집계해 <see cref="CustomPlaySession"/>에 기록합니다.
-    /// 보스/씬토글 노트는 정확도 분모에서 제외하며, 롱노트는 시작 노트 1개만 표준 노트로 셉니다.
+    /// 보스/씬토글 노트는 정확도 분모에서 제외하며, 롱노트는 머리·꼬리 노트(각 1개)만 표준 노트로 세고 중간 몸통 마디는 제외합니다.
     /// </summary>
     private static void RecountNoteTypes(Il2CppSystem.Collections.Generic.List<MusicData> musicList)
     {

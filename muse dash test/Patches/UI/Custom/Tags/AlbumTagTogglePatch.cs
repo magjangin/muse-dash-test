@@ -194,4 +194,3 @@ namespace muse_dash_test
     }
 
 }
-// Touched to force MSBuild to package the new tag_icon.png resource

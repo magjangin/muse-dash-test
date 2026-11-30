@@ -371,19 +371,14 @@ namespace muse_dash_test
                 float tickVal = (float)md.tick;
 
                 // 게임이 실제 판정 칸 조회에 쓰는 시각은 키 입력 순간 캡처한 GameGlobal.gTouch.tickTime입니다.
-                // 오토플레이 등 KeyHandler를 거치지 않는 경로에서는 tickTime이 갱신되지 않을 수 있으므로
-                // 마지막 음악 시각과 0.25초 이내일 때만 우선 사용하고, 아니면 m_LastMusicTick으로 폴백합니다.
+                // 스킬/엘핀 자동 타격은 키 입력이 아니므로 이전 키 시각을 빌리지 않고,
+                // 오토플레이 등 KeyHandler를 거치지 않는 경로는 0.25초 이내일 때만 우선 사용하고 아니면 m_LastMusicTick으로 폴백합니다.
                 float lastMusicSec = music.m_LastMusicTick / 1000f;
-                float inputTimeSec = lastMusicSec;
-                var touch = GameGlobal.gTouch;
-                if (touch != null)
-                {
-                    float touchTick = touch.tickTime;
-                    if (touchTick > 0f && Math.Abs(touchTick - lastMusicSec) <= 0.25f)
-                    {
-                        inputTimeSec = touchTick;
-                    }
-                }
+                bool allowTouchTick = !isSkill && !isElfinSkill;
+                var touch = allowTouchTick ? GameGlobal.gTouch : null;
+                float touchTick = touch != null ? touch.tickTime : 0f;
+                float inputTimeSec = JudgmentBarRules.ResolveInputTimeSeconds(
+                    lastMusicSec, touchTick, touch != null, isSkill, isElfinSkill);
 
                 // 오차(초 단위) 계산: inputTimeSec - tickVal
                 float gap = inputTimeSec - tickVal;
