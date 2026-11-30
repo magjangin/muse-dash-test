@@ -3,6 +3,30 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.5] - 감사 20차: 판정바·ALL PERFECT·강제퍼펙트·터치·리소스·업데이트 내성·성능 보강
+
+`f371129` 판정/AP/강제퍼펙트 보강과 20차 정적 감사를 묶어 런타임 정확성, 중도 설정 전환, 리소스 정리, 업데이트 내성, 프레임 성능 및 문서·테스트를 보강했습니다.
+
+### 고친 것 (판정 · 입력 · 리소스 · 세이브)
+- **ALL PERFECT 판정 및 판정바/강제퍼펙트 정교화 (`f371129` + 20차 보완)**:
+  - `AccuracyMath.IsAllPerfect`에 `CoolResult == 0`과 반올림 전 실제 정확도(`GetTrueAccuracyNew() >= 0.99999f`) 조건을 추가해 Cool 1 이상이거나 하트/음표 누락(은별)을 AP로 오판하지 않도록 바로잡았습니다.
+  - `ForcePerfectPatch`는 `Cool`/`Great`만 승격(미스 미승격)하고 `GameTouchPlay.TouchResult` 6파라미터 시그니처를 명시했으며, `m_TimeNodeOrders` 승격 전 원본 `tno.result`를 `TimeNodeOrderBackup`에 백업해 배틀 도중 `강제퍼펙트`를 끌 때 즉시 원본 판정으로 복원하고 배틀마다 초기화합니다.
+  - `JudgmentBar`는 `GameGlobal.gTouch.tickTime`을 우선 사용해 실제 키 입력 오차를 표시하되, `!isSkill && !isElfinSkill` 가드(`JudgmentBarRules.ResolveInputTimeSeconds`)로 캐릭터·엘핀 스킬 자동 판정이 직전 키 입력 시각을 빌리지 않게 차단했습니다.
+- **터치스크린 단타(같은 프레임 `Began && Ended`) 레인 판정 수정 (`MouseTouchBridgePatch`)**: `InjectButtonUp`에서 `_touchSlotHasLane`이 미기록이거나 `contact.Began`이 true인 경우 슬롯의 옛 값이 아니라 현재 `contact.Position`으로 레인을 직접 계산하도록 보완했습니다.
+- **배틀 진입 시 메뉴 커스텀 스트리밍 BGM 즉시 은퇴 (`HwaBattleMediaController`)**: `StopMenuMonitoring` 대신 `StopCustomMenuBgm`을 호출해 배틀 시작 시점에 메뉴 미리듣기 스트리밍 `AudioClip`을 즉시 정지·은퇴시킵니다.
+- **곡 셀 null 선택 오염 방지 (`MusicButtonCellPatch`)**: `musicInfo == null` 또는 빈 UID일 때 `"(null)"` 문자열로 `LastClickedMusicUid`·`RememberMusicSelection`을 덮어쓰지 않고 조기 반환합니다.
+- **오프라인 샌드박스 `DLCVerify` 보강 (`OfflineCustomSandbox`)**: `SteamManager.DLCVerify`에 `Postfix`를 추가해 샌드박스 활성 시 메서드 실행 후에도 `m_DoSomething1 = true`, `m_DoSomething3 = true`를 보장하고, 구현되지 않은 콜라보 날짜 고정 주석을 실제 동작 설명으로 바로잡았습니다.
+
+### 업데이트 내성 · 성능 · 정리
+- **업데이트 내성 강화**:
+  - `APModPatch`의 `target.IsFullCombo()`·`target.GetTrueAccuracyNew()` 호출을 `[NoInlining]` + `try/catch` 헬퍼로 격리해 게임 업데이트 시 시그니처가 바뀌어도 `TrySaveCustomRecord`가 중단되지 않게 했습니다.
+  - `PnlRankHookPatch`의 `PnlRank.NsRefreshFail` 훅에 `Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Verbose)`와 명시적 파라미터 배열(`typeof(Il2Cpp.NexResultDescription.ErrorType), typeof(string)`)을 추가했습니다.
+  - `ProgressBarPatch`의 `PnlBattle.MusicProgressInit` 훅에 `Prepare() => ModConfig.EnableCustomChart`와 `new Type[0]`을 명시했습니다.
+- **성능 최적화 (`HwaSyncManager`)**: 배틀 UI에 `sldProgress`가 없을 때도 `ProgressSliderMissingRetrySeconds`(0.5초) 쿨다운을 적용해 매 프레임 `PnlBattle.instance`·`sldProgress` IL2CPP 조회가 반복되지 않게 했습니다.
+- **코드 정리·문서·테스트**:
+  - `ForcePerfectPatch` 요약 로그의 불필요한 `Miss=...` 필드, `AlbumTagTogglePatch` 임시 주석, `BmsParserTests` 중복 테스트를 제거하고 `DBStageInfoExperimentChart` XML 주석·`APModPatch.VictoryBanner` 주석 및 README·가이드·레퍼런스 문서를 현행화했습니다.
+  - `ForcePerfectRules`·`JudgmentBarRules` 순수 헬퍼와 회귀 단위 테스트 5종을 추가했습니다(총 246개 통과).
+
 ## [0.17.4] - 감사 19차: 일본어 Shift-JIS BMS 디코딩·레디고 생략 싱크·BGA/미리듣기/디스코드 버그 수정, 업데이트 내성·UMPC 핫패스·문서 전면 보강
 
 저장소 전체 C# 소스(166개)·테스트·스크립트·문서를 전수 정밀 재감사하고, 실제 게임 로그(`26-11-28_15-10-13.log`)와 `Decompiled/`·`Unity.InputSystem.dll` 대조로 찾아낸 버그·리소스 누수·업데이트 취약점·UMPC 프레임 병목·문서 불일치를 일괄 해소했습니다.

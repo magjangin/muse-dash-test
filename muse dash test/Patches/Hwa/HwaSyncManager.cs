@@ -33,8 +33,10 @@ namespace muse_dash_test
         // 다시 읽어, 배틀 내내 프레임마다 IL2CPP 래퍼(각각 GC 핸들 포함) 5개를 새로 만들었습니다(144fps면 초당 700개 남짓).
         // 한 번 찾으면 Unity 생존 검사만 하고, 패널이 UI 구성을 바꿔 끼우는 경우에 대비해 1초마다 다시 찾습니다.
         private const float ProgressSliderRevalidateSeconds = 1f;
+        private const float ProgressSliderMissingRetrySeconds = 0.5f;
         private static UnityEngine.UI.Slider cachedProgressSlider;
         private static GameObject cachedProgressSliderGo;
+        private static bool cachedProgressSliderFound;
         private static float nextProgressSliderLookupTime;
 
         public static void SetBattleActive(bool active)
@@ -57,6 +59,7 @@ namespace muse_dash_test
             loggedSyncError = false;
             cachedProgressSlider = null;
             cachedProgressSliderGo = null;
+            cachedProgressSliderFound = false;
             nextProgressSliderLookupTime = 0f;
             ResetDriftStats();
         }
@@ -125,15 +128,22 @@ namespace muse_dash_test
         private static bool TryUpdateProgressBar()
         {
             float now = Time.unscaledTime;
-            if (now < nextProgressSliderLookupTime
-                && cachedProgressSlider != null
-                && cachedProgressSliderGo != null)
+            if (now < nextProgressSliderLookupTime)
             {
-                if (cachedProgressSliderGo.activeInHierarchy)
+                if (cachedProgressSlider != null && cachedProgressSliderGo != null)
                 {
-                    ProgressBarPatch.UpdateProgress(cachedProgressSlider);
+                    if (cachedProgressSliderGo.activeInHierarchy)
+                    {
+                        ProgressBarPatch.UpdateProgress(cachedProgressSlider);
+                    }
+                    return true;
                 }
-                return true;
+
+                // 직전 탐색에서도 슬라이더가 없었으면 0.5초 쿨다운 동안 매 프레임 IL2CPP 재조회를 건너뜁니다.
+                if (!cachedProgressSliderFound)
+                {
+                    return true;
+                }
             }
 
             var pnl = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
@@ -147,6 +157,10 @@ namespace muse_dash_test
                     ResetCache();
                     return false;
                 }
+                cachedProgressSlider = null;
+                cachedProgressSliderGo = null;
+                cachedProgressSliderFound = false;
+                nextProgressSliderLookupTime = now + ProgressSliderMissingRetrySeconds;
                 return true;
             }
 
@@ -155,7 +169,8 @@ namespace muse_dash_test
             cachedProgressSlider = sld;
             cachedProgressSliderGo = sldGo;
             bool found = sld != null && sldGo != null;
-            nextProgressSliderLookupTime = found ? now + ProgressSliderRevalidateSeconds : 0f;
+            cachedProgressSliderFound = found;
+            nextProgressSliderLookupTime = now + (found ? ProgressSliderRevalidateSeconds : ProgressSliderMissingRetrySeconds);
             if (found && sldGo.activeInHierarchy)
             {
                 ProgressBarPatch.UpdateProgress(sld);

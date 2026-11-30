@@ -40,12 +40,40 @@ namespace muse_dash_test.Patches
             miss = AccuracyMath.UnreadableJudgeCount;
             if (target is null) return false;
 
-            isFullCombo = target.IsFullCombo();
+            isFullCombo = TryReadIsFullCombo(target);
             great = ReadJudgeCount(target, "GreatResult");
             miss = ReadJudgeCount(target, "MissResult");
             int cool = ReadJudgeCount(target, "CoolResult");
-            float trueAccuracy = target.GetTrueAccuracyNew();
+            float trueAccuracy = TryReadTrueAccuracyNew(target);
             return AccuracyMath.IsAllPerfect(isFullCombo, great, miss, cool, trueAccuracy);
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool TryReadIsFullCombo(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget target)
+        {
+            try
+            {
+                return target.IsFullCombo();
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[APMod] TaskStageTarget.IsFullCombo 호출 실패: {ex.GetType().Name}: {ex.Message}");
+                return false;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static float TryReadTrueAccuracyNew(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget target)
+        {
+            try
+            {
+                return target.GetTrueAccuracyNew();
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[APMod] TaskStageTarget.GetTrueAccuracyNew 호출 실패: {ex.GetType().Name}: {ex.Message}");
+                return float.NaN;
+            }
         }
 
         internal static void RememberTarget(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget instance, string source)
