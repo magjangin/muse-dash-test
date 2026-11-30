@@ -40,12 +40,26 @@ namespace muse_dash_test
         private static bool pendingSummary;
         private static bool announced;
         private static WeakReference<StageBattleComponent> activeStageBattle;
+        private static IntPtr activeStageBattlePtr;
+        private static readonly TimeNodeOrderBackup tableBackup = new TimeNodeOrderBackup();
 
         internal static bool Enabled => InputOverlay.forcePerfect;
 
         internal static void SetActiveStageBattle(StageBattleComponent component)
         {
+            IntPtr nextPtr = component != null ? component.Pointer : IntPtr.Zero;
+            if (nextPtr == IntPtr.Zero || nextPtr != activeStageBattlePtr)
+            {
+                tableBackup.Clear();
+            }
+
+            activeStageBattlePtr = nextPtr;
             activeStageBattle = component != null ? new WeakReference<StageBattleComponent>(component) : null;
+        }
+
+        internal static void ResetTableBackup()
+        {
+            tableBackup.Clear();
         }
 
         /// <summary>
@@ -55,8 +69,7 @@ namespace muse_dash_test
         /// </summary>
         internal static bool ShouldPromote(uint result)
         {
-            return result == (uint)TaskResult.Cool
-                || result == (uint)TaskResult.Great;
+            return ForcePerfectRules.ShouldPromote(result);
         }
 
         internal static void Record(string source, int idx, uint original)
@@ -83,9 +96,16 @@ namespace muse_dash_test
         internal static void OnSettingChanged(bool enabled)
         {
             ModLogger.Msg($"[ForcePerfect] 강제퍼펙트 설정이 {(enabled ? "켜짐" : "꺼짐")}으로 변경되었습니다. (오토플레이와는 무관하며 판정 값만 바뀝니다)");
-            if (ModConfig.EnableForcePerfect && enabled && activeStageBattle != null && activeStageBattle.TryGetTarget(out var comp))
+            if (ModConfig.EnableForcePerfect && activeStageBattle != null && activeStageBattle.TryGetTarget(out var comp))
             {
-                PromoteTimeNodeOrders(comp);
+                if (enabled)
+                {
+                    PromoteTimeNodeOrders(comp);
+                }
+                else
+                {
+                    RestoreTimeNodeOrders(comp);
+                }
             }
             if (!enabled)
             {
@@ -96,7 +116,8 @@ namespace muse_dash_test
 
         /// <summary>
         /// 곡 로딩 시 StageBattleComponent가 생성해 둔 틱별 사전 판정 테이블(m_TimeNodeOrders)의
-        /// 판정 결과(result)를 원천적으로 Perfect로 조작합니다. isPerfectNode는 그대로 둡니다(파일 머리 주석 참고).
+        /// 판정 결과(result)를 원천적으로 Perfect로 조작합니다. 조작 전 원본 값은 <see cref="tableBackup"/>에
+        /// 보존해 배틀 도중 설정을 끌 때 복원할 수 있게 합니다. isPerfectNode는 그대로 둡니다(파일 머리 주석 참고).
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         internal static int PromoteTimeNodeOrders(StageBattleComponent stageBattle)
@@ -123,8 +144,8 @@ namespace muse_dash_test
 
                         total++;
 
-                        // Great(3) 또는 Cool(2) 틱으로 사전 구워진 판정을 Prefect(4)로 원천 승격
-                        if (tno.result == (byte)TaskResult.Great || tno.result == (byte)TaskResult.Cool)
+                        // Great(3) 또는 Cool(2) 틱으로 사전 구워진 판정을 백업한 뒤 Prefect(4)로 원천 승격
+                        if (tableBackup.TryCaptureForPromote(pair.Key, i, tno.result))
                         {
                             tno.result = (byte)TaskResult.Prefect;
                             promoted++;
@@ -147,6 +168,54 @@ namespace muse_dash_test
         }
 
         /// <summary>
+        /// 배틀 도중 강제퍼펙트가 꺼졌을 때, <see cref="PromoteTimeNodeOrders"/>로 승격했던
+        /// <c>m_TimeNodeOrders</c>의 <c>result</c>를 백업해 둔 원본 값으로 되돌립니다.
+        /// </summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        internal static int RestoreTimeNodeOrders(StageBattleComponent stageBattle)
+        {
+            if (stageBattle == null || tableBackup.Count == 0)
+            {
+                tableBackup.Clear();
+                return 0;
+            }
+
+            try
+            {
+                var dict = stageBattle.m_TimeNodeOrders;
+                if (dict == null)
+                {
+                    tableBackup.Clear();
+                    return 0;
+                }
+
+                int restored = 0;
+                foreach (var entry in tableBackup.Originals)
+                {
+                    if (!dict.TryGetValue(entry.Key.DictKey, out var tnoList) || tnoList == null) continue;
+                    int index = entry.Key.Index;
+                    if (index < 0 || index >= tnoList.Count) continue;
+
+                    var tno = tnoList[index];
+                    if (tno == null) continue;
+
+                    tno.result = entry.Value;
+                    restored++;
+                }
+
+                tableBackup.Clear();
+                ModLogger.Msg($"[ForcePerfect] 사전 판정 테이블(m_TimeNodeOrders) 원본 복원 완료: 복원={restored}개");
+                return restored;
+            }
+            catch (Exception ex)
+            {
+                tableBackup.Clear();
+                ModLogger.Error($"[ForcePerfect.RestoreTimeNodeOrders] 판정 테이블 복원 중 예외: {ex}");
+                return 0;
+            }
+        }
+
+        /// <summary>
         /// 누적 승격 현황을 남깁니다. 플레이 중 10초마다 부르는 쪽은 Verbose로,
         /// 설정을 끌 때처럼 "이번 세션은 여기서 끝"인 자리만 <paramref name="important"/>로 Info에 남깁니다.
         /// (배틀 내내 같은 줄이 반복되면 정작 봐야 할 로그가 밀립니다)
@@ -159,14 +228,14 @@ namespace muse_dash_test
 
             if (important)
             {
-                ModLogger.Msg($"[ForcePerfect] 누적 승격 현황: Miss={promotedByOrigin[(int)TaskResult.Miss]}, " +
-                              $"Cool={promotedByOrigin[(int)TaskResult.Cool]}, Great={promotedByOrigin[(int)TaskResult.Great]} " +
+                ModLogger.Msg($"[ForcePerfect] 누적 승격 현황: Cool={promotedByOrigin[(int)TaskResult.Cool]}, " +
+                              $"Great={promotedByOrigin[(int)TaskResult.Great]} " +
                               $"| 훅별: GameTouchPlay.TouchResult={promotedTotal}");
             }
             else if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
             {
-                ModLogger.Verbose($"[ForcePerfect] 누적 승격 현황: Miss={promotedByOrigin[(int)TaskResult.Miss]}, " +
-                                  $"Cool={promotedByOrigin[(int)TaskResult.Cool]}, Great={promotedByOrigin[(int)TaskResult.Great]} " +
+                ModLogger.Verbose($"[ForcePerfect] 누적 승격 현황: Cool={promotedByOrigin[(int)TaskResult.Cool]}, " +
+                                  $"Great={promotedByOrigin[(int)TaskResult.Great]} " +
                                   $"| 훅별: GameTouchPlay.TouchResult={promotedTotal}");
             }
         }
@@ -200,6 +269,7 @@ namespace muse_dash_test
         {
             try
             {
+                ForcePerfectState.ResetTableBackup();
                 ForcePerfectState.SetActiveStageBattle(__instance);
                 if (!ModConfig.EnableForcePerfect || !ForcePerfectState.Enabled) return;
 

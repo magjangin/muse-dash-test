@@ -209,9 +209,11 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyPatch(typeof(PnlBattle), nameof(PnlBattle.MusicProgressInit))]
+    [HarmonyPatch(typeof(PnlBattle), nameof(PnlBattle.MusicProgressInit), new Type[0])]
     public class PnlBattle_MusicProgressInit_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomChart;
+
         public static void Postfix(PnlBattle __instance)
         {
             try

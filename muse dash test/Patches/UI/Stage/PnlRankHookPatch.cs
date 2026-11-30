@@ -75,13 +75,16 @@ namespace muse_dash_test.Patches.UI.Stage
         }
     }
 
-    [HarmonyLib.HarmonyPatch(typeof(PnlRank), nameof(PnlRank.NsRefreshFail))]
+    [HarmonyLib.HarmonyPatch(typeof(PnlRank), nameof(PnlRank.NsRefreshFail), new Type[] { typeof(Il2Cpp.NexResultDescription.ErrorType), typeof(string) })]
     public class PnlRank_NsRefreshFail_LoggingPatch
     {
-        public static void Prefix(PnlRank __instance, object errorType, string uid)
+        public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+
+        public static void Prefix(PnlRank __instance, Il2Cpp.NexResultDescription.ErrorType errorType, string uid)
         {
             try
             {
+                if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
                 ModLogger.Warning($"⚠️ [PnlRank.NsRefreshFail] 서버 갱신 실패 감지! ErrorType={errorType}, UID='{uid}'");
             }
             catch (Exception ex)

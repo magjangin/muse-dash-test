@@ -13,7 +13,7 @@ namespace muse_dash_test
     /// 오프라인 샌드박스 패치를 동적으로 활성화/비활성화합니다.
     ///
     /// 파일 내용:
-    ///   오프라인_샌드박스=활성화  →  패치 ON  (DLC 전체 허용, DLCVerify 바이패스, 콜라보 2099년 고정 등)
+    ///   오프라인_샌드박스=활성화  →  패치 ON  (DLC 전체 허용, DLCVerify 바이패스, 외부 서버 요청 차단·로컬 랭킹 등)
     ///   오프라인_샌드박스=비활성화 →  패치 OFF (원본 게임 로직 그대로)
     /// </summary>
     public static class OfflineCustomSandbox
@@ -233,6 +233,26 @@ namespace muse_dash_test
                     ModLogger.Warning($"[OfflineSandbox] DLCVerify 패치 예외 (원본으로 복귀): {ex.Message}");
                 }
                 return true;
+            }
+        }
+
+        static void Postfix(SteamManager __instance)
+        {
+            try
+            {
+                if (!OfflineCustomSandbox.IsEnabled || __instance == null)
+                    return;
+
+                __instance.m_DoSomething1 = true;
+                __instance.m_DoSomething3 = true;
+            }
+            catch (Exception ex)
+            {
+                if (!loggedError)
+                {
+                    loggedError = true;
+                    ModLogger.Warning($"[OfflineSandbox] DLCVerify Postfix 예외: {ex.Message}");
+                }
             }
         }
     }
