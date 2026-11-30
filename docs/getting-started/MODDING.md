@@ -98,7 +98,7 @@ Muse Dash/
 ### 3.2 🌟 올 퍼펙트 배너 오버레이
 곡이 끝나면 표시되는 기본 `FULL COMBO!` 낱개 글자 이미지 11개(`ImgF`, `ImgU` 등)를 비활성화하고, 그 자리에 직접 만든 `ALL PERFECT!` 배너를 표시하는 연출입니다. (비유 설명 → [ANALOGIES.md](ANALOGIES.md#41-올-퍼펙트-배너--기존-간판을-끄고-새-간판으로-교체-))
 
-1. **판정 감시**: 판정 레코드(`TaskStageTarget.AddScore`)를 가로채 `TaskStageTarget`을 캐싱해 두었다가, 결과 화면이 뜨는 순간(`OnShowVictory`) Great 0·Miss 0·풀콤보인지 판정합니다.
+1. **판정 감시**: 판정 레코드(`TaskStageTarget.AddScore`)를 가로채 `TaskStageTarget`을 캐싱해 두었다가, 결과 화면이 뜨는 순간(`OnShowVictory`) Great 0·Miss 0·Cool 0·풀콤보·실제 정확도 100%인지 판정합니다.
 2. **시그니처 폰트 추출**: 게임 내 만화풍 폰트(`LuckiestGuy-Regular`)를 플레이 중 점수 UI에서 가로채 캐싱합니다.
 3. **스타일링 이식**: 골드 옐로우 색상(`Color(1f, 0.85f, 0f)`)에 4px 검은색 테두리(`Outline`)와 6px 그림자(`Shadow`)를 적용해 배너를 표시합니다. 올 퍼펙트 조건에 미달하면 기존 순정 풀콤보 배너를 그대로 보여줍니다.
 

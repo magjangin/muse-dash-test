@@ -166,7 +166,7 @@ namespace muse_dash_test.Patches
             }
         }
 
-        // 풀콤보이면서 Great 0, Miss 0 이면 ALL PERFECT로 판정합니다.
+        // 풀콤보이면서 Great 0, Miss 0, Cool 0이고 실제 정확도가 100%이면 ALL PERFECT로 판정합니다.
         private static bool IsAllPerfect()
         {
             if (VictoryDataCache.ActiveTarget == null)

@@ -253,7 +253,7 @@ LevelDesignerNameTextObjectNames
 [APMod.Debug.Accuracy] m_MusicCount=0, m_PerfectResult=351, m_GreatResult=0, m_MissResult=0, m_CoolResult=0, m_HitCount=351, m_LongPressCount=10, m_LongPressHitCount=10, m_EnergyCount=0, GetAccuracy()=0.854000, GetTrueAccuracy()=0.914062, GetTrueAccuracyNew()=0.854015
 ```
 * **확인할 점**:
-  * `m_GreatResult`와 `m_MissResult`가 모두 0이어야 All Perfect 조건이 만족됩니다(게임 업데이트 등으로 리플렉션 조회에 실패하면 `AccuracyMath.UnreadableJudgeCount`인 `-1`이 되어 AP로 오판되지 않으며, 기록 파일 저장 시에만 `0`으로 정규화됩니다).
+  * `m_GreatResult`, `m_MissResult`, `m_CoolResult`가 모두 0이고 실제 정확도(`GetTrueAccuracyNew()`)가 100%여야 All Perfect 조건이 만족됩니다(게임 업데이트 등으로 리플렉션 조회에 실패하면 `AccuracyMath.UnreadableJudgeCount`인 `-1`이 되어 AP로 오판되지 않으며, 기록 파일 저장 시에만 `0`으로 정규화됩니다).
   * 커스텀 차트의 실제 노트 종류별 집계가 올바르게 작동했는지 `[APMod.Accuracy] Custom chart note counts: Standard=..., Gears=..., Hearts=..., BlueNotes=...` 로그를 통해 교차 검증합니다.
 
 ### 2. HUD 폰트 캐싱 상태 점검

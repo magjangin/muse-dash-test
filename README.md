@@ -29,7 +29,7 @@
   * `MusicTagManager.InitDatas` Postfix 패치로 1000개 앨범 순회 병목(`m_MaxAlbumUid` 초과)으로 인한 메뉴 렉 및 실험 앨범 곡 미표시 버그를 방지하는 성능 최적화가 적용되어 있습니다.
 
 * **ALL PERFECT! Banner Customization (올 퍼펙트 전용 배너 커스텀)** ✅
-  * 곡 완료 시 플레이어의 판정(Great 0, Miss 0, Full Combo)을 실시간으로 감지하여, 기존 FULL COMBO 배너 대신 찬란한 골드빛의 **"ALL PERFECT !"** 커스텀 텍스트 배너를 동적으로 교환 적용합니다.
+  * 곡 완료 시 플레이어의 판정(Great 0, Miss 0, Cool 0, Full Combo, 실제 정확도 100%)을 실시간으로 감지하여, 기존 FULL COMBO 배너 대신 찬란한 골드빛의 **"ALL PERFECT !"** 커스텀 텍스트 배너를 동적으로 교환 적용합니다.
   * 인게임 HUD 스코어 컴포넌트(`ChangeScoreValue`)로부터 뮤즈 대시 메인 서체인 `LuckiestGuy-Regular` 등의 **프리미엄 시그니처 폰트를 실시간 추출/캐싱**하여 결과창에 완벽히 연동시켰으며, 입체적인 3D 섀도우 및 검은색 아웃라인(`Outline`) 효과까지 그대로 재현해 인게임 정체성을 지켰습니다.
 
 * **ModConfig Feature Toggle System (개별 기능 온/오프 제어 시스템) [v0.9.3]** ✅
@@ -91,7 +91,8 @@
 * **커스텀 태그 끄기 (`EnableCustomTag`) [v0.16.0]** ✅
   * `MelonPreferences.cfg`의 `EnableCustomTag=false`면 곡 선택창의 '실험 모드' 태그·가상 앨범·곡을 만들지 않습니다(게임을 새로 켜야 반영).
 
-* **감사 6~19차 및 ALL 태그 목록 수정·일본어 Shift-JIS 디코딩·싱크 정밀화·네이티브 리소스·업데이트 내성 보강 [v0.16.1 ~ v0.17.4]** ✅
+* **감사 6~20차 및 ALL 태그 목록 수정·판정/AP/강제퍼펙트·일본어 Shift-JIS 디코딩·싱크 정밀화·네이티브 리소스·업데이트 내성 보강 [v0.16.1 ~ v0.17.5]** ✅
+  * ALL PERFECT 판정에 `Cool 0` 및 실제 정확도 100% 검증을 추가하고 `NoInlining`으로 격리했으며, `ForcePerfect` 중도 해제 시 사전 판정 테이블(`m_TimeNodeOrders`) 원본 복원, `JudgmentBar` 스킬/엘핀 자동 타격 제외 및 키 입력 시각(`gTouch.tickTime`) 반영, `MouseTouchBridgePatch` 단타 레인 판정·메뉴 BGM 배틀 진입 시 즉시 은퇴·`DLCVerify` Postfix·진행바 미탐색 0.5초 쿨다운을 적용했습니다.
   * 일본어 Shift-JIS BMS·`info.txt`가 CP949 확장 한글로 깨지던 인코딩 충돌을 문자군 점수로 해결하고(`TextFileDecoder`), 레디·고 연출 생략 설정에서도 `PnlReadyToggle.OnStageStart` 보조 훅과 정밀 지연 시크로 커스텀 BGM/BGA 싱크를 보장합니다. UMPC 멀티터치 슬롯 컨트롤 캐싱(초당 ~2,600회 IL2CPP 래퍼 할당 제거)과 승리 화면 체력바 탐색 차단으로 프레임 드랍 요인을 제거했습니다.
   * ALL PERFECT 판정(승리 배너·풀콤보 효과음 뮤트·기록 배지)을 한 곳으로 모으고, 게임 업데이트로 판정 수를 못 읽게 되면 AP로 오판하지 않습니다. 배틀 중 노트 스킨 파일을 바꿔도 화면의 노트가 깨지지 않고(옛 스킨은 씬 전환 때 해제), 배틀 진행바 갱신의 매 프레임 할당을 없앴으며 진행바 비활성 시에도 BGA 영상이 독립 재생됩니다.
   * 곡 선택 화면 진입 직후 ALL 태그 목록이 0곡으로 비던 버그(`RefreshStageDisplayMusics(-1)` 오차단)를 수정했습니다(`TagRefreshRules`).
@@ -410,7 +411,7 @@ dotnet build "muse dash test\muse dash test.csproj" --configuration Debug -p:Gam
 ## 🧪 로직 테스트
 
 모드 본체는 IL2CPP 어셈블리(`Il2CppAssemblies`)를 참조하므로 게임 밖에서 로드할 수 없습니다.
-대신 게임에 의존하지 않는 순수 로직(`Bms/` 전체, `HwaManifestLoader`, 오프셋 판정, `DBStageInfoExperimentChart.Schema`, `ScenePatchHelpers`, `Core/`의 `AccuracyMath`·`CustomRecordStore.Serialization`·`PlayRecordMerge`·`RecordArchive`·`ChartFingerprint`·`GameVersionCheck`·`TextFileDecoder`·`TextNormalizer`·`MusicDecimalText`·`SongAudioFiles`·`HiddenUnlockText`·`FileStampCache`·`AtomicFile`·`EmbeddedResource`·`FeatureGuard`·`CustomContentIds`·`SaveSelectionRules`·`TagRefreshRules`·`SafeAccess`·`UnlockAllMasterGuard`, `Spine/`의 `NoteSkinRules`·`SkinFolderRules`)만 별도 테스트 프로젝트에 **소스 링크**해서 게임 없이 검증합니다. (현재 241개, 자체 러너라 `dotnet test`가 아니라 아래 명령으로 실행하며, GitHub Actions CI [`.github/workflows/logic-tests.yml`](.github/workflows/logic-tests.yml)에서 푸시/PR마다 Windows 러너로 자동 실행됩니다.)
+대신 게임에 의존하지 않는 순수 로직(`Bms/` 전체, `HwaManifestLoader`, 오프셋 판정, `DBStageInfoExperimentChart.Schema`, `ScenePatchHelpers`, `Core/`의 `AccuracyMath`·`ForcePerfectRules`·`JudgmentBarRules`·`CustomRecordStore.Serialization`·`PlayRecordMerge`·`RecordArchive`·`ChartFingerprint`·`GameVersionCheck`·`TextFileDecoder`·`TextNormalizer`·`MusicDecimalText`·`SongAudioFiles`·`HiddenUnlockText`·`FileStampCache`·`AtomicFile`·`EmbeddedResource`·`FeatureGuard`·`CustomContentIds`·`SaveSelectionRules`·`TagRefreshRules`·`SafeAccess`·`UnlockAllMasterGuard`, `Spine/`의 `NoteSkinRules`·`SkinFolderRules`)만 별도 테스트 프로젝트에 **소스 링크**해서 게임 없이 검증합니다. (현재 246개, 자체 러너라 `dotnet test`가 아니라 아래 명령으로 실행하며, GitHub Actions CI [`.github/workflows/logic-tests.yml`](.github/workflows/logic-tests.yml)에서 푸시/PR마다 Windows 러너로 자동 실행됩니다.)
 
 ```powershell
 .\run-logic-tests.bat

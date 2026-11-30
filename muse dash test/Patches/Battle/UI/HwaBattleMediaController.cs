@@ -219,7 +219,7 @@ namespace muse_dash_test
                     return;
                 }
 
-                HwaMenuBgmController.StopMenuMonitoring("battle media injection started");
+                HwaMenuBgmController.StopCustomMenuBgm("battle media injection started");
                 battleMediaInjectionStarted = true;
                 InjectBattleMedia();
             }

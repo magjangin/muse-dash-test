@@ -21,9 +21,9 @@ namespace muse_dash_test
                 if (__instance != null)
                 {
                     var musicInfo = __instance.musicInfo;
-                    string uid = musicInfo != null ? musicInfo.uid : "(null)";
-                    CustomPlaySession.Current.LastClickedMusicUid = uid;
-                    CustomPlaySession.Current.RememberMusicSelection(uid);
+                    if (musicInfo == null || string.IsNullOrEmpty(musicInfo.uid)) return;
+                    CustomPlaySession.Current.LastClickedMusicUid = musicInfo.uid;
+                    CustomPlaySession.Current.RememberMusicSelection(musicInfo.uid);
                 }
             }
             catch (Exception ex)
