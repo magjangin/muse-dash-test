@@ -97,7 +97,10 @@ namespace muse_dash_test
                         int.TryParse(val, NumberStyles.Integer, ci, out record.maxCombo);
                         break;
                     case "accuracy":
-                        float.TryParse(val, NumberStyles.Float, ci, out record.accuracy);
+                        if (float.TryParse(val, NumberStyles.Float, ci, out float parsedAcc) && float.IsFinite(parsedAcc))
+                        {
+                            record.accuracy = parsedAcc;
+                        }
                         break;
                     case "isFullCombo":
                         record.isFullCombo = val.Equals("true", StringComparison.OrdinalIgnoreCase);
@@ -186,7 +189,16 @@ namespace muse_dash_test
                 if (c == '\\' && i + 1 < s.Length)
                 {
                     char next = s[++i];
-                    sb.Append(next == 'n' ? '\n' : next == 'r' ? '\r' : next == 't' ? '\t' : next);
+                    if (next == 'u' && i + 4 < s.Length
+                        && ushort.TryParse(s.AsSpan(i + 1, 4), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out ushort code))
+                    {
+                        sb.Append((char)code);
+                        i += 4;
+                    }
+                    else
+                    {
+                        sb.Append(next == 'n' ? '\n' : next == 'r' ? '\r' : next == 't' ? '\t' : next == 'b' ? '\b' : next == 'f' ? '\f' : next);
+                    }
                 }
                 else
                 {

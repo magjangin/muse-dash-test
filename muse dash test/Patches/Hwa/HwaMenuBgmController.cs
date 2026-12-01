@@ -270,7 +270,7 @@ namespace muse_dash_test
                 ModLogger.Verbose($"[MenuBGM] 대상 AudioSource 선택됨: GO={menuSource.gameObject.name}, Clip={menuSource.clip?.name ?? "(null)"}, Vol={menuSource.volume}, Mute={menuSource.mute}, SpatialBlend={menuSource.spatialBlend}, MixerGroup={menuSource.outputAudioMixerGroup?.name ?? "(null)"}");
 
                 string uri;
-                UnityWebRequest request;
+                UnityWebRequest request = null;
                 try
                 {
                     uri = new Uri(oggPath).AbsoluteUri;
@@ -284,6 +284,7 @@ namespace muse_dash_test
                 }
                 catch (Exception ex)
                 {
+                    request?.Dispose();
                     ModLogger.Error($"[MenuBGM] OGG 요청 준비 실패: {oggPath}, {ex.Message}");
                     yield break;
                 }
@@ -362,6 +363,10 @@ namespace muse_dash_test
                         }
                         catch (Exception ex)
                         {
+                            if (!applied && customClip != null && customClip != injectedMenuClip)
+                            {
+                                RetireMenuClip(customClip);
+                            }
                             ModLogger.Error($"[MenuBGM] 커스텀 BGM 적용 실패: {ex.Message}");
                         }
                     }
@@ -379,6 +384,7 @@ namespace muse_dash_test
             {
                 if (generation == monitorGeneration)
                 {
+                    activeMenuBgmCoroutine = null;
                     currentLoadingUid = null;
                     if (!applied)
                     {

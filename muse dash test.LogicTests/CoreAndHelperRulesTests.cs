@@ -215,7 +215,13 @@ namespace muse_dash_test.LogicTests
                 // Disabled 레벨(Verbose/Msg)에서는 핸들러가 구멍 식을 평가조차 하지 않아야 합니다.
                 ModLogger.Verbose($"disabled {Eval()}");
                 ModLogger.Msg($"disabled {Eval()}");
+                ModLogger.Warning($"disabled {Eval()}");
                 Assert.Equal(0, evaluated);
+
+                // Enabled 레벨(Warning)에서는 구멍 식을 평가해 정상 출력 경로로 넘어갑니다.
+                ModLogger.CurrentLogLevel = ModLogLevel.Warning;
+                ModLogger.Warning($"enabled {Eval()}");
+                Assert.Equal(1, evaluated);
             }
             finally
             {

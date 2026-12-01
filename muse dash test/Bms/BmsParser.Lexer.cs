@@ -29,7 +29,8 @@ namespace muse_dash_test
                 return false;
             }
 
-            return float.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out bpm);
+            return float.TryParse(match.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out bpm)
+                && float.IsFinite(bpm);
         }
 
         private static bool TryParseBpmAlias(string line, out string key, out float bpm)
@@ -44,7 +45,8 @@ namespace muse_dash_test
             }
 
             key = match.Groups[1].Value.ToUpperInvariant();
-            return float.TryParse(match.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out bpm);
+            return float.TryParse(match.Groups[2].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out bpm)
+                && float.IsFinite(bpm);
         }
 
         private static bool TryParseMetadata(string line, out string key, out string value)

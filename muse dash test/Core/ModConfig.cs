@@ -137,7 +137,7 @@ namespace muse_dash_test
             FeatureMap["Init.DiscordRPC"] = () => EnableDiscordRPC;
 
             // Hwa Media
-            FeatureMap["HwaSync.Battle"] = () => EnableBattleMedia;
+            FeatureMap["HwaSync.Battle"] = () => EnableBattleMedia || EnableCustomChart;
 
             // ────────────────────────────────────────────────────────────────────────
             //  의도적으로 등록하지 않는 키

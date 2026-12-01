@@ -36,7 +36,16 @@ namespace muse_dash_test
                         continue;
                     }
 
-                    MusicButtonCell_UiRefresh_Patch.ApplyTitleToCell(cell, musicInfo.name);
+                    string title = musicInfo.name;
+                    string author = musicInfo.author;
+                    if (HwaResourceManager.TryGetHwaPrimarySong(musicInfo.uid,
+                        out string manifestTitle, out string manifestArtist, out _, out _, out _, out _, out _, out _))
+                    {
+                        if (!string.IsNullOrWhiteSpace(manifestTitle)) title = manifestTitle;
+                        if (!string.IsNullOrWhiteSpace(manifestArtist)) author = manifestArtist;
+                    }
+
+                    MusicButtonCell_UiRefresh_Patch.ApplyTitleToCell(cell, title, author);
                 }
             }
             catch (Exception ex)

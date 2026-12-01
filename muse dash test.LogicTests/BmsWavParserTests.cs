@@ -244,6 +244,7 @@ namespace muse_dash_test.LogicTests
             Assert.Equal(0, BmsDtTable.Speed("0110 1"));
             Assert.Equal(DtFamily.None, BmsDtTable.Classify("0110+1", 1, ""));
             Assert.Equal(-1.0, BmsWavParser.ParseWavName("010601_dt+1.wav").Dt);
+            Assert.Equal(-1.0, BmsWavParser.ParseWavName("010601_dt" + new string('9', 310) + ".wav").Dt);
         }
     }
 }

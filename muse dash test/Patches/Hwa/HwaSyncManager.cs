@@ -152,13 +152,9 @@ namespace muse_dash_test
             var comps = pnl != null ? pnl.CurrentBattleUIComp : null;
             if (comps == null)
             {
-                var stage = Il2CppFormulaBase.StageBattleComponent.instance;
-                if (stage == null || !stage.isInGame)
-                {
-                    // 배틀 밖입니다. 다음 배틀에서 BGA 플레이어·슬라이더를 새로 찾도록 캐시를 버립니다.
-                    ResetCache();
-                    return false;
-                }
+                // 주의: 여기서는 ResetCache()를 부르지 않습니다.
+                // PlayReadyGo/OnStageStart 직후 UI 초기화 프레임이나 BattleEnd 이후에도
+                // 직접 푸시된 cachedBgaPlayer를 지우거나 0.5초 탐색 쿨다운을 무력화하지 않기 위함입니다.
                 cachedProgressSlider = null;
                 cachedProgressSliderGo = null;
                 cachedProgressSliderFound = false;
