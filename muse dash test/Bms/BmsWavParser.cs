@@ -104,7 +104,8 @@ namespace muse_dash_test
             var dtMatch = DtRegex.Match(nameWithoutExt);
             if (dtMatch.Success)
             {
-                if (double.TryParse(dtMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedDt))
+                if (double.TryParse(dtMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedDt)
+                    && double.IsFinite(parsedDt))
                 {
                     info.Dt = Math.Round(parsedDt, 3, MidpointRounding.AwayFromZero);
                 }

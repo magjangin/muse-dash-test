@@ -64,7 +64,7 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.FixedOffset), new Type[0])]
     public class StageBattleComponent_FixedOffset_StartPlay_Patch
     {
-        public static bool Prepare() => ModConfig.EnableBattleMedia;
+        public static bool Prepare() => ModConfig.EnableBattleMedia || ModConfig.EnableCustomChart;
 
         public static void Postfix()
         {
@@ -82,7 +82,7 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.FixedMusicOffset), new Type[] { typeof(UnityEngine.AudioSource) })]
     public class StageBattleComponent_FixedMusicOffset_StartPlay_Patch
     {
-        public static bool Prepare() => ModConfig.EnableBattleMedia;
+        public static bool Prepare() => ModConfig.EnableBattleMedia || ModConfig.EnableCustomChart;
 
         public static void Postfix(UnityEngine.AudioSource bgm)
         {

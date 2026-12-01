@@ -33,7 +33,7 @@ namespace muse_dash_test
                 && great == 0
                 && miss == 0
                 && cool == 0
-                && !float.IsNaN(trueAccuracy)
+                && float.IsFinite(trueAccuracy)
                 && trueAccuracy >= AllPerfectAccuracyThreshold;
         }
 

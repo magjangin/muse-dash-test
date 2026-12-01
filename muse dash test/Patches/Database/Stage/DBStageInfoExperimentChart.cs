@@ -77,7 +77,12 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
 
             foreach (var spec in runtimeSpecs)
             {
-                AddExperimentNotes(musicList, sourceNote, spec);
+                if (!AddExperimentNotes(musicList, sourceNote, spec))
+                {
+                    RestoreOriginalNotes(musicList, originalNotes);
+                    RecountNoteTypes(musicList);
+                    return;
+                }
             }
 
             // MusicData.objId는 short입니다. 노트들은 서로를 이 objId(=삽입 시 리스트 인덱스)로 가리키므로,
@@ -218,7 +223,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         ModLogger.Msg($"[APMod.Accuracy.Diag] 추가 집계 진단: Heart(유형/UID)={heartCount}개, BlueNote(유형/UID)={blueNoteCount}개");
     }
 
-    public static void AddExperimentNotes(Il2CppSystem.Collections.Generic.List<MusicData> outputList, MusicData sourceNote, ExperimentNoteSpec spec)
+    public static bool AddExperimentNotes(Il2CppSystem.Collections.Generic.List<MusicData> outputList, MusicData sourceNote, ExperimentNoteSpec spec)
     {
         int count = System.Math.Max(1, spec.Count);
         // AddSingleNote/AddLongNote 내부에서 각각 CloneMusicData(template)를 수행하므로,
@@ -236,7 +241,10 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
 
             if (spec.IsLong)
             {
-                AddLongNote(outputList, template, tick, spec.Length > 0.0 ? spec.Length : 1.0, label, spec);
+                if (!AddLongNote(outputList, template, tick, spec.Length > 0.0 ? spec.Length : 1.0, label, spec))
+                {
+                    return false;
+                }
             }
             else
             {
@@ -244,6 +252,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
                 AddSingleNote(outputList, template, tick, length, label, spec);
             }
         }
+        return true;
     }
 
     private static void AddSingleNote(Il2CppSystem.Collections.Generic.List<MusicData> musicList, MusicData template, double tick, double length, string label, ExperimentNoteSpec spec)
@@ -258,12 +267,24 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         LogInsertedNote(label, note);
     }
 
-    public static void AddLongNote(Il2CppSystem.Collections.Generic.List<MusicData> musicList, MusicData template, double startTick, double length, string label, ExperimentNoteSpec spec)
+    public static bool AddLongNote(Il2CppSystem.Collections.Generic.List<MusicData> musicList, MusicData template, double startTick, double length, string label, ExperimentNoteSpec spec)
     {
         int startIndex = musicList.Count;
-        int longPressCount = (int)System.Math.Ceiling(length / LongMiddleStep);
+        double rawCount = System.Math.Ceiling(length / LongMiddleStep);
+        if (!double.IsFinite(rawCount) || rawCount < 0.0 || rawCount > short.MaxValue)
+        {
+            ModLogger.Error($"[ExperimentChart] 비정상 롱노트 길이로 인해 채보 주입을 중단합니다: length={length}, rawCount={rawCount}");
+            return false;
+        }
+        int longPressCount = (int)rawCount;
         int middleCount = System.Math.Max(0, longPressCount - 1);
-        int endIndex = startIndex + middleCount + 1;
+        long endIndexLong = (long)startIndex + middleCount + 1;
+        if (endIndexLong > short.MaxValue)
+        {
+            ModLogger.Error($"[ExperimentChart] 롱노트 전개 결과 노트 수({endIndexLong})가 objId 상한 {short.MaxValue}을 초과해 원본 채보를 유지합니다.");
+            return false;
+        }
+        int endIndex = (int)endIndexLong;
         var startTickDecimal = (Il2CppSystem.Decimal)startTick;
         bool logInserted = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 
@@ -306,6 +327,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         end.longPressNum = longPressCount;
         musicList.Add(end);
         if (logInserted) LogInsertedNote(label + " end", end);
+        return true;
     }
 
     public static void ApplyNoteSpec(ref MusicData note, ExperimentNoteSpec spec)

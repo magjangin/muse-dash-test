@@ -199,17 +199,44 @@ namespace muse_dash_test
         /// <summary>현재 1로 덮어쓴 상태인 애니메이션 키 집합. 비어 있으면 기본(꺼짐) 상태에서 즉시 복귀합니다.</summary>
         private static readonly HashSet<AnimCacheKey> currentlyOpaqueKeys = new HashSet<AnimCacheKey>();
 
+        /// <summary>AssetBundle 언로드로 파괴된 스켈레톤 포인터를 정리하기 위해 각 캐시 키의 SkeletonDataAsset 참조를 보관합니다.</summary>
+        private static readonly Dictionary<AnimCacheKey, Il2CppSpine.Unity.SkeletonDataAsset> cachedAssets = new Dictionary<AnimCacheKey, Il2CppSpine.Unity.SkeletonDataAsset>();
+        private static readonly List<AnimCacheKey> pruneBuffer = new List<AnimCacheKey>();
+
         /// <summary>
-        /// 곡 시작/재시작 시 적용 상태 캐시(<see cref="opaqueAnimations"/>)만 초기화하여
-        /// 새로 인스턴스화된 프리팹의 알파가 항상 정상 적용되도록 합니다.
-        /// <para><see cref="originalAlphas"/>와 <see cref="currentlyOpaqueKeys"/>는 지우지 않습니다. <c>SkeletonData</c>는 GameRestart 및
-        /// AssetBundle 재사용 시 메모리 포인터를 유지한 채 공유되므로, 원본 알파를 지워 버리면
-        /// 고스트 보이기를 끈 곡에서 불투명 덮어쓰기를 영구적으로 되돌릴 수 없게 됩니다.</para>
+        /// 곡 시작/재시작 시 적용 상태 캐시(<see cref="opaqueAnimations"/>)를 초기화하고,
+        /// 언로드되어 파괴된 <c>SkeletonDataAsset</c>의 캐시 항목을 정리합니다.
+        /// <para>살아 있는 공유 <c>SkeletonData</c>의 <see cref="originalAlphas"/>와 <see cref="currentlyOpaqueKeys"/>는 유지해
+        /// 고스트 보이기를 끈 곡에서도 불투명 덮어쓰기를 원본으로 되돌릴 수 있게 합니다.</para>
         /// </summary>
         internal static void ResetCache()
         {
+            PruneUnloadedAssets();
             opaqueAnimations.Clear();
             GhostNoteVisibility.ResetCache();
+        }
+
+        private static void PruneUnloadedAssets()
+        {
+            if (cachedAssets.Count == 0) return;
+
+            pruneBuffer.Clear();
+            foreach (var kvp in cachedAssets)
+            {
+                if (kvp.Value == null)
+                {
+                    pruneBuffer.Add(kvp.Key);
+                }
+            }
+
+            for (int i = 0; i < pruneBuffer.Count; i++)
+            {
+                var key = pruneBuffer[i];
+                cachedAssets.Remove(key);
+                originalAlphas.Remove(key);
+                currentlyOpaqueKeys.Remove(key);
+            }
+            pruneBuffer.Clear();
         }
 
         public static void Postfix(SpineActionController __instance, string actionKey)
@@ -302,6 +329,8 @@ namespace muse_dash_test
             }
 
             if (capture != null) originalAlphas[cacheKey] = capture.ToArray();
+            var skeletonAsset = controller.skeletonAnimation != null ? controller.skeletonAnimation.skeletonDataAsset : null;
+            if (skeletonAsset != null) cachedAssets[cacheKey] = skeletonAsset;
             opaqueAnimations[cacheKey] = opaque;
             if (opaque) currentlyOpaqueKeys.Add(cacheKey);
             else currentlyOpaqueKeys.Remove(cacheKey);

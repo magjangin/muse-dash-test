@@ -109,6 +109,10 @@ namespace muse_dash_test
         {
             try
             {
+                if (!DiscordPresenceManager.IsSendingModPresence)
+                {
+                    DiscordPresenceManager.SyncExternalPresence(isPlaying, levelInfo);
+                }
                 ModLogger.Verbose($"[DiscordHook.SetUpdateActivity.Postfix] SetUpdateActivity 처리 완료. 최종 levelInfo: '{levelInfo}'");
             }
             catch (Exception ex)

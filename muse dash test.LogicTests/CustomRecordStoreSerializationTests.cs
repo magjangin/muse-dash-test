@@ -128,5 +128,19 @@ namespace muse_dash_test.LogicTests
             Assert.Equal("Line1\r\n\tFolder", parsed.songFolder);
             Assert.Equal("2026-12-01\r\n\tZ", parsed.savedAtUtc);
         }
+
+        public static void ParseJson_UnescapesUnicodeControlSequencesAndRejectsNonFiniteAccuracy()
+        {
+            string json = "{\n"
+                + "  \"uid\": \"hwa_u\",\n"
+                + "  \"accuracy\": NaN,\n"
+                + "  \"songFolder\": \"\\uD654\\uC601\\uC655\\b\\f\\\\\\\"test\\\"\"\n"
+                + "}";
+
+            var parsed = CustomRecordStore.ParseJson(json);
+            Assert.NotNull(parsed);
+            Assert.Equal(0f, parsed.accuracy);
+            Assert.Equal("화영왕\b\f\\\"test\"", parsed.songFolder);
+        }
     }
 }

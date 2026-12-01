@@ -3,6 +3,22 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.7] - 감사 22차: v0.17.6 회귀 복구·ISIL 오프라인 네트워크 차단·누수/수치 방어
+
+v0.17.6 감사 직후 2차 전수·ISIL 교차 검증에서 발견한 회귀 3건, 실 HTTP 재시도 누수, 네이티브/리소스 누수, 비유한 수치 경계를 수정했습니다.
+
+### 고친 것 (회귀 · 오프라인 차단 · 누수 · 수명주기)
+- **v0.17.6 회귀 3건 복구**:
+  - `InputOverlay.Config`: `airAlpha`·`groundAlpha`·`inactiveAlpha` 클램프가 `0..1`로 들어가 `0..100` 백분율 설정(기본 85/85/55)이 1% 투명도로 뭉개지던 회귀를 `0..100`으로 바로잡았습니다.
+  - `HwaSyncManager`: `TryUpdateProgressBar()`에서 UI 미탐색 시 `ResetCache()`를 호출해 직접 푸시된 `cachedBgaPlayer`를 지우고 탐색 쿨다운을 초기화하던 회귀를 제거하고 슬라이더 캐시만 비우도록 수정했습니다.
+  - `PatchInstaller`: `TryRegisterPatchMethod`의 `GetMergedFromType` 호출을 `try/catch (TypeLoadException)`으로 감싸 클래스 레벨 누락 타입이 있어도 생존 메서드 부분 적용이 실제로 복구되도록 고쳤습니다.
+- **ISIL 실측 기반 오프라인 네트워크 재시도 차단 (`OfflineNetworkSandboxPatch`)**: `StandardNetworkRequest.FailCallback`이 `m_RetryCount < m_MaxRetryCount`일 때 `Private_SendRequest()`로 즉시 재시도해 실 HTTP 요청을 보내던 경로를 차단하도록 `m_RetryCount = m_MaxRetryCount` 설정과 비가상 `Private_SendRequest` Prefix를 추가했습니다.
+- **리소스·상태·커스텀 매칭 보강**:
+  - `HwaMenuBgmController` 코루틴 완료 시 `activeMenuBgmCoroutine` null 초기화, 요청 준비 예외 시 `request?.Dispose()`, 적용 예외 시 `RetireMenuClip` 호출을 추가했습니다.
+  - `BattleStartSyncPatch`의 `FixedOffset`/`FixedMusicOffset` 훅과 `ModConfig.FeatureMap["HwaSync.Battle"]`을 `EnableBattleMedia || EnableCustomChart`로 열어 `EnableBattleMedia=false`에서도 커스텀 차트 진행바가 동작하게 했습니다.
+  - `TouchInput` `ResetInputSystemSlotCache()` 예외 격리 + `FileNotFoundException` 치명 분류, `CustomRecordStore.SaveResult` 일시적 지문 실패(`null`) 시 기존 지문 보존, `CustomRecordStore.Serialization` `\uXXXX`/`\b`/`\f` 역이스케이프 및 `float.IsFinite`, `AccuracyMath`/`DiscordPresenceManager`/`BmsParser.Lexer`/`BmsWavParser`의 `Infinity`/`NaN` 방어를 추가했습니다.
+  - `DiscordPresenceManager.SyncExternalPresence`로 외부 `SetUpdateActivity` 후 중복 제거 캐시 고착을 방지하고, `NoteSkinInjector` 씬 캐시 리셋·실험모드 전환 감지, `GhostNoteAlphaHold` 언로드 `SkeletonDataAsset` 가지치기, `DBStageInfoExperimentChart` 비정상 롱노트 길이 상한 조기 중단, `MouseTouchBridgePatch` 프레임별 비활성 터치 슬롯 정리, `PnlMusicTagPatch` 실시간 매니페스트 제목 반영, `SignatureDumper` 멤버별·백업 삭제 격리를 반영했습니다(로직 테스트 255개 통과).
+
 ## [0.17.6] - 감사 21차: 전수 감사·오프라인/커스텀 태그 안정화·핫패스 병목 해소·문서/테스트 보강
 
 저장소 전체 C# 소스·스크립트·테스트·문서를 전수 재감사하여 잠재 버그, 리소스 누수, 업데이트 내성, 핫패스 할당 병목을 일괄 개선했습니다.
