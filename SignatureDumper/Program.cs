@@ -104,7 +104,14 @@ namespace SignatureDumper
 
                     if (movedExisting && Directory.Exists(backupDir))
                     {
-                        Directory.Delete(backupDir, recursive: true);
+                        try
+                        {
+                            Directory.Delete(backupDir, recursive: true);
+                        }
+                        catch (Exception cleanupEx)
+                        {
+                            Console.Error.WriteLine($"  [경고] 백업 폴더 삭제 실패({backupDir}): {cleanupEx.Message}");
+                        }
                     }
 
                     Console.WriteLine($"  완료: {targetName}");
@@ -115,7 +122,14 @@ namespace SignatureDumper
                     Console.Error.WriteLine($"  [실패] {targetName}: {ex.Message} (이전 결과는 그대로 남아 있습니다)");
                     if (Directory.Exists(stagingDir))
                     {
-                        Directory.Delete(stagingDir, recursive: true);
+                        try
+                        {
+                            Directory.Delete(stagingDir, recursive: true);
+                        }
+                        catch (Exception stagingEx)
+                        {
+                            Console.Error.WriteLine($"  [경고] 임시 스테이징 폴더 삭제 실패({stagingDir}): {stagingEx.Message}");
+                        }
                     }
                 }
             }

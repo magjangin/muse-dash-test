@@ -339,9 +339,18 @@ namespace muse_dash_test
 
         private static bool TryRegisterPatchMethod(PatchProcessor processor, MethodInfo method)
         {
-            var classHm = method.DeclaringType != null
-                ? HarmonyMethodExtensions.GetMergedFromType(method.DeclaringType)
-                : null;
+            HarmonyMethod classHm = null;
+            if (method.DeclaringType != null)
+            {
+                try
+                {
+                    classHm = HarmonyMethodExtensions.GetMergedFromType(method.DeclaringType);
+                }
+                catch (TypeLoadException)
+                {
+                    classHm = null;
+                }
+            }
             var methodHm = HarmonyMethodExtensions.GetMergedFromMethod(method);
             var hm = classHm != null ? classHm.Merge(methodHm) : methodHm;
             hm.method = method;

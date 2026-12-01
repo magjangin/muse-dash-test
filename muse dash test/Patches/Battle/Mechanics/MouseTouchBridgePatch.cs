@@ -35,6 +35,34 @@ namespace muse_dash_test.Patches.Battle.Mechanics
         /// </summary>
         private static readonly bool[] _touchSlotIsAir = new bool[16];
         private static readonly bool[] _touchSlotHasLane = new bool[16];
+        private static int _lastSlotSyncFrame = -1;
+
+        private static System.Collections.Generic.IReadOnlyList<TouchContact> GetSyncedContacts()
+        {
+            var contacts = TouchInput.GetContacts();
+            int frame = Time.frameCount;
+            if (frame != _lastSlotSyncFrame)
+            {
+                _lastSlotSyncFrame = frame;
+                uint activeMask = 0;
+                for (int i = 0; i < contacts.Count; i++)
+                {
+                    int id = contacts[i].Id;
+                    if (id >= 0 && id < _touchSlotHasLane.Length)
+                    {
+                        activeMask |= 1u << id;
+                    }
+                }
+                for (int i = 0; i < _touchSlotHasLane.Length; i++)
+                {
+                    if ((activeMask & (1u << i)) == 0)
+                    {
+                        _touchSlotHasLane[i] = false;
+                    }
+                }
+            }
+            return contacts;
+        }
 
         #region Cursor & Controller Override Patches
 
@@ -240,7 +268,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                 // 3. 터치스크린 하드웨어 (ROG Ally, 스팀덱, 액정 태블릿, 서피스 등) 직접 화면 터치
                 //    레거시 Input.touches는 Windows 스탠드얼론에서 동작하지 않으므로
                 //    새 Input System의 Touchscreen을 통해 읽습니다.
-                foreach (var contact in TouchInput.GetContacts())
+                foreach (var contact in GetSyncedContacts())
                 {
                     if (!contact.Began) continue;
 
@@ -300,7 +328,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                 }
 
                 // 터치스크린 홀드 지원 (롱노트 유지)
-                foreach (var contact in TouchInput.GetContacts())
+                foreach (var contact in GetSyncedContacts())
                 {
                     if (!contact.Held) continue;
 
@@ -357,7 +385,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                 }
 
                 // 터치스크린 릴리즈 지원
-                foreach (var contact in TouchInput.GetContacts())
+                foreach (var contact in GetSyncedContacts())
                 {
                     if (!contact.Ended) continue;
 

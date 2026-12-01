@@ -169,10 +169,12 @@ namespace muse_dash_test
                 //    로드·아카이브·저장 모두 동일한 배틀 지문을 일관되게 사용합니다.
                 string battleFingerprint = CustomPlaySession.Current.TakeBattleChartFingerprint(uid, difficulty)
                     ?? ChartFingerprint.ForUid(uid, difficulty);
-                string savedFingerprint = battleFingerprint ?? ChartFingerprint.NoChart;
 
                 // 1. 기존 기록을 읽어와 최고 점수 비교 및 플레이 횟수 누적을 수행합니다.
                 var existing = LoadResultInternal(uid, difficulty, battleFingerprint);
+                // 일시적 지문 계산 실패(null) 시에도 기존 기록의 지문을 "none"으로 덮어쓰지 않고 보존합니다.
+                string savedFingerprint = battleFingerprint
+                    ?? (!string.IsNullOrEmpty(existing?.chartFingerprint) ? existing.chartFingerprint : ChartFingerprint.NoChart);
 
                 int updatedPlayCount = (existing != null && existing.playCount > 0) ? existing.playCount + 1 : 1;
 

@@ -145,10 +145,17 @@ namespace muse_dash_test
         public static void SetResults(string title, int score, float accuracy, bool isFullCombo, bool isAllPerfect)
         {
             string statusText = isAllPerfect ? "ALL PERFECT!" : (isFullCombo ? "FULL COMBO!" : "CLEAR!");
-            float displayAcc = accuracy <= 1.0f ? accuracy * 100f : accuracy;
+            float safeAccuracy = float.IsFinite(accuracy) ? accuracy : 0f;
+            float displayAcc = safeAccuracy <= 1.0f ? safeAccuracy * 100f : safeAccuracy;
             string accStr = displayAcc.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
             string stateText = $"{title} [{statusText} | Acc: {accStr}%]";
             SendPresence(isPlaying: true, levelInfo: stateText);
+        }
+
+        internal static void SyncExternalPresence(bool isPlaying, string levelInfo)
+        {
+            lastSentIsPlaying = isPlaying;
+            lastSentLevelInfo = levelInfo;
         }
 
         public static void Shutdown()
