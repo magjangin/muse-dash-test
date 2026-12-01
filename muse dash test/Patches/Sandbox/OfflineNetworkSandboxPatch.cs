@@ -27,34 +27,45 @@ namespace muse_dash_test
         }
 
         // ----------------------------------------------------------------------
-        // 1. StandardNetworkRequest 원천 차단 (버전 체크, 통계 피드백, IAP 검증 등)
+        // 1. StandardNetworkRequest 원천 차단 (버전 체크, 통계 피드백, IAP 검증, 재시도 경로 포함)
         // ----------------------------------------------------------------------
         [HarmonyPatch(typeof(StandardNetworkRequest), nameof(StandardNetworkRequest.SendRequest), new Type[0])]
         [HarmonyPrefix]
         public static bool StandardNetworkRequest_SendRequest_Prefix(StandardNetworkRequest __instance)
+            => !ShouldBlockRequest(__instance, "SendRequest");
+
+        [HarmonyPatch(typeof(StandardNetworkRequest), nameof(StandardNetworkRequest.Private_SendRequest), new Type[0])]
+        [HarmonyPrefix]
+        public static bool StandardNetworkRequest_PrivateSendRequest_Prefix(StandardNetworkRequest __instance)
+            => !ShouldBlockRequest(__instance, "Private_SendRequest");
+
+        private static bool ShouldBlockRequest(StandardNetworkRequest instance, string hookName)
         {
-            if (!OfflineCustomSandbox.IsEnabled) return true;
+            if (!OfflineCustomSandbox.IsEnabled) return false;
 
             try
             {
-                string url = __instance?.url;
+                string url = instance?.url;
                 if (!string.IsNullOrEmpty(url) && (url.IndexOf("peropero.net", StringComparison.OrdinalIgnoreCase) >= 0 || url.IndexOf("thinkingdata", StringComparison.OrdinalIgnoreCase) >= 0))
                 {
-                    ModLogger.Msg($"[OfflineSandbox.Network] 🛡️ 외부 서버 요청 원천 차단 (오프라인 격리): {url}");
+                    ModLogger.Msg($"[OfflineSandbox.Network] 🛡️ 외부 서버 요청 원천 차단 (오프라인 격리/{hookName}): {url}");
                     try
                     {
-                        __instance.FailCallback(-1, "Offline Sandbox Blocked");
+                        // FailCallback은 m_RetryCount < m_MaxRetryCount이면 Private_SendRequest()로 즉시 재시도하므로
+                        // 먼저 재시도 한도에 맞춘 뒤 실패 콜백으로 넘깁니다.
+                        instance.m_RetryCount = instance.m_MaxRetryCount;
+                        instance.FailCallback(-1, "Offline Sandbox Blocked");
                     }
                     catch (Exception ex) { ModLogger.Verbose($"[OfflineNetworkSandbox.FailCallback] 무시된 예외: {ex.Message}"); }
-                    return false; // 원본 네트워크 전송 스킵
+                    return true;
                 }
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[OfflineSandbox.Network] SendRequest Prefix 예외: {ex.Message}");
+                ModLogger.Warning($"[OfflineSandbox.Network] {hookName} Prefix 예외: {ex.Message}");
             }
 
-            return true;
+            return false;
         }
 
         // ----------------------------------------------------------------------

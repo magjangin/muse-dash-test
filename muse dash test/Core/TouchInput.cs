@@ -117,9 +117,12 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ResetInputSystemSlotCache();
+                try { ResetInputSystemSlotCache(); } catch { }
                 _inputSystemFailures++;
-                bool fatal = ex is MissingMemberException || ex is TypeLoadException || _inputSystemFailures >= MaxConsecutiveBackendFailures;
+                bool fatal = ex is MissingMemberException
+                    || ex is TypeLoadException
+                    || ex is System.IO.FileNotFoundException
+                    || _inputSystemFailures >= MaxConsecutiveBackendFailures;
                 if (fatal) _inputSystemDisabled = true;
                 if (!_errorLogged)
                 {

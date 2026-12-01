@@ -341,5 +341,20 @@ namespace muse_dash_test.LogicTests
             Assert.Equal("010101_you'  re.wav", chart.Metadata["WAV01"]);
             Assert.Equal(2, chart.Notes.Count);
         }
+
+        public static void ParseText_RejectsOverflowNonFiniteHeaderAndAliasBpm()
+        {
+            var chart = BmsParser.ParseText("""
+                #BPM 1000000000000000000000000000000000000000
+                #BPM01 1000000000000000000000000000000000000000
+                #00108:01
+                #00113:01
+                """);
+
+            Assert.Equal(120f, chart.DefaultBpm);
+            Assert.Equal(0, chart.BpmDefinitions.Count);
+            Assert.True(float.IsFinite(chart.Notes[0].Time));
+            Assert.True(chart.Notes[0].Time > 0f);
+        }
     }
 }

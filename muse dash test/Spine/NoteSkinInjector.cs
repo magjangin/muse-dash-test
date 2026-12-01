@@ -118,6 +118,7 @@ namespace muse_dash_test
         // 지금 곡이 크리스마스 곡인지. Init은 노트 수만큼 불리므로 같은 곡 내에서는 RevalidateSeconds 동안 판정을 재사용합니다.
         // 단, 곡(UID)이 달라진 경우에는 캐시를 즉시 무효화하여 다른 곡으로 판정이 누출되는 것을 방지합니다.
         private static string lastCheckedUid;
+        private static bool lastShouldApplyExperimentChart;
         private static bool christmasGate;
         private static float christmasGateCheckedAt = float.NegativeInfinity;
         private static string lastGateLog;
@@ -133,6 +134,9 @@ namespace muse_dash_test
             ContractVerdicts.Clear();
             WarnedContracts.Clear();
             injectedCount = 0;
+            lastCheckedUid = null;
+            lastShouldApplyExperimentChart = false;
+            christmasGateCheckedAt = float.NegativeInfinity;
             DestroyRetiredAssets();
         }
 
@@ -264,18 +268,19 @@ namespace muse_dash_test
             string currentUid = CustomPlaySession.Current.SelectedMusicUid;
             if (string.IsNullOrEmpty(currentUid))
             {
-                if (now - christmasGateCheckedAt < RevalidateSeconds)
-                {
-                    return christmasGate;
-                }
                 currentUid = CustomPlaySession.Current.LastKnownMusicUid;
             }
-            if (string.Equals(currentUid, lastCheckedUid, StringComparison.Ordinal) && now - christmasGateCheckedAt < RevalidateSeconds)
+            bool currentExperiment = CustomPlaySession.Current.ShouldApplyExperimentChart;
+
+            if (string.Equals(currentUid, lastCheckedUid, StringComparison.Ordinal)
+                && currentExperiment == lastShouldApplyExperimentChart
+                && now - christmasGateCheckedAt < RevalidateSeconds)
             {
                 return christmasGate;
             }
 
             lastCheckedUid = currentUid;
+            lastShouldApplyExperimentChart = currentExperiment;
             christmasGate = ChristmasFestival.ShouldApplyNoteSkinForCurrentSong(out string reason);
             christmasGateCheckedAt = now;
 

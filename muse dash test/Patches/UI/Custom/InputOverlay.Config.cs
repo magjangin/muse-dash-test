@@ -388,9 +388,9 @@ namespace muse_dash_test
                 keyWidth = Math.Max(8f, keyWidth);
                 keyHeight = Math.Max(8f, keyHeight);
                 fontSize = Math.Clamp(fontSize, 8f, 200f);
-                airAlpha = Math.Clamp(airAlpha, 0f, 1f);
-                groundAlpha = Math.Clamp(groundAlpha, 0f, 1f);
-                inactiveAlpha = Math.Clamp(inactiveAlpha, 0f, 1f);
+                airAlpha = Math.Clamp(airAlpha, 0f, 100f);
+                groundAlpha = Math.Clamp(groundAlpha, 0f, 100f);
+                inactiveAlpha = Math.Clamp(inactiveAlpha, 0f, 100f);
                 barWidth = Math.Max(20f, barWidth);
                 barHeight = Math.Max(4f, barHeight);
                 barFontSize = Math.Clamp(barFontSize, 8f, 200f);

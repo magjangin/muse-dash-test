@@ -202,72 +202,107 @@ namespace SignatureDumper
             foreach (var field in type.GetFields(flags))
             {
                 if (field.IsSpecialName) continue;
-                string mods = GetFieldModifiers(field);
-                string fType = GetTypeName(field.FieldType);
-                string val = "";
-                if (field.IsLiteral && !field.IsInitOnly)
+                try
                 {
-                    try { val = $" = {FormatLiteralValue(field.GetRawConstantValue())}"; } catch { }
+                    string mods = GetFieldModifiers(field);
+                    string fType = GetTypeName(field.FieldType);
+                    string val = "";
+                    if (field.IsLiteral && !field.IsInitOnly)
+                    {
+                        try { val = $" = {FormatLiteralValue(field.GetRawConstantValue())}"; } catch { }
+                    }
+                    info.Fields.Add($"{mods} {fType} {field.Name}{val};");
                 }
-                info.Fields.Add($"{mods} {fType} {field.Name}{val};");
+                catch (Exception ex)
+                {
+                    info.Fields.Add($"// [SignatureDumper] 필드 생략 ({field.Name}): {ex.GetType().Name}");
+                }
             }
 
             foreach (var prop in type.GetProperties(flags))
             {
-                string pType = GetTypeName(prop.PropertyType);
-                var getMethod = prop.GetGetMethod(true);
-                var setMethod = prop.GetSetMethod(true);
+                try
+                {
+                    string pType = GetTypeName(prop.PropertyType);
+                    var getMethod = prop.GetGetMethod(true);
+                    var setMethod = prop.GetSetMethod(true);
 
-                string getAccess = getMethod != null ? GetMethodAccess(getMethod) : null;
-                string setAccess = setMethod != null ? GetMethodAccess(setMethod) : null;
-                string access = PickBroaderAccess(getAccess, setAccess);
-                bool isStatic = (getMethod != null && getMethod.IsStatic) || (setMethod != null && setMethod.IsStatic);
-                string staticMod = isStatic ? " static" : "";
+                    string getAccess = getMethod != null ? GetMethodAccess(getMethod) : null;
+                    string setAccess = setMethod != null ? GetMethodAccess(setMethod) : null;
+                    string access = PickBroaderAccess(getAccess, setAccess);
+                    bool isStatic = (getMethod != null && getMethod.IsStatic) || (setMethod != null && setMethod.IsStatic);
+                    string staticMod = isStatic ? " static" : "";
 
-                string getStr = getMethod != null ? (getAccess == access ? "get; " : $"{getAccess} get; ") : "";
-                string setStr = setMethod != null ? (setAccess == access ? "set; " : $"{setAccess} set; ") : "";
+                    string getStr = getMethod != null ? (getAccess == access ? "get; " : $"{getAccess} get; ") : "";
+                    string setStr = setMethod != null ? (setAccess == access ? "set; " : $"{setAccess} set; ") : "";
 
-                var indexParams = prop.GetIndexParameters();
-                string propDecl = indexParams.Length > 0
-                    ? $"this[{string.Join(", ", indexParams.Select(FormatParameter))}]"
-                    : prop.Name;
+                    var indexParams = prop.GetIndexParameters();
+                    string propDecl = indexParams.Length > 0
+                        ? $"this[{string.Join(", ", indexParams.Select(FormatParameter))}]"
+                        : prop.Name;
 
-                info.Properties.Add($"{access}{staticMod} {pType} {propDecl} {{ {getStr}{setStr}}}");
+                    info.Properties.Add($"{access}{staticMod} {pType} {propDecl} {{ {getStr}{setStr}}}");
+                }
+                catch (Exception ex)
+                {
+                    info.Properties.Add($"// [SignatureDumper] 프로퍼티 생략 ({prop.Name}): {ex.GetType().Name}");
+                }
             }
 
             foreach (var ev in type.GetEvents(flags))
             {
-                string eType = GetTypeName(ev.EventHandlerType);
-                var addMethod = ev.GetAddMethod(true) ?? ev.GetRemoveMethod(true);
-                string evAccess = addMethod != null ? GetMethodAccess(addMethod) : "public";
-                string evStatic = addMethod != null && addMethod.IsStatic ? " static" : "";
-                info.Events.Add($"{evAccess}{evStatic} event {eType} {ev.Name};");
+                try
+                {
+                    string eType = GetTypeName(ev.EventHandlerType);
+                    var addMethod = ev.GetAddMethod(true) ?? ev.GetRemoveMethod(true);
+                    string evAccess = addMethod != null ? GetMethodAccess(addMethod) : "public";
+                    string evStatic = addMethod != null && addMethod.IsStatic ? " static" : "";
+                    info.Events.Add($"{evAccess}{evStatic} event {eType} {ev.Name};");
+                }
+                catch (Exception ex)
+                {
+                    info.Events.Add($"// [SignatureDumper] 이벤트 생략 ({ev.Name}): {ex.GetType().Name}");
+                }
             }
 
             foreach (var ctor in type.GetConstructors(flags))
             {
-                string paramsStr = string.Join(", ", ctor.GetParameters().Select(FormatParameter));
-                if (ctor.IsStatic)
+                try
                 {
-                    info.Constructors.Add($"static {info.Name}({paramsStr});");
+                    string paramsStr = string.Join(", ", ctor.GetParameters().Select(FormatParameter));
+                    if (ctor.IsStatic)
+                    {
+                        info.Constructors.Add($"static {info.Name}({paramsStr});");
+                    }
+                    else
+                    {
+                        string access = GetMethodAccess(ctor);
+                        info.Constructors.Add($"{access} {info.Name}({paramsStr});");
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    string access = GetMethodAccess(ctor);
-                    info.Constructors.Add($"{access} {info.Name}({paramsStr});");
+                    info.Constructors.Add($"// [SignatureDumper] 생성자 생략: {ex.GetType().Name}");
                 }
             }
 
             foreach (var method in type.GetMethods(flags))
             {
                 if (method.IsSpecialName) continue;
-                string access = GetMethodAccess(method);
-                string mods = GetMethodModifiers(method);
-                string retType = GetTypeName(method.ReturnType);
-                string paramsStr = string.Join(", ", method.GetParameters().Select(FormatParameter));
-                string genArgs = method.IsGenericMethod ? $"<{string.Join(", ", method.GetGenericArguments().Select(t => t.Name))}>" : "";
+                try
+                {
+                    string access = GetMethodAccess(method);
+                    string mods = GetMethodModifiers(method);
+                    string retType = GetTypeName(method.ReturnType);
+                    string paramsStr = string.Join(", ", method.GetParameters().Select(FormatParameter));
+                    string genArgs = method.IsGenericMethod ? $"<{string.Join(", ", method.GetGenericArguments().Select(t => t.Name))}>" : "";
 
-                info.Methods.Add($"{access}{mods} {retType} {method.Name}{genArgs}({paramsStr});");
+                    info.Methods.Add($"{access}{mods} {retType} {method.Name}{genArgs}({paramsStr});");
+                }
+                catch (Exception ex)
+                {
+                    info.Methods.Add($"// [SignatureDumper] 메서드 생략 ({method.Name}): {ex.GetType().Name}");
+                }
             }
 
             return info;
