@@ -1,4 +1,3 @@
-﻿using MelonLoader;
 using Il2CppGameLogic;
 using muse_dash_test;
 

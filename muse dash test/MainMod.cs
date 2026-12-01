@@ -90,9 +90,9 @@ namespace muse_dash_test
                 ModLogger.Msg($"skin test 폴더를 확인/생성했습니다: {CustomSkinInjector.SkinTestDirectory}");
                 foreach (var baseName in CustomSkinInjector.KnownBaseNames)
                 {
-                    ModLogger.Msg($"  - 캐릭터 세트 폴더: {CustomSkinInjector.GetSetDirectory(SkinKind.Character, baseName)}");
+                    ModLogger.Verbose($"  - 캐릭터 세트 폴더: {CustomSkinInjector.GetSetDirectory(SkinKind.Character, baseName)}");
                 }
-                ModLogger.Msg($"  - 노트 세트 폴더: {SkinFolderRules.KindDirectory(CustomSkinInjector.SkinTestDirectory, SkinKind.Note)}/{{원본 스켈레톤 이름}}");
+                ModLogger.Verbose($"  - 노트 세트 폴더: {SkinFolderRules.KindDirectory(CustomSkinInjector.SkinTestDirectory, SkinKind.Note)}/{{원본 스켈레톤 이름}}");
             }, maxConsecutiveFailures: 0);
 
             // hwa 매니페스트 사전 로드
@@ -182,7 +182,7 @@ namespace muse_dash_test
             FeatureGuard.Run("Scene.ResetHitPoint", ExperimentHitPointInstaller.Reset);
             FeatureGuard.Run("Scene.ResetVictoryCache", Patches.VictoryDataCache.ResetSession);
             FeatureGuard.Run("Scene.ResetMenuBgmCache", HwaMenuBgmController.ResetSceneCache);
-            FeatureGuard.Run("Scene.ResetDiscordCache", DiscordManagerDebugPatch.ResetCache);
+            FeatureGuard.Run("Scene.ResetNoteAnimSync", SpineActionController_PlayByKey_NoteLagSync_Patch.ResetCache);
             FeatureGuard.Run("Scene.ResetSandboxCache", OfflineNetworkSandboxPatch.ResetCache);
             FeatureGuard.Run("Scene.ResetNoteSkinCache", NoteSkinInjector.ResetSceneCache);
             FeatureGuard.Run("Scene.ResetCharacterSkinCache", InjectHelper.ResetSceneCache);

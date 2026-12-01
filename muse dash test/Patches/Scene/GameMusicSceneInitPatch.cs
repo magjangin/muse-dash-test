@@ -1,4 +1,3 @@
-using MelonLoader;
 using muse_dash_test;
 using System;
 using System.Collections.Generic;
@@ -112,19 +111,28 @@ public class GameMusicScene_InitTimer_Patch
                 ModLogger.Msg($"[GameMusicScene.InitTimer] 장시간 커스텀 곡 타이머 한도 확장: {currentTotal:F1}s -> {requiredTotal:F1}s");
             }
 
-            if (ModLogger.IsLevelEnabled(ModLogLevel.Info) && SceneDiagnosticLogger.ShouldLog("GameMusicScene.InitTimer.Prefix", 20))
+            if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
             {
-                int frame = SafeAccess.Get(() => UnityEngine.Time.frameCount, 0, "GameMusicScene.InitTimer.frame");
-                ModLogger.Msg($"[GameMusicScene.InitTimer] PRE frame={frame}, total={total}");
-            }
+                if (SceneDiagnosticLogger.ShouldLog("GameMusicScene.InitTimer.Prefix", 20))
+                {
+                    int frame = SafeAccess.Get(() => UnityEngine.Time.frameCount, 0, "GameMusicScene.InitTimer.frame");
+                    ModLogger.Verbose($"[GameMusicScene.InitTimer] PRE frame={frame}, total={total}");
+                }
 
-            var db = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
-            InspectPureSceneSegments(db != null ? db.musicList : null);
+                InspectPureSceneSegmentsFromStageInfo();
+            }
         }
         catch (Exception ex)
         {
             ModLogger.Error($"[GameMusicScene.InitTimer] Prefix 예외: {ex}");
         }
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void InspectPureSceneSegmentsFromStageInfo()
+    {
+        var db = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
+        InspectPureSceneSegments(db != null ? db.musicList : null);
     }
 
     /// <summary>

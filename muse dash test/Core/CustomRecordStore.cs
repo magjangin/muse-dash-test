@@ -219,15 +219,18 @@ namespace muse_dash_test
                 RecordCache.Invalidate(filePath);
                 ModLogger.Msg($"[CustomRecordStore] 기록 저장 완료 (신규 최고기록: {isNewHighScore}) → {filePath} (playCount={updatedPlayCount}, score={finalScore}, maxCombo={finalMaxCombo}, acc={finalAccuracy:0.0000}, FC={finalIsFullCombo}, AP={finalIsAllPerfect})");
 
-                try
+                if (ModConfig.EnableDiscordRPC)
                 {
-                    DiscordPresenceManager.ResolveSongDetails(uid, out string title, out _);
-                    // 역대 최고 기록이 아니라 이번 플레이의 실제 결과를 방송합니다.
-                    DiscordPresenceManager.SetResults(title, score, accuracy, isFullCombo, isAllPerfect);
-                }
-                catch (Exception ex)
-                {
-                    ModLogger.Error($"[CustomRecordStore] Discord Presence 갱신 에러: {ex.Message}");
+                    try
+                    {
+                        DiscordPresenceManager.ResolveSongDetails(uid, out string title, out _);
+                        // 역대 최고 기록이 아니라 이번 플레이의 실제 결과를 방송합니다.
+                        DiscordPresenceManager.SetResults(title, accuracy, isFullCombo, isAllPerfect);
+                    }
+                    catch (Exception ex)
+                    {
+                        ModLogger.Error($"[CustomRecordStore] Discord Presence 갱신 에러: {ex.Message}");
+                    }
                 }
             }
             catch (Exception ex)
@@ -280,15 +283,6 @@ namespace muse_dash_test
             {
                 ModLogger.Warning($"[CustomRecordStore] 기존 기록의 .bak 백업에 실패했습니다(저장은 계속합니다): {filePath}, {ex.Message}");
             }
-        }
-
-        /// <summary>
-        /// 풀콤보일 때의 최대 콤보, 즉 콤보에 들어가는 노트 수입니다. 하트·음표는 먹는 아이템이라 빠집니다.
-        /// (실측: 공식 곡 AP는 PERFECT = 최고 콤보, 커스텀 곡은 최고 콤보 = Standard. 기어는 실측 채보가 없어 그대로 둡니다.)
-        /// </summary>
-        public static int ComboNoteCount(int noteCount, int hearts, int blueNotes)
-        {
-            return Math.Max(0, noteCount - hearts - blueNotes);
         }
 
         /// <summary>

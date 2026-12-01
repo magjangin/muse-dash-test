@@ -1,4 +1,3 @@
-using MelonLoader;
 using HarmonyLib;
 using System;
 

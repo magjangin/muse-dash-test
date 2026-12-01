@@ -1,7 +1,4 @@
-using MelonLoader;
 using System;
-using System.Collections.Generic;
-using System.Reflection;
 using Il2CppAssets.Scripts.Database;
 using Il2CppAssets.Scripts.UI.Panels;
 using muse_dash_test;
@@ -9,9 +6,6 @@ using muse_dash_test;
 public static partial class PnlStagePatchHelper
 {
     private const int CustomTagUid = muse_dash_test.CustomContentIds.TagIndex;
-
-    private const BindingFlags InstanceMembers =
-        BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
 
     public static string DescribeMusicInfo(MusicInfo musicInfo)
     {

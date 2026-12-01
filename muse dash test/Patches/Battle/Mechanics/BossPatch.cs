@@ -238,13 +238,29 @@ public class Boss_SceneBossChange_Patch
                 return true;
             }
 
-            ModLogger.Verbose($"[Boss.SceneBossChange] 커스텀 차트 씬 전환 무시 (보스 유지): idx={idx}, curBossIndex={__instance?.m_CurBossIndex}");
+            if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+            {
+                ModLogger.Verbose($"[Boss.SceneBossChange] 커스텀 차트 씬 전환 무시 (보스 유지): idx={idx}, curBossIndex={ReadCurBossIndexSafe(__instance)}");
+            }
             return false;
         }
         catch (Exception ex)
         {
             ModLogger.Error($"Boss.SceneBossChange Prefix 예외: {ex}");
             return true;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static int ReadCurBossIndexSafe(Il2Cpp.Boss boss)
+    {
+        try
+        {
+            return boss != null ? boss.m_CurBossIndex : -1;
+        }
+        catch
+        {
+            return -1;
         }
     }
 

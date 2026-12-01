@@ -240,5 +240,49 @@ namespace muse_dash_test.LogicTests
             Assert.True(OfflineSandboxRules.TryParseFlagText("오프라인_샌드박스 = 비활성화", out bool off));
             Assert.False(off);
         }
+
+        public static void CustomRecordStore_ComboNoteCount_SubtractsItemsAndClampsZero()
+        {
+            Assert.Equal(90, CustomRecordStore.ComboNoteCount(100, 3, 7));
+            Assert.Equal(0, CustomRecordStore.ComboNoteCount(5, 3, 7));
+            Assert.Equal(0, CustomRecordStore.ComboNoteCount(0, 0, 0));
+        }
+
+        public static void FeatureGuard_HandlesNullFeatureZeroThresholdStubFalseAndRecoveryReset()
+        {
+            int ranNull = 0;
+            Assert.False(FeatureGuard.Run(null, () => ranNull++));
+            Assert.Equal(0, ranNull);
+
+            Func<bool> prevStub = ModConfig.StubFeatureChecker;
+            try
+            {
+                ModConfig.StubFeatureChecker = () => false;
+                int skipped = 0;
+                Assert.False(FeatureGuard.Run("GuardStubFalseFeature", () => skipped++));
+                Assert.Equal(0, skipped);
+
+                ModConfig.StubFeatureChecker = () => true;
+                Assert.False(FeatureGuard.Run("GuardZeroThresholdFeature", () => throw new InvalidOperationException("boom"), maxConsecutiveFailures: 0));
+                int ranAfterZeroThreshold = 0;
+                Assert.True(FeatureGuard.Run("GuardZeroThresholdFeature", () => ranAfterZeroThreshold++, maxConsecutiveFailures: 0));
+                Assert.Equal(1, ranAfterZeroThreshold);
+
+                Assert.False(FeatureGuard.Run("GuardRecoverFeature", () => throw new InvalidOperationException("trip"), maxConsecutiveFailures: 1));
+                int blockedAfterDisable = 0;
+                Assert.False(FeatureGuard.Run("GuardRecoverFeature", () => blockedAfterDisable++, maxConsecutiveFailures: 1));
+                Assert.Equal(0, blockedAfterDisable);
+
+                int recovered = 0;
+                FeatureGuard.RearmAll();
+                Assert.True(FeatureGuard.Run("GuardRecoverFeature", () => recovered++, maxConsecutiveFailures: 1));
+                Assert.Equal(1, recovered);
+            }
+            finally
+            {
+                ModConfig.StubFeatureChecker = prevStub;
+                FeatureGuard.RearmAll();
+            }
+        }
     }
 }

@@ -83,7 +83,7 @@ namespace muse_dash_test.Patches
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static void TryUpdateVictoryBanner(Il2CppAssets.Scripts.UI.GameMain.PnlVictory2dManager instance)
         {
-            ModLogger.Msg("[APMod] PnlVictory2dManager.OnShowVictory Postfix 감지!");
+            ModLogger.Verbose("[APMod] PnlVictory2dManager.OnShowVictory Postfix 감지!");
             VictoryFlowGuard.StartGuard();
 
             if (instance == null)

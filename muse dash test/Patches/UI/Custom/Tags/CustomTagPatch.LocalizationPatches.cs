@@ -193,7 +193,7 @@ namespace muse_dash_test
             /// </summary>
             private static void LogIndexDiagnostics(string uid, int index)
             {
-                if (_loggedIndexDiagnostics) return;
+                if (_loggedIndexDiagnostics || !ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
                 _loggedIndexDiagnostics = true;
 
                 var info = GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(uid);

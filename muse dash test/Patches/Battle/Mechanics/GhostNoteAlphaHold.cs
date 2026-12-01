@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using MelonLoader;
 using Il2Cpp;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 

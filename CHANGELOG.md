@@ -3,6 +3,22 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.8] - 감사 23차: 업데이트 내성 격리·핫패스 할당/마샬링 제거·죽은 코드/로그 정리
+
+v0.17.7 이후 2차 전수 감사(23차)에서 업데이트 시 JIT/링킹 실패 위험, 프레임·로드 핫패스의 불필요한 할당·IL2CPP 마샬링, 죽은 코드 및 반복 로그 노이즈를 정리했습니다.
+
+### 업데이트 내성 · 안전성 보강
+- **`NoInlining` JIT 격리 확대 및 비활성 재시도 방지**: `HwaSyncManager.TryUpdateProgressBarCore()`(`progressBarAccessDisabled` 1회 비활성화), `BossPatch.ReadCurBossIndexSafe()`, `GameMusicScenePreLoadEnemyPatch.LogPreLoadEnemyState()`를 `NoInlining` 헬퍼로 분리하고, `NoteAnimationSyncPatch`·`KeysoundProbe`·`PnlMusicOverride`의 Unity null 체크(`== null`) 및 공유 헬퍼(`GetStageBattle`)를 보강했습니다.
+- **패치 방어·게이트 정합성**: `OffsetHookPatches`의 3개 Postfix(`FixedOffset`/`FixedMusicOffset`/`DBStageInfo.delay`)에 `__instance == null` 방어를 추가하고, `JudgmentBar.TouchResult`에 오류 1회 로깅 가드, `HywStageManager`의 `FeatureGuard("StageCheck")` 단일 격리, `PnlStagePatch`의 `EnableCustomChart`/`EnableCustomTag` 게이트, `ModReflection.SafeGetNonIndexedProperty` 베이스 타입 탐색 보강, `FeatureGuard` null 기능명 방어, `HwaMenuBgmController` 은퇴 클립 정리 외곽 예외 격리를 적용했습니다.
+
+### 핫패스 성능 · 할당/마샬링 제거
+- **프레임·디스코드·마우스·비디오**: `DiscordPresenceManager.SetResults`에서 `!EnableDiscordRPC` 조기 반환 및 미사용 `score` 매개변수를 제거했고, `MouseTouchBridgePatch`의 `Cursor.visible`/`lockState` 중복 대입을 차단했으며, `HwaBattleMediaController.MonitorVideoPlayback` 코루틴과 `CustomTagPatch.LogIndexDiagnostics`, `GameMusicSceneInitPatch.InspectPureSceneSegmentsFromStageInfo`, `CollabEndTimeDumpPatch`를 `Verbose` 게이트/`Prepare()` 뒤로 격리했습니다.
+- **패널·지문**: `PnlMusicDiagnostics.Extraction`의 `GetValue` 사전 필터, `PnlStagePatchHelper.TextDebug`의 조건부 문자열 마샬링, `PnlRecordPatch`의 Verbose 전용 Prefix 제거, `ChartFingerprint` 중복 `File.Exists` 제거를 적용했습니다.
+
+### 정리 · 테스트 · 문서
+- **죽은 코드 및 미사용 `using` 제거**: 미참조 상태였던 `Core/GameBindings.cs`와 `Il2CppWrapperBase.AddMaskValue`, `DeviceDetector._hasBattery` 정적 필드, `BmsParser.IsCommentLine`, 빈 `DiscordManagerDebugPatch.ResetCache()`, `PnlStagePatchHelper.InstanceMembers`, 중복 `CustomRecordStore.ComboNoteCount` 본문을 정리하고 다수 파일의 미사용 `using MelonLoader;` 및 과도한 반복 `Msg` 로그를 `Verbose`로 낮췄습니다.
+- **로직 테스트·문서 동기화**: `CustomRecordStore.ComboNoteCount` 및 `FeatureGuard` 경계 테스트 2종을 추가해 총 257개 테스트가 모두 통과하며, `ARCHITECTURE.md`·`CODE_REFERENCE.md`·`MOD_SYSTEM_BLUEPRINT.md`를 현행화했습니다.
+
 ## [0.17.7] - 감사 22차: v0.17.6 회귀 복구·ISIL 오프라인 네트워크 차단·누수/수치 방어
 
 v0.17.6 감사 직후 2차 전수·ISIL 교차 검증에서 발견한 회귀 3건, 실 HTTP 재시도 누수, 네이티브/리소스 누수, 비유한 수치 경계를 수정했습니다.

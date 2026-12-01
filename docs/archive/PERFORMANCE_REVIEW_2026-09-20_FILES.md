@@ -77,7 +77,7 @@
 | [muse dash test/Core/EmbeddedResource.cs](../../muse%20dash%20test/Core/EmbeddedResource.cs) | 77 | 모드 소스: 성능 패턴 전수 검색 |
 | `muse dash test/Core/FavSave.cs` (이후 삭제됨) | 100 | 모드 소스: 성능 패턴 전수 검색 |
 | [muse dash test/Core/FeatureGuard.cs](../../muse%20dash%20test/Core/FeatureGuard.cs) | 123 | 모드 소스: 성능 패턴 전수 검색 |
-| [muse dash test/Core/GameBindings.cs](../../muse%20dash%20test/Core/GameBindings.cs) | 86 | 모드 소스: 성능 패턴 전수 검색 |
+| `muse dash test/Core/GameBindings.cs` (이후 삭제됨) | 86 | 모드 소스: 성능 패턴 전수 검색 |
 | [muse dash test/Core/HealthBarFinder.cs](../../muse%20dash%20test/Core/HealthBarFinder.cs) | 51 | 모드 소스: 성능 패턴 전수 검색 |
 | [muse dash test/Core/ModConfig.cs](../../muse%20dash%20test/Core/ModConfig.cs) | 206 | 모드 소스: 성능 패턴 전수 검색 |
 | [muse dash test/Core/ModLogger.cs](../../muse%20dash%20test/Core/ModLogger.cs) | 130 | 모드 소스: 성능 패턴 전수 검색 |

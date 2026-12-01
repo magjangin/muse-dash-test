@@ -1,5 +1,4 @@
 using HarmonyLib;
-using MelonLoader;
 using System;
 using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;

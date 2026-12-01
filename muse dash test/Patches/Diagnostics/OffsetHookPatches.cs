@@ -1,8 +1,6 @@
-using MelonLoader;
 using HarmonyLib;
 using Il2CppFormulaBase;
 using Il2CppAssets.Scripts.Database;
-using Il2CppAssets.Scripts.UI.Panels;
 using System;
 
 namespace muse_dash_test
@@ -134,6 +132,7 @@ namespace muse_dash_test
         {
             try
             {
+                if (__instance == null) return;
                 string uid = GetCurrentSongUid();
                 if (ShouldInjectOffsetForUid(uid))
                 {
@@ -167,6 +166,7 @@ namespace muse_dash_test
         {
             try
             {
+                if (__instance == null) return;
                 string uid = GetCurrentSongUid();
                 if (ShouldInjectOffsetForUid(uid))
                 {
@@ -203,6 +203,7 @@ namespace muse_dash_test
         {
             try
             {
+                if (__instance == null) return;
                 string uid = GetCurrentSongUid();
                 if (ShouldInjectOffsetForUid(uid))
                 {
