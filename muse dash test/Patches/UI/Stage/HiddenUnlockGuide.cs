@@ -138,7 +138,9 @@ namespace muse_dash_test
         private static void ReadHideMusicRules(List<(string Uid, int InvokeType, int DiffIndex)> into)
         {
             // DBConfigAlbums를 읽는 곳(CustomTagRegistrySupport)과 같은 경로입니다.
-            var config = Singleton<ConfigManager>.instance.GetConfigObject<DBConfigHideMusic>();
+            var mgr = Singleton<ConfigManager>.instance;
+            if (mgr == null) return;
+            var config = mgr.GetConfigObject<DBConfigHideMusic>();
             var items = config != null ? config.m_Items : null;
             if (items == null) return;
 

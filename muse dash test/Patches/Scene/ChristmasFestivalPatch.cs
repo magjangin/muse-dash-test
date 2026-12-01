@@ -93,9 +93,26 @@ namespace muse_dash_test
 
         private static void Postfix(ref bool __result)
         {
-            if (!__result && ModConfig.ForceChristmas)
+            try
             {
+                if (__result || !ModConfig.ForceChristmas) return;
+
+                // 커스텀 곡 문맥에서는 info.txt에 크리스마스가 켜져 있을 때만 강제 활성화합니다(Evaluate와 정합성 유지).
+                if (CustomPlaySession.Current.ShouldApplyExperimentChart)
+                {
+                    string uid = CustomPlaySession.Current.LastKnownMusicUid;
+                    HwaManifest manifest = HwaResourceManager.GetManifest(uid);
+                    if (manifest?.ChristmasScene != true)
+                    {
+                        return;
+                    }
+                }
+
                 __result = true;
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[ChristmasFestival] BattleHelper.isChristmas Postfix 예외: {ex.Message}");
             }
         }
     }

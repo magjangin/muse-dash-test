@@ -11,7 +11,7 @@ namespace muse_dash_test.Patches.UI.Setting
     /// <summary>
     /// PC 환경에서 모바일 터치 설정창(PnlInputMobile)을 강제로 활성화하고 동작을 검증하는 테스트 패치 클래스입니다.
     /// </summary>
-    [HarmonyPatch(typeof(PnlPlaySetting), nameof(PnlPlaySetting.OnAwake))]
+    [HarmonyPatch(typeof(PnlPlaySetting), nameof(PnlPlaySetting.OnAwake), new Type[0])]
     public static class PnlPlaySetting_MobileInputPatch
     {
         public static bool Prepare() => ModConfig.EnableMobileTouch;
@@ -22,7 +22,7 @@ namespace muse_dash_test.Patches.UI.Setting
             {
                 if (__instance == null) return;
 
-                ModLogger.Msg("📱 [MobileSetting] PnlPlaySetting.OnAwake 감지 - 모바일 입력 설정 패널 연동 시도");
+                ModLogger.Verbose("📱 [MobileSetting] PnlPlaySetting.OnAwake 감지 - 모바일 입력 설정 패널 연동 시도");
 
                 if (__instance.m_BtnInputSetting != null)
                 {
@@ -31,13 +31,14 @@ namespace muse_dash_test.Patches.UI.Setting
                     {
                         try
                         {
+                            if (__instance == null) return;
                             if (!ModConfig.EnableMobileTouch || !InputOverlay.enableMobileTouch)
                             {
-                                ModLogger.Msg("📱 [MobileSetting] 모바일 터치 설정이 꺼져 있어 PC 기본 키설정 패널을 유지합니다.");
+                                ModLogger.Verbose("📱 [MobileSetting] 모바일 터치 설정이 꺼져 있어 PC 기본 키설정 패널을 유지합니다.");
                                 return;
                             }
 
-                            ModLogger.Msg("📱 [MobileSetting] 입력 설정 버튼 클릭됨! -> PnlInputMobile 강제 표시 시도");
+                            ModLogger.Verbose("📱 [MobileSetting] 입력 설정 버튼 클릭됨! -> PnlInputMobile 강제 표시 시도");
 
                             if (__instance.m_PnlInputSettingStandlone != null)
                             {
@@ -47,7 +48,7 @@ namespace muse_dash_test.Patches.UI.Setting
                             if (__instance.m_PnlInputSettingMobile != null)
                             {
                                 __instance.m_PnlInputSettingMobile.SetActive(true);
-                                ModLogger.Msg("📱 [MobileSetting] m_PnlInputSettingMobile.SetActive(true) 성공!");
+                                ModLogger.Verbose("📱 [MobileSetting] m_PnlInputSettingMobile.SetActive(true) 성공!");
                             }
                             else
                             {
@@ -76,7 +77,7 @@ namespace muse_dash_test.Patches.UI.Setting
     {
         public static bool Prepare() => ModConfig.EnableMobileTouch && ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 
-        [HarmonyPatch(nameof(PnlInputMobile.Awake))]
+        [HarmonyPatch(nameof(PnlInputMobile.Awake), new Type[0])]
         [HarmonyPostfix]
         public static void Awake_Postfix(PnlInputMobile __instance)
         {
@@ -95,21 +96,24 @@ namespace muse_dash_test.Patches.UI.Setting
         [HarmonyPostfix]
         public static void SetAutoFever_Postfix(bool autoFever)
         {
-            ModLogger.Verbose($"📱 [PnlInputMobile] 오토 피버(AutoFever) 설정 변경됨: {autoFever}");
+            try { ModLogger.Verbose($"📱 [PnlInputMobile] 오토 피버(AutoFever) 설정 변경됨: {autoFever}"); }
+            catch (Exception ex) { ModLogger.Verbose($"[PnlInputMobile] SetAutoFever_Postfix 예외: {ex.Message}"); }
         }
 
         [HarmonyPatch(nameof(PnlInputMobile.SetTouchReverse), new Type[] { typeof(bool) })]
         [HarmonyPostfix]
         public static void SetTouchReverse_Postfix(bool reverse)
         {
-            ModLogger.Verbose($"📱 [PnlInputMobile] 터치 좌우 반전(TouchReverse) 설정 변경됨: {reverse}");
+            try { ModLogger.Verbose($"📱 [PnlInputMobile] 터치 좌우 반전(TouchReverse) 설정 변경됨: {reverse}"); }
+            catch (Exception ex) { ModLogger.Verbose($"[PnlInputMobile] SetTouchReverse_Postfix 예외: {ex.Message}"); }
         }
 
         [HarmonyPatch(nameof(PnlInputMobile.SetLeftRight), new Type[] { typeof(bool) })]
         [HarmonyPostfix]
         public static void SetLeftRight_Postfix(bool leftRight)
         {
-            ModLogger.Verbose($"📱 [PnlInputMobile] 좌우 분할 모드(LeftRight) 설정 변경됨: {leftRight}");
+            try { ModLogger.Verbose($"📱 [PnlInputMobile] 좌우 분할 모드(LeftRight) 설정 변경됨: {leftRight}"); }
+            catch (Exception ex) { ModLogger.Verbose($"[PnlInputMobile] SetLeftRight_Postfix 예외: {ex.Message}"); }
         }
     }
 }

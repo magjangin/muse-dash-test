@@ -11,8 +11,10 @@ namespace muse_dash_test
     {
         // 비디오 BGA 쿼드용 공유 머티리얼(매 배틀 new Material 생성으로 인한 네이티브 누수 방지).
         private static Material sharedVideoMaterial;
+        private static GameObject activeVideoQuad;
+        private static VideoPlayer activeVideoPlayer;
 
-        private static void TryPlayVideo(Camera mainCam, string folderPath)
+        private static void TryPlayVideo(Camera mainCam, string folderPath, bool includeSubdirectories = true)
         {
             try
             {
@@ -21,10 +23,11 @@ namespace muse_dash_test
                     return;
                 }
 
-                string[] mp4Files = Directory.GetFiles(folderPath, "*.mp4", SearchOption.AllDirectories);
+                SearchOption searchOption = includeSubdirectories ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+                string[] mp4Files = Directory.GetFiles(folderPath, "*.mp4", searchOption);
                 if (mp4Files == null || mp4Files.Length == 0)
                 {
-                    ModLogger.Msg($"[HwaBattleMediaController.Video] {folderPath} 폴더 및 하위 폴더에 mp4 파일이 없습니다.");
+                    ModLogger.Msg($"[HwaBattleMediaController.Video] {folderPath} 폴더에 mp4 파일이 없습니다.");
                     return;
                 }
 
@@ -33,20 +36,7 @@ namespace muse_dash_test
                 FileInfo mp4Info = new FileInfo(mp4Path);
                 ModLogger.Msg($"[HwaBattleMediaController.Video] mp4 비디오 주입 대상 발견: path={mp4Path}, fileName={mp4Info.Name}, size={mp4Info.Length}");
 
-                Transform existingQuad = mainCam.transform.Find("VideoBackgroundQuad");
-                if (existingQuad != null && existingQuad.gameObject != null)
-                {
-                    VideoPlayer oldVp = existingQuad.GetComponent<VideoPlayer>();
-                    if (oldVp != null)
-                    {
-                        oldVp.Stop();
-                        oldVp.targetMaterialRenderer = null;
-                    }
-                    // Destroy는 프레임 끝에 처리되므로 같은 프레임에 새로 만드는 VideoBackgroundQuad와 이름 충돌하지 않게 부모에서 분리합니다.
-                    existingQuad.SetParent(null, false);
-                    UnityEngine.Object.Destroy(existingQuad.gameObject);
-                    ModLogger.Msg("[HwaBattleMediaController.Video] 기존 잔존 VideoBackgroundQuad 오브젝트를 삭제했습니다.");
-                }
+                DestroyActiveVideoQuad(mainCam);
 
                 GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 quad.name = "VideoBackgroundQuad";
@@ -91,6 +81,9 @@ namespace muse_dash_test
                 // 여기(레디·고)서는 디코더만 준비합니다. 재생은 게임이 음악을 시작한 뒤 BGM 위치에서 시작합니다
                 // (HwaSyncManager.TryStartVideoAtMusicTime). 예전에는 여기서 Play()해 음악보다 수 초 먼저 흘렀습니다.
                 videoStartedAtMusic = false;
+                activeVideoQuad = quad;
+                activeVideoPlayer = videoPlayer;
+                HwaSyncManager.SetBgaPlayer(videoPlayer);
                 videoPlayer.Prepare();
                 ModLogger.Msg("[HwaBattleMediaController.Video] BGA 비디오 준비를 시작했습니다(음악 시작 때 BGM 위치에서 재생, 영상 오디오 켬).");
 
@@ -100,6 +93,58 @@ namespace muse_dash_test
             {
                 ModLogger.Error($"[HwaBattleMediaController.Video] 비디오 재생 중 오류 발생: {ex}");
             }
+        }
+
+        private static bool DestroyActiveVideoQuad(Camera mainCam)
+        {
+            bool destroyed = false;
+            if (activeVideoPlayer != null)
+            {
+                try
+                {
+                    activeVideoPlayer.Stop();
+                    activeVideoPlayer.targetMaterialRenderer = null;
+                }
+                catch { }
+            }
+            if (activeVideoQuad != null)
+            {
+                try
+                {
+                    activeVideoQuad.transform.SetParent(null, false);
+                    UnityEngine.Object.Destroy(activeVideoQuad);
+                    destroyed = true;
+                }
+                catch { }
+            }
+            activeVideoPlayer = null;
+            activeVideoQuad = null;
+            HwaSyncManager.SetBgaPlayer(null);
+
+            if (mainCam != null)
+            {
+                Transform existingQuad = mainCam.transform.Find("VideoBackgroundQuad");
+                if (existingQuad != null && existingQuad.gameObject != null)
+                {
+                    VideoPlayer oldVp = existingQuad.GetComponent<VideoPlayer>();
+                    if (oldVp != null)
+                    {
+                        oldVp.Stop();
+                        oldVp.targetMaterialRenderer = null;
+                    }
+                    existingQuad.SetParent(null, false);
+                    UnityEngine.Object.Destroy(existingQuad.gameObject);
+                    destroyed = true;
+                }
+            }
+            return destroyed;
+        }
+
+        private static VideoPlayer GetActiveVideoPlayer()
+        {
+            if (activeVideoPlayer != null) return activeVideoPlayer;
+            Camera mainCam = Camera.main;
+            return mainCam != null ? mainCam.GetComponentInChildren<VideoPlayer>() : null;
         }
 
         private static Material GetOrCreateSharedVideoMaterial()
@@ -130,16 +175,19 @@ namespace muse_dash_test
         {
             if (vp == null) yield break;
             yield return new WaitForSeconds(1.0f);
-            if (generation != mediaGeneration || vp == null) yield break;
+            try
+            {
+                if (generation != mediaGeneration || vp == null) yield break;
+                if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) yield break;
 
-            ModLogger.Msg($"[HwaBattleMediaController.Video.Debug] 1초 후 비디오 재생 상태 상세 점검:");
-            ModLogger.Msg($"  - isPlaying: {vp.isPlaying}");
-            ModLogger.Msg($"  - isPrepared: {vp.isPrepared}");
-            ModLogger.Msg($"  - url: {vp.url}");
-            ModLogger.Msg($"  - resolution: {vp.width}x{vp.height}");
-            ModLogger.Msg($"  - frameCount: {vp.frameCount}");
-            ModLogger.Msg($"  - frameRate: {vp.frameRate:0.00}");
-            ModLogger.Msg($"  - playbackTime: {vp.time:0.00}s / duration: {vp.length:0.00}s");
+                ModLogger.Verbose(
+                    $"[HwaBattleMediaController.Video.Debug] 1초 후 비디오 상태: isPlaying={vp.isPlaying}, isPrepared={vp.isPrepared}, " +
+                    $"url={vp.url}, res={vp.width}x{vp.height}, frames={vp.frameCount}, fps={vp.frameRate:0.00}, time={vp.time:0.00}s/{vp.length:0.00}s");
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[HwaBattleMediaController.Video.Debug] 비디오 상태 점검 예외(무시): {ex.Message}");
+            }
         }
     }
 }

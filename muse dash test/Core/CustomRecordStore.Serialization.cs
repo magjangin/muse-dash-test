@@ -50,6 +50,7 @@ namespace muse_dash_test
         internal static PlayRecord ParseJson(string json)
         {
             var record = new PlayRecord();
+            if (string.IsNullOrEmpty(json)) return record;
             var ci = CultureInfo.InvariantCulture;
             var lines = json.Split(LineSplitChars, StringSplitOptions.RemoveEmptyEntries);
             foreach (var line in lines)
@@ -144,11 +145,13 @@ namespace muse_dash_test
             sb.Append("  \"miss\": ").Append(miss.ToString(ci)).Append(",\n");
             sb.Append("  \"score\": ").Append(score.ToString(ci)).Append(",\n");
             sb.Append("  \"maxCombo\": ").Append(maxCombo.ToString(ci)).Append(",\n");
-            sb.Append("  \"accuracy\": ").Append(accuracy.ToString("0.000000", ci)).Append(",\n");
+            float safeAccuracy = float.IsFinite(accuracy) ? accuracy : 0f;
+            sb.Append("  \"accuracy\": ").Append(safeAccuracy.ToString("0.000000", ci)).Append(",\n");
             sb.Append("  \"isFullCombo\": ").Append(isFullCombo ? "true" : "false").Append(",\n");
             sb.Append("  \"isAllPerfect\": ").Append(isAllPerfect ? "true" : "false").Append(",\n");
             sb.Append("  \"playCount\": ").Append(playCount.ToString(ci)).Append(",\n");
-            sb.Append("  \"savedAtUtc\": \"").Append(string.IsNullOrEmpty(savedAtUtc) ? DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", ci) : savedAtUtc).Append("\",\n");
+            string safeSavedAt = string.IsNullOrEmpty(savedAtUtc) ? DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", ci) : savedAtUtc;
+            sb.Append("  \"savedAtUtc\": \"").Append(EscapeJson(safeSavedAt)).Append("\",\n");
             sb.Append("  \"chartFingerprint\": \"").Append(EscapeJson(string.IsNullOrEmpty(chartFingerprint) ? NoChartFingerprint : chartFingerprint)).Append("\",\n");
             sb.Append("  \"songFolder\": \"").Append(EscapeJson(songFolder)).Append("\"\n");
             sb.Append('}').Append('\n');
@@ -158,7 +161,12 @@ namespace muse_dash_test
         private static string EscapeJson(string value)
         {
             if (string.IsNullOrEmpty(value)) return string.Empty;
-            return value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+            return value
+                .Replace("\\", "\\\\")
+                .Replace("\"", "\\\"")
+                .Replace("\r", "\\r")
+                .Replace("\n", "\\n")
+                .Replace("\t", "\\t");
         }
 
         private static string UnescapeJsonString(string raw)

@@ -1,5 +1,6 @@
-﻿# 모드 소스(.cs) 파일마다 docs/architecture/CODE_REFERENCE.md 또는 ARCHITECTURE.md에 이름이 한 번이라도 나오는지 확인합니다.
-# 새 파일을 추가하고 문서에 적지 않으면 실패합니다(CI "Logic Tests" 워크플로에서 실행).
+﻿# 모드 소스(.cs) 파일마다 docs/architecture/CODE_REFERENCE.md에 이름이 한 번이라도 나오고,
+# README.md / AGENTS.md / docs/**/*.md 의 상대 마크다운 링크가 모두 실제 파일을 가리키는지 확인합니다.
+# (CI "Logic Tests" 워크플로에서 실행)
 #
 # 왜: 2026-11-25 감사 9차에서 모드 소스 161개 중 73개가 레퍼런스 문서에 한 번도 나오지 않았습니다.
 # 문서는 파일이 생길 때마다 손으로 따라가야 했고, 아무도 확인하지 않아 절반 가까이가 빠진 채 남았습니다.
@@ -11,12 +12,14 @@ param()
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $sourceRoot = Join-Path $root 'muse dash test'
-$docPaths = @(
-    (Join-Path $root 'docs/architecture/CODE_REFERENCE.md'),
-    (Join-Path $root 'docs/architecture/ARCHITECTURE.md')
-)
+$codeRefPath = Join-Path $root 'docs/architecture/CODE_REFERENCE.md'
 
-$docText = ($docPaths | ForEach-Object { Get-Content -LiteralPath $_ -Raw -Encoding utf8 }) -join "`n"
+if (-not (Test-Path -LiteralPath $codeRefPath -PathType Leaf)) {
+    Write-Host "CODE_REFERENCE.md 파일을 찾을 수 없습니다: $codeRefPath" -ForegroundColor Red
+    exit 1
+}
+
+$docText = Get-Content -LiteralPath $codeRefPath -Raw -Encoding utf8
 
 # 파일명(.cs 포함) 단위로 대조합니다. 확장자를 뺀 부분 문자열로만 찾으면 CustomTagPatch.cs 가
 # CustomTagPatch.AlbumPatches.cs 에, MusicInfoWrapper.cs 가 MusicInfoWrapper.listIndex 에 묻혀 누락됩니다.
@@ -30,11 +33,83 @@ $missing = Get-ChildItem -LiteralPath $sourceRoot -Recurse -Filter '*.cs' -File 
     Sort-Object -Unique
 
 if ($missing) {
-    Write-Host "CODE_REFERENCE.md(또는 ARCHITECTURE.md)에 없는 소스 파일 $($missing.Count)개:" -ForegroundColor Red
+    Write-Host "CODE_REFERENCE.md에 없는 소스 파일 $($missing.Count)개:" -ForegroundColor Red
     $missing | ForEach-Object { Write-Host "  - $_" }
     Write-Host "docs/architecture/CODE_REFERENCE.md의 '12. 전체 파일 지도'에 한 줄씩 추가하십시오."
     exit 1
 }
 
 Write-Host "CODE_REFERENCE 대조 통과: 모든 소스 파일이 문서에 있습니다." -ForegroundColor Green
+
+# README.md, AGENTS.md, docs/**/*.md 상대 링크 무결성 검증
+$markdownFiles = @()
+foreach ($topName in @('README.md', 'AGENTS.md')) {
+    $topPath = Join-Path $root $topName
+    if (Test-Path -LiteralPath $topPath -PathType Leaf) {
+        $markdownFiles += Get-Item -LiteralPath $topPath
+    }
+}
+$docsDir = Join-Path $root 'docs'
+if (Test-Path -LiteralPath $docsDir -PathType Container) {
+    $markdownFiles += Get-ChildItem -LiteralPath $docsDir -Recurse -Filter '*.md' -File
+}
+
+$brokenLinks = New-Object System.Collections.Generic.List[string]
+$linkRegex = [regex]'\[[^\]]*\]\(([^)\r\n]+)\)'
+
+foreach ($md in $markdownFiles) {
+    $lines = Get-Content -LiteralPath $md.FullName -Encoding utf8
+    $inFence = $false
+    $lineNo = 0
+    $relFile = $md.FullName.Substring($root.Length).TrimStart('\', '/')
+
+    foreach ($line in $lines) {
+        $lineNo++
+        $trimmed = $line.TrimStart()
+        if ($trimmed.StartsWith('```') -or $trimmed.StartsWith('~~~')) {
+            $inFence = -not $inFence
+            continue
+        }
+        if ($inFence) { continue }
+
+        # 인라인 코드(`...`) 안의 예시 문법은 링크 검증에서 제외
+        $sanitized = [regex]::Replace($line, '`[^`]*`', '')
+        foreach ($m in $linkRegex.Matches($sanitized)) {
+            $rawTarget = $m.Groups[1].Value.Trim()
+            if ([string]::IsNullOrWhiteSpace($rawTarget)) { continue }
+
+            $cleanTarget = ($rawTarget -replace '\s+["''].*$', '').Trim('<', '>')
+            if ($cleanTarget.StartsWith('#')) { continue }
+            if ($cleanTarget -match '^(?i)(https?|mailto|file|javascript):') { continue }
+
+            $pathOnly = ($cleanTarget -split '#', 2)[0]
+            if ([string]::IsNullOrWhiteSpace($pathOnly)) { continue }
+
+            try {
+                $decoded = [System.Uri]::UnescapeDataString($pathOnly)
+            }
+            catch {
+                $decoded = $pathOnly
+            }
+
+            $resolved = if ($decoded.StartsWith('/') -or $decoded.StartsWith('\')) {
+                Join-Path $root $decoded.TrimStart('/', '\')
+            } else {
+                Join-Path $md.DirectoryName $decoded
+            }
+
+            if (-not (Test-Path -LiteralPath $resolved)) {
+                $brokenLinks.Add("${relFile}:${lineNo} -> $cleanTarget")
+            }
+        }
+    }
+}
+
+if ($brokenLinks.Count -gt 0) {
+    Write-Host "문서 내 깨진 상대 링크 $($brokenLinks.Count)건:" -ForegroundColor Red
+    $brokenLinks | ForEach-Object { Write-Host "  - $_" }
+    exit 1
+}
+
+Write-Host "문서 링크 검증 통과: $($markdownFiles.Count)개 마크다운 파일의 상대 링크가 모두 유효합니다." -ForegroundColor Green
 exit 0

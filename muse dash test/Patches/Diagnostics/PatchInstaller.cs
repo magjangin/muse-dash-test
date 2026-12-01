@@ -339,7 +339,11 @@ namespace muse_dash_test
 
         private static bool TryRegisterPatchMethod(PatchProcessor processor, MethodInfo method)
         {
-            var hm = HarmonyMethodExtensions.GetMergedFromMethod(method);
+            var classHm = method.DeclaringType != null
+                ? HarmonyMethodExtensions.GetMergedFromType(method.DeclaringType)
+                : null;
+            var methodHm = HarmonyMethodExtensions.GetMergedFromMethod(method);
+            var hm = classHm != null ? classHm.Merge(methodHm) : methodHm;
             hm.method = method;
             if (method.Name == "Prefix" || method.IsDefined(typeof(HarmonyPrefix), true))
                 processor.AddPrefix(hm);

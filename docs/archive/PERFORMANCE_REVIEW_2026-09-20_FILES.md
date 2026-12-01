@@ -139,9 +139,9 @@
 | [muse dash test/Patches/Scene/SceneDiagnosticLogger.cs](../../muse%20dash%20test/Patches/Scene/SceneDiagnosticLogger.cs) | 39 | 모드 소스: 성능 패턴 전수 검색 |
 | [muse dash test/Patches/Scene/SceneFlowPatch.cs](../../muse%20dash%20test/Patches/Scene/SceneFlowPatch.cs) | 92 | 모드 소스: 성능 패턴 전수 검색 |
 | [muse dash test/Patches/Scene/ScenePatchHelpers.cs](../../muse%20dash%20test/Patches/Scene/ScenePatchHelpers.cs) | 38 | 모드 소스: 성능 패턴 전수 검색 |
-| [muse dash test/Patches/Scene/SceneZzTransformTracker.ReflectionCache.cs](../../muse%20dash%20test/Patches/Scene/SceneZzTransformTracker.ReflectionCache.cs) | 72 | 모드 소스: 성능 패턴 전수 검색 |
-| [muse dash test/Patches/Scene/SceneZzTransformTracker.Restore.cs](../../muse%20dash%20test/Patches/Scene/SceneZzTransformTracker.Restore.cs) | 391 | 모드 소스: 성능 패턴 전수 검색 |
-| [muse dash test/Patches/Scene/SceneZzTransformTracker.cs](../../muse%20dash%20test/Patches/Scene/SceneZzTransformTracker.cs) | 302 | 모드 소스: 성능 패턴 전수 검색 |
+| `muse dash test/Patches/Scene/SceneZzTransformTracker.ReflectionCache.cs` (삭제됨) | 72 | 모드 소스: 성능 패턴 전수 검색 |
+| `muse dash test/Patches/Scene/SceneZzTransformTracker.Restore.cs` (삭제됨) | 391 | 모드 소스: 성능 패턴 전수 검색 |
+| `muse dash test/Patches/Scene/SceneZzTransformTracker.cs` (삭제됨) | 302 | 모드 소스: 성능 패턴 전수 검색 |
 | [muse dash test/Patches/UI/Custom/HpMod/ChangeHealthValuePatch.cs](../../muse%20dash%20test/Patches/UI/Custom/HpMod/ChangeHealthValuePatch.cs) | 99 | 모드 소스: 성능 패턴 전수 검색 |
 | [muse dash test/Patches/UI/Custom/HpMod/HywStageManager.cs](../../muse%20dash%20test/Patches/UI/Custom/HpMod/HywStageManager.cs) | 169 | 모드 소스: 성능 패턴 전수 검색 |
 | [muse dash test/Patches/UI/Custom/HpMod/HywTextStyler.cs](../../muse%20dash%20test/Patches/UI/Custom/HpMod/HywTextStyler.cs) | 32 | 모드 소스: 성능 패턴 전수 검색 |
@@ -189,19 +189,19 @@
 | [muse dash test/Spine/Patch_SpineActionContract.cs](../../muse%20dash%20test/Spine/Patch_SpineActionContract.cs) | 240 | 모드 소스: 성능 패턴 전수 검색 |
 | [muse dash test/muse dash test.csproj](../../muse%20dash%20test/muse%20dash%20test.csproj) | 59 | 설정/빌드: 실행·배포 경로 검색 |
 | [run-logic-tests.bat](../../run-logic-tests.bat) | 26 | 설정/빌드: 실행·배포 경로 검색 |
-| [scripts/_complexity_analyze.py](../../scripts/_complexity_analyze.py) | 159 | 개발 도구: 런타임과 구분 |
-| [scripts/_refactor_apply.py](../../scripts/_refactor_apply.py) | 351 | 개발 도구: 런타임과 구분 |
-| [scripts/extract_names_from_dll.ps1](../../scripts/extract_names_from_dll.ps1) | 27 | 개발 도구: 런타임과 구분 |
-| [scripts/filter_dump.ps1](../../scripts/filter_dump.ps1) | 9 | 개발 도구: 런타임과 구분 |
-| [scripts/find_account_save_types.ps1](../../scripts/find_account_save_types.ps1) | 59 | 개발 도구: 런타임과 구분 |
-| [scripts/find_progress_types.ps1](../../scripts/find_progress_types.ps1) | 75 | 개발 도구: 런타임과 구분 |
-| [scripts/find_record_types.ps1](../../scripts/find_record_types.ps1) | 47 | 개발 도구: 런타임과 구분 |
-| [scripts/inspect_datamanager.ps1](../../scripts/inspect_datamanager.ps1) | 53 | 개발 도구: 런타임과 구분 |
-| [scripts/inspect_ivariable.ps1](../../scripts/inspect_ivariable.ps1) | 61 | 개발 도구: 런타임과 구분 |
-| [scripts/inspect_record_saving.ps1](../../scripts/inspect_record_saving.ps1) | 66 | 개발 도구: 런타임과 구분 |
-| [scripts/list_all_types.ps1](../../scripts/list_all_types.ps1) | 6 | 개발 도구: 런타임과 구분 |
-| [scripts/list_il2cpp_assemblies.ps1](../../scripts/list_il2cpp_assemblies.ps1) | 22 | 개발 도구: 런타임과 구분 |
-| [scripts/list_matched_types.ps1](../../scripts/list_matched_types.ps1) | 1 | 개발 도구: 런타임과 구분 |
+| `scripts/_complexity_analyze.py` (정리됨) | 159 | 개발 도구: 런타임과 구분 |
+| `scripts/_refactor_apply.py` (정리됨) | 351 | 개발 도구: 런타임과 구분 |
+| `scripts/extract_names_from_dll.ps1` (정리됨) | 27 | 개발 도구: 런타임과 구분 |
+| `scripts/filter_dump.ps1` (정리됨) | 9 | 개발 도구: 런타임과 구분 |
+| `scripts/find_account_save_types.ps1` (정리됨) | 59 | 개발 도구: 런타임과 구분 |
+| `scripts/find_progress_types.ps1` (정리됨) | 75 | 개발 도구: 런타임과 구분 |
+| `scripts/find_record_types.ps1` (정리됨) | 47 | 개발 도구: 런타임과 구분 |
+| `scripts/inspect_datamanager.ps1` (정리됨) | 53 | 개발 도구: 런타임과 구분 |
+| `scripts/inspect_ivariable.ps1` (정리됨) | 61 | 개발 도구: 런타임과 구분 |
+| `scripts/inspect_record_saving.ps1` (정리됨) | 66 | 개발 도구: 런타임과 구분 |
+| `scripts/list_all_types.ps1` (정리됨) | 6 | 개발 도구: 런타임과 구분 |
+| `scripts/list_il2cpp_assemblies.ps1` (정리됨) | 22 | 개발 도구: 런타임과 구분 |
+| `scripts/list_matched_types.ps1` (정리됨) | 1 | 개발 도구: 런타임과 구분 |
 | [scripts/reset_progress.bat](../../scripts/reset_progress.bat) | 86 | 개발 도구: 런타임과 구분 |
-| [scripts/search_members.ps1](../../scripts/search_members.ps1) | 34 | 개발 도구: 런타임과 구분 |
-| [scripts/test_types.ps1](../../scripts/test_types.ps1) | 52 | 개발 도구: 런타임과 구분 |
+| `scripts/search_members.ps1` (정리됨) | 34 | 개발 도구: 런타임과 구분 |
+| `scripts/test_types.ps1` (정리됨) | 52 | 개발 도구: 런타임과 구분 |

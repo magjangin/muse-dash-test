@@ -77,7 +77,7 @@ namespace muse_dash_test
                     return;
                 }
 
-                if (modelLower.Contains("rog ally") || modelLower.Contains("rc71l") || modelLower.Contains("rc72l") || modelLower.Contains("ally"))
+                if (modelLower.Contains("rog ally") || modelLower.Contains("rc71l") || modelLower.Contains("rc72l"))
                 {
                     _isUmpc = true;
                     _detectedModel = "ASUS ROG Ally";
@@ -112,7 +112,7 @@ namespace muse_dash_test
                     return;
                 }
 
-                if (modelLower.Contains("claw") || modelLower.Contains("a1m"))
+                if (modelLower.Contains("claw"))
                 {
                     _isUmpc = true;
                     _detectedModel = "MSI Claw";
@@ -127,14 +127,10 @@ namespace muse_dash_test
                     return;
                 }
 
-                // 3. APU 및 배터리 조합 휴리스틱 감지
+                // 3. 핸드헬드 전용 APU 기반 식별 (일반 노트북용 Radeon 660M/680M/780M/880M/890M 오탐 제외)
                 bool isHandheldApu = gpuLower.Contains("z1 extreme") ||
                                      gpuLower.Contains("ryzen z1") ||
-                                     gpuLower.Contains("radeon 780m") ||
-                                     gpuLower.Contains("radeon 880m") ||
-                                     gpuLower.Contains("radeon 890m") ||
-                                     gpuLower.Contains("radeon 680m") ||
-                                     gpuLower.Contains("radeon 660m");
+                                     gpuLower.Contains("z1e");
 
                 if (isHandheldApu && _hasBattery)
                 {

@@ -116,31 +116,45 @@ namespace muse_dash_test
 
         static void Postfix(SpineActionController __instance, int idx, int curScene)
         {
-            InjectHelper.TryInject(__instance);
+            try
+            {
+                InjectHelper.TryInject(__instance);
 
-            // 커스텀 곡의 노트 스킨(곡 폴더 note skin/). 같은 메서드에 패치 클래스를 따로 붙이지 않고 여기에 얹습니다.
-            // OnControllerStart 쪽에는 넣지 않습니다(재생 중 Initialize가 상태를 지움). NoteSkinInjector 주석 참고.
-            NoteSkinInjector.TryInject(__instance);
+                // 커스텀 곡의 노트 스킨(skin test/note/{스켈레톤}/). 같은 메서드에 패치 클래스를 따로 붙이지 않고 여기에 얹습니다.
+                // OnControllerStart 쪽에는 넣지 않습니다(재생 중 Initialize가 상태를 지움). NoteSkinInjector 주석 참고.
+                NoteSkinInjector.TryInject(__instance);
 
-            // 액션 계약서 프로브(읽기 전용). 주입 직후라 커스텀 스켈레톤의 애니메이션 목록이 잡힙니다.
-            // 아래 OnControllerStart 쪽에도 같은 호출이 있지만, 이름 단위로 1회만 덤프하므로 중복되지 않습니다.
-            SpineActionContract.DumpSupply(__instance);
+                // 액션 계약서 프로브(읽기 전용). 주입 직후라 커스텀 스켈레톤의 애니메이션 목록이 잡힙니다.
+                // 아래 OnControllerStart 쪽에도 같은 호출이 있지만, 이름 단위로 1회만 덤프하므로 중복되지 않습니다.
+                SpineActionContract.DumpSupply(__instance);
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[SpineActionController.Init] Postfix 예외: {ex.Message}");
+            }
         }
     }
 
     // 스테이지 (재)시작마다 불릴 것으로 추정되는 지점. 재시도/재진입 시에도 주입되도록 커버.
-    [HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.OnControllerStart))]
+    [HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.OnControllerStart), new Type[0])]
     internal static class Patch_Inject_OnControllerStart
     {
         static bool Prepare() => ModConfig.EnableSpineSkin || SpineActionContract.IsDumpEnabled;
         static void Postfix(SpineActionController __instance)
         {
-            InjectHelper.TryInject(__instance);
+            try
+            {
+                InjectHelper.TryInject(__instance);
 
-            // 액션 계약서 프로브(읽기 전용). 같은 메서드에 별도 패치 클래스를 붙이면 그쪽 Postfix가
-            // 실행되지 않아서, 이미 도는 이 지점에 얹었습니다. 자세한 내용은 SpineActionContract 주석 참고.
-            // 주입 이후에 호출해야 커스텀 스켈레톤의 애니메이션 목록이 잡힙니다.
-            SpineActionContract.DumpSupply(__instance);
+                // 액션 계약서 프로브(읽기 전용). 같은 메서드에 별도 패치 클래스를 붙이면 그쪽 Postfix가
+                // 실행되지 않아서, 이미 도는 이 지점에 얹었습니다. 자세한 내용은 SpineActionContract 주석 참고.
+                // 주입 이후에 호출해야 커스텀 스켈레톤의 애니메이션 목록이 잡힙니다.
+                SpineActionContract.DumpSupply(__instance);
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[SpineActionController.OnControllerStart] Postfix 예외: {ex.Message}");
+            }
         }
     }
 }

@@ -89,7 +89,7 @@ namespace muse_dash_test
                             primaryDiff5 = manifestDiff5;
                         }
 
-                        ModLogger.Msg($"[CustomTagRegistry] === [{uid}] 주입 시도 === sourceUid={originalInfo.uid}, title={primaryName}, artist={primaryAuthor}, diff={primaryDiff1}/{primaryDiff2}");
+                        ModLogger.Verbose($"[CustomTagRegistry] === [{uid}] 주입 시도 === sourceUid={originalInfo.uid}, title={primaryName}, artist={primaryAuthor}, diff={primaryDiff1}/{primaryDiff2}");
                         InjectVirtualSong(originalInfo, uid, primaryName, primaryAuthor, primaryLevelDesigner, primaryDiff1, primaryDiff2, primaryDiff3, primaryDiff4, primaryDiff5, musicList);
                     }
                 }
@@ -110,7 +110,8 @@ namespace muse_dash_test
 
             try
             {
-                var albumsConfig = Il2CppAssets.Scripts.PeroTools.Commons.Singleton<ConfigManager>.instance.GetConfigObject<DBConfigAlbums>();
+                var configMgr = Il2CppAssets.Scripts.PeroTools.Commons.Singleton<ConfigManager>.instance;
+                var albumsConfig = configMgr != null ? configMgr.GetConfigObject<DBConfigAlbums>() : null;
                 if (albumsConfig != null)
                 {
                     var items = albumsConfig.m_Items;
@@ -123,6 +124,9 @@ namespace muse_dash_test
                             var clonedAlbum = clonedObj.TryCast<DBConfigAlbums.AlbumsInfo>();
                             if (clonedAlbum != null)
                             {
+                                // MemberwiseClone은 BaseDataObject.m_MaskValue 딕셔너리 참조를 얕게 복사하므로 반드시 새로 할당합니다.
+                                clonedAlbum.m_MaskValue = new Il2CppSystem.Collections.Generic.Dictionary<string, Il2CppSystem.Object>();
+
                                 var albumWrapper = new AlbumsInfoWrapper(clonedAlbum);
                                 albumWrapper.uid = CustomTagRegistry.AlbumUidString;
                                 albumWrapper.title = CustomTagRegistry.AlbumTitle;
@@ -146,17 +150,22 @@ namespace muse_dash_test
                                 albumInfo = clonedAlbum;
                                 CustomTagRegistry.CustomAlbumInfo = clonedAlbum;
 
-                                bool exists = false;
+                                int existingIndex = -1;
                                 for (int i = 0; i < items.Count; i++)
                                 {
-                                    if (items[i].uid == CustomTagRegistry.AlbumUidString)
+                                    if (items[i] != null && items[i].uid == CustomTagRegistry.AlbumUidString)
                                     {
-                                        exists = true;
+                                        existingIndex = i;
                                         break;
                                     }
                                 }
 
-                                if (!exists)
+                                if (existingIndex >= 0)
+                                {
+                                    items[existingIndex] = clonedAlbum;
+                                    ModLogger.Verbose($"[CustomTagRegistry] DBConfigAlbums.m_Items의 기존 가상 앨범({CustomTagRegistry.AlbumUidString})을 새 복제본으로 교체했습니다.");
+                                }
+                                else
                                 {
                                     items.Add(clonedAlbum);
                                     ModLogger.Msg($"[CustomTagRegistry] [성공] 얇은 복제 방식으로 DBConfigAlbums.m_Items에 가상 앨범({CustomTagRegistry.AlbumUidString}) 주입 완료!");
@@ -263,8 +272,6 @@ namespace muse_dash_test
                 var musicExInfo = ModReflection.GetValue(clonedInfo, "m_MusicExInfo");
                 if (musicExInfo != null) CleanPurchaseProperties(musicExInfo);
 
-                if (!ApplyVirtualSongAlbumMetadata(clonedInfo, uid)) return;
-
                 CustomTagRegistryDebug.LogNestedMusicExInfo("[CustomTagRegistry] [복제 후 MusicExInfo 덤프]", clonedInfo);
                 RegisterVirtualSong(clonedInfo, uid, musicList);
             }
@@ -292,6 +299,9 @@ namespace muse_dash_test
                 return false;
             }
 
+            // MemberwiseClone은 BaseDataObject.m_MaskValue 딕셔너리를 숙주·형제 클론과 공유하므로 새 인스턴스로 분리합니다.
+            clonedInfo.m_MaskValue = new Il2CppSystem.Collections.Generic.Dictionary<string, Il2CppSystem.Object>();
+
             var musicExInfo = ModReflection.GetValue(clonedInfo, "m_MusicExInfo") ?? ModReflection.GetValue(clonedInfo, "MusicExInfo");
             if (musicExInfo != null)
             {
@@ -313,9 +323,9 @@ namespace muse_dash_test
             var wrapper = new MusicInfoWrapper(clonedInfo);
             wrapper.uid = uid;
             wrapper.name = name;
-            // music(음원 에셋 키)은 복제 원본의 값을 그대로 물려받게 둡니다. 위 remarks의 약속대로이며,
-            // 표시용 제목("화영왕 1")으로 덮어쓰면 그런 이름의 오디오 에셋이 없어 곡에 음원이 사라집니다.
-            // musicName은 필드에 써도 화면에 반영되지 않아(렌더링은 아래 마스크가 담당) 제거했습니다.
+            // music(음원 에셋 키)은 복제 원본의 값을 그대로 물려받게 둡니다.
+            // 현지화/앨범 메타데이터는 MusicInfo_GetLocal_Patch / DBConfigLocalALBUM / albumUidName·albumIndex 패치가 담당하므로
+            // 존재하지 않는 필드(musicName/albumUidName 등)로 AddMaskValue를 호출하지 않습니다(BaseDataObject.AddMaskValue는 Debug.LogError 출력).
             wrapper.author = author;
             wrapper.levelDesigner = levelDesigner;
             // 게임의 난이도 필드는 문자열입니다(MusicInfoWrapper.difficulty1 참고).
@@ -325,34 +335,11 @@ namespace muse_dash_test
             wrapper.difficulty4 = diff4.ToString(CultureInfo.InvariantCulture);
             wrapper.difficulty5 = diff5.ToString(CultureInfo.InvariantCulture);
 
-            // 제목 렌더링용 마스크만 남깁니다. "music"은 제목이 아니라 음원 에셋 키라서
-            // 마스크로 덮으면 필드를 덮어쓴 것과 같은 효과가 나므로 넣지 않습니다.
-            wrapper.AddMaskValue("musicName", (Il2CppSystem.String)name);
-            wrapper.AddMaskValue("music_name", (Il2CppSystem.String)name);
-
             ModReflection.SetValue(clonedInfo, "callBackDifficulty1", diff1, silent: true);
             ModReflection.SetValue(clonedInfo, "callBackDifficulty2", diff2, silent: true);
             ModReflection.SetValue(clonedInfo, "callBackDifficulty3", diff3, silent: true);
             ModReflection.SetValue(clonedInfo, "callBackDifficulty4", diff4, silent: true);
             ModReflection.SetValue(clonedInfo, "callBackDifficulty5", diff5, silent: true);
-        }
-
-        internal static bool ApplyVirtualSongAlbumMetadata(MusicInfo clonedInfo, string uid)
-        {
-            try
-            {
-                var wrapper = new MusicInfoWrapper(clonedInfo);
-                wrapper.AddMaskValue("albumUidName", (Il2CppSystem.String)CustomTagRegistry.AlbumUidString);
-                wrapper.AddMaskValue("albumIndex", new Il2CppSystem.Int32 { m_value = CustomTagRegistry.TagUid }.BoxIl2CppObject());
-                wrapper.AddMaskValue("albumJsonName", (Il2CppSystem.String)"custom_album_1998_0");
-                SetAlbumMetadata(clonedInfo, CustomTagRegistry.AlbumUidString, CustomTagRegistry.TagUid, CustomTagRegistry.TagUid + 1, "custom_album_1998_0");
-                return true;
-            }
-            catch (Exception ex)
-            {
-                ModLogger.Error($"[CustomTagRegistry] [실패] {uid} AddMaskValue 앨범 마스크 적용 예외: {ex}");
-                return false;
-            }
         }
 
         internal static void RegisterVirtualSong(MusicInfo clonedInfo, string uid, List<string> musicList)
@@ -381,24 +368,6 @@ namespace muse_dash_test
             else
             {
                 ModLogger.Error($"[CustomTagRegistry] [실패] '{uid}' 주입 후 조회 검증에 실패했습니다.");
-            }
-        }
-
-        internal static void SetAlbumMetadata(MusicInfo info, string albumUidString, int albumIndex, int albumJsonIndex, string albumJsonName)
-        {
-            if (info == null) return;
-
-            ModReflection.SetValue(info, "albumUidName", albumUidString, silent: true);
-            ModReflection.SetValue(info, "albumIndex", albumIndex, silent: true);
-            ModReflection.SetValue(info, "albumJsonIndex", albumJsonIndex, silent: true);
-            ModReflection.SetValue(info, "albumJsonName", albumJsonName, silent: true);
-
-            var musicExInfo = ModReflection.GetValue(info, "m_MusicExInfo", silent: true) ?? ModReflection.GetValue(info, "MusicExInfo", silent: true);
-            if (musicExInfo != null)
-            {
-                ModReflection.SetValue(musicExInfo, "albumUidName", albumUidString, silent: true);
-                ModReflection.SetValue(musicExInfo, "albumIndex", albumIndex, silent: true);
-                ModReflection.SetValue(musicExInfo, "albumJsonName", albumJsonName, silent: true);
             }
         }
 

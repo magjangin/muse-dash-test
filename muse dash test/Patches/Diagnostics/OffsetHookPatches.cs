@@ -36,6 +36,9 @@ namespace muse_dash_test
         private static string lastFixedOffsetUid;
         private static string lastFixedMusicOffsetUid;
         private static string lastDelayUid;
+        private static bool loggedFixedOffsetError;
+        private static bool loggedFixedMusicOffsetError;
+        private static bool loggedDelayError;
 
         private static bool ShouldLogFor(ref string lastUid, string uid, string keyPrefix)
         {
@@ -98,15 +101,22 @@ namespace muse_dash_test
             }
 
             long now = fallbackClock.ElapsedMilliseconds;
+            bool needRefresh;
             lock (SyncLock)
             {
-                if (cachedFallbackAtMs == long.MinValue || now - cachedFallbackAtMs >= FallbackUidCacheMs)
+                needRefresh = cachedFallbackAtMs == long.MinValue || now - cachedFallbackAtMs >= FallbackUidCacheMs;
+                if (!needRefresh)
                 {
-                    // 조회 순서는 LastKnownMusicUid 한 곳에만 둡니다(SelectedMusicUid → PnlStage → LastClickedMusicUid).
-                    cachedFallbackUid = CustomPlaySession.Current.LastKnownMusicUid;
-                    cachedFallbackAtMs = now;
+                    return cachedFallbackUid;
                 }
+            }
 
+            // Unity FindObjectOfType 폴백이 포함될 수 있으므로 SyncLock 밖에서 조회합니다.
+            string refreshedUid = CustomPlaySession.Current.LastKnownMusicUid;
+            lock (SyncLock)
+            {
+                cachedFallbackUid = refreshedUid;
+                cachedFallbackAtMs = now;
                 return cachedFallbackUid;
             }
         }
@@ -142,7 +152,11 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[OffsetInject] FixedOffset Postfix 예외: {ex.Message}");
+                if (!loggedFixedOffsetError)
+                {
+                    loggedFixedOffsetError = true;
+                    ModLogger.Error($"[OffsetInject] FixedOffset Postfix 예외 (이후 생략): {ex.Message}");
+                }
             }
         }
 
@@ -174,7 +188,11 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[OffsetInject] FixedMusicOffset Postfix 예외: {ex.Message}");
+                if (!loggedFixedMusicOffsetError)
+                {
+                    loggedFixedMusicOffsetError = true;
+                    ModLogger.Error($"[OffsetInject] FixedMusicOffset Postfix 예외 (이후 생략): {ex.Message}");
+                }
             }
         }
 
@@ -217,7 +235,11 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[OffsetInject] DBStageInfo.delay Getter Postfix 예외: {ex.Message}");
+                if (!loggedDelayError)
+                {
+                    loggedDelayError = true;
+                    ModLogger.Error($"[OffsetInject] DBStageInfo.delay Getter Postfix 예외 (이후 생략): {ex.Message}");
+                }
             }
         }
     }

@@ -119,8 +119,13 @@ namespace muse_dash_test
                 }
 
                 // 버퍼 넘침은 감시를 멈추지 않지만, 폴더가 지워지거나 접근이 끊기면 감시가 꺼집니다. 그때만 다시 겁니다.
-                var watcher = sender as FileSystemWatcher;
-                if (watcher != null && ReferenceEquals(watcher, bmsWatcher) && !watcher.EnableRaisingEvents)
+                bool shouldReinit = false;
+                lock (watcherInitLock)
+                {
+                    var watcher = sender as FileSystemWatcher;
+                    shouldReinit = watcher != null && ReferenceEquals(watcher, bmsWatcher) && !watcher.EnableRaisingEvents;
+                }
+                if (shouldReinit)
                 {
                     ModLogger.Warning("[HwaResourceManager.BmsWatcher] 폴더 감시가 멈춰 다시 시작합니다.");
                     InitializeBmsWatcher();
@@ -246,10 +251,7 @@ namespace muse_dash_test
                 return false;
             }
 
-            string songDir = !string.IsNullOrEmpty(manifest.SourcePath)
-                ? Path.GetDirectoryName(manifest.SourcePath)
-                : null;
-            if (string.IsNullOrEmpty(songDir))
+            if (!TryGetSongDirectory(uid, out string songDir) || string.IsNullOrEmpty(songDir))
             {
                 return false;
             }

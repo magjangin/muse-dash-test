@@ -85,7 +85,7 @@ namespace muse_dash_test
             yy = 0;
             if (uid == null || uid.Length < 6) return false;
             if (uid.StartsWith("0004", StringComparison.Ordinal) || (uid[2] == '0' && uid[3] == '1')) return false;
-            return int.TryParse(uid.AsSpan(4, 2), NumberStyles.Integer, CultureInfo.InvariantCulture, out yy) && yy >= 1 && yy <= 18;
+            return int.TryParse(uid.AsSpan(4, 2), NumberStyles.None, CultureInfo.InvariantCulture, out yy) && yy >= 1 && yy <= 18;
         }
 
         /// <summary>

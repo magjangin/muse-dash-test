@@ -9,7 +9,6 @@ echo.
 echo ========================================
 echo.
 
-set "PROJECT_NAME=muse_dash_test"
 set "PROJECT_DIR=muse dash test"
 set "SOLUTION_FILE=%PROJECT_DIR%\muse dash test.csproj"
 set "DLL_NAME=muse-dash-custom-chart.dll"
@@ -47,7 +46,6 @@ echo.
 
 :: Get script directory
 set "SCRIPT_DIR=%~dp0"
-set "SOURCE_ROOT=!SCRIPT_DIR!"
 set "SOLUTION_PATH=!SCRIPT_DIR!!SOLUTION_FILE!"
 set "SOURCE_DLL=!SCRIPT_DIR!!PROJECT_DIR!\bin\!CONFIG!\net6.0\%DLL_NAME%"
 
@@ -62,9 +60,12 @@ if not defined GAME_PATH (
     )
 )
 
-:: Trim trailing slash/backslash so "!GAME_PATH!" never escapes the closing quote on MSBuild CLI
-if "!GAME_PATH:~-1!"=="\" set "GAME_PATH=!GAME_PATH:~0,-1!"
-if "!GAME_PATH:~-1!"=="/" set "GAME_PATH=!GAME_PATH:~0,-1!"
+:: Strip surrounding quotes, trailing spaces, and repeated trailing slashes so "!GAME_PATH!" never escapes quotes on MSBuild CLI
+set "GAME_PATH=!GAME_PATH:"=!"
+:trim_game_path
+if "!GAME_PATH:~-1!"==" " set "GAME_PATH=!GAME_PATH:~0,-1!" & goto :trim_game_path
+if "!GAME_PATH:~-1!"=="\" set "GAME_PATH=!GAME_PATH:~0,-1!" & goto :trim_game_path
+if "!GAME_PATH:~-1!"=="/" set "GAME_PATH=!GAME_PATH:~0,-1!" & goto :trim_game_path
 
 set "MODS_DIR=!GAME_PATH!\Mods"
 set "TARGET_DLL=!MODS_DIR!\%DLL_NAME%"
@@ -72,9 +73,6 @@ set "TARGET_DLL=!MODS_DIR!\%DLL_NAME%"
 echo [INFO] Starting !CONFIG! build...
 echo [INFO] GamePath: !GAME_PATH!
 echo.
-
-:: Avoid Roslyn compiler server hash/version mismatch issues.
-taskkill /IM VBCSCompiler.exe /F >nul 2>&1
 
 :: Restore NuGet packages
 echo [INFO] Restoring NuGet packages...

@@ -37,9 +37,8 @@ Il2Cpp.Boss.InitBossObject: ... 적용 -> name=..., scene=...   (보스가 있�
 | `PnlPreparation.OnEnable: 곡 이름=…` 등 (`LogCompact`) | **Verbose** | 준비 화면에서 읽은 곡 정보입니다. 예전 문서의 `PnlStage.ChangeFinalMusic` 로그는 지금 없습니다. |
 | `Boss.InitBossObject 호출` | **Verbose** | 실제 보스 오브젝트 초기화가 시작됐습니다(배틀 중 보스 교체마다 찍혀 Verbose로 내렸습니다). |
 | `Boss.InitBossObject: … 동적 보스 매핑 적용` | Info | BMS의 첫 `in` 노트로 보스 이름/씬이 정해졌습니다. |
-| `Boss.InitBossObject: Static 폴백 변경 적용` | Info | BMS에 `in` 노트가 없어 `BossRewriteRules`가 매칭됐습니다. |
 | `Boss.InitBossObject: 변경 건너뜀` | **Verbose** | 커스텀 차트를 적용하지 않는 판(공식곡 등)이라 손대지 않았습니다. |
-| `Boss.InitBossObject 완료` | Info | 보스 이름/씬 결정이 끝났습니다(적용 경로에서만 찍힙니다). |
+| `Boss.InitBossObject 완료` | Info | 보스 이름/씬 결정이 끝났습니다(적용 경로에서만 찍니다). |
 
 ## 노트가 안 보일 때
 

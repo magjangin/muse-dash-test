@@ -41,6 +41,7 @@ namespace muse_dash_test
         private static bool announced;
         private static WeakReference<StageBattleComponent> activeStageBattle;
         private static IntPtr activeStageBattlePtr;
+        private static IntPtr promotedStageBattlePtr;
         private static readonly TimeNodeOrderBackup tableBackup = new TimeNodeOrderBackup();
 
         internal static bool Enabled => InputOverlay.forcePerfect;
@@ -51,6 +52,7 @@ namespace muse_dash_test
             if (nextPtr == IntPtr.Zero || nextPtr != activeStageBattlePtr)
             {
                 tableBackup.Clear();
+                promotedStageBattlePtr = IntPtr.Zero;
             }
 
             activeStageBattlePtr = nextPtr;
@@ -60,6 +62,7 @@ namespace muse_dash_test
         internal static void ResetTableBackup()
         {
             tableBackup.Clear();
+            promotedStageBattlePtr = IntPtr.Zero;
         }
 
         /// <summary>
@@ -96,7 +99,12 @@ namespace muse_dash_test
         internal static void OnSettingChanged(bool enabled)
         {
             ModLogger.Msg($"[ForcePerfect] 강제퍼펙트 설정이 {(enabled ? "켜짐" : "꺼짐")}으로 변경되었습니다. (오토플레이와는 무관하며 판정 값만 바뀝니다)");
-            if (ModConfig.EnableForcePerfect && activeStageBattle != null && activeStageBattle.TryGetTarget(out var comp))
+            if (ModConfig.EnableForcePerfect
+                && activeStageBattle != null
+                && activeStageBattle.TryGetTarget(out var comp)
+                && comp != null
+                && comp.Pointer != IntPtr.Zero
+                && comp.isInGame)
             {
                 if (enabled)
                 {
@@ -120,9 +128,14 @@ namespace muse_dash_test
         /// 보존해 배틀 도중 설정을 끌 때 복원할 수 있게 합니다. isPerfectNode는 그대로 둡니다(파일 머리 주석 참고).
         /// </summary>
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        internal static int PromoteTimeNodeOrders(StageBattleComponent stageBattle)
+        internal static int PromoteTimeNodeOrders(StageBattleComponent stageBattle, bool skipIfAlreadyPromoted = false)
         {
             if (stageBattle == null) return 0;
+            IntPtr ptr = stageBattle.Pointer;
+            if (skipIfAlreadyPromoted && ptr != IntPtr.Zero && ptr == promotedStageBattlePtr)
+            {
+                return 0;
+            }
 
             try
             {
@@ -153,6 +166,7 @@ namespace muse_dash_test
                     }
                 }
 
+                promotedStageBattlePtr = ptr;
                 if (promoted > 0 || total > 0)
                 {
                     ModLogger.Msg($"[ForcePerfect] 사전 판정 테이블(m_TimeNodeOrders) 조작 완료: 승격={promoted} / 전체={total}");
@@ -204,6 +218,7 @@ namespace muse_dash_test
                 }
 
                 tableBackup.Clear();
+                promotedStageBattlePtr = IntPtr.Zero;
                 ModLogger.Msg($"[ForcePerfect] 사전 판정 테이블(m_TimeNodeOrders) 원본 복원 완료: 복원={restored}개");
                 return restored;
             }

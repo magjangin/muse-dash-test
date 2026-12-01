@@ -244,6 +244,33 @@ namespace muse_dash_test.LogicTests
             }
         }
 
+        public static void LoadHwaManifest_PrefersRootOverAlphabeticallyEarlierSubfolderAndParsesCustomArtistAndRejectsNonFinite()
+        {
+            string tempDir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "md_manifest_depth_" + System.Guid.NewGuid().ToString("N"));
+            string subDir = System.IO.Path.Combine(tempDir, "a_backup");
+            System.IO.Directory.CreateDirectory(subDir);
+            try
+            {
+                // 하위 폴더(a_backup/info.txt)가 알파벳순으로 앞서도 루트 info.txt가 우선 선택돼야 합니다.
+                System.IO.File.WriteAllText(System.IO.Path.Combine(subDir, "info.txt"), "uid = 0-1\n가져올곡 = 백업곡\n");
+                System.IO.File.WriteAllText(System.IO.Path.Combine(tempDir, "info.txt"),
+                    "uid = 0-2\n가져올곡 = 루트곡\n커스텀 곡 아티스트 = 테스트아티스트\ndelay = NaN\noffset = Infinity\n");
+
+                var loaded = HwaManifestLoader.LoadHwaManifest(tempDir);
+                Assert.NotNull(loaded);
+                Assert.Equal("0-2", loaded.Uid);
+                Assert.Equal("루트곡", loaded.Title);
+                Assert.Equal("테스트아티스트", loaded.CustomArtist);
+                Assert.Null(loaded.Delay);
+                Assert.Null(loaded.Offset);
+            }
+            finally
+            {
+                try { if (System.IO.Directory.Exists(tempDir)) System.IO.Directory.Delete(tempDir, true); }
+                catch (System.IO.IOException) { }
+            }
+        }
+
         private static Action<StageBattleComponent>[] Hooks() => new Action<StageBattleComponent>[]
         {
             OffsetHookPatches.PostfixFixedOffset,

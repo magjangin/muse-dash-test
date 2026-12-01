@@ -91,13 +91,13 @@
 * **커스텀 태그 끄기 (`EnableCustomTag`) [v0.16.0]** ✅
   * `MelonPreferences.cfg`의 `EnableCustomTag=false`면 곡 선택창의 '실험 모드' 태그·가상 앨범·곡을 만들지 않습니다(게임을 새로 켜야 반영).
 
-* **감사 6~20차 및 ALL 태그 목록 수정·판정/AP/강제퍼펙트·일본어 Shift-JIS 디코딩·싱크 정밀화·네이티브 리소스·업데이트 내성 보강 [v0.16.1 ~ v0.17.5]** ✅
+* **감사 6~21차 및 ALL 태그 목록 수정·판정/AP/강제퍼펙트·일본어 Shift-JIS 디코딩·싱크 정밀화·네이티브 리소스·업데이트 내성 보강 [v0.16.1 ~ v0.17.6]** ✅
   * ALL PERFECT 판정에 `Cool 0` 및 실제 정확도 100% 검증을 추가하고 `NoInlining`으로 격리했으며, `ForcePerfect` 중도 해제 시 사전 판정 테이블(`m_TimeNodeOrders`) 원본 복원, `JudgmentBar` 스킬/엘핀 자동 타격 제외 및 키 입력 시각(`gTouch.tickTime`) 반영, `MouseTouchBridgePatch` 단타 레인 판정·메뉴 BGM 배틀 진입 시 즉시 은퇴·`DLCVerify` Postfix·진행바 미탐색 0.5초 쿨다운을 적용했습니다.
   * 일본어 Shift-JIS BMS·`info.txt`가 CP949 확장 한글로 깨지던 인코딩 충돌을 문자군 점수로 해결하고(`TextFileDecoder`), 레디·고 연출 생략 설정에서도 `PnlReadyToggle.OnStageStart` 보조 훅과 정밀 지연 시크로 커스텀 BGM/BGA 싱크를 보장합니다. UMPC 멀티터치 슬롯 컨트롤 캐싱(초당 ~2,600회 IL2CPP 래퍼 할당 제거)과 승리 화면 체력바 탐색 차단으로 프레임 드랍 요인을 제거했습니다.
   * ALL PERFECT 판정(승리 배너·풀콤보 효과음 뮤트·기록 배지)을 한 곳으로 모으고, 게임 업데이트로 판정 수를 못 읽게 되면 AP로 오판하지 않습니다. 배틀 중 노트 스킨 파일을 바꿔도 화면의 노트가 깨지지 않고(옛 스킨은 씬 전환 때 해제), 배틀 진행바 갱신의 매 프레임 할당을 없앴으며 진행바 비활성 시에도 BGA 영상이 독립 재생됩니다.
   * 곡 선택 화면 진입 직후 ALL 태그 목록이 0곡으로 비던 버그(`RefreshStageDisplayMusics(-1)` 오차단)를 수정했습니다(`TagRefreshRules`).
   * BGA-BGM 동기화 정밀도를 강화하고(1ms 시작 시크, 15ms 데드밴드·게인 1.2, 일시정지 복귀 시 `playbackSpeed=1f` 복원 및 0.5초 쿨다운), 배틀 스트리밍 BGM에도 3초 은퇴 유예·지연 스윕을 적용하고 메뉴 BGM `UnityWebRequest` 중지 정리 및 Spine 스킨 하위 네이티브 리소스(`Material`/`Texture2D`/`SpineAtlasAsset`/`TextAsset`) 완전 해제로 장시간 플레이 크래시·VRAM 누수를 차단했습니다.
-  * 배틀 중 BMS 수정 시 기존 최고 기록이 덮어써지던 지문 불일치 버그와 `config.txt` 파싱 실패 시 기본값 덮어쓰기 위험, 고스트 노트 `GameRestart` 알파 복원 불능, Verbose 모드 아이템 노트 `effect == null` NRE 등을 수정했습니다.
+  * 배틀 중 BMS 수정 시 기존 최고 기록이 덮어써지던 지문 불일치 버그와 `config.txt` 파싱 실패 시 기본값 덮어쓰기 위험, 고스트 노트 `GameRestart` 알파 복원 불능, Verbose 모드 아이템 노트 `effect == null` NRE 등을 수정하고, `SteamApps.GetEarliestPurchaseUnixTime` 샌드박스 훅·`AlbumsInfo`/`MusicInfo` `m_MaskValue` 딕셔너리 분리·BGA 직결 푸시·고스트 알파 포인터 캐시·Base36 `#BPM0G~ZZ` 및 문서 링크/테스트 검증을 보강했습니다.
   * 패치 클래스 일부 실패 시 정적·동적 타깃 모두 메서드별 부분 복구, `Prepare()` 사전 판정 및 비활성·오프라인 샌드박스·진단 전용 훅 미설치, `NoInlining` JIT 경계 격리, 명시적 파라미터 시그니처로 게임·로더 업데이트 내성을 강화했습니다(MelonLoader 0.7.3 버전 경고 포함).
   * 채보를 교체할 때 옛 기록을 `record/archive/`에 채보 지문별로 자동 보관·복원하고(`RecordArchive`, 원자적 공유 복사), BMS·`info.txt`·`OFFLINE_SANDBOX.txt`를 BOM → UTF-8 → CP949 → Shift-JIS 순으로 판별해 읽으며(`TextFileDecoder`), 모든 런타임 파일 읽기를 `FileShare.ReadWrite | FileShare.Delete` 공유 모드로 통일했습니다.
   * 채보 주입·더블 판정·정렬·씬 프리로드·OnGUI 오버레이/판정바·체력바 스타일러·터치 입력·오프셋·스킨 주입 핫패스의 불필요한 문자열·박싱·IL2CPP 마샬링 할당을 제거하고, `tools/release.ps1`(PowerShell 5.1 stderr 격리 포함)과 `tools/check-code-reference.ps1`로 릴리즈·문서 정합성을 자동 검증합니다.
@@ -305,9 +305,11 @@
 │   ├── architecture/         # 시스템 구조와 코드 지도
 │   │   ├── ARCHITECTURE.md             # 유지보수 지도 및 핵심 흐름 요약
 │   │   ├── AUDIT_2026-11-14.md         # 전수 감사 결함·수정 누적 기록
+│   │   ├── HANDOVER_NOTES.md           # 상세 설계 의도·실측 기록·막다른 길 모음
 │   │   ├── MOD_SYSTEM_BLUEPRINT.md     # 통합 시스템 설계도 및 기술 명세서
 │   │   ├── CODE_REFERENCE.md           # C# 패치 코드 상세 분석 참고서
 │   │   └── CAST_AND_CUSTOM_TAG_GUIDE.md # 커스텀 태그 및 캐스트 제어 가이드
+│   ├── archive/              # 과거 성능·코드 검토 스냅샷
 │   ├── guides/               # 제작·설정·운영 가이드
 │   │   ├── CHECKLIST.md                # 코드 변경·릴리즈 전 실수 방지 체크리스트
 │   │   ├── CUSTOM_CHART_GUIDE.md       # 커스텀 차트 환경 가이드
@@ -318,7 +320,7 @@
 │   │   ├── OFFLINE_CUSTOM_SANDBOX_GUIDE.md # 오프라인 샌드박스 플래그 설정법
 │   │   ├── DISCORD_RICH_PRESENCE.md    # 디스코드 리치 프레젠스 연동 명세
 │   │   └── LOGGING_AND_TROUBLESHOOTING.md # 로그 분석 및 트러블슈팅 가이드
-│   ├── experiments/          # 기능별 실험 기록
+│   ├── experiments/          # 기능별 실험 기록 (총 20개 → docs/README.md)
 │   │   ├── NOTE_EXPERIMENTS.md         # 커스텀 노트 스펙 설계 가이드
 │   │   ├── BOSS_EXPERIMENTS.md         # 실시간 보스 교환 기믹 가이드
 │   │   ├── SCENE_BACKGROUND_SWAP.md    # 씬 배경 스왑 원리
@@ -411,7 +413,7 @@ dotnet build "muse dash test\muse dash test.csproj" --configuration Debug -p:Gam
 ## 🧪 로직 테스트
 
 모드 본체는 IL2CPP 어셈블리(`Il2CppAssemblies`)를 참조하므로 게임 밖에서 로드할 수 없습니다.
-대신 게임에 의존하지 않는 순수 로직(`Bms/` 전체, `HwaManifestLoader`, 오프셋 판정, `DBStageInfoExperimentChart.Schema`, `ScenePatchHelpers`, `Core/`의 `AccuracyMath`·`ForcePerfectRules`·`JudgmentBarRules`·`CustomRecordStore.Serialization`·`PlayRecordMerge`·`RecordArchive`·`ChartFingerprint`·`GameVersionCheck`·`TextFileDecoder`·`TextNormalizer`·`MusicDecimalText`·`SongAudioFiles`·`HiddenUnlockText`·`FileStampCache`·`AtomicFile`·`EmbeddedResource`·`FeatureGuard`·`CustomContentIds`·`SaveSelectionRules`·`TagRefreshRules`·`SafeAccess`·`UnlockAllMasterGuard`, `Spine/`의 `NoteSkinRules`·`SkinFolderRules`)만 별도 테스트 프로젝트에 **소스 링크**해서 게임 없이 검증합니다. (현재 246개, 자체 러너라 `dotnet test`가 아니라 아래 명령으로 실행하며, GitHub Actions CI [`.github/workflows/logic-tests.yml`](.github/workflows/logic-tests.yml)에서 푸시/PR마다 Windows 러너로 자동 실행됩니다.)
+대신 게임에 의존하지 않는 순수 로직(`Bms/` 전체, `HwaManifestLoader`, 오프셋 판정, `DBStageInfoExperimentChart.Schema`, `ScenePatchHelpers`, `Core/`의 `AccuracyMath`·`ForcePerfectRules`·`JudgmentBarRules`·`OfflineSandboxRules`·`CustomRecordStore.Serialization`·`PlayRecordMerge`·`RecordArchive`·`ChartFingerprint`·`GameVersionCheck`·`TextFileDecoder`·`TextNormalizer`·`MusicDecimalText`·`SongAudioFiles`·`HiddenUnlockText`·`FileStampCache`·`AtomicFile`·`EmbeddedResource`·`FeatureGuard`·`CustomContentIds`·`SaveSelectionRules`·`TagRefreshRules`·`SafeAccess`·`UnlockAllMasterGuard`·`ModLogger`·`ModLogMessageHandler`, `Spine/`의 `NoteSkinRules`·`SkinFolderRules`)만 별도 테스트 프로젝트에 **소스 링크**해서 게임 없이 검증합니다. (현재 253개, 자체 러너라 `dotnet test`가 아니라 아래 명령으로 실행하며, GitHub Actions CI [`.github/workflows/logic-tests.yml`](.github/workflows/logic-tests.yml)에서 푸시/PR마다 실행됩니다.)
 
 ```powershell
 .\run-logic-tests.bat

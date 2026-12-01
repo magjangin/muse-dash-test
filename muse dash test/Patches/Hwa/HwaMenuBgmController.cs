@@ -1,7 +1,6 @@
 using MelonLoader;
 using System;
 using System.Collections;
-using HarmonyLib;
 using System.IO;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -244,15 +243,11 @@ namespace muse_dash_test
         /// </summary>
         private static IEnumerator LoadAndPlayCustomMenuBgm(string uid, string oggPath, int generation)
         {
+            bool applied = false;
             try
             {
                 if (string.IsNullOrWhiteSpace(oggPath) || !File.Exists(oggPath))
                 {
-                    if (generation == monitorGeneration)
-                    {
-                        isCustomMenuBgmActive = false;
-                        activeMenuBgmUid = null;
-                    }
                     yield break;
                 }
 
@@ -274,17 +269,28 @@ namespace muse_dash_test
 
                 ModLogger.Verbose($"[MenuBGM] 대상 AudioSource 선택됨: GO={menuSource.gameObject.name}, Clip={menuSource.clip?.name ?? "(null)"}, Vol={menuSource.volume}, Mute={menuSource.mute}, SpatialBlend={menuSource.spatialBlend}, MixerGroup={menuSource.outputAudioMixerGroup?.name ?? "(null)"}");
 
-                string uri = new Uri(oggPath).AbsoluteUri;
-                UnityWebRequest request = new UnityWebRequest(uri, "GET");
-                activeMenuRequest = request;
+                string uri;
+                UnityWebRequest request;
                 try
                 {
+                    uri = new Uri(oggPath).AbsoluteUri;
+                    request = new UnityWebRequest(uri, "GET");
                     DownloadHandlerAudioClip handler = new DownloadHandlerAudioClip(uri, AudioType.OGGVORBIS);
                     // 배틀 BGM과 같이 스트리밍으로 읽습니다. 풀 디코딩(streamAudio = false)은 GetContent가 곡 전체를
                     // PCM으로 풀며 메인 스레드를 316~450ms 막아, 휠을 돌리다 멈칫할 때마다 렉이 났습니다.
                     // 스트리밍 클립을 바로 파괴하면 크래시가 나므로 해제는 RetireGraceSeconds 뒤로 미룹니다.
                     handler.streamAudio = true;
                     request.downloadHandler = handler;
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Error($"[MenuBGM] OGG 요청 준비 실패: {oggPath}, {ex.Message}");
+                    yield break;
+                }
+
+                activeMenuRequest = request;
+                try
+                {
                     // 휠을 빠르게 돌릴 때의 렉이 이 로드/디코드 때문인지 재기 위한 계측입니다.
                     // load는 요청~완료까지의 벽시계 시간(여러 프레임), getContent는 메인 스레드에서 막히는 시간입니다.
                     var loadTimer = System.Diagnostics.Stopwatch.StartNew();
@@ -293,11 +299,6 @@ namespace muse_dash_test
 
                     if (!string.IsNullOrWhiteSpace(request.error))
                     {
-                        if (generation == monitorGeneration)
-                        {
-                            isCustomMenuBgmActive = false;
-                            activeMenuBgmUid = null;
-                        }
                         ModLogger.Error($"[MenuBGM] OGG 로드 실패: {oggPath}, error={request.error}");
                         yield break;
                     }
@@ -323,43 +324,46 @@ namespace muse_dash_test
 
                     if (customClip != null)
                     {
-                        customClip.name = Path.GetFileName(oggPath);
-                        float prevVolume = menuSource.volume;
-                        bool prevMute = menuSource.mute;
-
-                        AudioClip previousInjected = injectedMenuClip;
-
-                        menuSource.Stop();
-                        injectedMenuClip = customClip;
-                        isCustomMenuBgmActive = true;
-                        menuSource.clip = customClip;
-                        menuSource.loop = true;
-                        menuSource.Play();
-
-                        // 직전에 우리가 주입했던 클립은 즉시 파괴하지 않고 은퇴 큐에 보관한 뒤 안전하게 지연 해제합니다.
-                        // FMOD가 이전 클립 재생/버퍼 정리를 끝내기 전에 즉시 Destroy하면 0xc0000005 크래시가 발생할 수 있습니다.
-                        if (previousInjected != null && previousInjected != customClip)
+                        try
                         {
-                            RetireMenuClip(previousInjected);
+                            customClip.name = Path.GetFileName(oggPath);
+                            float prevVolume = menuSource.volume;
+                            bool prevMute = menuSource.mute;
+
+                            AudioClip previousInjected = injectedMenuClip;
+
+                            menuSource.Stop();
+                            injectedMenuClip = customClip;
+                            isCustomMenuBgmActive = true;
+                            menuSource.clip = customClip;
+                            menuSource.loop = true;
+                            menuSource.Play();
+                            applied = true;
+
+                            // 직전에 우리가 주입했던 클립은 즉시 파괴하지 않고 은퇴 큐에 보관한 뒤 안전하게 지연 해제합니다.
+                            // FMOD가 이전 클립 재생/버퍼 정리를 끝내기 전에 즉시 Destroy하면 0xc0000005 크래시가 발생할 수 있습니다.
+                            if (previousInjected != null && previousInjected != customClip)
+                            {
+                                RetireMenuClip(previousInjected);
+                            }
+                            DestroyUnreferencedRetiredClips("custom menu BGM applied");
+
+                            // 이전 배틀에서 은퇴한 배틀 BGM 클립이 있다면 menuSource.clip 교체 직후 안전하게 정리합니다.
+                            HwaBattleMediaController.DestroyUnreferencedRetiredClips("custom menu BGM applied");
+
+                            ModLogger.Msg($"[MenuBGM] 커스텀 곡 BGM 주입 완료! uid={uid}, clip={customClip.name}, length={customClip.length}s, loadState={customClip.loadState}, loadType={customClip.loadType}, load={loadTimer.ElapsedMilliseconds}ms, getContent={getContentTimer.ElapsedMilliseconds}ms");
+                            ModLogger.Verbose($"[MenuBGM] 주입 후 AudioSource 상태: isPlaying={menuSource.isPlaying}, volume={menuSource.volume} (이전: {prevVolume}), mute={menuSource.mute} (이전: {prevMute}), spatialBlend={menuSource.spatialBlend}");
+
+                            // 후속 볼륨 페이드아웃이나 변경 현상 감시를 위해 실시간 모니터러 작동(Verbose 전용 진단 코루틴)
+                            if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                            {
+                                MelonCoroutines.Start(MonitorAudioSource(menuSource, uid, customClip.name, generation));
+                            }
                         }
-                        DestroyUnreferencedRetiredClips("custom menu BGM applied");
-
-                        // 이전 배틀에서 은퇴한 배틀 BGM 클립이 있다면 menuSource.clip 교체 직후 안전하게 정리합니다.
-                        HwaBattleMediaController.DestroyUnreferencedRetiredClips("custom menu BGM applied");
-
-                        ModLogger.Msg($"[MenuBGM] 커스텀 곡 BGM 주입 완료! uid={uid}, clip={customClip.name}, length={customClip.length}s, loadState={customClip.loadState}, loadType={customClip.loadType}, load={loadTimer.ElapsedMilliseconds}ms, getContent={getContentTimer.ElapsedMilliseconds}ms");
-                        ModLogger.Verbose($"[MenuBGM] 주입 후 AudioSource 상태: isPlaying={menuSource.isPlaying}, volume={menuSource.volume} (이전: {prevVolume}), mute={menuSource.mute} (이전: {prevMute}), spatialBlend={menuSource.spatialBlend}");
-
-                        // 후속 볼륨 페이드아웃이나 변경 현상 감시를 위해 실시간 모니터러 작동(Verbose 전용 진단 코루틴)
-                        if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                        catch (Exception ex)
                         {
-                            MelonCoroutines.Start(MonitorAudioSource(menuSource, uid, customClip.name, generation));
+                            ModLogger.Error($"[MenuBGM] 커스텀 BGM 적용 실패: {ex.Message}");
                         }
-                    }
-                    else if (generation == monitorGeneration)
-                    {
-                        isCustomMenuBgmActive = false;
-                        activeMenuBgmUid = null;
                     }
                 }
                 finally
@@ -376,6 +380,11 @@ namespace muse_dash_test
                 if (generation == monitorGeneration)
                 {
                     currentLoadingUid = null;
+                    if (!applied)
+                    {
+                        isCustomMenuBgmActive = false;
+                        activeMenuBgmUid = null;
+                    }
                 }
             }
         }

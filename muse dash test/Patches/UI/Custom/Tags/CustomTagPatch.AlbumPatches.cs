@@ -24,7 +24,8 @@ namespace muse_dash_test
             {
                 try
                 {
-                    var configObject = Singleton<ConfigManager>.instance.GetConfigObject<DBConfigAlbums>();
+                    var configMgr = Singleton<ConfigManager>.instance;
+                    var configObject = configMgr != null ? configMgr.GetConfigObject<DBConfigAlbums>() : null;
                     if (configObject != null)
                     {
                         configObject.m_MaxAlbumUid = configObject.count - 3;
@@ -223,11 +224,12 @@ namespace muse_dash_test
                     // 돌리기 때문에 화면의 팩 이름이 전부 '실험 앨범'이 됐습니다
                     // (실측 26-8-12_8-43-14.log 10:05:44~10:06:09: MusicButtonAreaTitle이 전부 '실험 앨범').
                     // 그래서 관대한 쪽은 선택 곡 한 곡을 그리는 구간에서만 허용합니다.
+                    bool isCustomTag = IsCustomTagSelected();
                     bool ours = index == CustomTagRegistry.TagUid ||
-                                (IsCustomTagSelected() && SelectedSongLocalizationScope.IsActive);
+                                (isCustomTag && SelectedSongLocalizationScope.IsActive);
                     if (!ours)
                     {
-                        if (IsCustomTagSelected())
+                        if (isCustomTag)
                         {
                             SelectedSongLocalizationScope.LogRefusedOnce(
                                 "DBConfigLocalAlbums.GetLocalTitleByIndex", index, "커스텀 태그 선택 중이지만 곡 목록 렌더링으로 간주");

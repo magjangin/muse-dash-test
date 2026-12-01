@@ -104,7 +104,8 @@ namespace muse_dash_test
                     ModLogger.CurrentLogLevel = ModLogLevel.Info;
                 }
             }
-            else if (Enum.TryParse<ModLogLevel>(configuredLevel, true, out var parsedLevel))
+            else if (Enum.TryParse<ModLogLevel>(configuredLevel, true, out var parsedLevel)
+                && Enum.IsDefined(typeof(ModLogLevel), parsedLevel))
             {
                 ModLogger.CurrentLogLevel = parsedLevel;
             }
@@ -123,10 +124,6 @@ namespace muse_dash_test
             FeatureMap["ExperimentStage"] = () => EnableCustomChart;
             FeatureMap["Scene.ResetHitPoint"] = () => EnableCustomChart;
             FeatureMap["ExperimentHitPoint"] = () => EnableCustomChart;
-
-            // Mobile Touch
-            FeatureMap["Battle.MobileTouch"] = () => EnableMobileTouch;
-            FeatureMap["UI.MobileTouchSetting"] = () => EnableMobileTouch;
 
             // Spine Skin
             FeatureMap["Init.SpineSkinFolder"] = () => EnableSpineSkin;

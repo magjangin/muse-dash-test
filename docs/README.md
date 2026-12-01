@@ -20,12 +20,18 @@
 | [ARCHITECTURE.md](architecture/ARCHITECTURE.md) | 유지보수 지도, 어디부터 읽어야 하는지 |
 | [MOD_SYSTEM_BLUEPRINT.md](architecture/MOD_SYSTEM_BLUEPRINT.md) | 통합 시스템 설계도 및 기술 명세서 |
 | [CODE_REFERENCE.md](architecture/CODE_REFERENCE.md) | C# 파일별 역할·클래스·흐름 레퍼런스 |
+| [HANDOVER_NOTES.md](architecture/HANDOVER_NOTES.md) | 상세 설계 의도·실측 기록·막다른 길(Dead Ends) 모음 |
 | [CAST_AND_CUSTOM_TAG_GUIDE.md](architecture/CAST_AND_CUSTOM_TAG_GUIDE.md) | 유니버설 래퍼 패턴 및 커스텀 태그 동적 주입 구조 |
+| [AUDIT_2026-11-14.md](architecture/AUDIT_2026-11-14.md) | 안정화·전수 감사(1~21차) 누적 기록 |
+
+## 📦 archive/ — 과거 검토 스냅샷 (보존용)
+
+| 문서 | 내용 |
+| --- | --- |
 | [PERFORMANCE_REVIEW_2026-09-20.md](archive/PERFORMANCE_REVIEW_2026-09-20.md) | 전체 추적 파일 성능 검색, 병목 후보·실행 근거·검증 결과 (문서 끝에 후속 처리 상태 표 있음) |
 | [PERFORMANCE_REVIEW_2026-10-25.md](archive/PERFORMANCE_REVIEW_2026-10-25.md) | 후속 검토: 지난 7개 항목 해결 확인, 꺼진 기능의 상시 입력 훅·미사용 씬 추적기 등 새 후보 |
-| [AUDIT_2026-11-14.md](architecture/AUDIT_2026-11-14.md) | 안정화 감사: v0.14.1 수정 재검토, 미병합 브랜치 2개, 450줄 넘는 파일, 게임 버전 경고 추가, 예외가 게임으로 새던 패치 감싸기 |
 | [CODE_REVIEW_2026-11-10.md](archive/CODE_REVIEW_2026-11-10.md) | 코드 검토: 준비 패널 탐색 굶김 버그, BGM 소스 참조 비교, 죽은 `GameBindings` 상수 정리, 축약형 교정 오탐 등 고친 것과 남긴 것 |
-| [PERFORMANCE_REVIEW_2026-09-20_FILES.md](archive/PERFORMANCE_REVIEW_2026-09-20_FILES.md) | 위 검토의 파일 목록 스냅샷 (기준 커밋 시점 것이라 이후 삭제·이동된 파일은 링크가 없음) |
+| [PERFORMANCE_REVIEW_2026-09-20_FILES.md](archive/PERFORMANCE_REVIEW_2026-09-20_FILES.md) | 위 검토의 파일 목록 스냅샷 (기준 커밋 시점 것이라 이후 삭제·이동된 파일은 백틱 표기) |
 
 ## 🛠️ guides/ — 제작·설정·운영 가이드
 

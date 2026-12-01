@@ -138,6 +138,11 @@ namespace muse_dash_test
 
         public static float GetEffectiveDuration()
         {
+            if (customAudioDuration > 1f)
+            {
+                return customAudioDuration;
+            }
+
             if (!hasComputedChartDuration && Time.unscaledTime >= nextChartDurationRetryTime)
             {
                 cachedChartDuration = ComputeCustomChartDuration();
@@ -147,9 +152,8 @@ namespace muse_dash_test
                 nextChartDurationRetryTime = Time.unscaledTime + ChartDurationRetrySeconds;
             }
 
-            // 커스텀 음원이 있으면 그 길이만 씁니다. 게임이 End를 재는 길이(bgm.clip.length)가 바로 이 클립이라
-            // 채보가 더 길어도 max를 쓰면 End 때 진행바가 덜 찹니다. 음원이 없을 때만 채보 길이로 물러납니다.
-            return customAudioDuration > 1f ? customAudioDuration : cachedChartDuration;
+            // 커스텀 음원이 있으면 위에서 그 길이만 반환하고, 음원이 없을 때만 채보 길이로 물러납니다.
+            return cachedChartDuration;
         }
 
         /// <summary>
@@ -218,35 +222,50 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg("[ProgressBarPatch] PnlBattle.MusicProgressInit 호출됨 - 진행바 상태 점검(관찰 전용)");
+                ModLogger.Verbose("[ProgressBarPatch] PnlBattle.MusicProgressInit 호출됨");
                 ProgressBarPatch.BeginBattle();
 
                 if (CustomPlaySession.Current.ShouldApplyExperimentChart)
                 {
-                    float chartDuration = ProgressBarPatch.ComputeCustomChartDuration();
-                    ModLogger.Msg($"[ProgressBarPatch] 커스텀 채보 기준 초기 총 길이 계산: {chartDuration:F2}s (effective={ProgressBarPatch.GetEffectiveDuration():F2}s)");
+                    float effective = ProgressBarPatch.GetEffectiveDuration();
+                    ModLogger.Msg($"[ProgressBarPatch] 커스텀 채보 기준 초기 유효 길이: {effective:F2}s");
                 }
 
-                if (__instance.CurrentBattleUIComp != null)
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
-                    Slider sld = __instance.CurrentBattleUIComp.sldProgress;
-                    if (sld != null)
-                    {
-                        ModLogger.Msg("[ProgressBarPatch] sldProgress 슬라이더 감지됨 (관찰 전용, 별도 제어 없음)");
-                    }
-                    else
-                    {
-                        ModLogger.Warning("[ProgressBarPatch] sldProgress 슬라이더 컴포넌트가 null입니다.");
-                    }
-                }
-                else
-                {
-                    ModLogger.Warning("[ProgressBarPatch] CurrentBattleUIComp가 null입니다.");
+                    LogSliderStatus(__instance);
                 }
             }
             catch (Exception ex)
             {
                 ModLogger.Error($"[ProgressBarPatch.MusicProgressInit.Postfix] 예외 발생: {ex}");
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void LogSliderStatus(PnlBattle instance)
+        {
+            try
+            {
+                if (instance == null || instance.CurrentBattleUIComp == null)
+                {
+                    ModLogger.Verbose("[ProgressBarPatch] CurrentBattleUIComp가 null입니다.");
+                    return;
+                }
+
+                Slider sld = instance.CurrentBattleUIComp.sldProgress;
+                if (sld != null)
+                {
+                    ModLogger.Verbose("[ProgressBarPatch] sldProgress 슬라이더 감지됨");
+                }
+                else
+                {
+                    ModLogger.Verbose("[ProgressBarPatch] sldProgress 슬라이더 컴포넌트가 null입니다.");
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[ProgressBarPatch] sldProgress 진단 예외: {ex.Message}");
             }
         }
     }
@@ -306,7 +325,7 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.GetTimeProgress))]
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.GetTimeProgress), new Type[0])]
     public class StageBattleComponent_GetTimeProgress_Patch
     {
         public static bool Prepare() => ModConfig.EnableCustomChart;

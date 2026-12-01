@@ -15,7 +15,7 @@ namespace muse_dash_test.LogicTests
                 AtomicFile.WriteAllText(path, "{\"score\": 1}", Encoding.UTF8);
 
                 Assert.Equal("{\"score\": 1}", File.ReadAllText(path, Encoding.UTF8));
-                Assert.False(File.Exists(path + ".tmp"), "임시 파일이 남으면 안 됩니다.");
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
             });
         }
 
@@ -29,31 +29,63 @@ namespace muse_dash_test.LogicTests
                 AtomicFile.WriteAllText(path, "new", Encoding.UTF8);
 
                 Assert.Equal("new", File.ReadAllText(path, Encoding.UTF8));
-                Assert.False(File.Exists(path + ".tmp"), "임시 파일이 남으면 안 됩니다.");
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
             });
         }
 
-        public static void WriteAllText_KeepsOldFileWhenTempWriteFails()
+        public static void WriteAllText_KeepsOldFileWhenWriteOrMoveFails()
         {
             WithTempDir(dir =>
             {
                 string path = Path.Combine(dir, "record.json");
                 File.WriteAllText(path, "old", Encoding.UTF8);
-                // 임시 파일 자리에 폴더를 만들어 임시 쓰기를 실패시킵니다. 원본은 건드려지면 안 됩니다.
-                Directory.CreateDirectory(path + ".tmp");
 
                 bool threw = false;
-                try
+                if (OperatingSystem.IsWindows())
                 {
-                    AtomicFile.WriteAllText(path, "new", Encoding.UTF8);
+                    // 대상 파일을 배타 잠금해 File.Move 단계가 실패하도록 유도합니다(고유 .tmp 사용 환경에서도 동작).
+                    using (var lockStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+                    {
+                        try
+                        {
+                            AtomicFile.WriteAllText(path, "new", Encoding.UTF8);
+                        }
+                        catch (Exception)
+                        {
+                            threw = true;
+                        }
+                    }
+                    Assert.True(threw, "대상 교체가 실패하면 예외가 호출자에게 전달돼야 합니다.");
                 }
-                catch (Exception)
+                else
                 {
-                    threw = true;
+                    // 비-Windows에서는 root 계정이 아닌 경우 디렉터리를 읽기 전용으로 잠가 임시 파일 생성을 차단합니다.
+                    var prevMode = File.GetUnixFileMode(dir);
+                    try
+                    {
+                        File.SetUnixFileMode(dir, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+                        try
+                        {
+                            AtomicFile.WriteAllText(path, "new", Encoding.UTF8);
+                        }
+                        catch (Exception)
+                        {
+                            threw = true;
+                        }
+                    }
+                    finally
+                    {
+                        File.SetUnixFileMode(dir, prevMode);
+                    }
+                    if (!threw && Environment.UserName == "root")
+                    {
+                        return;
+                    }
+                    Assert.True(threw, "임시 쓰기가 실패하면 예외가 호출자에게 전달돼야 합니다.");
                 }
 
-                Assert.True(threw, "임시 쓰기가 실패하면 예외가 호출자에게 전달돼야 합니다.");
                 Assert.Equal("old", File.ReadAllText(path, Encoding.UTF8));
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
             });
         }
 
@@ -94,6 +126,31 @@ namespace muse_dash_test.LogicTests
             });
         }
 
+        public static void ReadAllBytesShared_ReadsContentEvenWhenFileGrowsWhileOpen()
+        {
+            WithTempDir(dir =>
+            {
+                string path = Path.Combine(dir, "growing.bin");
+                using (var writer = new FileStream(path, FileMode.Create, FileAccess.ReadWrite, FileShare.ReadWrite))
+                {
+                    byte[] part1 = new byte[16];
+                    for (int i = 0; i < part1.Length; i++) part1[i] = (byte)(i + 1);
+                    writer.Write(part1, 0, part1.Length);
+                    writer.Flush();
+
+                    byte[] part2 = new byte[20000];
+                    for (int i = 0; i < part2.Length; i++) part2[i] = (byte)(i % 251);
+                    writer.Write(part2, 0, part2.Length);
+                    writer.Flush();
+
+                    byte[] read = AtomicFile.ReadAllBytesShared(path);
+                    Assert.Equal(part1.Length + part2.Length, read.Length);
+                    Assert.Equal(part1[0], read[0]);
+                    Assert.Equal(part2[^1], read[^1]);
+                }
+            });
+        }
+
         public static void WriteAllBytes_CreatesAndReplacesWithoutTempLeftover()
         {
             WithTempDir(dir =>
@@ -103,7 +160,7 @@ namespace muse_dash_test.LogicTests
                 AtomicFile.WriteAllBytes(path, first);
 
                 Assert.Equal(first.Length, File.ReadAllBytes(path).Length);
-                Assert.False(File.Exists(path + ".tmp"), "임시 파일이 남으면 안 됩니다.");
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
 
                 byte[] second = new byte[] { 99, 88 };
                 AtomicFile.WriteAllBytes(path, second);
@@ -112,7 +169,7 @@ namespace muse_dash_test.LogicTests
                 Assert.Equal(2, actual.Length);
                 Assert.Equal((byte)99, actual[0]);
                 Assert.Equal((byte)88, actual[1]);
-                Assert.False(File.Exists(path + ".tmp"), "임시 파일이 남으면 안 됩니다.");
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
             });
         }
 
@@ -130,7 +187,7 @@ namespace muse_dash_test.LogicTests
                 }
 
                 Assert.Equal("{\"score\": 777}", File.ReadAllText(dst, Encoding.UTF8));
-                Assert.False(File.Exists(dst + ".tmp"), "임시 파일이 남으면 안 됩니다.");
+                Assert.Equal(0, Directory.GetFiles(dir, "*.tmp").Length);
             });
         }
 

@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Text;
 
@@ -15,7 +16,7 @@ namespace muse_dash_test
     {
         public static void WriteAllText(string path, string contents, Encoding encoding)
         {
-            string tempPath = path + ".tmp";
+            string tempPath = $"{path}.{Guid.NewGuid():N}.tmp";
             try
             {
                 File.WriteAllText(tempPath, contents, encoding);
@@ -40,7 +41,7 @@ namespace muse_dash_test
 
         public static void WriteAllBytes(string path, byte[] bytes)
         {
-            string tempPath = path + ".tmp";
+            string tempPath = $"{path}.{Guid.NewGuid():N}.tmp";
             try
             {
                 File.WriteAllBytes(tempPath, bytes);

@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using MelonLoader;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
@@ -118,6 +117,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
+                ResetInputSystemSlotCache();
                 _inputSystemFailures++;
                 bool fatal = ex is MissingMemberException || ex is TypeLoadException || _inputSystemFailures >= MaxConsecutiveBackendFailures;
                 if (fatal) _inputSystemDisabled = true;
@@ -128,6 +128,12 @@ namespace muse_dash_test
                 }
                 return false;
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ResetInputSystemSlotCache()
+        {
+            InputSystemSlotCache.Clear();
         }
 
         // InputSystem 컨트롤 타입을 별도 중첩 클래스에 격리해, 게임 업데이트로 InputSystem 어셈블리나
@@ -254,7 +260,7 @@ namespace muse_dash_test
                     Id = touch.fingerId,
                     Position = touch.position,
                     Began = phase == UnityEngine.TouchPhase.Began,
-                    Held = phase == UnityEngine.TouchPhase.Moved || phase == UnityEngine.TouchPhase.Stationary,
+                    Held = phase == UnityEngine.TouchPhase.Began || phase == UnityEngine.TouchPhase.Moved || phase == UnityEngine.TouchPhase.Stationary,
                     Ended = phase == UnityEngine.TouchPhase.Ended || phase == UnityEngine.TouchPhase.Canceled
                 });
             }

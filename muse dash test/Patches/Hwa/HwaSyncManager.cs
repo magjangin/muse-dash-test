@@ -21,9 +21,7 @@ namespace muse_dash_test
         private static float syncCheckTimer = 0f;
         private const float SyncCheckInterval = 0.1f;
         private const float VideoSeekCooldown = 2.0f;
-        private const float BgaSearchInterval = 1.0f;
         private static VideoPlayer cachedBgaPlayer = null;
-        private static float nextBgaSearchTime = 0f;
         private static bool loggedSyncError = false;
         // 배틀 로드(ResetState)에서 켜고 StopMedia/씬 전환에서 꺼, 커스텀 곡을 선택한 채 메뉴에 머무는 동안
         // 매 프레임 PnlBattle.instance IL2CPP 조회가 일어나지 않게 차단합니다.
@@ -50,12 +48,16 @@ namespace muse_dash_test
             ResetCache();
         }
 
+        public static void SetBgaPlayer(VideoPlayer player)
+        {
+            cachedBgaPlayer = player;
+        }
+
         public static void ResetCache()
         {
             syncCooldownTimer = 0f;
             syncCheckTimer = 0f;
             cachedBgaPlayer = null;
-            nextBgaSearchTime = 0f;
             loggedSyncError = false;
             cachedProgressSlider = null;
             cachedProgressSliderGo = null;
@@ -179,30 +181,11 @@ namespace muse_dash_test
         }
 
         /// <summary>
-        /// 메인 카메라 밑의 BGA 쿼드에서 <see cref="VideoPlayer"/>를 찾아 캐싱합니다. BGA가 없는 곡이면 null입니다.
-        /// 한 번 찾은 뒤에는 플레이어가 파괴됐을 때만 다시 찾습니다.
-        ///
-        /// <para>못 찾은 동안에는 <see cref="BgaSearchInterval"/>마다 한 번만 다시 찾습니다. 쿼드는 비디오 준비가 끝난 뒤에
-        /// 늦게 생길 수 있어 재탐색 자체는 필요하지만, 예전에는 BGA가 없는 곡에서 곡 내내 0.1초마다
-        /// <c>Camera.main</c>(태그 검색)과 <c>Transform.Find</c>를 되풀이했습니다.</para>
+        /// <see cref="HwaBattleMediaController"/>가 생성해 주입한 BGA <see cref="VideoPlayer"/>를 반환합니다.
+        /// BGA가 없는 곡에서 매초 <c>Camera.main</c> 태그 검색을 돌리지 않도록 직접 푸시받은 참조만 확인합니다.
         /// </summary>
         private static VideoPlayer GetOrFindBgaPlayer()
         {
-            if (cachedBgaPlayer != null) return cachedBgaPlayer;
-
-            float now = Time.unscaledTime;
-            if (now < nextBgaSearchTime) return null;
-            nextBgaSearchTime = now + BgaSearchInterval;
-
-            Camera mainCam = Camera.main;
-            if (mainCam != null)
-            {
-                Transform quad = mainCam.transform.Find("VideoBackgroundQuad");
-                if (quad != null)
-                {
-                    cachedBgaPlayer = quad.GetComponent<VideoPlayer>();
-                }
-            }
             return cachedBgaPlayer;
         }
 

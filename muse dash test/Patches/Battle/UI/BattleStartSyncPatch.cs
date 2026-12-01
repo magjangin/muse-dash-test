@@ -20,6 +20,7 @@ namespace muse_dash_test
         {
             try
             {
+                if (!CustomPlaySession.Current.ShouldApplyExperimentChart) return;
                 ModLogger.Msg("[HwaBattleMediaController] 레디·고 감지, 커스텀 미디어 주입을 시작합니다.");
                 HwaBattleMediaController.StartBattleMediaInjection();
             }

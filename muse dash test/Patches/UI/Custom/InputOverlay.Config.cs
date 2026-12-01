@@ -111,9 +111,11 @@ namespace muse_dash_test
                     {
                         // 파일을 '쓰는' 작업은 LastWriteTime을 바꿔 아래 감시 로직의 재파싱을 부릅니다.
                         // 그래서 쓰기 판정이 한 번이라도 어긋나면 "쓰기 → 재파싱 → 쓰기"가 매 폴링마다
-                        // 무한 반복됩니다(실제로 그 사고가 있었습니다). 세션당 1회로 못박아 차단합니다.
-                        canonicalizeDone = true;
-                        EnsureCanonicalConfigFile();
+                        // 무한 반복됩니다(실제로 그 사고가 있었습니다). 성공한 뒤에만 세션 1회 잠금을 겁니다.
+                        if (EnsureCanonicalConfigFile())
+                        {
+                            canonicalizeDone = true;
+                        }
                     }
                 }
 
@@ -221,7 +223,8 @@ namespace muse_dash_test
 
         private static void TryParseFloat(string val, ref float target)
         {
-            if (float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float parsed))
+            if (float.TryParse(val, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float parsed)
+                && float.IsFinite(parsed))
             {
                 target = parsed;
             }
@@ -381,6 +384,17 @@ namespace muse_dash_test
                             break;
                     }
                 }
+
+                keyWidth = Math.Max(8f, keyWidth);
+                keyHeight = Math.Max(8f, keyHeight);
+                fontSize = Math.Clamp(fontSize, 8f, 200f);
+                airAlpha = Math.Clamp(airAlpha, 0f, 1f);
+                groundAlpha = Math.Clamp(groundAlpha, 0f, 1f);
+                inactiveAlpha = Math.Clamp(inactiveAlpha, 0f, 1f);
+                barWidth = Math.Max(20f, barWidth);
+                barHeight = Math.Max(4f, barHeight);
+                barFontSize = Math.Clamp(barFontSize, 8f, 200f);
+                tickDuration = Math.Max(0.05f, tickDuration);
 
                 ModLogger.Msg($"[InputOverlay] 설정을 성공적으로 적용했습니다. (키크기={keyWidth}x{keyHeight}, 하단여백={offsetFromBottom}, 판정바={showBar}, 오토플레이={forceAutoPlay}, 피버충전금지={blockFever}, 시네마={enableCinema}, 강제퍼펙트={forcePerfect}, 고스트노트={showGhostNotes}, 공식곡크리스마스={christmasOnOfficialSongs}, 모바일터치={enableMobileTouch}, 히든해금표시={showHiddenGuide}, 캐릭터커스텀스킨={enableCharacterSkin})");
                 UpdateTextures();
