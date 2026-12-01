@@ -35,11 +35,10 @@
   * 몸통 / 눈: `1.267초`
 * 비행 완료 시각(`dt=1.48초`)보다 훨씬 일찍 사라지므로 판정선 도달 전에 노출이 끝납니다.
 
-### 🔑 캐싱 키 전략 (`{SkeletonName}|0x{Pointer}|{AnimationName}`)
+### 🔑 캐싱 키 전략 (`AnimCacheKey(IntPtr DataPtr, string AnimName)`)
 `SkeletonData`는 동일한 에셋을 공유하는 모든 노트가 원본을 공유하므로, 불필요한 반복 수정을 피하기 위해 조합당 1회만 알파 조작을 실행합니다.
-* **중요**: 캐시 키는 단순 애니메이션 이름이 아니라 **`{스켈레톤 이름}|{애니메이션 이름}`** 조합이어야 합니다.
-* 지상 고스트(`071701_road_nor_1`)와 공중 고스트(`071704_air_nor_1`)는 서로 다른 프리팹/스켈레톤이지만, 내부 애니메이션 이름(`in_nor_44`)은 같을 수 있습니다.
-* 스켈레톤 이름을 제외하고 애니메이션 이름만으로 캐시 키를 생성할 경우, 지상 고스트가 먼저 처리되면 공중 고스트의 타임라인 수정이 건너뛰어져 공중 고스트만 계속 disappearing하는 버그가 발생합니다.
+* **중요**: 캐시 키는 단순 애니메이션 이름이 아니라 **`AnimCacheKey` 값 구조체(`IntPtr DataPtr`, `string AnimName`)** 조합입니다. 매 프레임 문자열을 새로 조립하지 않는 무할당 조회 구조입니다.
+* 지상 고스트(`071701_road_nor_1`)와 공중 고스트(`071704_air_nor_1`)는 서로 다른 프리팹/스켈레톤이라 `SkeletonData` 포인터가 달라, 내부 애니메이션 이름(`in_nor_44`)이 같아도 충돌하지 않고 각각 정상 처리됩니다.
 
 ---
 
@@ -103,7 +102,7 @@
 > [!NOTE]
 > `[GhostNote.Probe]`의 `★불일치★` 로그를 직접 확인했다는 기록은 없습니다. 수정 뒤 증상이 사라졌다는 사용자 확인으로 가설을 받아들였습니다. 이후 같은 증상이 재발하면 이 원인이 전부가 아니라는 뜻입니다.
 
-**수정** (`7f71db0`):
-* 캐시 키를 `{스켈레톤 이름}|0x{data.Pointer}|{애니메이션 이름}`으로 바꿔, 새 `SkeletonData`는 항상 새 항목으로 취급되어 알파를 다시 덮습니다.
+**수정** (`7f71db0` → v0.17.7 무할당·수명주기 보강):
+* 캐시 키를 `AnimCacheKey(IntPtr DataPtr, string AnimName)` 구조체 키로 관리해, 새 `SkeletonData`는 항상 새 항목으로 취급되어 알파를 다시 덮습니다(`PruneUnloadedAssets`로 언로드된 `SkeletonDataAsset` 항목도 함께 정리).
 * `PnlBattle.GameStart`(`PnlBattleGameStartPatch`)와 씬 전환에서 `ResetCache()`를 호출해 `opaqueAnimations`와 곡 가시성 캐시를 비웁니다(단, 프로세스 내내 공유되는 `SkeletonData`의 원본 알파 백업인 `originalAlphas`는 `GameRestart`나 꺼진 곡 복원을 위해 보존합니다, v0.17.2 보강).
 * 임시 진단(`ProbeCachedState` / `ReadMinAlpha` / `ScanAlpha` / `RecordProbePointer`)은 삭제했습니다. 같은 문제를 다시 추적하려면 §2의 캐시 키 전략부터 의심하세요.
