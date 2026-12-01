@@ -164,6 +164,16 @@ namespace muse_dash_test
             catch { return null; }
         }
 
+        private static bool NeedsMemberValue(string memberName, MusicInfo info)
+        {
+            string name = (memberName ?? "").ToLowerInvariant();
+            if (string.IsNullOrEmpty(info.Title) && IsTitleMemberName(name)) return true;
+            if (string.IsNullOrEmpty(info.Artist) && name.Contains("artist")) return true;
+            if (string.IsNullOrEmpty(info.LevelDesigner) && (name.Contains("designer") || name.Contains("design") || name.Contains("chart"))) return true;
+            if (string.IsNullOrEmpty(info.Clip) && (name.Contains("clip") || name.Contains("audio") || name.Contains("bgm"))) return true;
+            return false;
+        }
+
         private static void FillByNamedMembers(object obj, MusicInfo info)
         {
             if (obj == null) return;
@@ -172,11 +182,13 @@ namespace muse_dash_test
             foreach (var p in t.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
                 if (!p.CanRead || p.GetIndexParameters().Length > 0) continue;
+                if (!NeedsMemberValue(p.Name, info)) continue;
                 SafeAccess.Get(() => { ApplyNamedValue(p.Name, p.GetValue(obj), info); return true; }, false);
             }
 
             foreach (var f in t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
+                if (!NeedsMemberValue(f.Name, info)) continue;
                 SafeAccess.Get(() => { ApplyNamedValue(f.Name, f.GetValue(obj), info); return true; }, false);
             }
         }

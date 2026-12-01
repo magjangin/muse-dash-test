@@ -12,7 +12,6 @@ namespace muse_dash_test
         private static bool _isUmpc = false;
         private static string _detectedModel = "Unknown PC";
         private static string _gpuName = "Unknown GPU";
-        private static bool _hasBattery = false;
 
         /// <summary>
         /// 현재 실행 중인 기기가 UMPC(핸드헬드 PC)인지 여부입니다.
@@ -67,7 +66,7 @@ namespace muse_dash_test
                 string gpuLower = gpu.ToLowerInvariant();
 
                 _gpuName = string.IsNullOrEmpty(gpu) ? "Unknown GPU" : gpu;
-                _hasBattery = SystemInfo.batteryStatus != BatteryStatus.Unknown || SystemInfo.batteryLevel > 0f;
+                bool hasBattery = SystemInfo.batteryStatus != BatteryStatus.Unknown || SystemInfo.batteryLevel > 0f;
 
                 // 1. 대표적인 UMPC 기기 모델명 식별
                 if (modelLower.Contains("steamdeck") || modelLower.Contains("jupiter") || modelLower.Contains("galileo"))
@@ -132,7 +131,7 @@ namespace muse_dash_test
                                      gpuLower.Contains("ryzen z1") ||
                                      gpuLower.Contains("z1e");
 
-                if (isHandheldApu && _hasBattery)
+                if (isHandheldApu && hasBattery)
                 {
                     _isUmpc = true;
                     _detectedModel = $"Handheld UMPC ({(!string.IsNullOrEmpty(model) ? model : gpu)})";

@@ -1,4 +1,3 @@
-using MelonLoader;
 using System;
 using muse_dash_test;
 
@@ -22,22 +21,28 @@ public class GameMusicScene_PreLoadEnemy_Patch
             if (!CustomPlaySession.Current.ShouldApplyExperimentChart) return;
             if (!EnableDebugLogs || !SceneDiagnosticLogger.ShouldLog("GameMusicScene.PreLoadEnemy.Prefix", 20)) return;
 
-            int frame = SafeAccess.Get(() => UnityEngine.Time.frameCount, 0, "PreLoadEnemy.PRE.frame");
-
-            var db = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
-            int musicCount = -1, oriCount = -1;
-            string musicHead = "?", oriHead = "?";
-            if (db != null)
-            {
-                musicCount = SafeAccess.Get(() => db.musicList != null ? db.musicList.Count : -1, -1, "PreLoadEnemy.musicList.Count");
-                oriCount = SafeAccess.Get(() => db.oriMusicList != null ? db.oriMusicList.Count : -1, -1, "PreLoadEnemy.oriMusicList.Count");
-                musicHead = DescribeCompact(db.musicList);
-                oriHead = DescribeCompact(db.oriMusicList);
-            }
-
-            ModLogger.Verbose($"[PreLoadEnemy] PRE frame={frame}: musicList.Count={musicCount}, oriMusicList.Count={oriCount}\n[PreLoadEnemy]   musicList    {musicHead}\n[PreLoadEnemy]   oriMusicList {oriHead}");
+            LogPreLoadEnemyState();
         }
         catch (Exception ex) { ModLogger.Error($"[PreLoadEnemy] Prefix 예외: {ex}"); }
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void LogPreLoadEnemyState()
+    {
+        int frame = SafeAccess.Get(() => UnityEngine.Time.frameCount, 0, "PreLoadEnemy.PRE.frame");
+
+        var db = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
+        int musicCount = -1, oriCount = -1;
+        string musicHead = "?", oriHead = "?";
+        if (db != null)
+        {
+            musicCount = SafeAccess.Get(() => db.musicList != null ? db.musicList.Count : -1, -1, "PreLoadEnemy.musicList.Count");
+            oriCount = SafeAccess.Get(() => db.oriMusicList != null ? db.oriMusicList.Count : -1, -1, "PreLoadEnemy.oriMusicList.Count");
+            musicHead = DescribeCompact(db.musicList);
+            oriHead = DescribeCompact(db.oriMusicList);
+        }
+
+        ModLogger.Verbose($"[PreLoadEnemy] PRE frame={frame}: musicList.Count={musicCount}, oriMusicList.Count={oriCount}\n[PreLoadEnemy]   musicList    {musicHead}\n[PreLoadEnemy]   oriMusicList {oriHead}");
     }
 
     public static void Postfix(Il2CppGameLogic.GameMusicScene __instance)

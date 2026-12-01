@@ -7,9 +7,9 @@
 
 ## 최근 릴리즈 및 주요 실측 이력
 
-- **마지막 갱신**: 2026-12-01 v0.17.7 릴리즈 (감사 22차: `InputOverlay` 투명도 `0..100` 회귀·`HwaSyncManager` UI 미탐색 시 `cachedBgaPlayer` 소실·`PatchInstaller` 부분 적용 `TypeLoadException` 복구, `OfflineNetworkSandboxPatch` `Private_SendRequest`+`m_RetryCount` 재시도 차단, `HwaMenuBgmController` 코루틴/`request`/`AudioClip` 누수 차단, `CustomRecordStore` 지문 보존/`\uXXXX`, `Infinity`/`NaN` 방어, `DiscordPresenceManager.SyncExternalPresence`, `GhostNoteAlphaHold` 언로드 에셋 가지치기, `NoteSkinInjector`·`DBStageInfoExperimentChart`·`MouseTouchBridgePatch`·`PnlMusicTagPatch`·`TouchInput`·`SignatureDumper` 보강. Release 빌드 경고 0, 로직 테스트 255개 통과. 결과는 [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md) 25절).
-- **직전**: 2026-12-01 v0.17.6 (감사 21차, 로직 테스트 253개. 24절).
-- 그 이전 이력(v0.14.1~v0.17.3, 감사 1~18차)은 [CHANGELOG.md](../../CHANGELOG.md), [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md), `git log --oneline`, `gh release list`를 참조하십시오.
+- **마지막 갱신**: 2026-12-01 v0.17.8 릴리즈 (감사 23차: `HwaSyncManager`·`BossPatch`·`GameMusicScenePreLoadEnemyPatch` `NoInlining` JIT 격리, `OffsetHookPatches`·`NoteAnimationSyncPatch`·`KeysoundProbe`·`PnlMusicOverride` Unity/null 가드, `PnlStagePatch` 기능 게이트 및 `HywStageManager` `FeatureGuard` 단일화, `DiscordPresenceManager`/`MouseTouchBridgePatch`/진단 패치 핫패스 할당·마샬링·Verbose 게이트 최적화, `GameBindings`·`AddMaskValue`·중복 `ComboNoteCount`·미사용 `using` 정리. Release 빌드 경고 0, 로직 테스트 257개 통과. 결과는 [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md) 26절).
+- **직전**: 2026-12-01 v0.17.7 (감사 22차, 로직 테스트 255개. 25절).
+- 그 이전 이력(v0.14.1~v0.17.6, 감사 1~21차)은 [CHANGELOG.md](../../CHANGELOG.md), [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md), `git log --oneline`, `gh release list`를 참조하십시오.
 
 > **2026-11-27 추가 (v0.17.0 반영)**: 곡 선택 화면 진입 직후 ALL 태그인데 목록이 0곡이던 문제의 원인은 이 모드의 `MusicTagManager_RefreshStageDisplayMusics_Patch`였습니다. 1999 NRE를 막으려고 `-1`(게임이 `m_DbMusicTag.m_CurSelectedTagIndex`로 바꿔 쓰는 "지금 태그" 표식, ISIL)까지 막아 `StageRefreshDBDisplayMusics`·`SelectAllTagAndJumpToAssginIndex`의 목록 갱신이 모두 무시됐습니다(2026-06-06 `d9288c2` 도입, 이유 기록 없음). 이제 `-1`은 지금 태그가 1999일 때만 막습니다(`Core/TagRefreshRules.cs`, 로직 테스트 4개). 실측·실기는 에이전트 브리지(`H:\source\repos\muse dash agent bridge`, `stage.tags`)로 했습니다: 수정 전 `-1` → 변화 없음, `1` → 803곡. 수정 후 진입 직후 803곡, 커스텀 태그 16곡 선택, 커스텀 태그인 채로 재진입해도 오류 0건.
 

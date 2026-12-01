@@ -335,6 +335,8 @@ namespace muse_dash_test
         new Type[] { typeof(int), typeof(byte), typeof(uint), typeof(TimeNodeOrder), typeof(bool), typeof(bool) })]
     public static class GameTouchPlay_TouchResult_Patch
     {
+        private static bool loggedError;
+
         public static bool Prepare() => ModConfig.EnableJudgmentBar;
         public static void Postfix(GameTouchPlay __instance, int idx, byte resultCode, uint actionType, TimeNodeOrder tno, bool isSkill, bool isElfinSkill)
         {
@@ -389,7 +391,11 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[JudgmentBar.Hook] TouchResult Postfix 예외 발생: {ex}");
+                if (!loggedError)
+                {
+                    loggedError = true;
+                    ModLogger.Error($"[JudgmentBar.Hook] TouchResult Postfix 예외 (이후 생략): {ex}");
+                }
             }
         }
     }

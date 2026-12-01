@@ -1,4 +1,3 @@
-using MelonLoader;
 using Il2CppAssets.Scripts.Database;
 using Il2CppGameLogic;
 using muse_dash_test;
@@ -219,8 +218,8 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         CustomPlaySession.Current.TotalBlueNotes = totalBlueNotes;
 
         ModLogger.Msg($"[APMod.Accuracy] Custom chart note counts: Standard={totalStandard}, Gears={totalGears}, Hearts={totalHearts}, BlueNotes={totalBlueNotes}");
-        ModLogger.Msg($"[APMod.Accuracy.LongDiag] Long 노트 진단: type==Long 총 {longCount}개 (머리={longHeadCount}, 몸통={longBodyCount}, 꼬리={longTailCount}) -> 분모 인정 {longDenominatorCount}개 (머리 및 꼬리만 분모로 인정)");
-        ModLogger.Msg($"[APMod.Accuracy.Diag] 추가 집계 진단: Heart(유형/UID)={heartCount}개, BlueNote(유형/UID)={blueNoteCount}개");
+        ModLogger.Verbose($"[APMod.Accuracy.LongDiag] Long 노트 진단: type==Long 총 {longCount}개 (머리={longHeadCount}, 몸통={longBodyCount}, 꼬리={longTailCount}) -> 분모 인정 {longDenominatorCount}개 (머리 및 꼬리만 분모로 인정)");
+        ModLogger.Verbose($"[APMod.Accuracy.Diag] 추가 집계 진단: Heart(유형/UID)={heartCount}개, BlueNote(유형/UID)={blueNoteCount}개");
     }
 
     public static bool AddExperimentNotes(Il2CppSystem.Collections.Generic.List<MusicData> outputList, MusicData sourceNote, ExperimentNoteSpec spec)

@@ -80,8 +80,8 @@ namespace muse_dash_test.Patches.Battle.Mechanics
             {
                 if (ModConfig.EnableMobileTouch && InputOverlay.enableMobileTouch)
                 {
-                    Cursor.visible = true;
-                    Cursor.lockState = CursorLockMode.None;
+                    if (!Cursor.visible) Cursor.visible = true;
+                    if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
                     return false;
                 }
             }

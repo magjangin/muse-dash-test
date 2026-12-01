@@ -3,7 +3,6 @@ using HarmonyLib;
 using Il2CppAssets.Scripts.Helpers;
 using Il2CppAssets.Scripts.UI;
 using Il2CppAssets.Scripts.UI.Panels;
-using MelonLoader;
 using UnityEngine;
 
 namespace muse_dash_test.Patches.UI.Welcome

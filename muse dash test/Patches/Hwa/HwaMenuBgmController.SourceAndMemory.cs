@@ -90,48 +90,55 @@ namespace muse_dash_test
         {
             if (retiredMenuClips.Count == 0) return;
 
-            // 배틀 진입 등으로 메뉴 BGM 소스가 비활성화된 상태에서 전체 씬 FindObjectsOfType 스캔이 돌지 않도록 직접 참조만 확인합니다.
-            AudioSource activeSource = GameBgmSource.TryGetWithNameFallback(out _);
-            IntPtr activeClipPtr = (activeSource != null && activeSource.clip != null)
-                ? activeSource.clip.Pointer
-                : IntPtr.Zero;
-
-            float now = Time.realtimeSinceStartup;
-            bool logVerbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
-            for (int i = retiredMenuClips.Count - 1; i >= 0; i--)
+            try
             {
-                AudioClip candidate = retiredMenuClips[i].Clip;
-                if (candidate == null)
-                {
-                    retiredMenuClips.RemoveAt(i);
-                    continue;
-                }
+                // 배틀 진입 등으로 메뉴 BGM 소스가 비활성화된 상태에서 전체 씬 FindObjectsOfType 스캔이 돌지 않도록 직접 참조만 확인합니다.
+                AudioSource activeSource = GameBgmSource.TryGetWithNameFallback(out _);
+                IntPtr activeClipPtr = (activeSource != null && activeSource.clip != null)
+                    ? activeSource.clip.Pointer
+                    : IntPtr.Zero;
 
-                if (activeClipPtr != IntPtr.Zero && candidate.Pointer == activeClipPtr)
+                float now = Time.realtimeSinceStartup;
+                bool logVerbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+                for (int i = retiredMenuClips.Count - 1; i >= 0; i--)
                 {
-                    continue;
-                }
-
-                // 스트리머가 아직 이 클립의 버퍼를 읽고 있을 수 있습니다(RetireGraceSeconds 참고).
-                if (now - retiredMenuClips[i].RetiredAt < RetireGraceSeconds)
-                {
-                    continue;
-                }
-
-                string candidateName = logVerbose ? candidate.name : null;
-                retiredMenuClips.RemoveAt(i);
-                try
-                {
-                    UnityEngine.Object.Destroy(candidate);
-                    if (logVerbose)
+                    AudioClip candidate = retiredMenuClips[i].Clip;
+                    if (candidate == null)
                     {
-                        ModLogger.Verbose($"[MenuBGM.Memory] 은퇴한 메뉴 BGM 클립 해제 완료 ({reason}): {candidateName}");
+                        retiredMenuClips.RemoveAt(i);
+                        continue;
+                    }
+
+                    if (activeClipPtr != IntPtr.Zero && candidate.Pointer == activeClipPtr)
+                    {
+                        continue;
+                    }
+
+                    // 스트리머가 아직 이 클립의 버퍼를 읽고 있을 수 있습니다(RetireGraceSeconds 참고).
+                    if (now - retiredMenuClips[i].RetiredAt < RetireGraceSeconds)
+                    {
+                        continue;
+                    }
+
+                    string candidateName = logVerbose ? candidate.name : null;
+                    retiredMenuClips.RemoveAt(i);
+                    try
+                    {
+                        UnityEngine.Object.Destroy(candidate);
+                        if (logVerbose)
+                        {
+                            ModLogger.Verbose($"[MenuBGM.Memory] 은퇴한 메뉴 BGM 클립 해제 완료 ({reason}): {candidateName}");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        ModLogger.Verbose($"[MenuBGM.Memory] 은퇴 클립 해제 무시된 예외: {ex.Message}");
                     }
                 }
-                catch (Exception ex)
-                {
-                    ModLogger.Verbose($"[MenuBGM.Memory] 은퇴 클립 해제 무시된 예외: {ex.Message}");
-                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[MenuBGM.Memory] 은퇴 클립 정리 중 무시된 예외 ({reason}): {ex.Message}");
             }
         }
 

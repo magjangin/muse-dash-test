@@ -314,14 +314,15 @@ namespace muse_dash_test
             }
             catch (AmbiguousMatchException)
             {
-                // 파생 클래스의 new 프로퍼티나 인덱서 오버로드로 모호성이 발생하면 계층을 따라 가장 구체적인 선언부터 탐색합니다.
-                for (Type cur = type; cur != null; cur = cur.BaseType)
+            }
+
+            // 파생 클래스의 new 프로퍼티·인덱서 모호성 또는 상위 private 프로퍼티 누락 시 상속 계층을 따라 선언을 탐색합니다.
+            for (Type cur = type; cur != null; cur = cur.BaseType)
+            {
+                foreach (var p in cur.GetProperties(flags | BindingFlags.DeclaredOnly))
                 {
-                    foreach (var p in cur.GetProperties(flags | BindingFlags.DeclaredOnly))
-                    {
-                        if (string.Equals(p.Name, name, StringComparison.Ordinal) && p.GetIndexParameters().Length == 0)
-                            return p;
-                    }
+                    if (string.Equals(p.Name, name, StringComparison.Ordinal) && p.GetIndexParameters().Length == 0)
+                        return p;
                 }
             }
             return null;

@@ -1,4 +1,3 @@
-using MelonLoader;
 using System;
 using muse_dash_test;
 
@@ -6,18 +5,6 @@ using muse_dash_test;
 public class PnlRecord_RefreshRecord_Patch
 {
     public static bool Prepare() => ModConfig.EnableCustomTag;
-
-    public static void Prefix(Il2Cpp.PnlRecord __instance)
-    {
-        try
-        {
-            ModLogger.Verbose($"[PnlRecord.RefreshRecord.Prefix] 호출 감지: instance={(__instance != null ? __instance.ToString() : "null")}");
-        }
-        catch (Exception ex)
-        {
-            ModLogger.Error($"PnlRecord.RefreshRecord Prefix 예외: {ex}");
-        }
-    }
 
     public static void Postfix(Il2Cpp.PnlRecord __instance)
     {
