@@ -139,7 +139,7 @@ CustomTagInfo.tag_name = Dictionary<언어코드, 번역된이름>
 | B5 | `MusicInfo` | `MemberwiseClone()` → `TryCast` | 방식 | 순정 곡 얇은 복제 | 🟢 | |
 | B6 | `MusicInfo` | `uid`, `name`, `author`, `levelDesigner`, `difficulty1~5` | 필드(래퍼) | 가상 곡 메타데이터 | 🟡 | |
 | B7 | `MusicInfo` | `callBackDifficulty1~5` | 리플렉션 | 난이도 콜백값 | 🟡 | |
-| B8 | `MusicInfo` | `AddMaskValue(string, Object)`, `m_MusicExInfo`(→ `m_AlbumUidName`, `m_AlbumIndex`, `m_AlbumJsonName`) | 호출/리플렉션 | 곡↔앨범 연결. ⚠️ `MusicInfo.albumUidName`·`albumIndex`·`albumJsonIndex`·`albumJsonName`은 6.7.0에서 **읽기 전용 계산 프로퍼티**라 코드의 `SetValue`는 조용히 실패합니다. 실제로 값을 만드는 것은 마스크 + `MusicExInfo`의 `m_` 필드 + 아래 C6·C7 getter 후크입니다 | 🟡 | |
+| B8 | `MusicInfo` | `m_MaskValue`(`Dictionary<string, Object>`), `m_MusicExInfo`(→ `m_AlbumUidName`, `m_AlbumIndex`, `m_AlbumJsonName`) | 필드/리플렉션 | 곡↔앨범 연결. ⚠️ `MusicInfo.albumUidName`·`albumIndex`·`albumJsonIndex`·`albumJsonName`은 6.7.0에서 **읽기 전용 계산 프로퍼티**라 코드의 `SetValue`는 조용히 실패합니다. 실제로 값을 만드는 것은 `MemberwiseClone()` 직후 새 딕셔너리 할당(`m_MaskValue` 원본 공유 오염 차단) + `MusicExInfo`의 `m_` 필드 + 아래 C6·C7 getter 후크입니다 | 🟡 | |
 | B9 | `dbMusicTag` | `.m_AllMusicInfo` (Dictionary<string,MusicInfo>) | 필드 | **가상 곡을 실제로 심는 곳** | 🟡 | |
 | B10 | `dbMusicTag` | `GetMusicInfoFromAll(string)` | 호출 | 주입 후 검증 + 원본 곡 탐색 | 🟡 | |
 | B11 | (상품 메타) | `needPurchase`, `free`, `pay_ids`, `dlc` | 리플렉션 | **복제본에서만** DLC 식별자 제거. 6.7.0에서 실제로 있는 곳은 `AlbumsInfo`의 `needPurchase`·`free`·`pay_ids`뿐(곡 쪽엔 없음, `dlc`는 어디에도 없음) | 🟡 | |
@@ -268,7 +268,7 @@ CustomTagInfo.tag_name = Dictionary<언어코드, 번역된이름>
 | # | MD1 게임 타입 | MD1 멤버 (메서드/필드) | 종류 | 우리가 하는 일 | 위험 | **MD2 이름 (← 채울 칸)** |
 |---|---|---|---|---|---|---|
 | M1.0 | `StageBattleComponent` | `InitTimeNodeOrder()` Postfix + `m_TimeNodeOrders` (`List<TimeNodeOrder>`) | 후크(Postfix)/필드 | 사전 구워진 판정 테이블 조작 (`Great`/`Cool` → `Prefect` 승격만. `isPerfectNode`는 홀드 완료 신호라 건드리지 않음) | 🟡 | |
-| M1.1 | `GameTouchPlay` | `TouchResult(int idx, byte resultCode, uint actionType, TimeNodeOrder tno, bool isSkill, bool isElfinSkill)` — 모드는 `ref byte resultCode`만 받음 | 후크(Prefix) | 런타임 판정 코드 Perfect 강제 조작 안전망 (Miss/Cool/Great만 승격). 판정바(`JudgmentBar`)도 같은 메서드에 따로 걸림 | 🟡 | |
+| M1.1 | `GameTouchPlay` | `TouchResult(int idx, byte resultCode, uint actionType, TimeNodeOrder tno, bool isSkill, bool isElfinSkill)` — 모드는 `ref byte resultCode`만 받음 | 후크(Prefix) | 런타임 판정 코드 Perfect 강제 조작 안전망 (`Cool(2)`/`Great(3)`만 `Prefect(4)`로 승격; `Miss(1)`은 순정 유지). 판정바(`JudgmentBar`)도 같은 메서드에 따로 걸림 | 🟡 | |
 | M1.2 | `DBSkill` | `SetAutoPlay(ref bool)` | 후크(Prefix) | 오토플레이 설정 인자 강제 덮어쓰기 | 🟡 | |
 | M1.3 | `InputOverlay` / `JudgmentBar` | `OnGUI()` | 렌더링 | 유니티 표준 GUI로 화면 하단 키보드 오버레이 및 판정바 렌더링 | 🟢 | |
 
@@ -278,7 +278,7 @@ CustomTagInfo.tag_name = Dictionary<언어코드, 번역된이름>
 
 위 표들은 기능별로 골라 적은 것이라 빠진 훅이 많습니다. 아래는 **현재 모드 DLL이 실제로 거는 대상 전부**입니다. 모드 DLL을 6.7.0 `Il2CppAssemblies`에 붙여 Harmony와 같은 규칙(그 클래스에 직접 선언된 멤버만 찾기)으로 해석한 결과이며, 패치 클래스 119개·대상 161건(같은 대상에 Prefix/Postfix가 둘 다 있으면 2건)이 전부 해석되고 파라미터 연결도 맞았습니다. MD2 작업 때는 이 목록이 "옮길 것 전체"입니다.
 
-> **2026-09-28 집계 이후 추가된 대상**(위 숫자에는 없고, 아래 표에는 반영함, 2026-11-29 코드 대조): `StageBattleComponent.GetMusicDataFromStageInfo(MusicInfo)`(숙주 없는 난이도 대체), `PnlReadyToggle.PlayReadyGo`·`OnStageStart`(배틀 미디어 주입 시작), `StageBattleComponent.IsIgnoreCurrentNoteChecking(string)`·`GameMusicScene.IsIgnoreCurrentNoteChecking(int, string)`(씬 전환 노트 보호), `GameMusicScene.SceneFestival(string)`·`Boss.BossFestival(string)`·`BattleHelper.isChristmas` getter(크리스마스 연출), `PnlBattle._MusicProgressInit_b__48_1(float)`·`StageBattleComponent.GetTimeProgress()`(진행바), `SpineActionController.PlayByKey` 두 번째 Postfix(스폰 지연 보정), `AudioManager.PlayBGM`(메뉴 BGM 방어), `MusicTagManager.RefreshStageDisplayMusics(int)`(커스텀 태그 보호), `DataManager.Save()` Postfix(`SaveSelectionGuard`/`UnlockAllMasterGuard`), `KeysoundProbe` 관찰 훅들. 숫자를 다시 맞추려면 위와 같은 방식으로 재집계해야 합니다.
+> **2026-09-28 집계 이후 추가된 대상**(위 숫자에는 없고, 아래 표에는 반영함, 2026-12-01 코드 대조): `StageBattleComponent.GetMusicDataFromStageInfo(MusicInfo)`(숙주 없는 난이도 대체), `PnlReadyToggle.PlayReadyGo`·`OnStageStart`(배틀 미디어 주입 시작), `StageBattleComponent.IsIgnoreCurrentNoteChecking(string)`·`GameMusicScene.IsIgnoreCurrentNoteChecking(int, string)`(씬 전환 노트 보호), `GameMusicScene.SceneFestival(string)`·`Boss.BossFestival(string)`·`BattleHelper.isChristmas` getter(크리스마스 연출), `PnlBattle._MusicProgressInit_b__48_1(float)`·`StageBattleComponent.GetTimeProgress()`(진행바), `SpineActionController.PlayByKey` 두 번째 Postfix(스폰 지연 보정), `AudioManager.PlayBGM`(메뉴 BGM 방어), `MusicTagManager.RefreshStageDisplayMusics(int)`(커스텀 태그 보호), `DataManager.Save()` Postfix(`SaveSelectionGuard`/`UnlockAllMasterGuard`), `SteamApps.GetEarliestPurchaseUnixTime`·`StandardNetworkRequest.Private_SendRequest`(오프라인 샌드박스), `KeysoundProbe` 관찰 훅들. 숫자를 다시 맞추려면 위와 같은 방식으로 재집계해야 합니다.
 
 위험 신호는 위와 같습니다. 🔴 UI 계층·로그로만 확인 가능, 🟡 데이터·로직 계층, 🟢 Unity 표준 API라 거의 그대로.
 
@@ -286,18 +286,21 @@ CustomTagInfo.tag_name = Dictionary<언어코드, 번역된이름>
 |---|---|---|---|---|
 | 차트 주입 | `DBStageInfo.SetRuntimeMusicData(List)` Postfix + `NoteDataMananger.instance.GetNoteByUid(string)` 호출(아이템 노트 공식 행 복제) | `Patches/Database/Stage/DBStageInfo*.cs` | 🟡 | |
 | 오프셋/딜레이 | `StageBattleComponent.FixedOffset()`, `FixedMusicOffset(AudioSource)`, `DBStageInfo.delay` getter (모두 Postfix) | `Patches/Diagnostics/OffsetHookPatches.cs` | 🟡 | |
-| 배틀 수명주기 | `StageBattleComponent.Load/LoadMusicData/InitData/Pause/Resume/End/Exit/Release/GameRestart`, `StageBattleComponent.InitTimeNodeOrder()`(강제 퍼펙트 사전 테이블 조작) | `Patches/Battle/UI/StageBattleComponentPatch.cs`, `ForcePerfectPatch.cs` | 🟡 | |
+| 배틀 수명주기 | `StageBattleComponent.Load/LoadMusicData/GetMusicDataFromStageInfo/InitData/Pause/Resume/End/Exit/Release/GameRestart`, `StageBattleComponent.InitTimeNodeOrder()`(강제 퍼펙트 사전 테이블 조작) | `Patches/Battle/UI/StageBattleComponentPatch.cs`, `ForcePerfectPatch.cs` | 🟡 | |
+| 배틀 미디어 시작 | `PnlReadyToggle.PlayReadyGo()`, `PnlReadyToggle.OnStageStart()` | `Patches/Hwa/BattleStartSyncPatch.cs` | 🔴 | |
 | 배틀 수명주기 | `GameMusicScene.LoadScene/InitSceneEvents/InitTimer/PreLoadEnemy/Run` | `Patches/Scene/GameMusicScene*.cs` | 🟡 | |
 | 씬 전환 노트 보호 | `StageBattleComponent.IsIgnoreCurrentNoteChecking(string)`, `GameMusicScene.IsIgnoreCurrentNoteChecking(int, string)` — 커스텀 곡에서 `true`로 답해 `LoadMusicData`/`PreLoad`가 노트 `noteData`·`configData.note_uid`를 씬 번호로 덮어쓰지 못하게 함 | `Patches/Scene/GameMusicSceneInitPatch.cs` | 🟡 | |
+| 크리스마스 연출 | `GameMusicScene.SceneFestival(string)`, `Boss.BossFestival(string)`, `BattleHelper.isChristmas` getter | `Patches/Scene/ChristmasFestivalPatch.cs` | 🟡 | |
 | 배틀 UI | `PnlBattle.GameStart()`(고스트 알파 캐시 초기화), `PnlBattle.MusicProgressInit()`(관찰만), `PnlBattle._MusicProgressInit_b__48_1(float)`(진행바 트윈 세터, **컴파일러 생성 메서드 이름**), `StageBattleComponent.GetTimeProgress()` — 진행바를 커스텀 곡 길이 기준으로 | `PnlBattleGameStartPatch.cs`, `ProgressBarPatch.cs` | 🔴 | |
 | 씬 전환 노트 | `SceneChangeController.ChangeScene/ChangeNote/SceneAnimationReset(int)` — 커스텀 곡에서 `ChangeNote` 원본 차단 | `Patches/Scene/SceneFlowPatch.cs` | 🟡 | |
-| 보스 | `Boss.Play(string, bool)`(`swap:` 키 처리, 원본 차단), `Boss.InitBossObject(string, int, bool)`, `Boss.SceneBossChange(int)` | `Patches/Battle/Mechanics/BossPatch.cs` | 🟡 | |
+| 보스 | `Boss.Play(string, bool)`(`swap:` 키 처리, 원본 차단), `Boss.InitBossObject(string, int, bool)`, `Boss.SceneBossChange(int)`(커스텀 차트 중 배경 씬 전환으로 보스 사라짐 차단) | `Patches/Battle/Mechanics/BossPatch.cs`, `BossPatch.DynamicSwap.cs` | 🟡 | |
 | 판정 | `GameTouchPlay.TouchResult(...)` ×2(강제 퍼펙트, 판정바) | `ForcePerfectPatch.cs`, `JudgmentBar.cs` | 🟡 | |
 | 점수·정확도 | `TaskStageTarget.AddScore/GetAccuracy/GetTrueAccuracy/GetTrueAccuracyNew/IsFullCombo` | `Patches/Battle/UI/APModPatch.cs` | 🟡 | |
 | 결과 화면 | `PnlVictory2dManager.OnShowVictory(Object, Object, Object[])`, `PnlVictory.OnVictory`(런타임 대상, 진단용) | `APModPatch.VictoryBanner.cs`, `PnlVictoryLoggingPatch.cs` | 🔴 | |
 | 피버·오토 | `AbstractFeverManager.AddFever(int)`, `DBSkill.SetAutoPlay(bool)` | `ChangeFeverValuePatch.cs`, `AutoPlayPatch.cs` | 🟡 | |
 | 체력바 | `ChangeHealthValue.OnGameStart/OnHpRateChange/OnHpDeduct/OnHpAdd` | `Patches/UI/Custom/HpMod/ChangeHealthValuePatch.cs` | 🔴 | |
-| 오디오 | `AudioSource.PlayOneShot(AudioClip)`, `PlayOneShot(AudioClip, float)`(AP일 때 FC 효과음 뮤트), `AudioSource.clip` setter(메뉴 미리듣기 보호) + 참조 `AudioManager.bgm` | `AllPerfectSound.cs`, `HwaMenuBgmController.cs`, `Core/GameBgmSource.cs` | 🟢/🟡 | |
+| 오디오 | `AudioSource.PlayOneShot(AudioClip)`, `PlayOneShot(AudioClip, float)`(AP일 때 FC 효과음 뮤트), `AudioSource.clip` setter(메뉴 미리듣기 보호), `AudioManager.PlayBGM(string, int, bool)` + 참조 `AudioManager.bgm` | `AllPerfectSound.cs`, `AudioManager_PlayBgm_Patch.cs`, `AudioSource_SetClip_Patch.cs`, `HwaMenuBgmController.cs`, `Core/GameBgmSource.cs` | 🟢/🟡 | |
+| 키음 계측(관찰) | `GirlActionController.ShowAttackEffect`, `AttacksController.PlayOneShot`, `AudioManager.PlayOneShot`, `AudioSource.PlayOneShot` | `Patches/Diagnostics/KeysoundProbe.cs` | 🟢/🟡 | |
 | 입력 | `StandloneController.GetButton/GetButtonDown/GetButtonUp(MDButtonType)`, `InputManager.GetButton*`, `InputManager.controllerType` getter, `HideCursor.Update` | `Patches/Battle/Mechanics/MouseTouchBridgePatch.cs` | 🟡 | |
 | 모바일 설정 | `PnlInputMobile.Awake/SetAutoFever/SetTouchReverse/SetLeftRight`, `PnlPlaySetting.OnAwake` | `Patches/UI/Setting/PnlInputMobilePatch.cs` | 🔴 | |
 | 키 설정 | `PnlInputKeyboard.OnClickBtnCustomComplete(string)`, `OnCancelCustomize()` | `Patches/UI/Custom/InputOverlay.Patches.cs` | 🔴 | |
@@ -308,7 +311,7 @@ CustomTagInfo.tag_name = Dictionary<언어코드, 번역된이름>
 | 태그·앨범 | 위 임무 A~D 표 + `MusicTagManager.InitDatas()` | `Patches/UI/Custom/Tags/*.cs` | 🟡/🔴 | |
 | 세이브 | `DataManager.Save()` Prefix + Postfix | `Patches/Database/Save/SaveDataManagerPatch.cs` | 🟡 | |
 | 업데이트 알림 차단 | `VersionHelper.CheckNeedUpdate/CheckVersion/CheckUpdateStateAndShowConfirm/ShowUpdateConfirmPopup/ShowUpdateTip`, `WelcomeSelect.Start/OnEnable/AdjustWelcomeUI/OnGetRecommendVersion`, `RecommendVersionController.Awake/Init/OnEnable`, `OptionSelect.OnGetRecommendVersion` | `Patches/UI/Welcome/DisableUpdateNoticePatch.cs` | 🔴 | |
-| 오프라인 샌드박스 | `SteamApps.BIsDlcInstalled(AppId_t)`, `SteamApps.GetEarliestPurchaseUnixTime(AppId_t)`, `SteamManager.DLCVerify()`, `StandardNetworkRequest.SendRequest()`, `PnlRank.RefreshGeneral(string)` | `Patches/Sandbox/*.cs` | 🟡 | |
+| 오프라인 샌드박스 | `SteamApps.BIsDlcInstalled(AppId_t)`, `SteamApps.GetEarliestPurchaseUnixTime(AppId_t)`, `SteamManager.DLCVerify()`(Prefix+Postfix), `StandardNetworkRequest.SendRequest()`, `StandardNetworkRequest.Private_SendRequest()`, `StandardNetworkRequest.FailCallback` 경유 차단(`m_RetryCount`), `PnlRank.RefreshGeneral(string)` | `Patches/Sandbox/*.cs` | 🟡 | |
 | 디스코드 | `DiscordManager.InitDiscord/SetUpdateActivity/Destroy`(진단) + `SetUpdateActivity` 직접 호출 | `DiscordManagerDebugPatch.cs`, `Integration/DiscordPresenceManager.cs` | 🟡 | |
 | Spine | `SpineActionController.Awake/Init/OnControllerStart`, `PlayByKey` ×2(고스트 알파, 스폰 지연 보정) | `Spine/*.cs`, `GhostNoteAlphaHold.cs`, `NoteAnimationSyncPatch.cs` | 🟡 | |
 | 메뉴 | `PnlMenu.OnEnable` ×2(메뉴 BGM 정지, 진단) | `Patches/UI/Menu/*.cs` | 🔴 | |

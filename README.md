@@ -91,8 +91,8 @@
 * **커스텀 태그 끄기 (`EnableCustomTag`) [v0.16.0]** ✅
   * `MelonPreferences.cfg`의 `EnableCustomTag=false`면 곡 선택창의 '실험 모드' 태그·가상 앨범·곡을 만들지 않습니다(게임을 새로 켜야 반영).
 
-* **감사 6~23차 및 ALL 태그 목록 수정·판정/AP/강제퍼펙트·일본어 Shift-JIS 디코딩·싱크 정밀화·네이티브 리소스·업데이트 내성 보강 [v0.16.1 ~ v0.17.8]** ✅
-  * `HwaSyncManager`·`BossPatch`·`GameMusicScenePreLoadEnemyPatch` `NoInlining` 격리 확대, `OffsetHookPatches`·`NoteAnimationSyncPatch`·`PnlMusicOverride` null 가드, `PnlStagePatch` 기능 게이트 정렬, `DiscordPresenceManager`·`MouseTouchBridgePatch`·진단 패치 Verbose/조기 반환 최적화 및 미사용 `GameBindings`·`using`·중복 로그를 정리했습니다.
+* **감사 6~24차 및 ALL 태그 목록 수정·판정/AP/강제퍼펙트·일본어 Shift-JIS 디코딩·싱크 정밀화·네이티브 리소스·업데이트 내성·도구/문서 동기화 [v0.16.1 ~ v0.17.9]** ✅
+  * `HwaSyncManager`·`BossPatch`·`GameMusicScenePreLoadEnemyPatch` `NoInlining` 격리 확대, `OffsetHookPatches`·`NoteAnimationSyncPatch`·`PnlMusicOverride` null 가드, `PnlStagePatch` 기능 게이트 정렬, `DiscordPresenceManager`·`MouseTouchBridgePatch`·진단 패치 Verbose/조기 반환 최적화 및 `release.ps1`·`check-code-reference.ps1`·`build.bat`·`scripts/*` 견고화·전 문서 정합성 동기화를 마쳤습니다.
   * ALL PERFECT 판정에 `Cool 0` 및 실제 정확도 100% 검증을 추가하고 `NoInlining`으로 격리했으며, `ForcePerfect` 중도 해제 시 사전 판정 테이블(`m_TimeNodeOrders`) 원본 복원, `JudgmentBar` 스킬/엘핀 자동 타격 제외 및 키 입력 시각(`gTouch.tickTime`) 반영, `MouseTouchBridgePatch` 단타 레인 판정·메뉴 BGM 배틀 진입 시 즉시 은퇴·`DLCVerify` Postfix·진행바 미탐색 0.5초 쿨다운을 적용했습니다.
   * 일본어 Shift-JIS BMS·`info.txt`가 CP949 확장 한글로 깨지던 인코딩 충돌을 문자군 점수로 해결하고(`TextFileDecoder`), 레디·고 연출 생략 설정에서도 `PnlReadyToggle.OnStageStart` 보조 훅과 정밀 지연 시크로 커스텀 BGM/BGA 싱크를 보장합니다. UMPC 멀티터치 슬롯 컨트롤 캐싱(초당 ~2,600회 IL2CPP 래퍼 할당 제거)과 승리 화면 체력바 탐색 차단으로 프레임 드랍 요인을 제거했습니다.
   * ALL PERFECT 판정(승리 배너·풀콤보 효과음 뮤트·기록 배지)을 한 곳으로 모으고, 게임 업데이트로 판정 수를 못 읽게 되면 AP로 오판하지 않습니다. 배틀 중 노트 스킨 파일을 바꿔도 화면의 노트가 깨지지 않고(옛 스킨은 씬 전환 때 해제), 배틀 진행바 갱신의 매 프레임 할당을 없앴으며 진행바 비활성 시에도 BGA 영상이 독립 재생됩니다.
@@ -366,7 +366,7 @@
 | `EnableSpineSkin` | `true` | Spine 커스텀 스킨 텍스처/아틀라스 런타임 주입 활성화 |
 | `EnableMobileTouch` | `true` | 모바일 터치 조작 모드 및 마우스-터치 브릿지 기능 활성화. 실제로 동작하려면 `config.txt`의 `모바일터치조작=true`도 필요합니다(기본 `false`, 둘 다 켜져 있어야 함) |
 | `EnableVerboseLog` | `false` | 진단 로그 상세 출력(`LogLevel`이 `Auto`일 때 Verbose로 올림). UMPC로 감지되면 `Auto`는 이 값과 무관하게 `Error`가 됩니다 |
-| `ForceChristmas` | `false` | 모든 곡에 크리스마스 테마 배경·보스·노트 스킨 조건을 강제 적용 |
+| `ForceChristmas` | `false` | 공식 곡과 전역 `BattleHelper.isChristmas` 항목에 크리스마스 테마 배경·보스·노트 스킨 조건을 강제 적용 (커스텀 곡은 각 곡의 `info.txt` 설정이 우선) |
 | `LogLevel` | `Auto` | `Auto`, `Silent`, `Error`, `Warning`, `Info`, `Verbose` 중 하나. 자세한 동작은 [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md) |
 
 > 위 표의 `Enable*` 항목은 **MelonPreferences(기능 전체 스위치)** 이고, 게임 중 메모장으로 고쳐 저장하면 약 1초 안에 반영되는 **`save custom key/config.txt`**(키 오버레이·판정바·오토플레이·강제퍼펙트·피버충전금지·시네마·고스트 노트·공식곡에서도 크리스마스 적용하기·캐릭터 커스텀 스킨·모바일 터치·히든 해금 표시)는 별개입니다. 같은 기능에 스위치가 둘 있을 때는 **둘 다 켜져 있어야** 동작합니다(예: 판정바 = `EnableJudgmentBar` + `판정바표시`).

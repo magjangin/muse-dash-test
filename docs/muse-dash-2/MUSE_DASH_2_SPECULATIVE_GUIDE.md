@@ -91,7 +91,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 > **멀티플레이어/안티치트 대비 — "관리형이니 안전하다"는 착각 주의**:
 > 만약 뮤즈 대시 2에 멀티플레이어(협동/경쟁 모드)나 안티치트가 탑재된다면, 게임 메모리를 변조하는 훅은 탐지와 제재(계정 정지)로 이어질 위험이 큽니다.
 > 여기서 흔히 하는 착각이 "MelonLoader의 managed IL2CPP 래퍼와 Harmony만 쓰면 네이티브 훅이 아니다"입니다. **사실이 아닙니다.** IL2CPP 게임에서 Harmony 패치는 `Il2CppInterop.HarmonySupport`가 게임 함수의 네이티브 포인터에 디투어를 거는 방식으로 적용됩니다(위 "먼저 알아둘 것" 참고). 모드가 기계어를 직접 쓰지 않을 뿐, 안티치트 입장에서는 코드 패치와 구분되지 않을 수 있고, MelonLoader 주입 자체도 탐지 대상이 될 수 있습니다.
-> 래퍼(`Il2CppWrapperBase`)와 리플렉션이 주는 것은 **게임 업데이트 내성**(필드명이 바뀌어도 크래시 대신 조용히 실패)이지 안티치트 회피가 아닙니다. BitSummit 공식 소개 페이지(2026-10-16 확인)는 2편에 **멀티플레이어 기능이 추가된다**고 밝혔습니다(출시일은 페이지에 없음). 서버 검증의 범위는 확인되지 않았으므로, **모드는 오프라인 전용으로만 쓰고 기록 업로드 경로를 막았는지부터 확인**하는 편이 현실적인 방어입니다. 1편은 오프라인 샌드박스가 켜졌을 때만 `peropero.net` 요청(`StandardNetworkRequest.SendRequest`)을 막고, 꺼져 있을 때 커스텀 곡 결과가 게임의 점수 업로드(`GameAccountSystem.UploadScore`, `SceneUploadResultData.musicUid`)로 가는 길을 따로 막는 코드는 없습니다(2026-09-28 확인, 업로드가 실제로 일어나는지는 미확인). 6.7.0 덤프에서 업로드 후보는 `GameAccountSystem.UploadScore(SceneUploadResultData, List<Beat>, Action<int>)`와 `StatisticsManager.UploadScore(SceneUploadResultData)`(private) 둘이며, 1편은 둘 다 후킹하지 않습니다(2026-10-16 정적 대조, 저장소 `*.cs` 검색 기준). 2편에서는 이 두 메서드의 호출 경로부터 확인하십시오. 2편의 안티치트 유무와 방식은 공개 자료에서 확인되지 않았습니다(2026-10-16 웹 검색, 2편 전용 정보 없음). 이 항목은 2편 빌드를 받은 뒤에만 판단할 수 있습니다.
+> 래퍼(`Il2CppWrapperBase`)와 리플렉션이 주는 것은 **게임 업데이트 내성**(필드명이 바뀌어도 크래시 대신 조용히 실패)이지 안티치트 회피가 아닙니다. BitSummit 공식 소개 페이지(2026-10-16 확인)는 2편에 **멀티플레이어 기능이 추가된다**고 밝혔습니다(출시일은 페이지에 없음). 서버 검증의 범위는 확인되지 않았으므로, **모드는 오프라인 전용으로만 쓰고 기록 업로드 경로를 막았는지부터 확인**하는 편이 현실적인 방어입니다. 1편은 오프라인 샌드박스가 켜졌을 때만 `peropero.net` 요청(`StandardNetworkRequest.SendRequest`·`Private_SendRequest` + `m_RetryCount`)을 막고, 꺼져 있을 때 커스텀 곡 결과가 게임의 점수 업로드(`GameAccountSystem.UploadScore`, `SceneUploadResultData.musicUid`)로 가는 길을 따로 막는 코드는 없습니다(2026-09-28 확인, 업로드가 실제로 일어나는지는 미확인). 6.7.0 덤프에서 업로드 후보는 `GameAccountSystem.UploadScore(SceneUploadResultData, List<Beat>, Action<int>)`와 `StatisticsManager.UploadScore(SceneUploadResultData)`(private) 둘이며, 1편은 둘 다 후킹하지 않습니다(2026-10-16 정적 대조, 저장소 `*.cs` 검색 기준). 2편에서는 이 두 메서드의 호출 경로부터 확인하십시오. 2편의 안티치트 유무와 방식은 공개 자료에서 확인되지 않았습니다(2026-10-16 웹 검색, 2편 전용 정보 없음). 이 항목은 2편 빌드를 받은 뒤에만 판단할 수 있습니다.
 
 
 ---
@@ -219,9 +219,9 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 
 > [!TIP]
 > **오디오-비디오 싱크 — 비디오만 맞추고 BGM은 절대 시크하지 않습니다** ([HwaSyncManager.cs](../../muse%20dash%20test/Patches/Hwa/HwaSyncManager.cs)):
-> - 기준 시계는 커스텀 BGM의 `AudioSource.time`이고, BGM이 없으면 `StageBattleComponent.timeFromMusicStart`입니다. 이 시계에 비디오(`VideoPlayer.time`)만 맞춥니다(0.1초마다 검사, 오차 `0.35초` 초과 시 보정, 보정 뒤 쿨다운 `2초`, 루프 영상은 경계 근처 오차 제외).
+> - 기준 시계는 커스텀 BGM의 `AudioSource.time`이고, BGM이 없으면 `StageBattleComponent.timeFromMusicStart`입니다. 이 시계에 비디오(`VideoPlayer.time`)만 맞춥니다(0.1초마다 검사, 오차 `15ms` 초과 시 `playbackSpeed` 최대 `±15%` 미세 조정, `0.5초` 초과 시 시크, 시크 뒤 쿨다운 `2초`·일시정지 복귀 쿨다운 `0.5초`, 루프 영상은 경계 위상 접기).
 > - **막다른 길(1편 실제 사고)**: 예전엔 진행바(`sldProgress.value`) 비율로 목표 시간을 계산해 BGM `time`까지 강제로 맞췄습니다. 진행바가 호스트 곡 길이로 돌아서 기준 자체가 틀렸고, 스트리밍 Ogg(`streamAudio = true`)를 시크할 때마다 디코더 재탐색 히치가 나서, 게임이 노트 시계로 읽는 `bgm.time`이 흔들려 노트가 밀렸습니다. 2편에서도 리듬 게임의 음악 시계는 읽기만 하십시오.
-> - **진행바도 따로 고쳐야 합니다** ([ProgressBarPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/ProgressBarPatch.cs)): 1편 `PnlBattle.MusicProgressInit`은 커스텀 `.ogg`가 로드되기 전에 불려 호스트 곡 길이로 DOTween을 만듭니다. 그래서 그 트윈의 세터(컴파일러 생성 메서드 `_MusicProgressInit_b__48_1(float)`)와 `StageBattleComponent.GetTimeProgress()`를 `max(커스텀 오디오 길이, 채보 끝 시각)` 기준 비율로 바꿉니다. 세터 이름은 빌드마다 번호가 바뀌기 쉬우니 2편에서 가장 먼저 깨질 훅으로 보십시오.
+> - **진행바도 따로 고쳐야 합니다** ([ProgressBarPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/ProgressBarPatch.cs)): 1편 `PnlBattle.MusicProgressInit`은 커스텀 `.ogg`가 로드되기 전에 불려 호스트 곡 길이로 DOTween을 만듭니다. 그래서 그 트윈의 세터(컴파일러 생성 메서드 `_MusicProgressInit_b__48_1(float)`)와 `StageBattleComponent.GetTimeProgress()`를 **커스텀 오디오 길이**(음원이 없을 때만 채보 길이로 폴백) 기준 비율로 바꿉니다. 세터 이름은 빌드마다 번호가 바뀌기 쉬우니 2편에서 가장 먼저 깨질 훅으로 보십시오.
 
 
 ---
@@ -252,8 +252,8 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
   - **`GetAccuracy()`** (최종 노출용): UI에 표시할 소수점 3째 자리 반올림 값을 반환합니다.
 
 ### 3. 결과 화면 ALL PERFECT 골드 배너 동적 주입
-- 플레이어의 판정 결과가 **Great 0, Miss 0, Full Combo(정확도 100%)**를 만족하는 경우(`isAllPerfect`), 기존 `"FULL COMBO"` 낱개 문자 이미지를 비활성화합니다.
-- 새 텍스트 오브젝트를 생성하고, 인게임 HUD에서 추출한 외곽선 폰트(예: `LuckiestGuy-Regular`)를 적용해 그라데이션 색상의 **"ALL PERFECT !"** 배너를 생성·배치합니다.
+- 플레이어의 판정 결과가 **Great 0, Miss 0, Cool 0, Full Combo(실제 정확도 100%)**를 만족하는 경우(`isAllPerfect`), 기존 `"FULL COMBO"` 낱개 문자 이미지를 비활성화합니다.
+- 새 텍스트 오브젝트를 생성하고, 인게임 HUD에서 추출한 외곽선 폰트(예: `LuckiestGuy-Regular`)를 적용해 골드 단색(`RGBA(1, 0.85, 0, 1)`)과 검은 외곽선·그림자가 적용된 **"ALL PERFECT !"** 배너를 생성·배치합니다.
 
 ---
 
@@ -278,7 +278,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 2편에서도 캐릭터 및 보스 렌더링에 Spine 2D 애니메이션이 계속 사용될 가능성이 90% 이상입니다. 커스텀 스킨 주입은 캐릭터 3D 메쉬를 바꾸지 않고도 개별 `.png` / `.atlas` / `.json` 세트를 런타임에 갈아끼우는 핵심 기술입니다.
 
 ### 1. Spine 에셋 주입 메커니즘 (`CustomSkinInjector`)
-- **스킨 세트 폴더 스캔**: `skin test/<set_name>/` (예: `skin test/char_3_black/`) 폴더에서 개별 텍스처, 아틀라스, 스켈레톤 JSON 데이터를 감지합니다.
+- **스킨 세트 폴더 스캔**: `skin test/character/<set_name>/` (예: `skin test/character/char_3_black/`) 및 노트 스킨 `skin test/note/<skeleton_name>/` 폴더(옛 평면 배치 `skin test/<set_name>/` 폴백 지원)에서 개별 텍스처, 아틀라스, 스켈레톤 JSON 데이터를 감지합니다.
 - **ILSpy 분석 및 훅 타겟**:
   - **검색 키워드**: `SpineActionController`, `SkeletonAnimation`, `SkeletonDataAsset`, `CreateRuntimeInstance`
   - **1편 실제 방식** ([Patch_Inject_BlackGirlBattle.cs](../../muse%20dash%20test/Spine/Patch_Inject_BlackGirlBattle.cs), [CustomSkinInjector.cs](../../muse%20dash%20test/Spine/CustomSkinInjector.cs)): Spine 초기화 함수를 건드리지 않습니다. 캐릭터 오브젝트가 준비되는 `SpineActionController.Init(int, int)`와 `OnControllerStart()`의 **Postfix**에서, **GameObject 이름**(`black_girl_battle(Clone)` 등)으로 대상을 고른 뒤 `SpineAtlasAsset.CreateRuntimeInstance` → `SkeletonDataAsset.CreateRuntimeInstance`로 만든 에셋을 `skeletonAnimation.skeletonDataAsset`에 넣고 `Initialize(true)`로 다시 초기화합니다. 6.7.0에서도 주입 성공 로그가 남아 있습니다.
@@ -300,7 +300,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 - 그래서 `actionKey == "in"`이고 고스트 노트(UID `zzxxyy`의 `xx=17`, 타입 4)일 때, 그 애니메이션의 컬러 타임라인에서 **알파 키만 1로 덮어씁니다.** 이동·스케일 타임라인은 건드리지 않습니다.
 - `SkeletonData`는 프로세스 전체가 공유하므로, 덮기 전 알파를 기억해 두었다가 설정이 꺼진 곡에서는 되돌립니다. 곡별 설정은 커스텀 곡이면 `info.txt`, 공식곡이면 `config.txt`를 따릅니다.
 - **확인된 막다른 길**(2편에서 다시 파지 않도록): `SetAlpha`, `OnNoteDisappear`, `NoteDisappearLogic`은 고스트 노트에 대해 불리지 않았고, 애니메이션을 통째로 바꾸면 비행 이동까지 사라져 노트가 멈췄습니다. 알파 필드는 노트 데이터(`NoteConfigData`/`MusicData`) 어디에도 없어서 차트 주입 단계에서는 손댈 수 없습니다.
-- **해결된 재진입 캐시 함정**: 배틀을 나갔다 다시 들어오면 `SkeletonData` 네이티브 인스턴스가 새로 만들어지는데, 캐시 키를 스켈레톤 이름과 애니메이션 이름으로만 잡으면 모드가 "이미 덮어썼다"고 착각해 두 번째 판부터 고스트 노트가 다시 투명해졌습니다. 캐시 키에 네이티브 포인터(`{SkeletonName}|0x{data.Pointer:X}|{AnimationName}`)를 포함하고 배틀 시작(`PnlBattle.GameStart`) 때마다 `ResetCache()`를 호출하여 해결했습니다. 2편에서도 처음부터 포인터를 캐시 키에 넣으십시오.
+- **해결된 재진입 캐시 함정**: 배틀을 나갔다 다시 들어오면 `SkeletonData` 네이티브 인스턴스가 새로 만들어지는데, 캐시 키를 스켈레톤 이름과 애니메이션 이름으로만 잡으면 모드가 "이미 덮어썼다"고 착각해 두 번째 판부터 고스트 노트가 다시 투명해졌습니다. 캐시 키를 **`AnimCacheKey(IntPtr DataPtr, string AnimName)`** 구조체로 관리(언로드된 에셋은 `PruneUnloadedAssets`로 정리)하고 배틀 시작(`PnlBattle.GameStart`) 때마다 `ResetCache()`를 호출하여 해결했습니다. 2편에서도 처음부터 네이티브 포인터를 캐시 키에 넣으십시오.
 - **같은 `PlayByKey("in")` 자리에 두 번째 패치가 있습니다 — 늦게 스폰된 노트 위치 보정**([NoteAnimationSyncPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/NoteAnimationSyncPatch.cs)). 프레임 드랍 직후 `showTick`보다 늦게 스폰된 노트는 게임의 `OnControllerStart` → `FixSpineAnim()`이 지연만큼 애니메이션을 앞당겨야 하는데, ISIL로 보니 `FixSpineAnim`은 `Animator`만 앞당기고 `SkeletonAnimation`(Spine 노트) 분기가 빠져 있어 노트가 판정선보다 오른쪽에 뒤처졌습니다. 그래서 `currentAnimationTime = timeFromMusicStart - showTick`을 넣고 `ForceUpdateSkAnim`으로 즉시 반영합니다(지연이 20ms 이하이거나 dt의 85% 이상이면 건너뜀). `PlayByKey`는 캐릭터·모든 노트가 지나는 핫 패스라 첫 줄에서 `actionKey`로 거릅니다. 2편에서도 "프레임이 튄 직후에만 노트가 밀린다"면 엔진의 스폰 지연 보정 함수부터 의심하십시오.
 - `SpineActionContract`는 알파를 제어하는 장치가 아니라 **애니메이션 목록을 파일로 떨어뜨리는 읽기 전용 탐침**입니다(개발자 스위치로만 켜짐). 위 `in_nor_44`를 찾은 것도 이 덤프였습니다.
 
@@ -323,7 +323,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 - **2단계 방어 구조 (1편 6.7.0 ISIL 분석으로 완성)**:
   1. **1단계 — 사전 판정 테이블 조작 (`StageBattleComponent.InitTimeNodeOrder` Postfix)**: 게임은 곡 로드 시 각 노트의 시간축 오프셋마다 판정 등급(`Great`/`Cool`/`Prefect`)을 미리 구워 둔 리스트(`StageBattleComponent.m_TimeNodeOrders`)를 만듭니다. 이 테이블에서 `result`가 `Great(3)` 또는 `Cool(2)`인 칸을 `Prefect(4)`로 덮어씁니다(배틀 도중 설정을 켰을 때도 즉시 현재 테이블을 승격).
      - **막다른 길**: 처음엔 모든 칸에 `isPerfectNode = true`도 켰습니다. 그런데 게임은 이 값을 "정확한 시각" 표시로 쓰고, 홀드 꼬리에서는 `LongPressController.OnControllerHit` → `TouchEndResult`가 `isPerfectNode`나 `isRight`가 켜진 칸에서 홀드를 끝냅니다. 그래서 꼬리 판정 창의 첫 칸에서 홀드가 일찍 끝났습니다. 게임의 Perfect 계열 스킬도 이 플래그는 건드리지 않습니다. `BlackSkill`(`Character_12`)은 칸을 만들기 전에 `BattleProperty.hitRangeAddValue`로 판정 범위만 넓히고(`TimeNodeOrderFactory.RangeFixed`), `RampageSkill` 등은 `TouchResult`에서 결과 값만 바꿉니다. 2편에서도 판정표의 구조 플래그는 그대로 두고 결과 값만 바꾸십시오.
-  2. **2단계 — 런타임 판정 승격 안전망 (`GameTouchPlay.TouchResult` Prefix)**: 테이블을 거치지 않는 경로(놓쳐서 들어오는 `Miss(1)` 등)까지 포함하여, `Miss`/`Cool`/`Great` 판정 코드(`resultCode`)를 `Prefect(4)`로 덮어씁니다(`JumpOver` 등 특수 코드는 보존).
+  2. **2단계 — 런타임 판정 승격 안전망 (`GameTouchPlay.TouchResult` Prefix)**: `Cool(2)`·`Great(3)` 타격 판정 코드(`resultCode`)만 `Prefect(4)`로 덮어씁니다(`Miss(1)`·`None`·`JumpOver`·`Fever` 등 특수/미스 코드는 순정 유지).
 - **범위 주의**: 1편은 이 조작과 오토플레이·피버 차단을 **공식곡에도** 적용합니다(`config.txt`로 켜고 끔). 2편이 온라인 기록을 올린다면, 조작된 판정의 기록이 서버로 가지 않게 막는 장치를 함께 두어야 합니다(Phase 1 경고 참고).
 
 ### 2. 오토 플레이 스킬 패치 (`AutoPlayPatch`)

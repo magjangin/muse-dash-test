@@ -40,3 +40,7 @@ scripts/reset_progress_backup/
 
 # 릴리즈 스크립트 산출물 (tools/release.ps1)
 dist/
+
+# 로컬 Cpp2IL ISIL 덤프 및 빈 에이전트 작업 디렉터리
+IsilDump/
+.agents/
