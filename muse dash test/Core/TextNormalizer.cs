@@ -15,13 +15,13 @@ namespace muse_dash_test
         // 1. 일반 축약형 접미사: 're, 've, 'll, 'd, 'm, 's
         // 패턴: 단어 + 0개 이상 공백 + 따옴표 계열 + 0개 이상 공백 + 축약어 접미사
         private static readonly Regex ContractionSuffixRegex = new Regex(
-            @"\b([A-Za-z]+)\s*['’＇`´]\s*(re|ve|ll|d|m|s)\b",
+            @"\b([A-Za-z]+)\s*['’＇`´]\s*(re|ve|ll|d|m|s)\b(?!['’＇`´])",
             RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         // 2. 부정 축약형 n't (don't, can't, won't, didn't, isn't, aren't 등):
         // 패턴: n으로 끝나는 단어 + 0개 이상 공백 + 따옴표 계열 + 0개 이상 공백 + t/T
         private static readonly Regex NegativeContractionRegex = new Regex(
-            @"\b([A-Za-z]+?n)\s*['’＇`´]\s*(t)\b",
+            @"\b([A-Za-z]+?n)\s*['’＇`´]\s*(t)\b(?!['’＇`´])",
             RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         /// <summary>

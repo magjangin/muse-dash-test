@@ -12,15 +12,16 @@ def survey(f):
             d=o.read(); gos[pid]=d
             for c in d.m_Component:
                 try: comps[pid].append(c.component.path_id)
-                except: comps[pid].append(c["component"]["m_PathID"] if isinstance(c,dict) else c[1].path_id)
+                except Exception: comps[pid].append(c["component"]["m_PathID"] if isinstance(c,dict) else c[1].path_id)
     # transform parents
     father={}; goOfTr={}; trOfGo={}
     for pid,o in objs.items():
         if o.type.name in("Transform","RectTransform"):
             d=o.read(); father[pid]=d.m_Father.path_id; goOfTr[pid]=d.m_GameObject.path_id; trOfGo[d.m_GameObject.path_id]=pid
     def path(gid):
-        parts=[]; t=trOfGo.get(gid)
-        while t:
+        parts=[]; t=trOfGo.get(gid); seen=set()
+        while t and t not in seen:
+            seen.add(t)
             parts.append(gos[goOfTr[t]].m_Name if goOfTr[t] in gos else "?"); t=father.get(t)
             if t==0: break
         return "/".join(reversed(parts))
@@ -52,7 +53,7 @@ def survey(f):
                 r["sprites"]+=1
                 try:
                     sp=o.read().m_Sprite.read().m_Name; r["spritenames"][sp]+=1
-                except: pass
+                except Exception: pass
             elif t=="MonoBehaviour":
                 c=cls(o); r["monos"][c]+=1
                 if len(r["monoPaths"][c])<3: r["monoPaths"][c].append(p)
@@ -64,7 +65,7 @@ def survey(f):
         r["monos"]=dict(r["monos"]); r["children"]=sorted(r["children"]); r["spritenames"]=dict(r["spritenames"].most_common(400)); r["monoPaths"]=dict(r["monoPaths"])
         r["nsprites_distinct"]=len(r["spritenames"])
     return res,clips
-for f in sorted(glob.glob(D+r"\gamescene_*_assets_all_*.bundle")):
+for f in sorted(glob.glob(os.path.join(D,"gamescene_*_assets_all_*.bundle"))):
     n=os.path.basename(f).split("_assets_all")[0]
     try:
         res,clips=survey(f)
@@ -75,4 +76,5 @@ for f in sorted(glob.glob(D+r"\gamescene_*_assets_all_*.bundle")):
 out_path=os.path.join(os.environ.get("TEMP","."),"_scene_survey.json")
 with open(out_path,"w",encoding="utf8") as fp:
     json.dump(out,fp,ensure_ascii=False,indent=1)
+print(f"Saved: {out_path}")
 

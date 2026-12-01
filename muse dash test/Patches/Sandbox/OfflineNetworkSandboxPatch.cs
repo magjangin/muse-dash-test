@@ -3,6 +3,7 @@ using Il2CppAssets.Scripts.Structs.Network;
 using Il2CppAssets.Scripts.UI.Panels;
 using MelonLoader;
 using System;
+using System.Runtime.CompilerServices;
 
 namespace muse_dash_test
 {
@@ -68,44 +69,53 @@ namespace muse_dash_test
             try
             {
                 ModLogger.Verbose($"[OfflineSandbox.PnlRank] 🛡️ 오프라인 샌드박스: 원격 랭킹 조회 스킵 (Target UID='{uid}')");
-
-                // 로딩 인디케이터 즉시 끄고 "서버 연결 없음(noNet)" 상태로 전환 및 커스텀 문구 적용
-                if (__instance != null)
-                {
-                    if (__instance.loading != null) __instance.loading.SetActive(false);
-                    if (__instance.loadingTipSwitch != null) __instance.loadingTipSwitch.SetActive(false);
-                    if (__instance.noNet != null)
-                    {
-                        if (!__instance.noNet.activeSelf) __instance.noNet.SetActive(true);
-                        IntPtr ptr = __instance.noNet.Pointer;
-                        if (ptr != cachedNoNetPtr || cachedNoNetTexts == null)
-                        {
-                            cachedNoNetPtr = ptr;
-                            cachedNoNetTexts = __instance.noNet.GetComponentsInChildren<UnityEngine.UI.Text>(true);
-                        }
-                        if (cachedNoNetTexts != null)
-                        {
-                            for (int i = 0; i < cachedNoNetTexts.Length; i++)
-                            {
-                                var t = cachedNoNetTexts[i];
-                                if (t != null && !string.Equals(t.text, SandboxBannerText, StringComparison.Ordinal))
-                                {
-                                    t.text = SandboxBannerText;
-                                }
-                            }
-                        }
-                    }
-                    if (__instance.noRank != null) __instance.noRank.SetActive(false);
-                    if (__instance.scrollView != null) __instance.scrollView.SetActive(false);
-                    if (__instance.server != null) __instance.server.SetActive(true);
-                }
-
+                ApplyOfflineRankUi(__instance);
                 return false; // 원격 서버 랭킹 HTTP GET 요청 스킵
             }
             catch (Exception ex)
             {
                 ModLogger.Warning($"[OfflineSandbox.PnlRank] RefreshGeneral Prefix 예외: {ex.Message}");
                 return true;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ApplyOfflineRankUi(PnlRank instance)
+        {
+            if (instance == null) return;
+            try
+            {
+                // 로딩 인디케이터 즉시 끄고 "서버 연결 없음(noNet)" 상태로 전환 및 커스텀 문구 적용
+                if (instance.loading != null) instance.loading.SetActive(false);
+                if (instance.loadingTipSwitch != null) instance.loadingTipSwitch.SetActive(false);
+                if (instance.noNet != null)
+                {
+                    if (!instance.noNet.activeSelf) instance.noNet.SetActive(true);
+                    IntPtr ptr = instance.noNet.Pointer;
+                    if (ptr != cachedNoNetPtr || cachedNoNetTexts == null)
+                    {
+                        cachedNoNetPtr = ptr;
+                        cachedNoNetTexts = instance.noNet.GetComponentsInChildren<UnityEngine.UI.Text>(true);
+                    }
+                    if (cachedNoNetTexts != null)
+                    {
+                        for (int i = 0; i < cachedNoNetTexts.Length; i++)
+                        {
+                            var t = cachedNoNetTexts[i];
+                            if (t != null && !string.Equals(t.text, SandboxBannerText, StringComparison.Ordinal))
+                            {
+                                t.text = SandboxBannerText;
+                            }
+                        }
+                    }
+                }
+                if (instance.noRank != null) instance.noRank.SetActive(false);
+                if (instance.scrollView != null) instance.scrollView.SetActive(false);
+                if (instance.server != null) instance.server.SetActive(true);
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[OfflineSandbox.PnlRank] UI 전환 실패(네트워크 차단은 유지): {ex.GetType().Name}: {ex.Message}");
             }
         }
     }

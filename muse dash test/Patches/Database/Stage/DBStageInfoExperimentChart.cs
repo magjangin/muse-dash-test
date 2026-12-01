@@ -14,7 +14,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
 
     public static void ApplyExperimentChart(DBStageInfo __instance, string activeUid, int difficulty)
     {
-        var musicList = __instance._musicList_k__BackingField;
+        var musicList = __instance.musicList;
         if (musicList == null || musicList.Count <= SourceNoteIndex)
         {
             ModLogger.Warning("실험 차트 적용 실패: 원본 노트가 부족합니다.");
@@ -472,6 +472,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         }
 
         note.doubleIdx = 0;
+        note.sameTickNoteIdx = null;
         note.isDouble = false;
         note.isLongPressing = false;
         note.isLongPressEnd = false;

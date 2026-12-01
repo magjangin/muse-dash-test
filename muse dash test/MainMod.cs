@@ -189,6 +189,11 @@ namespace muse_dash_test
             FeatureGuard.Run("Scene.ResetHywStageCache", HywStageManager.OnSceneChanged);
             FeatureGuard.Run("Scene.ResetGameMusicSceneRun", GameMusicScene_Run_Patch.ResetCache);
             FeatureGuard.Run("Scene.ResetSyncBattleFlag", HwaSyncManager.OnSceneChanged);
+            if (string.Equals(sceneName, "GameMain", StringComparison.Ordinal))
+            {
+                FeatureGuard.Run("Scene.ClearCoverCache", CoverImageManager.ClearCache);
+                FeatureGuard.Run("Scene.ClearMusicOverrideCache", PnlMusicOverride.ClearCache);
+            }
             // 오프셋 훅이 들고 있는 폴백 UID 캐시를 버립니다. 씬이 바뀌면 곡도 바뀔 수 있습니다.
             FeatureGuard.Run("Scene.ResetOffsetUidCache", OffsetHookPatches.ResetUidCache);
             // 전역 오프셋 진단. Verbose일 때만 값을 읽고, 바뀌지 않았으면 아무것도 하지 않습니다.

@@ -132,6 +132,7 @@ namespace muse_dash_test
             PointerContracts.Clear();
             ContractVerdicts.Clear();
             WarnedContracts.Clear();
+            injectedCount = 0;
             DestroyRetiredAssets();
         }
 
@@ -259,8 +260,16 @@ namespace muse_dash_test
         /// <summary>노트 스킨을 씌울 곡인지(크리스마스 곡). 판정 결과가 바뀔 때만 로그를 남깁니다.</summary>
         private static bool IsChristmasSong()
         {
-            string currentUid = CustomPlaySession.Current.LastKnownMusicUid;
             float now = Time.realtimeSinceStartup;
+            string currentUid = CustomPlaySession.Current.SelectedMusicUid;
+            if (string.IsNullOrEmpty(currentUid))
+            {
+                if (now - christmasGateCheckedAt < RevalidateSeconds)
+                {
+                    return christmasGate;
+                }
+                currentUid = CustomPlaySession.Current.LastKnownMusicUid;
+            }
             if (string.Equals(currentUid, lastCheckedUid, StringComparison.Ordinal) && now - christmasGateCheckedAt < RevalidateSeconds)
             {
                 return christmasGate;
@@ -347,14 +356,22 @@ namespace muse_dash_test
         private static long ReadStamp(string png, string atlas, string json)
         {
             long stamp = 17;
-            foreach (string path in new[] { png, atlas, json })
+            if (!AccumulateFileStamp(ref stamp, png)
+                || !AccumulateFileStamp(ref stamp, atlas)
+                || !AccumulateFileStamp(ref stamp, json))
             {
-                var info = new FileInfo(path);
-                if (!info.Exists) return 0;
-                stamp = unchecked(stamp * 31 + info.Length);
-                stamp = unchecked(stamp * 31 + info.LastWriteTimeUtc.Ticks);
+                return 0;
             }
             return stamp == 0 ? 1 : stamp;
+        }
+
+        private static bool AccumulateFileStamp(ref long stamp, string path)
+        {
+            var info = new FileInfo(path);
+            if (!info.Exists) return false;
+            stamp = unchecked(stamp * 31 + info.Length);
+            stamp = unchecked(stamp * 31 + info.LastWriteTimeUtc.Ticks);
+            return true;
         }
 
         private static List<string> CollectRequiredAnimations(

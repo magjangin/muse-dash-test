@@ -96,5 +96,37 @@ namespace muse_dash_test.LogicTests
                 Assert.False(sanitized.Contains(invalid), $"Contains invalid char: {invalid}");
             }
         }
+
+        public static void ParseJson_ReturnsEmptyRecordOnNullOrBlankInput()
+        {
+            var fromNull = CustomRecordStore.ParseJson(null);
+            Assert.NotNull(fromNull);
+            Assert.Equal(string.Empty, fromNull.uid);
+
+            var fromBlank = CustomRecordStore.ParseJson("   ");
+            Assert.NotNull(fromBlank);
+            Assert.Equal(string.Empty, fromBlank.uid);
+        }
+
+        public static void RoundTrip_PreservesControlCharactersAndGuardsNonFiniteAccuracy()
+        {
+            string json = CustomRecordStore.BuildJson(
+                uid: "hwa_ctrl",
+                noteCount: 10,
+                standard: 10, gears: 0, hearts: 0, blueNotes: 0,
+                perfect: 10, great: 0, miss: 0,
+                score: 1000, maxCombo: 10,
+                accuracy: float.NaN, isFullCombo: false, isAllPerfect: false,
+                playCount: 1,
+                savedAtUtc: "2026-12-01\r\n\tZ",
+                chartFingerprint: "fp1",
+                songFolder: "Line1\r\n\tFolder");
+
+            var parsed = CustomRecordStore.ParseJson(json);
+            Assert.NotNull(parsed);
+            Assert.Equal(0f, parsed.accuracy);
+            Assert.Equal("Line1\r\n\tFolder", parsed.songFolder);
+            Assert.Equal("2026-12-01\r\n\tZ", parsed.savedAtUtc);
+        }
     }
 }

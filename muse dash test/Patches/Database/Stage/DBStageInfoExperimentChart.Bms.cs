@@ -127,9 +127,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         // PrefabName이 비어 있으면 이후 자동 생성 규칙을 타므로, 여기서 무엇이 확정됐는지가 중요합니다.
         if (spec.NoteType == NoteTypes.Ghost)
         {
-            ModLogger.Verbose($"[ExperimentChart.Bms.Ghost] uid={spec.Uid}, xx={UidCode.Xx(spec.Uid) ?? "(none)"}, yy={UidCode.Yy(spec.Uid) ?? "(none)"}, " +
-                            $"prefab={(string.IsNullOrEmpty(spec.PrefabName) ? "(자동생성)" : spec.PrefabName)}, pathway={spec.Pathway}, " +
-                            $"keyAudio={spec.KeyAudio}, tick={note.Tick}, time={note.Time:0.###}, dt={spec.Dt}");
+            ModLogger.Verbose($"[ExperimentChart.Bms.Ghost] uid={spec.Uid}, xx={UidCode.Xx(spec.Uid) ?? "(none)"}, yy={UidCode.Yy(spec.Uid) ?? "(none)"}, prefab={(string.IsNullOrEmpty(spec.PrefabName) ? "(자동생성)" : spec.PrefabName)}, pathway={spec.Pathway}, keyAudio={spec.KeyAudio}, tick={note.Tick}, time={note.Time:0.###}, dt={spec.Dt}");
 
             // 페이드는 노트 데이터에 필드가 없고 Spine 애니메이션('in_nor_44')의 컬러 타임라인이
             // 알파를 깎기 때문에 여기서 손대지 않습니다. type/프리팹은 원본 그대로 두고

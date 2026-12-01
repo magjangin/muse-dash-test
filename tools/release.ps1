@@ -37,7 +37,6 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-Set-Location $root
 $repo = 'magjangin/muse-dash-test'
 $dllName = 'muse-dash-custom-chart.dll'
 
@@ -71,6 +70,15 @@ function Write-Utf8NoBom($path, $text) {
     # Windows PowerShell 5.1 의 Set-Content -Encoding utf8 은 BOM 을 붙여 gh 릴리즈 노트 첫 글자가 깨질 수 있음
     [IO.File]::WriteAllText($path, $text, (New-Object Text.UTF8Encoding($false)))
 }
+function Invoke-GitRead {
+    param([string[]]$Arguments)
+    $out = Invoke-CapturedStdout git $Arguments
+    if ($LASTEXITCODE -ne 0) { throw "git $($Arguments -join ' ') 실패 (종료 코드 $LASTEXITCODE)" }
+    return $out
+}
+
+Push-Location $root
+try {
 
 # ---------------------------------------------------------------- 1. 버전
 Step '버전 확인'
@@ -93,12 +101,12 @@ Write-Host "버전 $version (태그 $tag)"
 # ---------------------------------------------------------------- 2. git·CI 상태 (게시할 때만 강제)
 Step 'git 상태 확인'
 Invoke-Native 'git fetch' git @('fetch', 'origin', '--tags', '--quiet')
-$dirty = Invoke-CapturedStdout git @('status', '--porcelain')
-$branch = ((Invoke-CapturedStdout git @('rev-parse', '--abbrev-ref', 'HEAD')) -join '').Trim()
-$head = ((Invoke-CapturedStdout git @('rev-parse', 'HEAD')) -join '').Trim()
-$originMain = ((Invoke-CapturedStdout git @('rev-parse', 'origin/main')) -join '').Trim()
-$localTag = Invoke-CapturedStdout git @('tag', '--list', $tag)
-$remoteTag = Invoke-CapturedStdout git @('ls-remote', '--tags', 'origin', "refs/tags/$tag")
+$dirty = Invoke-GitRead @('status', '--porcelain')
+$branch = ((Invoke-GitRead @('rev-parse', '--abbrev-ref', 'HEAD')) -join '').Trim()
+$head = ((Invoke-GitRead @('rev-parse', 'HEAD')) -join '').Trim()
+$originMain = ((Invoke-GitRead @('rev-parse', 'origin/main')) -join '').Trim()
+$localTag = Invoke-GitRead @('tag', '--list', $tag)
+$remoteTag = Invoke-GitRead @('ls-remote', '--tags', 'origin', "refs/tags/$tag")
 
 $problems = @()
 if ($dirty) { $problems += '작업 트리에 커밋하지 않은 변경이 있습니다.' }
@@ -117,9 +125,10 @@ if ($Publish) {
     if ($SkipCiCheck) { $ciLine = 'CI 확인 생략(-SkipCiCheck)' }
     else {
         # CHECKLIST 4절: CI 는 만든 날부터 빨간불이었는데 릴리즈 4개가 그대로 나갔습니다(2026-11-23).
-        $runsJson = Invoke-CapturedStdout gh @('run', 'list', '--repo', $repo, '--commit', $head, '--workflow', 'Logic Tests', '--json', 'status,conclusion,url')
+        $runsJson = Invoke-CapturedStdout gh @('run', 'list', '--repo', $repo, '--commit', $head, '--workflow', 'Logic Tests', '--limit', '5', '--json', 'status,conclusion,url')
         if ($LASTEXITCODE -ne 0) { throw "gh run list 실패 (종료 코드 $LASTEXITCODE)" }
-        $runs = ($runsJson -join "`n") | ConvertFrom-Json
+        $runsText = ($runsJson -join "`n").Trim()
+        $runs = if ($runsText) { $runsText | ConvertFrom-Json } else { @() }
         $done = @($runs | Where-Object { $_.status -eq 'completed' })
         if (-not $done) { throw "HEAD($($head.Substring(0, 7)))의 CI(Logic Tests) 완료 기록이 없습니다. 끝날 때까지 기다리거나 -SkipCiCheck." }
         if ($done[0].conclusion -ne 'success') { throw "HEAD 의 최신 CI 가 실패했습니다($($done[0].conclusion)): $($done[0].url)" }
@@ -144,7 +153,8 @@ $warnLine = $buildOut | Where-Object { $_ -match '^\s*\d+\s+(Warning|경고)' } 
 $dll = Get-ChildItem (Join-Path $root 'muse dash test\bin\Release') -Recurse -Filter $dllName | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (-not $dll) { throw "DLL 없음: muse dash test\bin\Release\**\$dllName" }
 $fileVer = $dll.VersionInfo.FileVersion
-if ($fileVer -and ($fileVer -ne $version) -and (-not $fileVer.StartsWith("$version.", [StringComparison]::Ordinal))) { throw "빌드된 DLL 버전($fileVer)이 $version 과 다릅니다." }
+if ([string]::IsNullOrWhiteSpace($fileVer)) { throw "빌드된 DLL($($dll.FullName))의 FileVersion이 비어 있습니다." }
+if (($fileVer -ne $version) -and (-not $fileVer.StartsWith("$version.", [StringComparison]::Ordinal))) { throw "빌드된 DLL 버전($fileVer)이 $version 과 다릅니다." }
 
 Step '로직 테스트'
 $testOut = Invoke-Captured dotnet @('run', '--project', 'muse dash test.LogicTests\muse dash test.LogicTests.csproj', '-c', 'Release')
@@ -170,12 +180,17 @@ $dllHash = (Get-FileHash $distDll -Algorithm SHA256).Hash.ToLowerInvariant()
 Write-Host "생성: $distDll"
 Write-Host "SHA256 $dllHash"
 
+$gvcPath = Join-Path $root 'muse dash test\Core\GameVersionCheck.cs'
+$gvcText = if (Test-Path $gvcPath) { Get-Content $gvcPath -Raw -Encoding UTF8 } else { '' }
+$targetGameVer = if ($gvcText -match 'VerifiedGameVersion\s*=\s*"(?<gv>[^"]+)"') { $Matches['gv'] } else { '6.7.0' }
+$targetLoaderVer = if ($gvcText -match 'VerifiedLoaderVersion\s*=\s*"(?<lv>[^"]+)"') { $Matches['lv'] } else { '0.7.3' }
+
 $bt = [char]96
 $notes = @"
 $(if ($changelogBody) { $changelogBody } else { "$tag" })
 
 ## 설치
-${bt}$dllName${bt}을 게임의 ${bt}Mods${bt} 폴더에 덮어씁니다 (Muse Dash 6.7.0, MelonLoader 0.7.3 기준). 게임 실행 중에는 DLL이 잠겨 있으니 종료 후 복사하세요.
+${bt}$dllName${bt}을 게임의 ${bt}Mods${bt} 폴더에 덮어씁니다 (Muse Dash $targetGameVer, MelonLoader $targetLoaderVer 기준). 게임 실행 중에는 DLL이 잠겨 있으니 종료 후 복사하세요.
 
 ## 릴리즈 스크립트 검증
 - Release 빌드 성공$(if ($warnLine) { " ($($warnLine.Trim()))" })
@@ -200,8 +215,11 @@ Invoke-Native 'git tag' git @('tag', '-a', $tag, '-m', "muse-dash-custom-chart $
 try {
     Invoke-Native 'git push tag' git @('push', 'origin', "refs/tags/$tag")
 } catch {
-    git tag -d $tag | Out-Null
-    throw "태그 푸시 실패, 로컬 태그를 지웠습니다: $_"
+    $hasLocal = Invoke-CapturedStdout git @('tag', '--list', $tag)
+    if ($hasLocal) {
+        & { $ErrorActionPreference = 'Continue'; git tag -d $tag 2>$null | Out-Null }
+    }
+    throw "태그 푸시 실패, 로컬 태그를 정리했습니다: $_"
 }
 
 Step 'GitHub 릴리즈 생성'
@@ -214,3 +232,6 @@ try {
     throw
 }
 Write-Host "`n릴리즈 게시 완료: https://github.com/$repo/releases/tag/$tag" -ForegroundColor Green
+} finally {
+    Pop-Location
+}

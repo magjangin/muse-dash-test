@@ -87,7 +87,8 @@ namespace muse_dash_test.Patches
     }
 
     // 플레이 중 점수가 갱신될 때 TaskStageTarget 인스턴스를 캐싱합니다.
-    [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.AddScore))]
+    [HarmonyPatch(typeof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget), nameof(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget.AddScore),
+        new Type[] { typeof(int), typeof(int), typeof(string), typeof(bool), typeof(float), typeof(byte) })]
     public class TaskStageTarget_AddScore_Patch
     {
         public static void Prefix(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget __instance)
@@ -119,7 +120,11 @@ namespace muse_dash_test.Patches
         {
             try
             {
-                if (VictoryDataCache.PremiumFont != null) return;
+                if (VictoryDataCache.PremiumFont != null)
+                {
+                    VictoryDataCache.AttemptedFontCache = true;
+                    return;
+                }
 
                 var battleInstance = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
                 if (battleInstance != null && battleInstance.currentComps != null && battleInstance.currentComps.scoreValue != null)

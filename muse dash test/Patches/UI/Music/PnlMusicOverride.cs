@@ -14,30 +14,24 @@ namespace muse_dash_test
     public static class PnlMusicOverride
     {
         // 아래 이름의 "Experiment" 접두사는 초기 실험 코드의 잔재일 뿐, 현재는 정식 기능이다.
-        // EnableSongTitleExperiment는 항상 true(상시 활성)이고, Experiment* 문자열들은
-        // 매니페스트/musicInfo 조회가 모두 실패했을 때 쓰는 폴백 기본 표시 텍스트다.
-        private const bool EnableSongTitleExperiment = true;
+        // Experiment* 문자열들은 매니페스트/musicInfo 조회가 모두 실패했을 때 쓰는 폴백 기본 표시 텍스트다.
         private const string ExperimentTitle = "Custom Chart";
         private const string ExperimentArtist = "Custom Artist";
-        private const string ExperimentLevelDesignerLabel = "레벨 디자이너";
         private const string ExperimentLevelDesignerName = "Custom Designer";
 
         private static readonly string[] TitleTextObjectNames = { "TxtSongTitle", "TxtSongName", "TxtSongName_Simple", "TxtSongName_Backup", "TxtMusicTitle", "TxtMusicName", "TxtTitle" };
         private static readonly string[] ArtistTextObjectNames = { "TxtArtist", "TxtArtistName", "TxtSongAuthor", "TxtSongAuthor_Simple", "TxtSongAuthor_Backup" };
-        private static readonly string[] LevelDesignerLabelTextObjectNames = { "TxtStageDesigner", "TxtLevelDesigner", "TxtDesigner", "TxtLevelDesign", "TxtChartDesigner" };
         private static readonly string[] LevelDesignerNameTextObjectNames = { "ImgStageDesignerMask", "TxtStageDesignerName", "TxtDesignerName", "TxtLevelDesignName", "TxtChartDesignerName" };
 
         private static readonly string[] TitleMemberNames = { "musicNameTitle", "songNameTitle", "titleText", "musicTitle" };
         private static readonly string[] ArtistMemberNames = { "artistNameTitle", "artistText", "artistName" };
         private static readonly string[] DesignerNameMemberNames = { "levelDesignerName", "designerName", "chartDesignerName", "stageDesignerName" };
-        private static readonly string[] DesignerLabelMemberNames = { "levelDesignerText", "designerText" };
 
         private sealed class CachedPanelBinding
         {
             public GameObject Root;
             public readonly List<Text> TitleTexts = new List<Text>();
             public readonly List<Text> ArtistTexts = new List<Text>();
-            public readonly List<Text> DesignerLabelTexts = new List<Text>();
             public readonly List<Text> DesignerNameTexts = new List<Text>();
 
             public bool IsAlive()
@@ -52,12 +46,18 @@ namespace muse_dash_test
         private static readonly Dictionary<int, CachedPanelBinding> BindingCache = new Dictionary<int, CachedPanelBinding>();
         private static readonly List<int> StaleBindingKeys = new List<int>();
 
+        public static void ClearCache()
+        {
+            BindingCache.Clear();
+            StaleBindingKeys.Clear();
+        }
+
         /// <summary>
         /// 지정한 패널의 텍스트 멤버 및 자식 UI 컴포넌트들을 찾아서 커스텀 곡 정보로 오버라이드합니다.
         /// </summary>
         public static void ApplySongTitleOverride(string source, object pnlInstance, string resolvedUid)
         {
-            if (!EnableSongTitleExperiment || !PnlMusicDiagnostics.IsAlivePanelObject(pnlInstance)) return;
+            if (!PnlMusicDiagnostics.IsAlivePanelObject(pnlInstance)) return;
             if (string.IsNullOrEmpty(resolvedUid)) return;
 
             string title = ExperimentTitle;
@@ -91,12 +91,11 @@ namespace muse_dash_test
             SetMemberTexts(pnlInstance, TitleMemberNames, title);
             SetMemberTexts(pnlInstance, ArtistMemberNames, artist);
             SetMemberTexts(pnlInstance, DesignerNameMemberNames, designer);
-            SetMemberTexts(pnlInstance, DesignerLabelMemberNames, ExperimentLevelDesignerLabel);
 
             var root = GetRootGameObject(pnlInstance);
             if (root != null)
             {
-                ApplyCachedChildTexts(root, title, artist, designer, ExperimentLevelDesignerLabel);
+                ApplyCachedChildTexts(root, title, artist, designer);
             }
         }
 
@@ -153,7 +152,7 @@ namespace muse_dash_test
             return 0;
         }
 
-        private static void ApplyCachedChildTexts(GameObject root, string title, string artist, string designer, string designerLabel)
+        private static void ApplyCachedChildTexts(GameObject root, string title, string artist, string designer)
         {
             if (root == null) return;
             int rootId = root.GetInstanceID();
@@ -175,12 +174,6 @@ namespace muse_dash_test
             {
                 var t = binding.ArtistTexts[i];
                 if (t != null) t.text = artist;
-            }
-
-            for (int i = 0; i < binding.DesignerLabelTexts.Count; i++)
-            {
-                var t = binding.DesignerLabelTexts[i];
-                if (t != null) t.text = designerLabel;
             }
 
             for (int i = 0; i < binding.DesignerNameTexts.Count; i++)
@@ -228,10 +221,6 @@ namespace muse_dash_test
                         else if (NameMatches(goName, ArtistTextObjectNames))
                         {
                             binding.ArtistTexts.Add(text);
-                        }
-                        else if (NameMatches(goName, LevelDesignerLabelTextObjectNames))
-                        {
-                            binding.DesignerLabelTexts.Add(text);
                         }
                         else if (NameMatches(goName, LevelDesignerNameTextObjectNames))
                         {

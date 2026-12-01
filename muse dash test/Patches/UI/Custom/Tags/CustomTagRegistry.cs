@@ -1,16 +1,7 @@
-using MelonLoader;
 using Il2Cpp;
 using Il2CppAssets.Scripts.Database;
 using Il2CppAssets.Scripts.Database.DataClass;
-using Il2CppAssets.Scripts.PeroTools.Commons;
-using Il2CppAssets.Scripts.PeroTools.Managers;
 using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Runtime.Serialization;
-using UnityEngine;
 
 using static Il2CppAssets.Scripts.Database.DBConfigCustomTags;
 
@@ -85,14 +76,21 @@ namespace muse_dash_test
                 info.m_DisplayMusicUids = displayAlbums;
                 info.m_MusicUids = tagMusicList;
 
-                // 6. 글로벌 데이터베이스의 커스텀 태그 정렬 목록에 등록
-                if (!GlobalDataBase.dbMusicTag.AllAlbumTagsSortContains(TagUid))
+                // 6. 글로벌 데이터베이스의 커스텀 태그 정렬 목록 및 태그 데이터 등록
+                var db = GlobalDataBase.dbMusicTag;
+                if (db == null)
                 {
-                    GlobalDataBase.dbMusicTag.AddCustomAlbumTagsSort(TagUid);
+                    ModLogger.Warning("[CustomTagRegistry] GlobalDataBase.dbMusicTag가 null이라 커스텀 태그 등록을 건너뜁니다.");
+                    return;
+                }
+
+                if (!db.AllAlbumTagsSortContains(TagUid))
+                {
+                    db.AddCustomAlbumTagsSort(TagUid);
                 }
 
                 // 7. 글로벌 데이터베이스에 태그 데이터 최종 등록
-                GlobalDataBase.dbMusicTag.AddAlbumTagData(TagUid, info);
+                db.AddAlbumTagData(TagUid, info);
             }
             catch (Exception ex)
             {
@@ -102,8 +100,7 @@ namespace muse_dash_test
 
 
         /// <summary>
-        /// 게임 내 모든 곡 정보(MusicInfo)와 앨범 구성(DBConfigAlbums)을 검색하여
-        /// 등록된 태그 인덱스 및 곡 UID의 최대값들을 정밀 추적하고 안전 임계 범위를 분석합니다.
+        /// 현재 설정된 커스텀 태그·앨범·곡 UID 패턴이 안전한 범위 안에 있는지 Verbose 로그로 출력합니다.
         /// </summary>
         public static void AnalyzeMaxUids()
         {

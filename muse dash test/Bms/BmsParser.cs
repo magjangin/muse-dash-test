@@ -48,6 +48,7 @@ namespace muse_dash_test
             var bpmDefinitions = new Dictionary<string, float>(StringComparer.OrdinalIgnoreCase);
             float defaultBpm = 120f;
             bool sawNonPositiveHeaderBpm = false;
+            bool sawMeasureLengthChannel = false;
 
             using (var reader = new StringReader(text))
             {
@@ -96,17 +97,30 @@ namespace muse_dash_test
                         continue;
                     }
 
+                    if (IsMeasureLengthLine(line))
+                    {
+                        sawMeasureLengthChannel = true;
+                        continue;
+                    }
+
                     if (TryParseMetadata(trimmedLine, out string metaKey, out string metaValue))
                     {
-                        string normalizedMetaValue = TextNormalizer.NormalizeEnglishContractions(metaValue);
-                        metadata[metaKey] = normalizedMetaValue;
+                        bool isDisplayMetadata =
+                            string.Equals(metaKey, "TITLE", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(metaKey, "ARTIST", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(metaKey, "SUBTITLE", StringComparison.OrdinalIgnoreCase)
+                            || string.Equals(metaKey, "GENRE", StringComparison.OrdinalIgnoreCase);
+                        string storedMetaValue = isDisplayMetadata
+                            ? TextNormalizer.NormalizeEnglishContractions(metaValue)
+                            : metaValue;
+                        metadata[metaKey] = storedMetaValue;
                         if (string.Equals(metaKey, "TITLE", StringComparison.OrdinalIgnoreCase))
                         {
-                            chart.Title = normalizedMetaValue;
+                            chart.Title = storedMetaValue;
                         }
                         else if (string.Equals(metaKey, "ARTIST", StringComparison.OrdinalIgnoreCase))
                         {
-                            chart.Artist = normalizedMetaValue;
+                            chart.Artist = storedMetaValue;
                         }
                         continue;
                     }
@@ -140,6 +154,10 @@ namespace muse_dash_test
                 {
                     sawDirectBpmChannel = true;
                 }
+                else if (evt.Channel == 0x02)
+                {
+                    sawMeasureLengthChannel = true;
+                }
             }
 
             // 채널 03(직접 BPM 변경)은 지원하지 않습니다. BPM 변경은 #BPMxx 선언 + 채널 08로 적어 주세요.
@@ -149,6 +167,12 @@ namespace muse_dash_test
                 ModLogger.Warning(
                     $"[BmsParser] 채널 03(직접 BPM 변경)은 지원하지 않아 무시했습니다: {sourcePath ?? "(경로 없음)"}. "
                     + "BPM 변경은 '#BPMxx nnn' 선언과 채널 08로 적어 주세요.");
+            }
+
+            if (sawMeasureLengthChannel)
+            {
+                ModLogger.Warning(
+                    $"[BmsParser] 채널 02(변박/마디 길이)는 지원하지 않아 기본 4/4로 처리했습니다: {sourcePath ?? "(경로 없음)"}.");
             }
 
             // 무한대 노트 시간은 모드가 게임 노트 값(Decimal)으로 옮기는 순간 예외가 되어 차트 주입이 통째로 실패합니다.

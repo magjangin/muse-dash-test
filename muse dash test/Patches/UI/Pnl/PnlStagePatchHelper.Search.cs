@@ -29,7 +29,8 @@ public static partial class PnlStagePatchHelper
             {
                 try
                 {
-                    albumsConfig = Il2CppAssets.Scripts.PeroTools.Commons.Singleton<Il2CppAssets.Scripts.PeroTools.Managers.ConfigManager>.instance.GetConfigObject<DBConfigAlbums>();
+                    var cfgMgr = Il2CppAssets.Scripts.PeroTools.Commons.Singleton<Il2CppAssets.Scripts.PeroTools.Managers.ConfigManager>.instance;
+                    albumsConfig = cfgMgr != null ? cfgMgr.GetConfigObject<DBConfigAlbums>() : null;
                 }
                 catch (Exception ex) { ModLogger.Verbose($"[PnlStagePatchHelper.Search] 무시된 예외: {ex.Message}"); }
             }

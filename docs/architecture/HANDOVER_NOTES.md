@@ -7,8 +7,8 @@
 
 ## 최근 릴리즈 및 주요 실측 이력
 
-- **마지막 갱신**: 2026-11-30 v0.17.5 릴리즈 (감사 20차 & `f371129` 판정 보강: `AccuracyMath.IsAllPerfect` `Cool 0`·실제 정확도 100% 검증 + `APModPatch` `NoInlining` 격리, `ForcePerfectPatch` `Cool`/`Great` 전용 승격 및 배틀 중 해제 시 `m_TimeNodeOrders` 원본 복원(`TimeNodeOrderBackup`), `JudgmentBar` `gTouch.tickTime` 반영 및 `!isSkill && !isElfinSkill` 가드(`JudgmentBarRules`), `MouseTouchBridgePatch` 같은 프레임 `Began && Ended` 단타 레인 계산, `HwaBattleMediaController` 배틀 진입 시 `StopCustomMenuBgm` 즉시 은퇴, `MusicButtonCellPatch` null 조기 반환, `PnlRankHookPatch`/`ProgressBarPatch` `Prepare()`+명시 시그니처, `OfflineCustomSandbox` `DLCVerify` Postfix, `HwaSyncManager` `sldProgress` 미탐색 0.5초 쿨다운. Release 빌드 경고 0, 로직 테스트 246개 통과. 결과는 [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md) 23절).
-- **직전**: 2026-11-29 v0.17.4 (감사 19차: Shift-JIS/CP949 디코딩, 레디·고 생략 싱크, BGA 미시작 회귀, UMPC 터치/승리 화면 병목 제거, 로직 테스트 241개. 22절).
+- **마지막 갱신**: 2026-12-01 v0.17.6 릴리즈 (감사 21차: `SteamApps.GetEarliestPurchaseUnixTime` 오프라인 구매시각 훅 및 `OfflineSandboxRules` 분리, `AlbumsInfo`/`MusicInfo` `m_MaskValue` 독립 딕셔너리 분리, `BmsParser` Base36 `#BPM0G~ZZ`/채널 `02` 경고/`#WAV*` 축약형 보존, `BmsWavParser` `BossNameRegex`/`BossSceneRegex`/`DtRegex` 경계 보강, `AtomicFile` GUID `.tmp`, `HwaManifestLoader` 루트 `info.txt` 깊이 우선 및 `NaN`/`Infinity` 거부, `MusicButtonCell.UiRefresh` 및 `DBMusicTag.m_CurSelectedMusicInfo` O(1) 조회 전환, BGA 직결 푸시·고스트 알파 포인터 키 캐시·`KeysoundProbe` `ProbeState __state`·`APModPatch` `PremiumFont` 1회 시도 플래그 등 전 파일 감사 반영. Release 빌드 경고 0, 로직 테스트 253개 통과. 결과는 [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md) 24절).
+- **직전**: 2026-11-30 v0.17.5 (감사 20차 & `f371129`, 로직 테스트 246개. 23절).
 - 그 이전 이력(v0.14.1~v0.17.3, 감사 1~18차)은 [CHANGELOG.md](../../CHANGELOG.md), [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md), `git log --oneline`, `gh release list`를 참조하십시오.
 
 > **2026-11-27 추가 (v0.17.0 반영)**: 곡 선택 화면 진입 직후 ALL 태그인데 목록이 0곡이던 문제의 원인은 이 모드의 `MusicTagManager_RefreshStageDisplayMusics_Patch`였습니다. 1999 NRE를 막으려고 `-1`(게임이 `m_DbMusicTag.m_CurSelectedTagIndex`로 바꿔 쓰는 "지금 태그" 표식, ISIL)까지 막아 `StageRefreshDBDisplayMusics`·`SelectAllTagAndJumpToAssginIndex`의 목록 갱신이 모두 무시됐습니다(2026-06-06 `d9288c2` 도입, 이유 기록 없음). 이제 `-1`은 지금 태그가 1999일 때만 막습니다(`Core/TagRefreshRules.cs`, 로직 테스트 4개). 실측·실기는 에이전트 브리지(`H:\source\repos\muse dash agent bridge`, `stage.tags`)로 했습니다: 수정 전 `-1` → 변화 없음, `1` → 803곡. 수정 후 진입 직후 803곡, 커스텀 태그 16곡 선택, 커스텀 태그인 채로 재진입해도 오류 0건.
@@ -20,7 +20,7 @@
 ## 1. 설계 의도 (Design Rationale)
 
 ### 가상 곡·제목 현지화 & 텍스트 정규화
-- 가상 곡은 공식 `MusicInfo`의 얇은 복제본입니다. 제목은 게임이 `m_MusicExInfo.m_AlbumIndex`로 앨범 현지화 표를 고른 뒤 `BaseDataObject.listIndex` 행을 묻는 두 겹 조회로 정해지므로, `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex`에서 `MusicInfoWrapper.listIndex`가 같고 선택 곡 스코프 안일 때만 커스텀 제목으로 답합니다. 판정할 곡은 `SelectedSongLocalizationScope.DrawingUid`(ChangeMusic 안 `SetAchievementPercent`에서 받은 새 곡)를 먼저 씁니다. 세션의 선택 곡은 조회보다 늦게 갱신됩니다.
+- 가상 곡은 공식 `MusicInfo`의 얇은 복제본입니다. `MemberwiseClone()` 이후 `BaseDataObject.m_MaskValue` 참조를 원본과 공유하면 가상 곡 마스크 변경이 원본 곡까지 오염시킬 수 있으므로, 복제 직후 `AlbumsInfo`·`MusicInfo` 모두 새 `Dictionary<string, Il2CppSystem.Object>`를 할당해 분리합니다(`CustomTagRegistrySupport`). 제목은 게임이 `m_MusicExInfo.m_AlbumIndex`로 앨범 현지화 표를 고른 뒤 `BaseDataObject.listIndex` 행을 묻는 두 겹 조회로 정해지므로, `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex`에서 `MusicInfoWrapper.listIndex`가 같고 선택 곡 스코프 안일 때만 커스텀 제목으로 답합니다. 판정할 곡은 `SelectedSongLocalizationScope.DrawingUid`(ChangeMusic 안 `SetAchievementPercent`에서 받은 새 곡)를 먼저 씁니다. 세션의 선택 곡은 조회보다 늦게 갱신됩니다.
 - 외부 BMS 차트 메타데이터(#TITLE, #ARTIST)나 사용자 작성 `info.txt`에서 인코딩 변환이나 오타로 인해 발생하는 영문 축약형의 비정상적 공백 분리(`you'  re`, `don ' t`, `it ’ s`, `I ` m` 등)는 파싱 단계(`BmsParser`, `HwaManifestLoader`)에서 `TextNormalizer.NormalizeEnglishContractions`로 자동 교정합니다. 인게임 곡 선택, 결과 리포트, Discord RPC 등 전역 UI에서 표준 축약형(`you're`, `don't`, `it's`, `I'm`)이 보장됩니다.
 
 ### 노트 속도 · dt · 난이도별 채보 · 씬 스왑
@@ -74,7 +74,7 @@
 - `PnlReadyToggle.PlayReadyGo`·`OnStageStart` Postfix: 배틀 커스텀 BGM/BGA 주입 시작 (`BattleStartSyncPatch.cs`)
 - `StageBattleComponent.FixedOffset`·`FixedMusicOffset` Postfix: BGM 재생 시작·안전망 주입 (`BattleStartSyncPatch.cs`)
 - `DataManager.Save` Prefix/Postfix: 가상 곡 세이브 오염 클렌징·`IsUnlockAllMaster` 복원/재적용 (`SaveDataManagerPatch.cs`)
-- `SteamApps.BIsDlcInstalled` / `SteamManager.DLCVerify` Prefix/Postfix: 오프라인 샌드박스 토글 (`OfflineCustomSandbox.cs`)
+- `SteamApps.BIsDlcInstalled` / `SteamApps.GetEarliestPurchaseUnixTime` / `SteamManager.DLCVerify` Prefix/Postfix: 오프라인 샌드박스 토글 (`OfflineCustomSandbox.cs`, 구매 시각은 `1600000000u`)
 
 ---
 

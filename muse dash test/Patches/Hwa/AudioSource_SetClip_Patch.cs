@@ -44,6 +44,10 @@ namespace muse_dash_test
             {
                 gameBgmPointerFrame = frame;
                 AudioSource gameBgm = GameBgmSource.TryGet(out _);
+                if (gameBgm == null && frame % ScanIntervalFrames == 0)
+                {
+                    gameBgm = GameBgmSource.FindNamedBgmObject();
+                }
                 gameBgmPointer = gameBgm != null ? gameBgm.Pointer : IntPtr.Zero;
             }
 
@@ -79,7 +83,7 @@ namespace muse_dash_test
                         // 단, 가상 곡 로딩이 방금 시작된 도중(CurrentLoadingUid 활성)에는 패널 활성화 전환 지연일 수 있으므로 취소하지 않습니다.
                         if (HwaMenuBgmController.IsCustomMenuBgmActive && string.IsNullOrEmpty(HwaMenuBgmController.CurrentLoadingUid))
                         {
-                            ModLogger.Verbose($"[MenuBGM.Patch] 곡 선택 화면을 벗어남을 감지, 커스텀 BGM 정지 및 모니터링 종료: selectedUid={CustomPlaySession.Current.SelectedMusicUid}");
+                            ModLogger.Verbose($"[MenuBGM.Patch] 곡 선택 화면을 벗어남을 감지, 커스텀 BGM 정지 및 모니터링 종료: selectedUid={selectedUid ?? "(null)"}");
                             HwaMenuBgmController.StopCustomMenuBgm("곡 선택/준비 화면 이탈 감지");
                             HwaMenuBgmController.StopMenuMonitoring("곡 선택/준비 화면 이탈 감지");
                         }
@@ -115,12 +119,13 @@ namespace muse_dash_test
 
         public static void Postfix(AudioSource __instance)
         {
-            if (!HwaBattleMediaController.HasRetiredClips) return;
+            if (!HwaBattleMediaController.HasRetiredClips && !HwaMenuBgmController.HasRetiredClips) return;
             try
             {
                 if (IsGameBgmSource(__instance))
                 {
                     HwaBattleMediaController.DestroyUnreferencedRetiredClips("BGM.set_clip Postfix");
+                    HwaMenuBgmController.DestroyUnreferencedRetiredClips("BGM.set_clip Postfix");
                 }
             }
             catch (Exception ex)

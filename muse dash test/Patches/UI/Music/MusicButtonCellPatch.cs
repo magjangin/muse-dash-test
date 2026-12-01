@@ -11,9 +11,11 @@ using UnityEngine.UI;
 namespace muse_dash_test
 {
     // MusicButtonCell.OnButtonClicked 후킹
-    [HarmonyPatch(typeof(MusicButtonCell), nameof(MusicButtonCell.OnButtonClicked))]
+    [HarmonyPatch(typeof(MusicButtonCell), nameof(MusicButtonCell.OnButtonClicked), new Type[0])]
     public class MusicButtonCell_OnButtonClicked_Patch
     {
+        public static bool Prepare() => ModConfig.EnableCustomChart || ModConfig.EnableCustomTag;
+
         public static void Prefix(MusicButtonCell __instance)
         {
             try
@@ -45,86 +47,121 @@ namespace muse_dash_test
         }
     }
 
-    // MusicButtonCell.InitMusicCell 후킹
-    [HarmonyPatch(typeof(MusicButtonCell), nameof(MusicButtonCell.InitMusicCell), new Type[] { typeof(MusicInfo), typeof(int) })]
-    public class MusicButtonCell_InitMusicCell_Patch
+    // MusicButtonCell.UiRefresh 후킹 (InitMusicCell 내부에서도 UiRefresh를 호출하므로 두 경로를 한 번에 처리)
+    [HarmonyPatch(typeof(MusicButtonCell), nameof(MusicButtonCell.UiRefresh), new Type[0])]
+    public class MusicButtonCell_UiRefresh_Patch
     {
         public static bool Prepare() => ModConfig.EnableCustomTag;
 
-        public static void Postfix(MusicButtonCell __instance, MusicInfo initMusicInfo, int tabIndex)
+        public static void Postfix(MusicButtonCell __instance)
         {
             try
             {
-                if (__instance == null || initMusicInfo == null) return;
-                
+                if (__instance == null) return;
+                MusicInfo musicInfo = __instance.musicInfo;
+                if (musicInfo == null) return;
+
                 // 가상 곡인지 여부 체크
-                if (!CustomContentIds.IsVirtualSong(initMusicInfo.uid)) return;
+                if (!CustomContentIds.IsVirtualSong(musicInfo.uid)) return;
 
                 // [조사] cover.png 주입 대상 컴포넌트를 찾기 위해 셀의 이미지 후보를 UID당 1회 덤프합니다.
-                MusicCellImageDiagnostics.LogCellImagesOnce(__instance, initMusicInfo.uid);
+                MusicCellImageDiagnostics.LogCellImagesOnce(__instance, musicInfo.uid);
 
-                string title = initMusicInfo.name;
-                string author = initMusicInfo.author;
+                string title = musicInfo.name;
+                string author = musicInfo.author;
 
                 // 캐시된 manifest 정보 조회 시도
-                if (HwaResourceManager.TryGetHwaPrimarySong(initMusicInfo.uid,
+                if (HwaResourceManager.TryGetHwaPrimarySong(musicInfo.uid,
                     out string manifestTitle, out string manifestArtist, out _, out _, out _, out _, out _, out _))
                 {
                     if (!string.IsNullOrWhiteSpace(manifestTitle)) title = manifestTitle;
                     if (!string.IsNullOrWhiteSpace(manifestArtist)) author = manifestArtist;
                 }
 
-                // cell의 게임오브젝트 텍스트 컴포넌트들을 직접 업데이트
-                var go = __instance.gameObject;
-                if (go == null) return;
-
-                var texts = go.GetComponentsInChildren<Text>(true);
-                for (int i = 0; i < texts.Length; i++)
-                {
-                    var text = texts[i];
-                    if (text == null) continue;
-
-                    string objectName = text.gameObject.name;
-                    bool isTitle = objectName.IndexOf("SongTitle", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                   objectName.IndexOf("TxtTitle", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                   objectName.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0;
-
-                    bool isAuthor = objectName.IndexOf("Artist", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                    objectName.IndexOf("TxtAuthor", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                                    objectName.IndexOf("Author", StringComparison.OrdinalIgnoreCase) >= 0;
-
-                    if (isTitle)
-                    {
-                        if (text.text != title)
-                        {
-                            text.text = title;
-                        }
-                    }
-                    else if (isAuthor)
-                    {
-                        if (text.text != author)
-                        {
-                            text.text = author;
-                        }
-                    }
-                }
+                ApplyTitleToCell(__instance, title, author);
 
                 // 곡 폴더의 cover.png를 ImgCover에 주입 (있을 때만)
-                ApplyCustomCover(go, initMusicInfo.uid);
+                ApplyCustomCover(__instance, musicInfo.uid);
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"MusicButtonCell.InitMusicCell Postfix 예외: {ex}");
+                ModLogger.Error($"MusicButtonCell.UiRefresh Postfix 예외: {ex}");
             }
         }
 
-        // 곡 셀의 ImgCover 컴포넌트를 커스텀 커버 스프라이트로 교체합니다.
-        private static void ApplyCustomCover(GameObject cellGo, string uid)
+        internal static void ApplyTitleToCell(MusicButtonCell cell, string title, string author = null)
+        {
+            if (cell == null) return;
+
+            var longCtrl = cell.m_LongTxtCtrl;
+            if (longCtrl != null)
+            {
+                SetTextIfDifferent(longCtrl.m_TxtSimpleName, title);
+                SetTextIfDifferent(longCtrl.m_TxtBackupName, title);
+                SetTextIfDifferent(longCtrl.m_MidSimpleName, title);
+                return;
+            }
+
+            var go = cell.gameObject;
+            if (go == null) return;
+
+            var texts = go.GetComponentsInChildren<Text>(true);
+            for (int i = 0; i < texts.Length; i++)
+            {
+                var text = texts[i];
+                if (text == null) continue;
+
+                string objectName = text.gameObject.name;
+                bool isTitle = objectName.IndexOf("SongTitle", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                               objectName.IndexOf("TxtTitle", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                               objectName.IndexOf("Name", StringComparison.OrdinalIgnoreCase) >= 0;
+
+                if (isTitle)
+                {
+                    SetTextIfDifferent(text, title);
+                }
+                else if (author != null)
+                {
+                    bool isAuthor = objectName.IndexOf("Artist", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                    objectName.IndexOf("TxtAuthor", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                    objectName.IndexOf("Author", StringComparison.OrdinalIgnoreCase) >= 0;
+                    if (isAuthor)
+                    {
+                        SetTextIfDifferent(text, author);
+                    }
+                }
+            }
+        }
+
+        private static void SetTextIfDifferent(Text text, string value)
+        {
+            if (text != null && text.text != value)
+            {
+                text.text = value;
+            }
+        }
+
+        // 곡 셀의 ImgCover(m_Img) 컴포넌트를 커스텀 커버 스프라이트로 교체합니다.
+        private static void ApplyCustomCover(MusicButtonCell cell, string uid)
         {
             if (!CoverImageManager.TryGetCoverSprite(uid, out var coverSprite) || coverSprite == null)
             {
                 return;
             }
+
+            Image directImg = cell.m_Img;
+            if (directImg != null)
+            {
+                if (directImg.sprite != coverSprite)
+                {
+                    directImg.sprite = coverSprite;
+                    ModLogger.Verbose($"[Cover] 곡 셀 m_Img 스프라이트를 커스텀 커버로 교체 uid='{uid}'");
+                }
+                return;
+            }
+
+            var cellGo = cell.gameObject;
+            if (cellGo == null) return;
 
             var images = cellGo.GetComponentsInChildren<Image>(true);
             foreach (var img in images)

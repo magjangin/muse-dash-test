@@ -46,9 +46,14 @@ namespace muse_dash_test
             return true;
         }
 
-        public static IEnumerator DelayedApplyPrepMusicInfo(object pnlInstance, string source, float delaySeconds)
+        private static int prepApplyGeneration;
+
+        internal static int NextPrepApplyGeneration() => System.Threading.Interlocked.Increment(ref prepApplyGeneration);
+
+        public static IEnumerator DelayedApplyPrepMusicInfo(object pnlInstance, string source, float delaySeconds, int generation = -1)
         {
             yield return new WaitForSeconds(delaySeconds);
+            if (generation >= 0 && generation != prepApplyGeneration) yield break;
             if (!IsAlivePanelObject(pnlInstance)) yield break;
             ApplyPrepMusicInfo(pnlInstance, source);
         }
@@ -75,6 +80,10 @@ namespace muse_dash_test
                 // 지금 곡이 순정 곡으로 확인됐으면 PnlStage에서 다시 해석해도 같은 답(없음)이라 덮어쓸 것이 없습니다.
                 bool knownOfficialSong = !string.IsNullOrEmpty(lastKnownUid) && string.IsNullOrEmpty(resolvedUid);
                 if (!diagnose && knownOfficialSong) return;
+
+                // PnlPreparation에는 제목 멤버가 없고 PnlStage는 자체 패치로 이미 제목을 갱신하므로,
+                // 비-Verbose에서 ExtractTitle 실패 → FindObjectOfType<PnlStage>() 폴백을 돌리지 않습니다.
+                if (!diagnose && pnlInstance is Il2Cpp.PnlPreparation) return;
 
                 MusicInfo info = diagnose ? ExtractMusicInfo(pnlInstance, resolvedUid) : null;
                 string title = diagnose ? info.Title : ExtractTitle(pnlInstance);

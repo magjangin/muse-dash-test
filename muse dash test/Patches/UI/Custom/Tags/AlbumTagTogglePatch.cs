@@ -12,7 +12,7 @@ namespace muse_dash_test
     /// AlbumTagToggle의 수명 주기를 제어하여, 우리의 가상 태그가 표시될 때 
     /// 모드 어셈블리에 내장된 리소스 이미지(tag_icon.png)를 실시간 로드 및 주입하는 패치 클래스입니다.
     /// </summary>
-    [HarmonyPatch(typeof(Il2Cpp.AlbumTagToggle), nameof(Il2Cpp.AlbumTagToggle.Init))]
+    [HarmonyPatch(typeof(Il2Cpp.AlbumTagToggle), nameof(Il2Cpp.AlbumTagToggle.Init), new System.Type[0])]
     public class AlbumTagToggle_Init_Patch
     {
         public static bool Prepare() => ModConfig.EnableCustomTag;
@@ -118,7 +118,7 @@ namespace muse_dash_test
                 if (iconImgComp != null)
                 {
                     iconImgComp.texture = customTexture;
-                    ModLogger.Msg("[APMod.TagIcon] AlbumTagToggle m_IconImg(RawImage)의 텍스처를 커스텀 이미지로 오버라이드 완료!");
+                    ModLogger.Verbose("[APMod.TagIcon] AlbumTagToggle m_IconImg(RawImage)의 텍스처를 커스텀 이미지로 오버라이드 완료!");
                 }
                 else
                 {

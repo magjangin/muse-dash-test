@@ -16,11 +16,8 @@ namespace muse_dash_test
     {
         public static bool Prepare() => ModConfig.EnableDiscordRPC || ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 
-        private static PnlBattle cachedPnlBattle;
-
         public static void ResetCache()
         {
-            cachedPnlBattle = null;
         }
 
         [HarmonyPatch(typeof(DiscordManager), nameof(DiscordManager.InitDiscord), new Type[0])]
@@ -159,11 +156,8 @@ namespace muse_dash_test
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static bool IsPnlBattleActiveCore()
         {
-            if (cachedPnlBattle == null)
-            {
-                cachedPnlBattle = UnityEngine.Object.FindObjectOfType<PnlBattle>();
-            }
-            return cachedPnlBattle != null && cachedPnlBattle.gameObject != null && cachedPnlBattle.gameObject.activeInHierarchy;
+            var pnl = PnlBattle.instance;
+            return pnl != null && pnl.gameObject != null && pnl.gameObject.activeInHierarchy;
         }
     }
 }

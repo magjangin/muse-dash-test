@@ -320,5 +320,26 @@ namespace muse_dash_test.LogicTests
             Assert.Equal(1.0f, chart.Notes[0].Tick);
             Assert.Equal(1.5f, chart.Notes[1].Tick);
         }
+
+        public static void ParseText_SupportsBase36BpmAliasesAndPreservesWavApostrophesAndIgnoresMeasureLength()
+        {
+            var chart = BmsParser.ParseText("""
+                #TITLE Initial 'D' Track
+                #BPM 120
+                #BPM0G 180
+                #BPMZZ:240
+                #WAV01 010101_you'  re.wav
+                #00102:0.75
+                #00108:0GZZ
+                #00113:0101
+                """);
+
+            Assert.Equal("Initial 'D' Track", chart.Title);
+            Assert.Equal(180f, chart.BpmDefinitions["0G"]);
+            Assert.Equal(240f, chart.BpmDefinitions["ZZ"]);
+            Assert.Equal(3, chart.BpmChanges.Count);
+            Assert.Equal("010101_you'  re.wav", chart.Metadata["WAV01"]);
+            Assert.Equal(2, chart.Notes.Count);
+        }
     }
 }

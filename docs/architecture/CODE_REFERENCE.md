@@ -180,16 +180,16 @@ PC 환경에서 마우스 클릭 및 터치스크린 입력을 가로채어 모�
 
 ### 📂 [Stage/DBStageInfoPatch.cs](../../muse%20dash%20test/Patches/Database/Stage/DBStageInfoPatch.cs)
 차트 개조의 핵심 패치입니다. 곡의 원본 데이터를 복제한 뒤, 곡 폴더에 BMS가 있으면 BMS에서 만든 `ExperimentNoteSpec`으로, 없으면 코드에 정의한 `ExperimentNotes` 배열로 차트를 다시 빌드하여 덮어씁니다.
-* **`ApplyExperimentChart()`**: 메모리 오염이나 리스트 뷰 불일치를 피하기 위해 `DBStageInfo`의 노트 리스트(`_musicList_k__BackingField`) 참조를 그대로 두고, `Clear()` 뒤 앵커(`[0]`)와 새 노트를 다시 채우는 방식으로 제자리에서 수정(In-place)합니다.
+* **`ApplyExperimentChart()`**: 메모리 오염이나 리스트 뷰 불일치를 피하기 위해 `DBStageInfo`의 노트 리스트(`musicList`) 참조를 그대로 두고, `Clear()` 뒤 앵커(`[0]`)와 새 노트를 다시 채우는 방식으로 제자리에서 수정(In-place)합니다.
 
 ### 📂 [Stage/DBStageInfoExperimentChart.cs](../../muse%20dash%20test/Patches/Database/Stage/DBStageInfoExperimentChart.cs) (partial 분할)
 롱노트 마디 연산, 보스 투사체 속도 보정, 특수 씬 전환 인덱스(`IbmsId`) 매핑 등 복잡한 차트 가공 로직을 담당하며, 책임별로 다음 partial 파일들로 분할되어 있습니다.
-* `.Bms.cs` — BMS 노트를 내부 `ExperimentNoteSpec`으로 변환
-* `.DtTable.cs` — 노트 계열별 dt 권장표 대조 및 선택적 자동 보정(`dt를 권장 표로 고치기`)
-* `.Resolve.cs` — UID·프리팹·효과음·노트 타입 해석
-* `.Sorting.cs` — 노트 정렬 및 double 상태 보정
-* `.Schema.cs` — 스펙/상수/헬퍼 모델
-* `.Diagnostics.cs` — 노트 덤프 및 디버그 로그
+* `DBStageInfoExperimentChart.Bms.cs` — BMS 노트를 내부 `ExperimentNoteSpec`으로 변환
+* `DBStageInfoExperimentChart.DtTable.cs` — 노트 계열별 dt 권장표 대조 및 선택적 자동 보정(`dt를 권장 표로 고치기`)
+* `DBStageInfoExperimentChart.Resolve.cs` — UID·프리팹·효과음·노트 타입 해석
+* `DBStageInfoExperimentChart.Sorting.cs` — 노트 정렬 및 double 상태 보정
+* `DBStageInfoExperimentChart.Schema.cs` — 스펙/상수/헬퍼 모델
+* `DBStageInfoExperimentChart.Diagnostics.cs` — 노트 덤프 및 디버그 로그
 
 ### 📂 [Save/SaveDataManagerPatch.cs](../../muse%20dash%20test/Patches/Database/Save/SaveDataManagerPatch.cs) [NEW]
 가상 곡/앨범(`1999-` 접두사) 플레이 데이터가 실제 게임 로컬 및 클라우드 세이브 파일에 기록되지 않도록, `DataManager.Save()` 시점에 컬렉션 데이터의 가상 키들을 안전하게 걸러내는 정밀 정화 모듈입니다.
@@ -373,7 +373,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 
 ## 12. 전체 파일 지도
 
-2~10절에서 따로 다루지 않은 파일의 한 줄 역할입니다. 경로는 `muse dash test/` 기준입니다. 자세한 설계 의도는 각 파일 머리 주석과 [AGENTS.md](../../AGENTS.md) 3항을 보십시오.
+2~10절에서 따로 다루지 않은 파일의 한 줄 역할입니다. 경로는 `muse dash test/` 기준입니다. 자세한 설계 의도는 각 파일 머리 주석과 [HANDOVER_NOTES.md](HANDOVER_NOTES.md)를 보십시오.
 
 ### `Bms/` — 채보 해석(게임 비의존, 로직 테스트 대상)
 | 파일 | 역할 |
@@ -381,7 +381,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `BmsParser.Lexer.cs` | BMS 줄 단위 토큰화(주석 줄 판정, 헤더·채널 분리). `BmsParser`의 partial |
 | `BmsModels.cs` | 파서 결과 모델(노트·BPM 변경·마디 길이)과 같은 틱의 변경 적용 순서 |
 | `BmsWavParser.cs` | `#WAV` 정의에서 uid·dt를 읽음. 폴더 접두를 `\`·`/` 둘 다 직접 자름(CHECKLIST 1절), 보스 발사체 속도 2·3 uid → 속도 1 매핑 |
-| `BmsDtTable.cs` | 노트 계열별 dt 권장표·허용 범위(5번 씬 발사체 전용 값 포함, AGENTS.md 3항) |
+| `BmsDtTable.cs` | 노트 계열별 dt 권장표·허용 범위(5번 씬 발사체 전용 값 포함, HANDOVER_NOTES 1절) |
 | `BmsFileNames.cs` | BMS 파일 이름 판정(임시 파일 제외, 난이도 접미 등) |
 | `BmsHostMaps.cs` | 숙주 곡에 없는 난이도일 때 대신 불러올 차트 에셋 난이도 결정(`0-4`·`0-0` Master NRE 방지) |
 | `BmsChartSet.cs` · `BmsNoteMatcher.cs` · `BmsBossSwapPlanner.cs` | 난이도별 채보 묶음·재로드 병합, 노트 uid 매칭, 보스 스왑 계획 |
@@ -405,6 +405,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `MusicDecimalText.cs` | 게임 `Decimal.ToString()` 결과를 로케일 무관하게 double로 되돌림 |
 | `HiddenUnlockText.cs` | 히든 해금 데이터 → 곡 선택창 한 줄 문구 규칙 |
 | `SaveSelectionRules.cs` | 세이브 '마지막 선택'이 모드 전용 태그·앨범·곡이면 바닐라 값으로 바꾸는 규칙 |
+| `OfflineSandboxRules.cs` | `OFFLINE_SANDBOX.txt` 순수 텍스트 플래그 파싱 규칙(`TryParseFlagText`, 게임 비의존) |
 | `TagRefreshRules.cs` | `RefreshStageDisplayMusics` 원본을 막을지: 1999는 항상, -1(지금 태그)은 지금 태그가 1999일 때만 |
 | `UnlockAllMasterGuard.cs` | 표시용으로 강제한 `IsUnlockAllMaster` 원래 값을 캡처해 저장 때 원복 |
 | `HealthBarFinder.cs` | 배틀 체력바 오브젝트 탐색(이름 후보 + 캐시) |
@@ -457,7 +458,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 ### `Patches/Sandbox/` · `Patches/Scene/`
 | 파일 | 역할 |
 | --- | --- |
-| `Sandbox/OfflineCustomSandbox.cs` | `OFFLINE_SANDBOX.txt`로 오프라인 샌드박스(DLC 허용 등) 켜고 끄기 |
+| `Sandbox/OfflineCustomSandbox.cs` | `OFFLINE_SANDBOX.txt`로 오프라인 샌드박스(DLC 허용·구매시각·검증 우회) 켜고 끄기 |
 | `Sandbox/OfflineNetworkSandboxPatch.cs` | 샌드박스 중 외부 서버 요청 차단·로컬 랭킹 |
 | `Scene/ChristmasFestivalPatch.cs` | 크리스마스 연출 강제(곡 `info.txt`·`ForceChristmas`) |
 | `Scene/GameMusicScenePatch.cs` · `GameMusicScenePreLoadEnemyPatch.cs` · `GameMusicSceneRunPatch.cs` | 씬 로드·노트 풀·씬 슬롯 관찰(진단) |
@@ -482,7 +483,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `Stage/HiddenUnlockGuide.cs` · `HiddenUnlockGuide.Placement.cs` | 히든 해금 조건 한 줄 표시와 배치(마스크·캔버스 순서, CHECKLIST 1절) |
 | `Stage/PnlPreparationPatch.cs` · `PnlRecordPatch.cs` · `PnlStagePatch.cs` | 곡 준비(`OnEnable`·최고 기록 다운로드)·기록(`RefreshRecord`)·곡 선택 화면 훅 |
 | `Stage/PnlRankHookPatch.cs` · `RankCellHookPatch.cs` | 랭킹 패널 호출 관찰, 11위 이하 셀 숨김 |
-| `Welcome/DisableUpdateNoticePatch.cs` | 버전 점검·업데이트 안내창 차단(모드 프리패스, AGENTS.md 상단 참고) |
+| `Welcome/DisableUpdateNoticePatch.cs` | 버전 점검·업데이트 안내창 차단(모드 프리패스, HANDOVER_NOTES.md 참고) |
 
 ### `Spine/` · 기타
 | 파일 | 역할 |

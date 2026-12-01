@@ -77,7 +77,7 @@ namespace muse_dash_test
             try
             {
                 byte[] data = AtomicFile.ReadAllBytesShared(coverPath);
-                tex = new Texture2D(2, 2);
+                tex = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: false);
                 if (!ImageConversion.LoadImage(tex, data))
                 {
                     ModLogger.Error($"[Cover] cover.png 디코딩 실패: {coverPath}");
@@ -107,6 +107,21 @@ namespace muse_dash_test
                 sprite = spr;
                 ModLogger.Verbose($"[Cover] cover.png 로드 성공 uid='{uid}' {tex.width}x{tex.height} (캐시={cache.Count}/{MaxCacheEntries}) path={coverPath}");
                 return true;
+            }
+            catch (IOException ex)
+            {
+                if (spr != null) UnityEngine.Object.Destroy(spr);
+                if (tex != null) UnityEngine.Object.Destroy(tex);
+                // 파일 잠금 등 일시적 I/O 오류는 missing에 고정하지 않아 다음 조회 때 재시도할 수 있게 합니다.
+                ModLogger.Warning($"[Cover] cover.png 일시적 읽기 실패(재시도 허용) uid='{uid}': {ex.Message}");
+                return false;
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                if (spr != null) UnityEngine.Object.Destroy(spr);
+                if (tex != null) UnityEngine.Object.Destroy(tex);
+                ModLogger.Warning($"[Cover] cover.png 접근 거부(재시도 허용) uid='{uid}': {ex.Message}");
+                return false;
             }
             catch (Exception ex)
             {

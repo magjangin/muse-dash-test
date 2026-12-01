@@ -109,7 +109,7 @@ namespace muse_dash_test
 
             foreach (var p in t.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
-                if (p.GetIndexParameters().Length > 0) continue;
+                if (!p.CanRead || p.GetIndexParameters().Length > 0) continue;
                 if (!IsTitleMemberName((p.Name ?? "").ToLowerInvariant())) continue;
                 string text = SafeAccess.Get(() => ValueToUsefulText(p.GetValue(obj)), null);
                 if (!string.IsNullOrWhiteSpace(text) && !IsUiObjectName(text)) return text;
@@ -171,7 +171,7 @@ namespace muse_dash_test
 
             foreach (var p in t.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
-                if (p.GetIndexParameters().Length > 0) continue;
+                if (!p.CanRead || p.GetIndexParameters().Length > 0) continue;
                 SafeAccess.Get(() => { ApplyNamedValue(p.Name, p.GetValue(obj), info); return true; }, false);
             }
 
