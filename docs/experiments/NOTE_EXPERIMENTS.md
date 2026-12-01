@@ -458,7 +458,7 @@ BMS UID는 `zzxxyy` 구조로 봅니다. 여기서 앞 두 자리 `zz`는 단순
 
 ### 보스 동반 주의
 
-씬 전환 시 `Boss.SceneBossChange`도 같이 호출됩니다. 현재 `Boss_SceneBossChange_Patch`는 호출을 Verbose 로그로만 남기는 관찰용이고 인덱스를 바꾸지 않습니다(예전에 있던 인덱스 재작성 기믹은 제거되었습니다). 보스가 씬 전환 후 사라진다면 `LogLevel = "Verbose"`로 `[SceneFlow.*]`, `Boss.SceneBossChange` 로그를 보고 원인을 좁히세요.
+씬 전환 시 `Boss.SceneBossChange`도 같이 호출됩니다. 커스텀 차트 플레이 중(`!IsDynamicBossSwap`)에는 단순 배경 씬 전환 노트로 현재 보스가 꺼지거나 사라지지 않도록 `Boss_SceneBossChange_Patch`가 원본 실행을 차단하고 보스를 유지합니다(공식곡 및 `swap:` 동적 교체 중에는 원본 실행 허용, 로그는 `LogLevel = "Verbose"`에서 출력). 보스나 씬 전환을 진단할 때는 `LogLevel = "Verbose"`로 `[SceneFlow.*]`, `Boss.SceneBossChange` 로그를 확인하세요.
 
 ## 로그 확인
 

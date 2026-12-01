@@ -50,7 +50,7 @@ graph TD
 
 | 후킹 대상 클래스 및 메서드 | 패치 타입 | 구현 파일 | 주요 역할 및 유지보수적 목적 |
 | :--- | :---: | :--- | :--- |
-| `DataManager.Save` | **Prefix** | [SaveDataManagerPatch.cs](../../muse%20dash%20test/Patches/Database/Save/SaveDataManagerPatch.cs) | 물리 저장 직전 세이브 오염 방지용 가상 레코드(UID) 정밀 정화 |
+| `DataManager.Save` | **Prefix/Postfix** | [SaveDataManagerPatch.cs](../../muse%20dash%20test/Patches/Database/Save/SaveDataManagerPatch.cs) | 물리 저장 직전 가상 선택·세이브 오염 정화(`SaveSelectionGuard`) 및 저장 후 런타임 선택·전체 마스터 해금 복원 |
 | `DBStageInfo.SetRuntimeMusicData` | **Postfix** | [DBStageInfoPatch.cs](../../muse%20dash%20test/Patches/Database/Stage/DBStageInfoPatch.cs) | 커스텀 차트(BMS)를 읽어 인게임 가상 런타임 노트로 복제 및 변환 주입 |
 | `TaskStageTarget.AddScore` | **Prefix** | [APModPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.cs) | 실시간 점수 누계 수집 및 인게임 HUD 폰트 리소스 캐싱 |
 | `TaskStageTarget.GetAccuracy` | **Postfix** | [APModPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.cs) | 소수점 3자리 반올림 가독 정확도 출력 (`GetTrueAccuracyNew` 기반) |

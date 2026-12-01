@@ -216,7 +216,7 @@ EnableMobileTouch = true
 [TouchInput] 터치스크린 입력을 InputSystem 백엔드로 처리합니다.
 ```
 
-설정 UI 쪽은 일반 PC 환경에서 기본 로그가 유지됩니다. (UMPC 환경에서는 `Error` 레벨이 적용되어 숨겨집니다.)
+설정 UI 쪽 로그는 `LogLevel = "Verbose"`(`EnableVerboseLog = true`)일 때만 출력됩니다. (기본 `Info` 또는 UMPC의 `Error` 레벨에서는 숨겨집니다.)
 
 ```text
 📱 [MobileSetting] PnlPlaySetting.OnAwake 감지 - 모바일 입력 설정 패널 연동 시도

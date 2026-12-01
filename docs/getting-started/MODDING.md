@@ -76,13 +76,7 @@ Muse Dash/
   private const string ExperimentLevelDesignerLabel = "레벨 디자이너";
   private const string ExperimentLevelDesignerName = "Custom Designer";
   ```
-* **보스 프리팹 규칙**: `Battle/Mechanics/BossPatch.cs` 내의 `BossRewriteRules` 배열 수정. **BMS에 보스 노트(`in`)가 있으면 그 곡의 매핑이 우선**하고, 이 규칙은 BMS가 보스를 정하지 못했을 때의 폴백입니다.
-  ```csharp
-  private static readonly BossRule[] BossRewriteRules = new[]
-  {
-      new BossRule { OrigName = "*", OrigScene = null, OrigIsLast = null, NewName = "0701_boss", NewScene = 7 },
-  };
-  ```
+* **보스 프리팹 규칙**: 커스텀 차트(`ShouldApplyExperimentChart`)에서는 [BossPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/BossPatch.cs)의 `Boss_InitBossObject_Patch`가 **BMS 차트의 첫 번째 `in` 노트**(`BmsBossSwapPlanner.ResolveWavInfo`)에서 보스 이름·씬 번호를 읽어 `InitBossObject`에 주입하며, 배틀 도중 교체(`swap:보스이름:씬번호`)는 [BossPatch.DynamicSwap.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/BossPatch.DynamicSwap.cs)가 처리합니다. (예전의 정적 `BossRewriteRules`/`BossRule` 폴백 배열은 제거되었고, `Boss_SceneBossChange_Patch`는 커스텀 차트 중 배경 씬 전환 노트로 인한 보스 소실·교체를 막습니다.)
 
 ---
 

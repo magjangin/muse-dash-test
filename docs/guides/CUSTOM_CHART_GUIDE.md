@@ -86,8 +86,9 @@ dt를 권장 표로 고치기 = 활성화
 | :--- | :--- | :--- | :--- |
 | *(키에 `uid`가 들어간 줄, 예: `내가 가져올 uid`)* | `uid` | 문자열 | 복제 원본 곡의 UID. 적으면 아래 `가져올곡`보다 먼저 씁니다. **이 순정 곡은 모드에 '숙주'로 등록되어** Discord 표시 등에서 커스텀 곡으로 분류되고, 실험 모드 태그가 켜진 상태에서 이 곡이 선택되면 커스텀 차트가 적용됩니다(`ExperimentHost`). |
 | **곡이름, 곡명, 곡제목, 가져올곡** | `song`, `title`, `music` | 문자열 | 두 가지로 쓰입니다. ① `uid`가 없을 때 복제 원본 곡을 찾는 검색어(곡 UID·제목·아티스트·레벨 디자이너와 대조). ② `커스텀곡제목`이 없을 때 화면에 보이는 제목. 앨범 UID(`music_package_0` 등)는 곡 검색어로 맞지 않습니다. |
+| **아티스트** | `artist`, `author` | 문자열 | 두 가지로 쓰입니다. ① `uid`가 없을 때 `가져올곡`과 함께 복제 원본 곡을 찾는 검색어(매니페스트 최소 필수 키 중 하나). ② `커스텀아티스트`가 없을 때 UI 아티스트 표시 값 |
 | **가져올앨범, 앨범** | `album` | 문자열 | 원본 곡 검색 범위를 좁힐 앨범 (앨범 UID·JSON 이름·제목 부분 일치, 예: `ALBUM1`). 곡 검색어로 못 찾으면 이 앨범에서 처음 걸리는 곡을 씁니다. 다 실패하면 기본 곡(`0-0`)을 복제합니다. |
-| **씬번호** | `scene` | 정수 | 플레이될 인게임 비주얼 씬 번호 (배경, 장애물 디자인 결정) |
+| **씬번호** | `scene` | 정수 | 플레이될 인게임 비주얼 씬 번호 (배경, 장애물 디자인 결정). 아래 "씬번호와 배경" 참고 |
 | **커스텀곡제목** | `customtitle` | 문자열 | 인게임 UI(곡 선택, 준비 화면)에 표시할 실제 한글 제목 |
 | **커스텀아티스트, 커스텀곡아티스트, 커스텀작곡가** | `customartist`, `customsongartist`, `custommusicartist`, `customauthor` | 문자열 | 인게임 UI에 표시할 아티스트 이름 |
 | **레벨디자이너** | `leveldesigner` | 문자열 | 인게임 UI에 표시할 채보 디자이너 명칭 |
@@ -96,7 +97,6 @@ dt를 권장 표로 고치기 = 활성화
 | **지연, 지연시간, delay** | `delay` | 실수 | 곡의 음악적 연출 지연 속성 (`DBStageInfo.delay`). **최대 소수점 28자리**까지 무손실 반영됩니다. |
 | **싱크, 오프셋, offset** | `offset` | 실수 | 노트의 판정선 및 연출 기준 오프셋 (`StageBattleComponent.offset`). **최대 소수점 7자리**까지 무손실 반영됩니다. |
 | **커스텀 곡 고스트 노트 보이기** | `ghostnote` | 활성화/비활성화 | 고스트 노트(UID `xx=17`)가 판정선 근처에서 사라지지 않게 합니다. `활성화`/`비활성화` 외에 `true`/`false`, `on`/`off`, `켜기`/`끄기`, `1`/`0`도 됩니다. **적지 않으면** 공식곡용 전역 설정(`config.txt`의 `공식곡에서도 고스트 노트 보이기`)을 그대로 따릅니다. |
-| *(아래 "씬번호와 배경" 참고)* | | | |
 | **dt를 권장 표로 고치기** (키에 `권장표`·`권장dt`·`dt보정`이 들어간 줄) | `fixdt`, `recommendeddt` | 활성화/비활성화 | 켜면 WAV `_dt`를 무시하고 노트 계열·속도별 권장 dt로 덮어씁니다. 적지 않거나 끄면 WAV `_dt`를 그대로 쓰고 허용 범위를 벗어난 값만 로그로 경고하며, `비활성화`라고 명시한 곡은 켰다면 보정됐을 노트 목록도 미리보기 로그로 함께 보여줍니다. 권장표와 허용 범위는 [DT_RECOMMENDED_TABLE.md](DT_RECOMMENDED_TABLE.md) |
 | **크리스마스 배경** (키에 `크리스마스`가 들어간 줄) | `christmas`, `xmas` | 활성화/비활성화 | 켜면 날짜와 상관없이 이 곡의 5번 씬을 `scene_05_christmas`로, 5번 보스(`0501_boss`)를 크리스마스 보스로 바꿉니다. **크리스마스 판은 5번 씬에만 있으므로** `씬번호: 5`이거나 곡 중간에 `000405`로 5번 씬에 들어갈 때만 보입니다. 적지 않거나 끄면 게임 날짜 판정(12월 24·25일)을 그대로 따릅니다. 아래 "크리스마스 배경" 참고 |
 
@@ -173,9 +173,9 @@ dt를 권장 표로 고치기 = 활성화
 
 | 방법 | 범위 | 바꾸는 것 |
 | --- | --- | --- |
-| `info.txt`의 `크리스마스 배경 = 활성화` | 그 커스텀 곡만 | 5번 씬 배경, 5번 보스, 노트 스킨(`skin test/note/`) |
+| `info.txt`의 `크리스마스 배경 = 활성화` | 그 커스텀 곡만 (`ForceChristmas` 전역 설정은 커스텀 곡에 누출되지 않도록 차단됨) | 5번 씬 배경, 5번 보스, 노트 스킨(`skin test/note/`) |
 | `save custom key/config.txt`의 `공식곡에서도 크리스마스 적용하기 = true` | 공식 곡만 | 5번 씬 배경, 5번 보스 (노트 스킨·`isChristmas`는 그대로) |
-| MelonPreferences `ForceChristmas = true` (`UserData/MelonPreferences.cfg`의 `[muse-dash-custom-chart-features]`) | 공식 곡을 포함한 게임 전체 | 위 셋 + `BattleHelper.isChristmas`를 쓰는 곳 전부(`GameInit.SpecialLogic`, `ItemManager.ChristmasItemLogic`, `MainManager.InitLoading`) |
+| MelonPreferences `ForceChristmas = true` (`UserData/MelonPreferences.cfg`의 `[muse-dash-custom-chart-features]`) | 공식 곡 + 전역 `BattleHelper.isChristmas` 항목 | 공식 곡의 배경·보스·노트 스킨 + `BattleHelper.isChristmas`를 쓰는 곳 전부(`GameInit.SpecialLogic`, `ItemManager.ChristmasItemLogic`, `MainManager.InitLoading`) |
 
 `ForceChristmas`는 12월 24일 전에 크리스마스 연출을 실기로 확인하려고 만든 테스트용 설정이라 기본은 꺼짐입니다. 곡 옵션이 `isChristmas`를 건드리지 않는 것은, 아이템·로딩 화면처럼 곡과 무관한 곳까지 바뀌기 때문입니다.
 
@@ -190,7 +190,7 @@ dt를 권장 표로 고치기 = 활성화
 BMS 내의 `#WAVxx` 리소스 선언 규칙과 노트 타입 매핑의 핵심 요약은 다음과 같습니다 (상세 매핑은 [BMS 파싱 및 매핑 가이드](BMS_PARSING.md) 참조).
 
 ### WAV 파일명과 인게임 노트의 핵심 관계
-BMS 차트 프로그램(BMSE 등)에서 `#WAVxx` 영역에 지정할 파일명은 다음과 같은 명명법을 지킵니다:
+전용 Muse Dash BMS 에디터로 작성한 `.bms`의 `#WAVxx` 영역에 지정할 파일명은 다음과 같은 명명법을 지킵니다 (일반 2자리 BMSE/iBMSC 등은 3자리 Base36 셀 `000~ZZZ`를 출력할 수 없습니다):
 - **`011001_일반 지상 노멀_dt1.48.wav`**처럼 `[6자리UID]_[디자이너설명]_dt[시간오프셋].wav` 형태를 띱니다.
 - **6자리 UID (`zzxxyy` 구조)**:
   - 앞 2자리(`zz`): 씬 계열을 의미합니다. (예: `05` ➡️ `scene_05`)

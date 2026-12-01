@@ -23,12 +23,12 @@
 
 1. **`SteamApps.BIsDlcInstalled` & `SteamApps.GetEarliestPurchaseUnixTime` 패치**
    - 로컬 환경에서 커스텀 곡 및 리소스를 정상적으로 초기화하고 로드할 수 있도록, 스팀 클라이언트로부터의 라이브러리 검증 호출에 대해 활성화 상태(`true`)를 시뮬레이션하고 구매 시각(`GetEarliestPurchaseUnixTime`)에 유효한 과거 Unix 타임스탬프(`1600000000u`)를 반환합니다.
-2. **`SteamManager.DLCVerify` 패치**
-   - 오프라인 샌드박스 내에서 내부 리소스 충돌이나 검증 루프 지연으로 인해 로컬 빌드 테스트가 중단되는 것을 방지하기 위해 유효성 플래그(`m_DoSomething1 = true`, `m_DoSomething3 = true`)를 사전 주입합니다.
+2. **`SteamManager.DLCVerify` 패치 (Prefix + Postfix)**
+   - 오프라인 샌드박스 내에서 내부 리소스 충돌이나 검증 루프 지연으로 인해 로컬 빌드 테스트가 중단되는 것을 방지하기 위해 호출 전후로 유효성 플래그(`m_DoSomething1 = true`, `m_DoSomething3 = true`)를 강제 주입합니다.
 3. **공식 서버 요청 차단 (`OfflineNetworkSandboxPatch`)**
-   - 오프라인 샌드박스가 켜져 있는 동안 공식 서버로의 불필요한 네트워크/랭킹 요청이 나가지 않도록 로컬에서 격리합니다.
+   - 오프라인 샌드박스가 켜져 있는 동안 `StandardNetworkRequest.SendRequest`와 재시도 내부 메서드 `Private_SendRequest`를 모두 차단하고 `m_RetryCount = m_MaxRetryCount`로 맞춘 뒤 `FailCallback`으로 넘겨, 공식 서버(`peropero.net`, `thinkingdata`)로의 HTTP 요청/재시도와 랭킹 요청이 나가지 않도록 로컬에서 격리합니다.
 
-> **재시작 필요 안내**: `OFFLINE_SANDBOX.txt`는 게임 시작 시 1회만 읽으며 Harmony 패치 적용 여부를 결정합니다. 모드의 파일 감시 `Reload()`로 설정값을 다시 읽더라도 패치 활성화 변경은 게임을 완전히 종료한 뒤 다시 시작해야 적용됩니다.
+> **재시작 필요 안내**: `OFFLINE_SANDBOX.txt`는 게임 시작 시 `Initialize()`에서 `Reload()`를 1회 호출해 읽으며(별도 파일 감시 없음) Harmony `Prepare()` 적용 여부를 결정합니다. 파일을 수정한 뒤에는 게임을 완전히 종료했다가 다시 시작해야 반영됩니다.
 
 ---
 
