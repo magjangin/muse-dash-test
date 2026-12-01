@@ -62,8 +62,11 @@ namespace SignatureDumper
             }
 
             Console.WriteLine($"[SignatureDumper] Target Assembly: {assemblyPath}");
-            string searchDir = _options.SearchDirectory ?? Path.GetDirectoryName(assemblyPath);
-            string melonLoaderRoot = Directory.GetParent(searchDir)?.FullName;
+            string rawSearchDir = _options.SearchDirectory ?? Path.GetDirectoryName(assemblyPath);
+            string searchDir = string.IsNullOrEmpty(rawSearchDir)
+                ? rawSearchDir
+                : Path.GetFullPath(rawSearchDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string melonLoaderRoot = string.IsNullOrEmpty(searchDir) ? null : Directory.GetParent(searchDir)?.FullName;
 
             ResolveEventHandler resolveHandler = (sender, args) =>
             {
@@ -224,7 +227,12 @@ namespace SignatureDumper
                 string getStr = getMethod != null ? (getAccess == access ? "get; " : $"{getAccess} get; ") : "";
                 string setStr = setMethod != null ? (setAccess == access ? "set; " : $"{setAccess} set; ") : "";
 
-                info.Properties.Add($"{access}{staticMod} {pType} {prop.Name} {{ {getStr}{setStr}}}");
+                var indexParams = prop.GetIndexParameters();
+                string propDecl = indexParams.Length > 0
+                    ? $"this[{string.Join(", ", indexParams.Select(FormatParameter))}]"
+                    : prop.Name;
+
+                info.Properties.Add($"{access}{staticMod} {pType} {propDecl} {{ {getStr}{setStr}}}");
             }
 
             foreach (var ev in type.GetEvents(flags))
@@ -238,9 +246,16 @@ namespace SignatureDumper
 
             foreach (var ctor in type.GetConstructors(flags))
             {
-                string access = GetMethodAccess(ctor);
                 string paramsStr = string.Join(", ", ctor.GetParameters().Select(FormatParameter));
-                info.Constructors.Add($"{access} {info.Name}({paramsStr});");
+                if (ctor.IsStatic)
+                {
+                    info.Constructors.Add($"static {info.Name}({paramsStr});");
+                }
+                else
+                {
+                    string access = GetMethodAccess(ctor);
+                    info.Constructors.Add($"{access} {info.Name}({paramsStr});");
+                }
             }
 
             foreach (var method in type.GetMethods(flags))
@@ -337,7 +352,12 @@ namespace SignatureDumper
 
         private string GetFieldModifiers(FieldInfo f)
         {
-            string access = f.IsPublic ? "public" : (f.IsPrivate ? "private" : (f.IsFamily ? "protected" : "internal"));
+            string access = f.IsPublic ? "public"
+                : (f.IsPrivate ? "private"
+                : (f.IsFamily ? "protected"
+                : (f.IsFamilyOrAssembly ? "protected internal"
+                : (f.IsFamilyAndAssembly ? "private protected"
+                : "internal"))));
             if (f.IsLiteral) return $"{access} const";
             if (f.IsStatic && f.IsInitOnly) return $"{access} static readonly";
             if (f.IsStatic) return $"{access} static";
@@ -384,6 +404,7 @@ namespace SignatureDumper
             if (m.IsFamily) return "protected";
             if (m.IsAssembly) return "internal";
             if (m.IsFamilyOrAssembly) return "protected internal";
+            if (m.IsFamilyAndAssembly) return "private protected";
             return "internal";
         }
 

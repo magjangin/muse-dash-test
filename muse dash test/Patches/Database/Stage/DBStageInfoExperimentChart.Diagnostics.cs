@@ -26,7 +26,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
 
     public static void DumpMusicList(DBStageInfo __instance)
     {
-        var musicList = __instance._musicList_k__BackingField;
+        var musicList = __instance.musicList;
         if (musicList == null)
         {
             return;

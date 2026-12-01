@@ -68,15 +68,29 @@ namespace muse_dash_test.LogicTests
             Assert.True(BmsFileNames.TryResolveInSongFolder(songDir, "easy.bms", out string resolved));
             Assert.Equal(Path.GetFullPath(Path.Combine(songDir, "easy.bms")), resolved);
 
-            Assert.True(BmsFileNames.TryResolveInSongFolder(songDir, @"charts\hard.BMS", out string subResolved));
+            Assert.True(BmsFileNames.TryResolveInSongFolder(songDir, @"  charts\hard.BMS ", out string subResolved));
             Assert.Equal(Path.GetFullPath(Path.Combine(songDir, "charts", "hard.BMS")), subResolved);
 
             Assert.False(BmsFileNames.TryResolveInSongFolder(songDir, "../outside.bms", out _));
             Assert.False(BmsFileNames.TryResolveInSongFolder(songDir, @"..\outside.bms", out _));
             Assert.False(BmsFileNames.TryResolveInSongFolder(songDir, @"C:\evil\chart.bms", out _));
             Assert.False(BmsFileNames.TryResolveInSongFolder(songDir, @"\\server\share\chart.bms", out _));
+            Assert.False(BmsFileNames.TryResolveInSongFolder(songDir, Path.Combine(Path.GetTempPath(), "chart.bms"), out _));
             Assert.False(BmsFileNames.TryResolveInSongFolder(songDir, "notes.txt", out _));
+            Assert.False(BmsFileNames.TryResolveInSongFolder(songDir, "easy", out _));
             Assert.False(BmsFileNames.TryResolveInSongFolder(songDir, "   ", out _));
+            Assert.False(BmsFileNames.TryResolveInSongFolder(null, "easy.bms", out _));
+        }
+
+        public static void TryResolveInSongFolder_RejectsOverlongAndEnforcesOsCasePrefix()
+        {
+            string songDir = Path.Combine(Path.GetTempPath(), "md_song_case_test");
+            string overlong = new string('a', 33000) + ".bms";
+            Assert.False(BmsFileNames.TryResolveInSongFolder(songDir, overlong, out _));
+
+            // OS별 대소문자 접두 비교 확인: Windows는 동일 폴더, 대소문자 구분 OS도 동일 경로 정규화 결과를 따름
+            Assert.True(BmsFileNames.TryResolveInSongFolder(songDir, "subdir/chart.bms", out string normal));
+            Assert.True(normal.StartsWith(Path.GetFullPath(songDir), OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal));
         }
     }
 }

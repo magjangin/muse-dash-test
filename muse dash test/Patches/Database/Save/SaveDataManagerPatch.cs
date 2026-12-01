@@ -192,8 +192,15 @@ namespace muse_dash_test
         [HarmonyPostfix]
         public static void Postfix(DataManager __instance)
         {
-            ReapplyUnlockAllMasterAfterSave(__instance);
-            SaveSelectionGuard.RestoreAfterSave();
+            try
+            {
+                ReapplyUnlockAllMasterAfterSave(__instance);
+                SaveSelectionGuard.RestoreAfterSave();
+            }
+            catch (System.Exception ex)
+            {
+                ModLogger.Warning($"[SaveDataManagerPatch] Postfix 예외: {ex.Message}");
+            }
         }
 
         /// <summary>

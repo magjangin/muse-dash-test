@@ -3,7 +3,7 @@ using muse_dash_test;
 using System;
 
 // Il2CppGameLogic.GameMusicScene.Run() 후킹 — 씬 슬롯 컬렉션과 musicList 상태를 관찰용으로 덤프한다.
-[HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameMusicScene), nameof(Il2CppGameLogic.GameMusicScene.Run))]
+[HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameMusicScene), nameof(Il2CppGameLogic.GameMusicScene.Run), new System.Type[0])]
 public class GameMusicScene_Run_Patch
 {
     public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);

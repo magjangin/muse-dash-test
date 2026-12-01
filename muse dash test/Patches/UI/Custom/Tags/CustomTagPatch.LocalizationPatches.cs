@@ -164,11 +164,13 @@ namespace muse_dash_test
                 if (!VirtualSongListIndices.TryGetValue(uid, out int? listIndex))
                 {
                     var info = GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(uid);
-                    if (info != null)
+                    if (info == null)
                     {
-                        listIndex = new MusicInfoWrapper(info).listIndex;
-                        VirtualSongListIndices[uid] = listIndex;
+                        return false;
                     }
+
+                    listIndex = new MusicInfoWrapper(info).listIndex;
+                    VirtualSongListIndices[uid] = listIndex;
                 }
 
                 if (listIndex == null)

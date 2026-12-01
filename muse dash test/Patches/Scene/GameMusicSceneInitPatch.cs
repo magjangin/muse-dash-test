@@ -171,7 +171,7 @@ public class GameMusicScene_InitTimer_Patch
     }
 }
 
-[HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameMusicScene), nameof(Il2CppGameLogic.GameMusicScene.InitSceneEvents))]
+[HarmonyLib.HarmonyPatch(typeof(Il2CppGameLogic.GameMusicScene), nameof(Il2CppGameLogic.GameMusicScene.InitSceneEvents), new System.Type[0])]
 public class GameMusicScene_InitSceneEvents_Patch
 {
     public static bool Prepare() => ModConfig.EnableCustomChart && ModLogger.IsLevelEnabled(ModLogLevel.Verbose);

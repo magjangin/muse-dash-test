@@ -227,5 +227,23 @@ namespace muse_dash_test.LogicTests
             Assert.Equal(-1.0, info.Dt);
             Assert.Equal("music.ogg", info.RawWavName);
         }
+
+        public static void ParseWavName_DoesNotMistakeSubstringsForBossSceneOrTrailingDt()
+        {
+            // "boss2"에 포함된 s2를 scene=2로 오인하지 않고 UID 접두 04(씬 4)를 유지해야 합니다.
+            var boss = BmsWavParser.ParseWavName("040101_boss_in_boss2.wav");
+            Assert.Equal(4, boss.BossScene);
+            Assert.Equal("0401_boss", boss.BossName);
+
+            // "_dt1.07_boss.wav"에서도 끝 앵커가 동작해 1.07을 그대로 읽어야 합니다.
+            var dt = BmsWavParser.ParseWavName("050701_dt1.07_boss.wav");
+            Assert.Equal(1.07, dt.Dt);
+
+            // _dt 뒤나 yy 파싱에서 불필요한 부호('+')나 공백이 끼어들면 거부돼야 합니다.
+            Assert.Equal(0, BmsDtTable.Speed("0110+1"));
+            Assert.Equal(0, BmsDtTable.Speed("0110 1"));
+            Assert.Equal(DtFamily.None, BmsDtTable.Classify("0110+1", 1, ""));
+            Assert.Equal(-1.0, BmsWavParser.ParseWavName("010601_dt+1.wav").Dt);
+        }
     }
 }

@@ -293,7 +293,13 @@ namespace muse_dash_test
 
             var shader = Shader.Find("Spine/Skeleton");
             if (shader == null) shader = Shader.Find("Sprites/Default");
-            materialLabel = "shader=" + (shader != null ? shader.name : "(null)");
+            if (shader == null)
+            {
+                ModLogger.Warning($"[CustomSkinInjector] {label}: 폴백 셰이더(Spine/Skeleton, Sprites/Default)를 찾지 못해 아틀라스 생성을 건너뜁니다.");
+                materialLabel = "shader=(null)";
+                return null;
+            }
+            materialLabel = "shader=" + shader.name;
             return SpineAtlasAsset.CreateRuntimeInstance(atlasTextAsset, new Texture2D[] { texture }, shader, true);
         }
 

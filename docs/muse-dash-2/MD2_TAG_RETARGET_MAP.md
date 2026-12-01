@@ -302,13 +302,13 @@ CustomTagInfo.tag_name = Dictionary<언어코드, 번역된이름>
 | 모바일 설정 | `PnlInputMobile.Awake/SetAutoFever/SetTouchReverse/SetLeftRight`, `PnlPlaySetting.OnAwake` | `Patches/UI/Setting/PnlInputMobilePatch.cs` | 🔴 | |
 | 키 설정 | `PnlInputKeyboard.OnClickBtnCustomComplete(string)`, `OnCancelCustomize()` | `Patches/UI/Custom/InputOverlay.Patches.cs` | 🔴 | |
 | 곡 선택 화면 | `PnlStage.OnEnable/ChangeMusic/ChangeFinalMusic/RefreshBg/RefreshDiffUI/RefreshTagTitle/SetAchievementPercent/SetLikeAndHideTglState/IsContainOffPlan/OnAddCollection/OnRemoveCollection/OnHideMusic/OnRemoveHideMusic` | `Patches/UI/Stage/PnlStagePatch.cs`, `HiddenUnlockGuide.cs` | 🔴 | |
-| 곡 목록 셀 | `MusicButtonCell.InitMusicCell/OnButtonClicked`, `MusicStageCell.SetCoverLogic`, `MusicButtonAreaTitle.RefreshTxt(string, bool)`(실험 모드 판정), `SetSelectedMusicNameTxt.Awake/OnEnable` | `Patches/UI/Music/*.cs`, `Patches/UI/Pnl/SetSelectedMusicNameTxtPatch.cs` | 🔴 | |
+| 곡 목록 셀 | `MusicButtonCell.UiRefresh/OnButtonClicked`, `MusicStageCell.SetCoverLogic`, `MusicButtonAreaTitle.RefreshTxt(string, bool)`(실험 모드 판정), `SetSelectedMusicNameTxt.Awake/OnEnable` | `Patches/UI/Music/*.cs`, `Patches/UI/Pnl/SetSelectedMusicNameTxtPatch.cs` | 🔴 | |
 | 준비·기록 화면 | `PnlPreparation.OnEnable/RefreshUi/GameStart/OnBattleStart/OnDownloadBestReport`, `PnlReportCard.RefreshBestRecord`(가상 곡이면 원본 차단), `PnlRecord.RefreshRecord` | `Patches/UI/Stage/*.cs` | 🔴 | |
 | 랭킹 | `PnlRank.Refresh/RefreshGeneral/UIRefresh/NsRefreshFail`, `RankCell.SetValue` | `PnlRankHookPatch.cs`, `RankCellHookPatch.cs`, `OfflineNetworkSandboxPatch.cs` | 🔴 | |
 | 태그·앨범 | 위 임무 A~D 표 + `MusicTagManager.InitDatas()` | `Patches/UI/Custom/Tags/*.cs` | 🟡/🔴 | |
 | 세이브 | `DataManager.Save()` Prefix + Postfix | `Patches/Database/Save/SaveDataManagerPatch.cs` | 🟡 | |
 | 업데이트 알림 차단 | `VersionHelper.CheckNeedUpdate/CheckVersion/CheckUpdateStateAndShowConfirm/ShowUpdateConfirmPopup/ShowUpdateTip`, `WelcomeSelect.Start/OnEnable/AdjustWelcomeUI/OnGetRecommendVersion`, `RecommendVersionController.Awake/Init/OnEnable`, `OptionSelect.OnGetRecommendVersion` | `Patches/UI/Welcome/DisableUpdateNoticePatch.cs` | 🔴 | |
-| 오프라인 샌드박스 | `SteamApps.BIsDlcInstalled(AppId_t)`, `SteamManager.DLCVerify()`, `StandardNetworkRequest.SendRequest()`, `PnlRank.RefreshGeneral(string)` | `Patches/Sandbox/*.cs` | 🟡 | |
+| 오프라인 샌드박스 | `SteamApps.BIsDlcInstalled(AppId_t)`, `SteamApps.GetEarliestPurchaseUnixTime(AppId_t)`, `SteamManager.DLCVerify()`, `StandardNetworkRequest.SendRequest()`, `PnlRank.RefreshGeneral(string)` | `Patches/Sandbox/*.cs` | 🟡 | |
 | 디스코드 | `DiscordManager.InitDiscord/SetUpdateActivity/Destroy`(진단) + `SetUpdateActivity` 직접 호출 | `DiscordManagerDebugPatch.cs`, `Integration/DiscordPresenceManager.cs` | 🟡 | |
 | Spine | `SpineActionController.Awake/Init/OnControllerStart`, `PlayByKey` ×2(고스트 알파, 스폰 지연 보정) | `Spine/*.cs`, `GhostNoteAlphaHold.cs`, `NoteAnimationSyncPatch.cs` | 🟡 | |
 | 메뉴 | `PnlMenu.OnEnable` ×2(메뉴 BGM 정지, 진단) | `Patches/UI/Menu/*.cs` | 🔴 | |

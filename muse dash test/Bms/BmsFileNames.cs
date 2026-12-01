@@ -75,7 +75,10 @@ namespace muse_dash_test
                 string root = Path.GetFullPath(songDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
                     + Path.DirectorySeparatorChar;
                 string candidate = Path.GetFullPath(Path.Combine(root, name));
-                if (!candidate.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return false;
+                StringComparison pathComparison = OperatingSystem.IsWindows()
+                    ? StringComparison.OrdinalIgnoreCase
+                    : StringComparison.Ordinal;
+                if (!candidate.StartsWith(root, pathComparison)) return false;
 
                 fullPath = candidate;
                 return true;
@@ -85,6 +88,10 @@ namespace muse_dash_test
                 return false;
             }
             catch (NotSupportedException)
+            {
+                return false;
+            }
+            catch (PathTooLongException)
             {
                 return false;
             }

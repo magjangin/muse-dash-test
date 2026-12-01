@@ -26,9 +26,17 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static bool Prefix(ref bool __result)
             {
-                __result = false;
-                ModLogger.Verbose("[UI.UpdateNotice] 🛡️ VersionHelper.CheckNeedUpdate() 호출 감지 ➔ 강제로 false(업데이트 불필요) 반환!");
-                return false; // 원본 실행 건너뛰기
+                try
+                {
+                    __result = false;
+                    ModLogger.Verbose("[UI.UpdateNotice] 🛡️ VersionHelper.CheckNeedUpdate() 호출 감지 ➔ 강제로 false(업데이트 불필요) 반환!");
+                    return false; // 원본 실행 건너뛰기
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Warning($"[UI.UpdateNotice] VersionHelper.CheckNeedUpdate 예외: {ex.Message}");
+                    return true;
+                }
             }
         }
 
@@ -62,8 +70,16 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static bool Prefix()
             {
-                ModLogger.Verbose("[UI.UpdateNotice] 🛡️ VersionHelper.CheckUpdateStateAndShowConfirm() 호출 차단!");
-                return false;
+                try
+                {
+                    ModLogger.Verbose("[UI.UpdateNotice] 🛡️ VersionHelper.CheckUpdateStateAndShowConfirm() 호출 차단!");
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Warning($"[UI.UpdateNotice] CheckUpdateStateAndShowConfirm 예외: {ex.Message}");
+                    return true;
+                }
             }
         }
 
@@ -72,8 +88,16 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static bool Prefix()
             {
-                ModLogger.Verbose("[UI.UpdateNotice] 🛡️ VersionHelper.ShowUpdateTip() 호출 차단!");
-                return false;
+                try
+                {
+                    ModLogger.Verbose("[UI.UpdateNotice] 🛡️ VersionHelper.ShowUpdateTip() 호출 차단!");
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Warning($"[UI.UpdateNotice] ShowUpdateTip 예외: {ex.Message}");
+                    return true;
+                }
             }
         }
 
@@ -82,8 +106,16 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static bool Prefix()
             {
-                ModLogger.Verbose("[UI.UpdateNotice] 🛡️ VersionHelper.ShowUpdateConfirmPopup() 호출 차단!");
-                return false;
+                try
+                {
+                    ModLogger.Verbose("[UI.UpdateNotice] 🛡️ VersionHelper.ShowUpdateConfirmPopup() 호출 차단!");
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Warning($"[UI.UpdateNotice] ShowUpdateConfirmPopup 예외: {ex.Message}");
+                    return true;
+                }
             }
         }
 
@@ -96,9 +128,17 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static bool Prefix(ref bool isRecommendVersionReleased)
             {
-                isRecommendVersionReleased = false;
-                ModLogger.Verbose("[UI.UpdateNotice] 🛡️ WelcomeSelect.OnGetRecommendVersion() 호출 감지 ➔ isRecommendVersionReleased = false 전달!");
-                return true;
+                try
+                {
+                    isRecommendVersionReleased = false;
+                    ModLogger.Verbose("[UI.UpdateNotice] 🛡️ WelcomeSelect.OnGetRecommendVersion() 호출 감지 ➔ isRecommendVersionReleased = false 전달!");
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Warning($"[UI.UpdateNotice] WelcomeSelect.OnGetRecommendVersion 예외: {ex.Message}");
+                    return true;
+                }
             }
         }
 
@@ -134,9 +174,17 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static bool Prefix(ref bool showRecommendSign)
             {
-                showRecommendSign = false;
-                ModLogger.Verbose("[UI.UpdateNotice] 🛡️ OptionSelect.OnGetRecommendVersion() 호출 감지 ➔ showRecommendSign = false 전달!");
-                return true;
+                try
+                {
+                    showRecommendSign = false;
+                    ModLogger.Verbose("[UI.UpdateNotice] 🛡️ OptionSelect.OnGetRecommendVersion() 호출 감지 ➔ showRecommendSign = false 전달!");
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Warning($"[UI.UpdateNotice] OptionSelect.OnGetRecommendVersion 예외: {ex.Message}");
+                    return true;
+                }
             }
         }
 
@@ -144,7 +192,7 @@ namespace muse_dash_test.Patches.UI.Welcome
         // 3. UI 컨트롤러 (RecommendVersionController) 비활성화
         // -------------------------------------------------------------
 
-        [HarmonyPatch(typeof(RecommendVersionController), nameof(RecommendVersionController.OnEnable))]
+        [HarmonyPatch(typeof(RecommendVersionController), nameof(RecommendVersionController.OnEnable), new Type[0])]
         public static class RecommendVersionController_OnEnable_Patch
         {
             public static void Postfix(RecommendVersionController __instance)
@@ -153,7 +201,7 @@ namespace muse_dash_test.Patches.UI.Welcome
             }
         }
 
-        [HarmonyPatch(typeof(RecommendVersionController), nameof(RecommendVersionController.Awake))]
+        [HarmonyPatch(typeof(RecommendVersionController), nameof(RecommendVersionController.Awake), new Type[0])]
         public static class RecommendVersionController_Awake_Patch
         {
             public static void Postfix(RecommendVersionController __instance)
@@ -162,7 +210,7 @@ namespace muse_dash_test.Patches.UI.Welcome
             }
         }
 
-        [HarmonyPatch(typeof(RecommendVersionController), nameof(RecommendVersionController.Init))]
+        [HarmonyPatch(typeof(RecommendVersionController), nameof(RecommendVersionController.Init), new Type[0])]
         public static class RecommendVersionController_Init_Patch
         {
             public static void Postfix(RecommendVersionController __instance)

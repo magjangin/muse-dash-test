@@ -52,15 +52,11 @@ namespace muse_dash_test
             try
             {
                 ModLogger.Msg("[HwaBattleMediaController] PauseMedia 호출됨 - 비디오 및 BGM을 일시정지합니다.");
-                Camera mainCam = Camera.main;
-                if (mainCam != null)
+                VideoPlayer vp = GetActiveVideoPlayer();
+                if (vp != null && vp.isPlaying)
                 {
-                    VideoPlayer vp = mainCam.GetComponentInChildren<VideoPlayer>();
-                    if (vp != null && vp.isPlaying)
-                    {
-                        vp.Pause();
-                        ModLogger.Msg("[HwaBattleMediaController] 배경 비디오 재생을 일시정지했습니다.");
-                    }
+                    vp.Pause();
+                    ModLogger.Msg("[HwaBattleMediaController] 배경 비디오 재생을 일시정지했습니다.");
                 }
 
                 if (injectedAudioSource != null && injectedAudioSource.isPlaying)
@@ -93,21 +89,17 @@ namespace muse_dash_test
                     return;
                 }
 
-                Camera mainCam = Camera.main;
-                if (mainCam != null)
+                VideoPlayer vp = GetActiveVideoPlayer();
+                // 음악 시작 전(카운트다운 중 일시정지)에는 틀지 않습니다. 시작은 HwaSyncManager가 BGM 위치에서 합니다.
+                if (vp != null && videoStartedAtMusic)
                 {
-                    VideoPlayer vp = mainCam.GetComponentInChildren<VideoPlayer>();
-                    // 음악 시작 전(카운트다운 중 일시정지)에는 틀지 않습니다. 시작은 HwaSyncManager가 BGM 위치에서 합니다.
-                    if (vp != null && videoStartedAtMusic)
-                    {
-                        bool wasPlaying = vp.isPlaying;
-                        bool wasPrepared = vp.isPrepared;
-                        // 일시정지 직전에 드리프트 보정으로 변속(±15%)되어 있었다면 1배속으로 복구해야
-                        // NotifyResume() 0.5초 쿨다운 동안 변속 상태가 유지되며 자가 드리프트가 생기는 문제를 막습니다.
-                        vp.playbackSpeed = 1f;
-                        vp.Play();
-                        ModLogger.Msg($"[HwaBattleMediaController] 배경 비디오 재생을 재개했습니다. (이전 상태: isPlaying={wasPlaying}, isPrepared={wasPrepared})");
-                    }
+                    bool wasPlaying = vp.isPlaying;
+                    bool wasPrepared = vp.isPrepared;
+                    // 일시정지 직전에 드리프트 보정으로 변속(±15%)되어 있었다면 1배속으로 복구해야
+                    // NotifyResume() 0.5초 쿨다운 동안 변속 상태가 유지되며 자가 드리프트가 생기는 문제를 막습니다.
+                    vp.playbackSpeed = 1f;
+                    vp.Play();
+                    ModLogger.Msg($"[HwaBattleMediaController] 배경 비디오 재생을 재개했습니다. (이전 상태: isPlaying={wasPlaying}, isPrepared={wasPrepared})");
                 }
 
                 if (injectedAudioSource != null && !injectedAudioSource.isPlaying)
@@ -149,30 +141,17 @@ namespace muse_dash_test
                 }
                 
                 Camera mainCam = Camera.main;
-                if (mainCam != null)
+                if (DestroyActiveVideoQuad(mainCam))
                 {
-                    Transform existingQuad = mainCam.transform.Find("VideoBackgroundQuad");
-                    if (existingQuad != null && existingQuad.gameObject != null)
+                    ModLogger.Msg("[HwaBattleMediaController] 배경 비디오 쿼드 오브젝트를 정상 파괴하고 리소스를 반환했습니다.");
+                }
+                else if (mainCam != null)
+                {
+                    VideoPlayer vp = mainCam.GetComponentInChildren<VideoPlayer>();
+                    if (vp != null)
                     {
-                        VideoPlayer vp = existingQuad.GetComponent<VideoPlayer>();
-                        if (vp != null)
-                        {
-                            vp.Stop();
-                            vp.targetMaterialRenderer = null;
-                        }
-                        // Destroy는 프레임 끝까지 계층에 남아 같은 프레임의 Transform.Find 충돌을 일으킬 수 있으므로 부모에서 먼저 분리합니다.
-                        existingQuad.SetParent(null, false);
-                        UnityEngine.Object.Destroy(existingQuad.gameObject);
-                        ModLogger.Msg("[HwaBattleMediaController] 배경 비디오 쿼드 오브젝트를 정상 파괴하고 리소스를 반환했습니다.");
-                    }
-                    else
-                    {
-                        VideoPlayer vp = mainCam.GetComponentInChildren<VideoPlayer>();
-                        if (vp != null)
-                        {
-                            vp.Stop();
-                            ModLogger.Msg("[HwaBattleMediaController] 배경 비디오 재생을 완전히 멈췄습니다.");
-                        }
+                        vp.Stop();
+                        ModLogger.Msg("[HwaBattleMediaController] 배경 비디오 재생을 완전히 멈췄습니다.");
                     }
                 }
 

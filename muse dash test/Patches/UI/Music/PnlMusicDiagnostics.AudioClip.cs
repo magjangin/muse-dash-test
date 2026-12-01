@@ -43,7 +43,7 @@ namespace muse_dash_test
             {
                 try
                 {
-                    if (p.GetIndexParameters().Length > 0) continue;
+                    if (!p.CanRead || p.GetIndexParameters().Length > 0) continue;
                     if (IsAudioClipType(p.PropertyType)) audioClipMembers++;
                     if (IsExcludedAudioMember(p.Name))
                     {

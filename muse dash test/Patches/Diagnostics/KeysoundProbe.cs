@@ -62,6 +62,13 @@ namespace muse_dash_test
         private static int attackEffectDepth;
         private static int attackEffectFrame;
         private static int keysoundsInAttackEffect;
+        private static StageBattleComponent cachedStageBattle;
+
+        public struct ProbeState
+        {
+            public int Type;
+            public AudioSource Source;
+        }
 
         public static void Reset()
         {
@@ -88,11 +95,13 @@ namespace muse_dash_test
             attackEffectDepth = 0;
             keysoundsInAttackEffect = 0;
             clipNameByPointer.Clear();
+            cachedStageBattle = null;
             ClearEvents();
         }
 
-        public static void Prefix(AttacksController __instance, string keyAudio, AttacksController.KeyAudioType audioType)
+        public static void Prefix(AttacksController __instance, string keyAudio, AttacksController.KeyAudioType audioType, out ProbeState __state)
         {
+            __state = new ProbeState { Type = -1 };
             try
             {
                 calls++;
@@ -137,6 +146,7 @@ namespace muse_dash_test
                 lastKeyByType[type] = keyAudio;
 
                 AudioSource source = SourceFor(__instance, type);
+                __state = new ProbeState { Type = type, Source = source };
                 if (source != null && source.isPlaying)
                 {
                     cutWhilePlaying++;
@@ -171,17 +181,15 @@ namespace muse_dash_test
             }
         }
 
-        public static void Postfix(AttacksController __instance, string keyAudio, AttacksController.KeyAudioType audioType)
+        public static void Postfix(AttacksController __instance, string keyAudio, ProbeState __state)
         {
             try
             {
-                int type = keyAudio == "sfx_forte_2" || keyAudio == "sfx_forte_3" || keyAudio == "sfx_piano_2"
-                    ? (int)AttacksController.KeyAudioType.Bass
-                    : (int)audioType;
+                int type = __state.Type;
                 if (type < 0 || type >= TypeCount) return;
 
                 EventFlags flags = EventFlags.None;
-                AudioSource source = SourceFor(__instance, type);
+                AudioSource source = __state.Source;
                 bool playing = source != null && source.isPlaying;
                 bool volumeWasZero = pendingEvent >= 0 && (events[pendingEvent].Flags & EventFlags.VolumeZero) != 0;
 
@@ -304,8 +312,11 @@ namespace muse_dash_test
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static float ReadStageTimeCore()
         {
-            var stage = StageBattleComponent.instance;
-            return stage != null ? stage.timeFromMusicStart : -1f;
+            if (cachedStageBattle == null)
+            {
+                cachedStageBattle = StageBattleComponent.instance;
+            }
+            return cachedStageBattle != null ? cachedStageBattle.timeFromMusicStart : -1f;
         }
 
         private static string DescribeSource(AudioSource source)

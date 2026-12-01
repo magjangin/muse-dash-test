@@ -1,5 +1,6 @@
 using MelonLoader;
 using System;
+using System.Runtime.CompilerServices;
 using Il2CppAssets.Scripts.UI.Panels;
 using UnityEngine.UI;
 using Il2CppAssets.Scripts.PeroTools.Nice.Interface;
@@ -7,22 +8,24 @@ using Il2CppAssets.Scripts.PeroTools.Nice.Datas;
 using Il2CppAssets.Scripts.PeroTools.Commons;
 using muse_dash_test;
 
-// PnlStage.OnEnable 후킹
-[HarmonyLib.HarmonyPatch(typeof(PnlStage), nameof(PnlStage.OnEnable))]
-public class PnlStage_OnEnable_Patch
+internal static class PnlStageUnlockHelper
 {
-    public static void Prefix(PnlStage __instance)
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static void TryEnsureUnlockAllMaster(string source, string musicUid = null, bool logDetailed = false)
     {
         try
         {
-            AudioSource_SetClip_Patch.RegisterStagePanel(__instance);
             var dataManager = Singleton<DataManager>.instance;
+            DataObject account = null;
+            IVariable val = null;
+            bool success = false;
+
             if (dataManager != null)
             {
-                var account = (DataObject)dataManager["Account"];
+                account = dataManager["Account"]?.TryCast<DataObject>();
                 if (account != null)
                 {
-                    IVariable val = account["IsUnlockAllMaster"];
+                    val = account["IsUnlockAllMaster"];
                     if (val != null)
                     {
                         bool current = val.GetResult<bool>();
@@ -31,10 +34,48 @@ public class PnlStage_OnEnable_Patch
                         {
                             VariableUtils.SetResult(val, (Il2CppSystem.Object)true);
                         }
-                        ModConfig.VerboseLog("[🔓 FixLocksPatch] PnlStage.OnEnable - IsUnlockAllMaster를 true로 설정 완료!");
+                        success = true;
                     }
                 }
             }
+
+            if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+            {
+                if (logDetailed)
+                {
+                    string dmPtr = dataManager != null ? "Active" : "Null";
+                    string accPtr = account != null ? "Found" : "Null";
+                    string varState = val != null ? "Found" : "Null";
+                    string execState = success ? "SUCCESS" : "FAILED";
+                    ModConfig.VerboseLog($"[🔓 Unlock Process] {source} -> Target: [{musicUid ?? "(null)"}]");
+                    ModConfig.VerboseLog($"  ├─ Step 1: DataManager dm = Singleton<DataManager>.instance; -> {dmPtr}");
+                    ModConfig.VerboseLog($"  ├─ Step 2: DataObject account = dm[\"Account\"]?.TryCast<DataObject>(); -> {accPtr}");
+                    ModConfig.VerboseLog($"  ├─ Step 3: IVariable variable = account[\"IsUnlockAllMaster\"]; -> {varState}");
+                    ModConfig.VerboseLog($"  └─ Step 4: VariableUtils.SetResult(variable, true); -> {execState}");
+                }
+                else if (success)
+                {
+                    ModConfig.VerboseLog($"[🔓 FixLocksPatch] {source} - IsUnlockAllMaster를 true로 설정 완료!");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ModLogger.Warning($"[🔓 FixLocksPatch] {source} IsUnlockAllMaster 처리 예외: {ex.Message}");
+        }
+    }
+}
+
+// PnlStage.OnEnable 후킹
+[HarmonyLib.HarmonyPatch(typeof(PnlStage), nameof(PnlStage.OnEnable), new Type[0])]
+public class PnlStage_OnEnable_Patch
+{
+    public static void Prefix(PnlStage __instance)
+    {
+        try
+        {
+            AudioSource_SetClip_Patch.RegisterStagePanel(__instance);
+            PnlStageUnlockHelper.TryEnsureUnlockAllMaster("PnlStage.OnEnable");
         }
         catch (Exception ex) { ModLogger.Error($"PnlStage.OnEnable Prefix 예외: {ex}"); }
     }
@@ -54,11 +95,14 @@ public class PnlStage_OnEnable_Patch
 [HarmonyLib.HarmonyPatch(typeof(PnlStage), nameof(PnlStage.ChangeMusic), new Type[] { typeof(int) })]
 public class PnlStage_ChangeMusic_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomTag;
+
     // 선택 곡의 제목·아티스트·팩 이름 현지화 조회가 이 안에서 일어납니다
     // (실측: 조회 → PnlStage.RefreshDiffUI → ChangeMusic 반환). 그동안만 인덱스 기반 응답을 허용합니다.
     public static void Prefix()
     {
-        SelectedSongLocalizationScope.Enter();
+        try { SelectedSongLocalizationScope.Enter(); }
+        catch (Exception ex) { ModLogger.Verbose($"[PnlStage.ChangeMusic] Prefix 예외: {ex.Message}"); }
     }
 
     public static void Postfix(PnlStage __instance, int i)
@@ -72,7 +116,12 @@ public class PnlStage_ChangeMusic_Patch
             ModConfig.VerboseLog($"[PnlStage.ChangeMusic] exit index={i}, selectedUid={CustomPlaySession.Current.SelectedMusicUid}, currentShouldApply={CustomPlaySession.Current.ShouldApplyExperimentChart}, currentExperimentMode={CustomPlaySession.Current.IsExperimentModeActive}");
         }
         catch (Exception ex) { ModLogger.Error($"PnlStage.ChangeMusic Postfix 예외: {ex}"); }
-        finally { SelectedSongLocalizationScope.Exit(); }
+    }
+
+    public static void Finalizer()
+    {
+        try { SelectedSongLocalizationScope.Exit(); }
+        catch (Exception ex) { ModLogger.Verbose($"[PnlStage.ChangeMusic] Finalizer 예외: {ex.Message}"); }
     }
 }
 
@@ -80,6 +129,8 @@ public class PnlStage_ChangeMusic_Patch
 [HarmonyLib.HarmonyPatch(typeof(PnlStage), nameof(PnlStage.ChangeFinalMusic), new Type[] { typeof(int) })]
 public class PnlStage_ChangeFinalMusic_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomTag;
+
     public static void Postfix(PnlStage __instance, int i)
     {
         try
@@ -91,9 +142,11 @@ public class PnlStage_ChangeFinalMusic_Patch
 }
 
 // PnlStage.RefreshTagTitle 후킹
-[HarmonyLib.HarmonyPatch(typeof(PnlStage), nameof(PnlStage.RefreshTagTitle))]
+[HarmonyLib.HarmonyPatch(typeof(PnlStage), nameof(PnlStage.RefreshTagTitle), new Type[0])]
 public class PnlStage_RefreshTagTitle_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomTag;
+
     public static void Postfix(PnlStage __instance)
     {
         try
@@ -234,6 +287,8 @@ public class PnlStage_SetLikeAndHideTglState_Patch
 [HarmonyLib.HarmonyPatch(typeof(PnlStage), nameof(PnlStage.SetAchievementPercent), new Type[] { typeof(Il2CppAssets.Scripts.Database.MusicInfo) })]
 public class PnlStage_SetAchievementPercent_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomTag;
+
     public static void Prefix(PnlStage __instance, Il2CppAssets.Scripts.Database.MusicInfo musicInfo)
     {
         try
@@ -264,48 +319,10 @@ public class PnlStage_RefreshDiffUI_Patch
     {
         try
         {
-            var dataManager = Singleton<DataManager>.instance;
-            DataObject account = null;
-            IVariable val = null;
-            bool success = false;
-
-            if (dataManager != null)
-            {
-                account = (DataObject)dataManager["Account"];
-                if (account != null)
-                {
-                    val = account["IsUnlockAllMaster"];
-                    if (val != null)
-                    {
-                        bool current = val.GetResult<bool>();
-                        UnlockAllMasterGuard.CaptureOnce(current);
-                        if (!current)
-                        {
-                            VariableUtils.SetResult(val, (Il2CppSystem.Object)true);
-                        }
-                        success = true;
-                    }
-                }
-            }
-
-            if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
-            {
-                string musicUid = musicInfo != null ? musicInfo.uid : "(null)";
-                string dmPtr = dataManager != null ? "Active" : "Null";
-                string accPtr = account != null ? "Found" : "Null";
-                string varState = val != null ? "Found" : "Null";
-                string execState = success ? "SUCCESS" : "FAILED";
-
-                ModConfig.VerboseLog($"[🔓 Unlock Process] PnlStage.RefreshDiffUI -> Target: [{musicUid}]");
-                ModConfig.VerboseLog($"  ├─ Step 1: DataManager dm = Singleton<DataManager>.instance; -> {dmPtr}");
-                ModConfig.VerboseLog($"  ├─ Step 2: DataObject account = (DataObject)dm[\"Account\"]; -> {accPtr}");
-                ModConfig.VerboseLog($"  ├─ Step 3: IVariable variable = account[\"IsUnlockAllMaster\"]; -> {varState}");
-                ModConfig.VerboseLog($"  └─ Step 4: VariableUtils.SetResult(variable, true); -> {execState}");
-            }
+            PnlStageUnlockHelper.TryEnsureUnlockAllMaster("PnlStage.RefreshDiffUI", musicInfo?.uid, logDetailed: true);
 
             if (musicInfo != null && !string.IsNullOrEmpty(musicInfo.uid))
             {
-                CustomPlaySession.Current.SelectedMusicUid = musicInfo.uid;
                 CustomPlaySession.Current.RememberMusicSelection(musicInfo.uid);
                 HwaMenuBgmController.TriggerMenuBgmChange(musicInfo.uid);
             }

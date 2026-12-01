@@ -2,7 +2,7 @@ using MelonLoader;
 using System;
 using muse_dash_test;
 
-[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlRecord), nameof(Il2Cpp.PnlRecord.RefreshRecord))]
+[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlRecord), nameof(Il2Cpp.PnlRecord.RefreshRecord), new System.Type[0])]
 public class PnlRecord_RefreshRecord_Patch
 {
     public static bool Prepare() => ModConfig.EnableCustomTag;

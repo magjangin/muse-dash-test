@@ -19,14 +19,16 @@
 
 ## 🔍 동작 원리
 
-본 모드는 **로컬 개발 및 개인 테스트 목적**으로 스팀 연동 및 외부 네트워크 요청을 오프라인 샌드박스 환경으로 안전하게 래핑(Wrapping)하여 동작합니다(`OfflineCustomSandbox.cs`, `OfflineNetworkSandboxPatch.cs`).
+본 모드는 **로컬 개발 및 개인 테스트 목적**으로 스팀 연동 및 외부 네트워크 요청을 오프라인 샌드박스 환경으로 안전하게 래핑(Wrapping)하여 동작합니다(`OfflineCustomSandbox.cs`, `OfflineSandboxRules.cs`, `OfflineNetworkSandboxPatch.cs`).
 
-1. **`SteamApps.BIsDlcInstalled` 패치**
-   - 로컬 환경에서 커스텀 곡 및 리소스를 정상적으로 초기화하고 로드할 수 있도록, 스팀 클라이언트로부터의 라이브러리 검증 호출에 대해 활성화 상태(`true`)를 시뮬레이션합니다.
+1. **`SteamApps.BIsDlcInstalled` & `SteamApps.GetEarliestPurchaseUnixTime` 패치**
+   - 로컬 환경에서 커스텀 곡 및 리소스를 정상적으로 초기화하고 로드할 수 있도록, 스팀 클라이언트로부터의 라이브러리 검증 호출에 대해 활성화 상태(`true`)를 시뮬레이션하고 구매 시각(`GetEarliestPurchaseUnixTime`)에 유효한 과거 Unix 타임스탬프(`1600000000u`)를 반환합니다.
 2. **`SteamManager.DLCVerify` 패치**
    - 오프라인 샌드박스 내에서 내부 리소스 충돌이나 검증 루프 지연으로 인해 로컬 빌드 테스트가 중단되는 것을 방지하기 위해 유효성 플래그(`m_DoSomething1 = true`, `m_DoSomething3 = true`)를 사전 주입합니다.
 3. **공식 서버 요청 차단 (`OfflineNetworkSandboxPatch`)**
    - 오프라인 샌드박스가 켜져 있는 동안 공식 서버로의 불필요한 네트워크/랭킹 요청이 나가지 않도록 로컬에서 격리합니다.
+
+> **재시작 필요 안내**: `OFFLINE_SANDBOX.txt`는 게임 시작 시 1회만 읽으며 Harmony 패치 적용 여부를 결정합니다. 모드의 파일 감시 `Reload()`로 설정값을 다시 읽더라도 패치 활성화 변경은 게임을 완전히 종료한 뒤 다시 시작해야 적용됩니다.
 
 ---
 

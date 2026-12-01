@@ -105,7 +105,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Verbose($"[AudioManager.PlayBgm] Postfix 예외: {ex.GetType().Name}: {ex.Message}");
+                ModLogger.Verbose($"[AudioManager.PlayBgm] Prefix 예외: {ex.GetType().Name}: {ex.Message}");
             }
         }
     }

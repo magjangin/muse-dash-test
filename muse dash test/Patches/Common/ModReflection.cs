@@ -1,4 +1,3 @@
-using MelonLoader;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -40,6 +39,7 @@ namespace muse_dash_test
         /// 조회에 실패한 멤버도 null 상태로 캐싱하여 반복적인 실패 탐색 부하를 원천 차단합니다.
         /// </summary>
         private static readonly Dictionary<MemberCacheKey, MemberInfo> MemberCache = new Dictionary<MemberCacheKey, MemberInfo>();
+        private static readonly Dictionary<MemberCacheKey, FieldInfo> BackingFieldCache = new Dictionary<MemberCacheKey, FieldInfo>();
 
         private static readonly MethodInfo Il2CppTryCastMethod = typeof(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase)
             .GetMethod("TryCast", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
@@ -59,10 +59,18 @@ namespace muse_dash_test
                 {
                     if (!TryCastMethodCache.TryGetValue(targetType, out generic))
                     {
-                        generic = Il2CppTryCastMethod.MakeGenericMethod(targetType);
+                        try
+                        {
+                            generic = Il2CppTryCastMethod.MakeGenericMethod(targetType);
+                        }
+                        catch
+                        {
+                            generic = null;
+                        }
                         TryCastMethodCache[targetType] = generic;
                     }
                 }
+                if (generic == null) return null;
                 return generic.Invoke(objBase, null);
             }
             catch (Exception ex)
@@ -182,6 +190,14 @@ namespace muse_dash_test
                 }
                 else if (member is FieldInfo field)
                 {
+                    if (field.IsLiteral || field.IsInitOnly)
+                    {
+                        if (!silent && ShouldLogFailure(key))
+                        {
+                            ModLogger.Warning($"[ModReflection] 업데이트 경고: 필드 '{memberName}'이 '{type.FullName}'에서 읽기 전용/상수라 값을 설정할 수 없습니다.");
+                        }
+                        return false;
+                    }
                     field.SetValue(target, ConvertValue(value, field.FieldType));
                     return true;
                 }
@@ -260,8 +276,8 @@ namespace muse_dash_test
             "UnityEngine.AudioSource",
             "UnityEngine.ParticleSystem",
             "UnityEngine.Animator",
-            "UnityEngine.Image",
-            "UnityEngine.Mask",
+            "UnityEngine.UI.Image",
+            "UnityEngine.UI.Mask",
             "UnityEngine.Sprite",
             "UnityEngine.Camera",
             "UnityEngine.Shader",
@@ -319,29 +335,45 @@ namespace muse_dash_test
         {
             try
             {
-                return type.GetField(name, flags);
+                var f = type.GetField(name, flags);
+                if (f != null) return f;
             }
             catch (AmbiguousMatchException)
             {
-                var declaredFlags = flags | BindingFlags.DeclaredOnly;
-                for (Type cur = type; cur != null; cur = cur.BaseType)
-                {
-                    var f = cur.GetField(name, declaredFlags);
-                    if (f != null) return f;
-                }
-                return null;
             }
+
+            // 파생 클래스에서 숨겨졌거나 상위 클래스의 private 필드인 경우 계층을 따라 직접 탐색합니다.
+            var declaredFlags = flags | BindingFlags.DeclaredOnly;
+            for (Type cur = type; cur != null; cur = cur.BaseType)
+            {
+                var f = cur.GetField(name, declaredFlags);
+                if (f != null) return f;
+            }
+            return null;
         }
 
         private static FieldInfo ResolveBackingField(Type type, string memberName)
         {
             if (type == null || string.IsNullOrEmpty(memberName)) return null;
-            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
+            var key = new MemberCacheKey(type, memberName);
+            lock (CacheLock)
+            {
+                if (BackingFieldCache.TryGetValue(key, out var cached))
+                {
+                    return cached;
+                }
+            }
 
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static;
             var field = SafeGetField(type, $"_{memberName}_k__BackingField", flags)
                 ?? SafeGetField(type, $"<{memberName}>k__BackingField", flags)
                 ?? SafeGetField(type, $"m_{memberName}", flags)
                 ?? SafeGetField(type, $"m_{char.ToUpperInvariant(memberName[0])}{memberName.Substring(1)}", flags);
+
+            lock (CacheLock)
+            {
+                BackingFieldCache[key] = field;
+            }
             return field;
         }
 
@@ -366,9 +398,10 @@ namespace muse_dash_test
                 var field = SafeGetField(type, memberName, flags);
                 if (field != null) return field;
 
-                // 패턴 3: C# 컴파일러 백킹 필드 패턴 (_[name]_k__BackingField)
+                // 패턴 3: C# 컴파일러 백킹 필드 패턴 (_[name]_k__BackingField / <[name]>k__BackingField)
                 string backingFieldName = $"_{memberName}_k__BackingField";
-                field = SafeGetField(type, backingFieldName, flags);
+                field = SafeGetField(type, backingFieldName, flags)
+                    ?? SafeGetField(type, $"<{memberName}>k__BackingField", flags);
                 if (field != null) return field;
 
                 // 패턴 4: Unity/PeroTools 등에서 많이 쓰이는 m_ 접두사 패턴 (필드 및 프로퍼티 자동 감지)
@@ -417,7 +450,11 @@ namespace muse_dash_test
             Type underlying = Nullable.GetUnderlyingType(targetType) ?? targetType;
             if (underlying.IsInstanceOfType(value)) return value;
             if (underlying == typeof(string)) return value.ToString();
-            if (underlying.IsEnum) return Enum.ToObject(underlying, value);
+            if (underlying.IsEnum)
+            {
+                if (value is string enumName) return Enum.Parse(underlying, enumName, ignoreCase: true);
+                return Enum.ToObject(underlying, value);
+            }
 
             if (value is Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase objBase && typeof(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase).IsAssignableFrom(underlying))
             {

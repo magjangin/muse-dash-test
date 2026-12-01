@@ -8,7 +8,7 @@ using Il2CppAssets.Scripts.UI.Panels;
 /// 곡 선택 화면 및 준비 화면에서 최고 기록 리포트 카드(PnlReportCard)를 갱신할 때
 /// 가상 곡(커스텀 채보)의 정보(곡명, 커버, 난이도 별점, 스코어/정확도 기록 등)를 주입하는 패치 클래스입니다.
 /// </summary>
-[HarmonyLib.HarmonyPatch(typeof(PnlReportCard), nameof(PnlReportCard.RefreshBestRecord))]
+[HarmonyLib.HarmonyPatch(typeof(PnlReportCard), nameof(PnlReportCard.RefreshBestRecord), new System.Type[0])]
 public class PnlReportCard_RefreshBestRecord_Patch
 {
     public static bool Prepare() => ModConfig.EnableCustomTag;
@@ -26,7 +26,7 @@ public class PnlReportCard_RefreshBestRecord_Patch
             }
 
             int difficulty = CustomRecordStore.ResolveSelectedDifficulty();
-            ModLogger.Msg($"[PnlReportCard.RefreshBestRecord] 가상 곡 기록 적용 시작: uid={uid}, diff={difficulty}");
+            ModLogger.Verbose($"[PnlReportCard.RefreshBestRecord] 가상 곡 기록 적용 시작: uid={uid}, diff={difficulty}");
 
             // 모듈화된 영역별 텍스트 및 비주얼 주입 실행
             InjectTitleAndArtist(__instance, uid);
@@ -91,7 +91,7 @@ public class PnlReportCard_RefreshBestRecord_Patch
             }
         }
 
-        ModLogger.Msg($"[PnlReportCard.RefreshBestRecord] 최종 적용 텍스트: title='{title}', artist='{artist}'");
+        ModLogger.Verbose($"[PnlReportCard.RefreshBestRecord] 최종 적용 텍스트: title='{title}', artist='{artist}'");
 
         // 곡 제목 컨트롤러 주입 (게임 기본 RefreshText와 텍스트 컴포넌트 직접 대입 병행)
         if (instance.longSongNameController != null)
@@ -144,7 +144,7 @@ public class PnlReportCard_RefreshBestRecord_Patch
             if (CoverImageManager.TryGetCoverSprite(uid, out var coverSprite) && coverSprite != null)
             {
                 instance.imgCover.sprite = coverSprite;
-                ModLogger.Msg($"[PnlReportCard.RefreshBestRecord] 앨범 커버 주입 성공: {uid}");
+                ModLogger.Verbose($"[PnlReportCard.RefreshBestRecord] 앨범 커버 주입 성공: {uid}");
             }
             else
             {

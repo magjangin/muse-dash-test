@@ -3,6 +3,21 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.6] - 감사 21차: 전수 감사·오프라인/커스텀 태그 안정화·핫패스 병목 해소·문서/테스트 보강
+
+저장소 전체 C# 소스·스크립트·테스트·문서를 전수 재감사하여 잠재 버그, 리소스 누수, 업데이트 내성, 핫패스 할당 병목을 일괄 개선했습니다.
+
+### 고친 것 (오프라인 · 커스텀 태그 · BMS · UI · 미디어)
+- **오프라인 샌드박스 구매 시각 우회 (`OfflineCustomSandbox`, `OfflineSandboxRules`)**: `SteamApps.GetEarliestPurchaseUnixTime(AppId_t)` Prefix(`1600000000u`)를 추가하고, `OFFLINE_SANDBOX.txt` 파싱 규칙을 게임 비의존 `OfflineSandboxRules`로 분리했습니다.
+- **가상 곡/앨범 `m_MaskValue` 공유 및 태그 재등록 보강 (`CustomTagRegistrySupport`)**: 복제된 `AlbumsInfo`·`MusicInfo`에 독립 `m_MaskValue` 딕셔너리를 할당하고 실패하던 `AddMaskValue`/무효 `SetAlbumMetadata` 호출을 정리했으며, 재등록 시 기존 슬롯을 안전하게 교체하도록 개선했습니다.
+- **BMS 파싱 · WAV 해석 정확성 (`BmsParser`, `BmsParser.Lexer`, `BmsWavParser`, `BmsDtTable`, `TextNormalizer`)**: Base36 `#BPM0G`~`#BPMZZ` 키를 지원하고 채널 `02`(변박/마디 길이) 무시 경고를 추가했으며, `#WAV*` 경로가 영문 축약형 정규화에 오염되지 않게 표시 메타데이터(`TITLE`/`ARTIST`/`SUBTITLE`/`GENRE`)만 정규화했습니다. `Initial 'D'` 등 따옴표 표기가 합쳐지지 않게 부정 전방탐색을 보강하고, `BossNameRegex` 선행 숫자 앵커(`(?<![0-9])`)와 `BossSceneRegex`/`DtRegex` 경계·`NumberStyles.None` 검증으로 오매칭을 막았습니다.
+- **매니페스트 · 파일 · 기록 저장 (`HwaManifestLoader`, `AtomicFile`, `CustomRecordStore`, `ChartFingerprint`)**: 루트 `info.txt`를 하위 폴더보다 우선하고 `커스텀곡아티스트` 별칭 및 `NaN`/`Infinity` 거부를 추가했습니다. `AtomicFile` 임시 파일명을 GUID 기반으로 고유화하고, `CustomRecordStore.ParseJson`의 null 가드·제어문자(`\r\n\t`) 이스케이프·`NaN` 방어 및 현재 판 결과 기준 Discord RPC 갱신을 적용했습니다.
+- **UI · 미디어 · 씬 수명주기 (`HwaMenuBgmController`, `HwaBattleMediaController`, `HwaSyncManager`, `CoverImageManager`, `StageBattleComponentPatch`, `ForcePerfectPatch`, `InputOverlay`, `JudgmentBar`, `PnlPreparationPatch`, `HywStageManager`)**: 메뉴 BGM 유예 클립 코루틴 coalescing·상태 초기화 보강, BGA `VideoPlayer` 직결 푸시(1초 `Camera.main` 폴링 제거), `GameMain` 진입 시 커버/제목 캐시 정리, `MusicButtonCell.UiRefresh` 훅 및 `DBMusicTag.m_CurSelectedMusicInfo` O(1) 조회 전환(220+ 멤버 리플렉션 스캔 제거), `config.txt` 빈/잠금 파일 보존 및 수치 클램프, `GhostNoteAlphaHold` `(IntPtr, string)` 구조체 키·`NoteSkinInjector` `injectedCount` 리셋·`APModPatch` 배틀 2회차 이후 `PremiumFont` 재탐색 차단·`DiscordManagerDebugPatch` `PnlBattle.instance` 직결을 적용했습니다.
+
+### 업데이트 내성 · 도구 · 문서 · 테스트
+- **업데이트 내성·리플렉션·로깅**: `ModReflection` 베이스 타입·백킹 필드·`Enum.Parse` 및 부정 캐시 지원, `PatchInstaller` 클래스+메서드 Harmony 어트리뷰트 병합, `DeviceDetector` 일반 노트북 UMPC 오탐 축소, `KeysoundProbe` `ProbeState __state` 및 `StageBattleComponent` 캐싱, `ChristmasFestivalPatch`/`DisableUpdateNoticePatch`/`SaveDataManagerPatch`/`PnlStagePatch`/`SetSelectedMusicNameTxtPatch` `try/catch`/`Finalizer`/`Prepare()`/`new Type[0]` 보강, 불필요한 `BossRewriteRules` 및 Verbose 미사용 `Msg` 노이즈를 정리했습니다.
+- **도구·문서·로직 테스트**: `tools/release.ps1`의 `Push-Location`/종료코드/빈 `FileVersion`/`GameVersionCheck` 파싱/안전한 태그 정리를 보강하고, `tools/check-code-reference.ps1`에 문서 상대 마크다운 링크 전수 검사를 추가했으며 `build.bat`·`reset_progress.bat`·`scene_survey.py`를 다듬었습니다. 로직 테스트를 253개(모두 통과)로 확장하고 전체 문서를 동기화했습니다.
+
 ## [0.17.5] - 감사 20차: 판정바·ALL PERFECT·강제퍼펙트·터치·리소스·업데이트 내성·성능 보강
 
 `f371129` 판정/AP/강제퍼펙트 보강과 20차 정적 감사를 묶어 런타임 정확성, 중도 설정 전환, 리소스 정리, 업데이트 내성, 프레임 성능 및 문서·테스트를 보강했습니다.

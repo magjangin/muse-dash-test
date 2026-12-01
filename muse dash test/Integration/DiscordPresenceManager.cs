@@ -1,6 +1,5 @@
 using System;
 using System.Runtime.CompilerServices;
-using MelonLoader;
 using Il2CppAssets.Scripts.Database;
 using Il2CppPeroTools2.Commons;
 

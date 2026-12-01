@@ -35,7 +35,7 @@ public class GameMusicScene_PreLoadEnemy_Patch
                 oriHead = DescribeCompact(db.oriMusicList);
             }
 
-            ModLogger.Msg($"[PreLoadEnemy] PRE frame={frame}: musicList.Count={musicCount}, oriMusicList.Count={oriCount}\n[PreLoadEnemy]   musicList    {musicHead}\n[PreLoadEnemy]   oriMusicList {oriHead}");
+            ModLogger.Verbose($"[PreLoadEnemy] PRE frame={frame}: musicList.Count={musicCount}, oriMusicList.Count={oriCount}\n[PreLoadEnemy]   musicList    {musicHead}\n[PreLoadEnemy]   oriMusicList {oriHead}");
         }
         catch (Exception ex) { ModLogger.Error($"[PreLoadEnemy] Prefix 예외: {ex}"); }
     }
@@ -53,7 +53,7 @@ public class GameMusicScene_PreLoadEnemy_Patch
                 int preloads1Count = SafeAccess.Get(() => __instance.preloads1 != null ? __instance.preloads1.Count : -1, -1, "PreLoadEnemy.preloads1.Count");
 
                 var db = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
-                ModLogger.Msg($"[PreLoadEnemy] POST 풀 크기: preloads={preloadCount}, objCtrls={objCtrlCount}, preloads1={preloads1Count}\n[PreLoadEnemy] POST 무변형 musicList 유지 확인: {DescribeCompact(db != null ? db.musicList : null)}");
+                ModLogger.Verbose($"[PreLoadEnemy] POST 풀 크기: preloads={preloadCount}, objCtrls={objCtrlCount}, preloads1={preloads1Count}\n[PreLoadEnemy] POST 무변형 musicList 유지 확인: {DescribeCompact(db != null ? db.musicList : null)}");
             }
         }
         catch (Exception ex) { ModLogger.Error($"[PreLoadEnemy] Postfix 예외: {ex}"); }

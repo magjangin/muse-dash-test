@@ -59,7 +59,7 @@ namespace muse_dash_test
                 {
                     return;
                 }
-                if (string.IsNullOrEmpty(from) || !from.EndsWith(diffSuffix, StringComparison.Ordinal))
+                if (string.IsNullOrEmpty(from) || !from.EndsWith("_map" + diffSuffix, StringComparison.Ordinal))
                 {
                     ModLogger.Warning($"[StageBattleComponent.GetMusicDataFromStageInfo] 차트 에셋 이름이 예상과 달라 그대로 둡니다: uid={uid}, difficulty={difficulty}, name={from ?? "(null)"}");
                     return;
@@ -79,6 +79,8 @@ namespace muse_dash_test
     [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.InitData), new Type[0])]
     public class StageBattleComponent_InitData_Patch
     {
+        public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Info);
+
         public static void Postfix(StageBattleComponent __instance)
         {
             try
@@ -116,7 +118,7 @@ namespace muse_dash_test
                 ForcePerfectState.SetActiveStageBattle(__instance);
                 if (ModConfig.EnableForcePerfect && ForcePerfectState.Enabled)
                 {
-                    ForcePerfectState.PromoteTimeNodeOrders(__instance);
+                    ForcePerfectState.PromoteTimeNodeOrders(__instance, skipIfAlreadyPromoted: true);
                 }
             }
             catch (Exception ex)
@@ -129,6 +131,8 @@ namespace muse_dash_test
     [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Pause), new Type[] { typeof(bool) })]
     public class StageBattleComponent_Pause_Patch
     {
+        public static bool Prepare() => ModConfig.EnableBattleMedia;
+
         public static void Postfix(StageBattleComponent __instance, bool pauseCorountine)
         {
             // 게임의 일시정지 흐름 안입니다. 여기서 던지면 게임 쪽 Pause 처리까지 끊기므로 반드시 삼킵니다.
@@ -147,6 +151,8 @@ namespace muse_dash_test
     [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Resume), new Type[] { typeof(bool) })]
     public class StageBattleComponent_Resume_Patch
     {
+        public static bool Prepare() => ModConfig.EnableBattleMedia;
+
         public static void Postfix(StageBattleComponent __instance, bool isExit)
         {
             try
@@ -166,8 +172,13 @@ namespace muse_dash_test
     {
         public static void Postfix(StageBattleComponent __instance)
         {
-            ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.End 호출됨");
-            muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
+            try
+            {
+                ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.End 호출됨");
+                muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
+                ForcePerfectState.SetActiveStageBattle(null);
+            }
+            catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] End 선행 처리 예외: {ex.Message}"); }
 
             // 진행바 상태는 StopMedia가 BGM 소스를 치우기 전에 읽고, 채우기는 StopMedia 뒤에 합니다(ProgressBarPatch.FillOnBattleEnd).
             bool customChart = false;
@@ -214,9 +225,13 @@ namespace muse_dash_test
     {
         public static void Postfix(StageBattleComponent __instance)
         {
-            ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.Exit 호출됨");
-            muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
-            ForcePerfectState.SetActiveStageBattle(null);
+            try
+            {
+                ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.Exit 호출됨");
+                muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
+                ForcePerfectState.SetActiveStageBattle(null);
+            }
+            catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] Exit 선행 처리 예외: {ex.Message}"); }
             // 리셋을 먼저 수행해 StopMedia가 예외를 던져도 stale 플래그가 남지 않게 합니다.
             try { CustomPlaySession.Current.ResetApplyDecision(); }
             catch (Exception ex) { ModLogger.Error($"[StageBattleComponentPatch] Exit ResetApplyDecision 예외: {ex}"); }
@@ -230,9 +245,13 @@ namespace muse_dash_test
     {
         public static void Postfix(StageBattleComponent __instance)
         {
-            ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.Release 호출됨");
-            muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
-            ForcePerfectState.SetActiveStageBattle(null);
+            try
+            {
+                ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.Release 호출됨");
+                muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
+                ForcePerfectState.SetActiveStageBattle(null);
+            }
+            catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] Release 선행 처리 예외: {ex.Message}"); }
             try { CustomPlaySession.Current.ResetApplyDecision(); }
             catch (Exception ex) { ModLogger.Error($"[StageBattleComponentPatch] Release ResetApplyDecision 예외: {ex}"); }
             try { HwaBattleMediaController.StopMedia(); }
@@ -245,8 +264,13 @@ namespace muse_dash_test
     {
         public static void Postfix(StageBattleComponent __instance)
         {
-            ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.GameRestart 호출됨");
-            muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
+            try
+            {
+                ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.GameRestart 호출됨");
+                muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
+                ForcePerfectState.SetActiveStageBattle(null);
+            }
+            catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] GameRestart 선행 처리 예외: {ex.Message}"); }
             try { CustomPlaySession.Current.ResetApplyDecision(); }
             catch (Exception ex) { ModLogger.Error($"[StageBattleComponentPatch] GameRestart ResetApplyDecision 예외: {ex}"); }
             try { HwaBattleMediaController.StopMedia(); }

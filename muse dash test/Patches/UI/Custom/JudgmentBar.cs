@@ -20,7 +20,6 @@ namespace muse_dash_test
         private const int MaxHitHistoryCount = 64;
 
         private static readonly List<HitTick> hitHistory = new List<HitTick>(MaxHitHistoryCount);
-        private static float lastHitOffsetMs = 0f;
         private static float lastHitTime = -999f;
         private static Color lastHitColor = Color.white;
 
@@ -58,7 +57,6 @@ namespace muse_dash_test
         public static void ResetCache()
         {
             hitHistory.Clear();
-            lastHitOffsetMs = 0f;
             lastHitTime = -999f;
             lastHitColor = Color.white;
             cachedMsText = "";
@@ -146,7 +144,6 @@ namespace muse_dash_test
                 }
 
                 // 최근 기록 갱신
-                lastHitOffsetMs = offsetMs;
                 lastHitTime = Time.time;
                 lastHitColor = tickColor;
 
@@ -198,9 +195,10 @@ namespace muse_dash_test
 
         public static void DrawJudgmentBar()
         {
+            Color prevColor = GUI.color;
             try
             {
-                if (!InputOverlay.showBar)
+                if (!IsRecordingEnabled)
                 {
                     DiscardHistory();
                     return;
@@ -309,12 +307,15 @@ namespace muse_dash_test
                     // 전면 메인 컬러 텍스트
                     GUI.color = new Color(lastHitColor.r, lastHitColor.g, lastHitColor.b, alpha);
                     GUI.Label(labelRect, msText, labelStyle);
-                    GUI.color = Color.white;
                 }
             }
             catch (Exception ex)
             {
                 ModLogger.Error($"[JudgmentBar] OnGUI 드로우 에러: {ex.Message}");
+            }
+            finally
+            {
+                GUI.color = prevColor;
             }
         }
 

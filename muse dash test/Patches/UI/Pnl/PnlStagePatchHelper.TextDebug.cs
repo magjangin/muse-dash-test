@@ -84,33 +84,8 @@ public static partial class PnlStagePatchHelper
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static string FindSelectedMusicUidOnStageCore()
     {
-        var pnlStage = UnityEngine.Object.FindObjectOfType<PnlStage>();
-        if (pnlStage != null)
-        {
-            foreach (var field in typeof(PnlStage).GetFields(InstanceMembers))
-            {
-                if (field.FieldType == typeof(Il2CppAssets.Scripts.Database.MusicInfo))
-                {
-                    var info = field.GetValue(pnlStage) as Il2CppAssets.Scripts.Database.MusicInfo;
-                    if (info != null && !string.IsNullOrEmpty(info.uid))
-                    {
-                        return info.uid;
-                    }
-                }
-            }
-            foreach (var prop in typeof(PnlStage).GetProperties(InstanceMembers))
-            {
-                if (prop.PropertyType == typeof(Il2CppAssets.Scripts.Database.MusicInfo) && prop.GetIndexParameters().Length == 0 && prop.CanRead)
-                {
-                    var info = prop.GetValue(pnlStage) as Il2CppAssets.Scripts.Database.MusicInfo;
-                    if (info != null && !string.IsNullOrEmpty(info.uid))
-                    {
-                        return info.uid;
-                    }
-                }
-            }
-        }
-        return null;
+        string uid = GlobalDataBase.dbMusicTag?.m_CurSelectedMusicInfo?.uid;
+        return string.IsNullOrEmpty(uid) ? null : uid;
     }
 
     private static readonly string[] NormalizedExperimentModeTitles = { "\uc2e4\ud5d8\ubaa8\ub4dc", "experimentmod", "\u5b9e\u9a8c\u6a21\u5f0f", "\u5be6\u9a57\u6a21\u5f0f", "\u5b9f\u9a13\u30e2\u30fc\u30c9" };
