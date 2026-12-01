@@ -1,4 +1,3 @@
-using MelonLoader;
 using Il2CppAssets.Scripts.Database;
 using Il2CppGameLogic;
 using System.Reflection;

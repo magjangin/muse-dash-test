@@ -39,6 +39,11 @@ namespace muse_dash_test
             internal PlayRecord Clone() => (PlayRecord)MemberwiseClone();
         }
 
+        internal static int ComboNoteCount(int noteCount, int hearts, int blueNotes)
+        {
+            return Math.Max(0, noteCount - hearts - blueNotes);
+        }
+
         internal static PlayRecord ReadRecordFile(string filePath)
         {
             string json = AtomicFile.ReadAllTextShared(filePath, Encoding.UTF8);

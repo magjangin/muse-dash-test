@@ -1,4 +1,3 @@
-using MelonLoader;
 using System;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -165,9 +164,20 @@ public static partial class PnlStagePatchHelper
         try
         {
             if (stage == null) return;
-            var titleText = stage.titleOwn;
-            string text = titleText != null ? (titleText.text ?? string.Empty) : string.Empty;
-            bool isExp = ResolveExperimentModeActive(text);
+
+            bool logVerbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+            bool isExp;
+            string text = string.Empty;
+            if (TryReadIsCustomTagSelected(out bool byTagIndex) && !logVerbose)
+            {
+                isExp = byTagIndex;
+            }
+            else
+            {
+                var titleText = stage.titleOwn;
+                text = titleText != null ? (titleText.text ?? string.Empty) : string.Empty;
+                isExp = ResolveExperimentModeActive(text);
+            }
 
             bool previous = CustomPlaySession.Current.IsExperimentModeActive;
             if (isExp != previous)
@@ -175,7 +185,10 @@ public static partial class PnlStagePatchHelper
                 CustomPlaySession.Current.IsExperimentModeActive = isExp;
             }
 
-            ModLogger.Verbose($"[PnlStage.ExperimentMode] title='{text}', detected={isExp}, previous={previous}, current={CustomPlaySession.Current.IsExperimentModeActive}");
+            if (logVerbose)
+            {
+                ModLogger.Verbose($"[PnlStage.ExperimentMode] title='{text}', detected={isExp}, previous={previous}, current={CustomPlaySession.Current.IsExperimentModeActive}");
+            }
         }
         catch (Exception ex)
         {

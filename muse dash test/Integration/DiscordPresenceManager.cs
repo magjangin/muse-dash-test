@@ -114,6 +114,7 @@ namespace muse_dash_test
 
         public static void UpdateForSelection(string uid)
         {
+            if (!ModConfig.EnableDiscordRPC) return;
             ResolveSongDetails(uid, out string title, out string artist);
             bool isCustom = CustomContentIds.IsVirtualSong(uid) || HwaResourceManager.IsRegisteredCustomHostUid(uid);
             string difficultyTag = isCustom ? "커스텀 차트" : "공식 차트";
@@ -122,6 +123,7 @@ namespace muse_dash_test
 
         public static void SetSelectingSong(string title, string artist, string difficultyText = "")
         {
+            if (!ModConfig.EnableDiscordRPC) return;
             string detailsText = !string.IsNullOrEmpty(artist) ? $"{title} - {artist}" : title;
             string stateText = !string.IsNullOrEmpty(difficultyText) ? $"{detailsText} (곡 선택 중 - {difficultyText})" : $"{detailsText} (곡 선택 중)";
             SendPresence(isPlaying: true, levelInfo: stateText);
@@ -129,6 +131,7 @@ namespace muse_dash_test
 
         public static void UpdateForPlaying(string uid)
         {
+            if (!ModConfig.EnableDiscordRPC) return;
             ResolveSongDetails(uid, out string title, out string artist);
             bool isCustom = CustomContentIds.IsVirtualSong(uid) || HwaResourceManager.IsRegisteredCustomHostUid(uid);
             string difficultyTag = isCustom ? "커스텀 플레이" : "공식 플레이";
@@ -137,13 +140,15 @@ namespace muse_dash_test
 
         public static void SetPlayingSong(string title, string artist, string difficultyText = "")
         {
+            if (!ModConfig.EnableDiscordRPC) return;
             string detailsText = !string.IsNullOrEmpty(artist) ? $"{title} - {artist}" : title;
             string stateText = !string.IsNullOrEmpty(difficultyText) ? $"{detailsText} [플레이 중: {difficultyText}]" : $"{detailsText} (플레이 중)";
             SendPresence(isPlaying: true, levelInfo: stateText);
         }
 
-        public static void SetResults(string title, int score, float accuracy, bool isFullCombo, bool isAllPerfect)
+        public static void SetResults(string title, float accuracy, bool isFullCombo, bool isAllPerfect)
         {
+            if (!ModConfig.EnableDiscordRPC) return;
             string statusText = isAllPerfect ? "ALL PERFECT!" : (isFullCombo ? "FULL COMBO!" : "CLEAR!");
             float safeAccuracy = float.IsFinite(accuracy) ? accuracy : 0f;
             float displayAcc = safeAccuracy <= 1.0f ? safeAccuracy * 100f : safeAccuracy;

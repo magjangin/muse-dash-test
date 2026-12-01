@@ -2,7 +2,6 @@ using System;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Il2Cpp;
-using MelonLoader;
 using Il2CppAssets.Scripts.UI.Panels;
 
 namespace muse_dash_test
@@ -15,10 +14,6 @@ namespace muse_dash_test
     public static class DiscordManagerDebugPatch
     {
         public static bool Prepare() => ModConfig.EnableDiscordRPC || ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
-
-        public static void ResetCache()
-        {
-        }
 
         [HarmonyPatch(typeof(DiscordManager), nameof(DiscordManager.InitDiscord), new Type[0])]
         [HarmonyPrefix]

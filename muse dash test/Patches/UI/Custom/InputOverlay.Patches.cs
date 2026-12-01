@@ -1,5 +1,4 @@
 using System;
-using MelonLoader;
 
 namespace muse_dash_test
 {

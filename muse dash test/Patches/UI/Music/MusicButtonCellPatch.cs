@@ -1,4 +1,3 @@
-﻿using MelonLoader;
 using HarmonyLib;
 using Il2CppAssets.Scripts.UI.Panels.PnlMusicTag;
 using Il2CppAssets.Scripts.Database;

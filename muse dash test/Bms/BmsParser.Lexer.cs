@@ -203,13 +203,6 @@ namespace muse_dash_test
             return builder.ToString();
         }
 
-        /// <summary>줄 전체가 주석('//' 또는 ';'로 시작)인지 판정합니다. 앞뒤 공백을 걷어 낸 줄을 넘겨 주세요.</summary>
-        private static bool IsCommentLine(string trimmedLine)
-        {
-            return trimmedLine.StartsWith("//", StringComparison.Ordinal)
-                || trimmedLine.StartsWith(";", StringComparison.Ordinal);
-        }
-
         /// <summary>
         /// 줄 뒤에 붙은 '//' 또는 ';' 주석을 떼어 냅니다. 마디·BPM 줄에만 씁니다.
         /// <para>두 표식이 섞여 있으면 먼저 나온 쪽에서 자릅니다. 예전에는 '//'를 늘 먼저 찾아서

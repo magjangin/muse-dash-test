@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using MelonLoader;
 using UnityEngine;
 
 namespace muse_dash_test

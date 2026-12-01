@@ -24,6 +24,12 @@ namespace muse_dash_test
         private const string FlightActionKey = "in";
         private const float MinLagThresholdSeconds = 0.020f;
         private const float MaxLagFractionOfDt = 0.85f;
+        private static StageBattleComponent cachedStageBattle;
+
+        internal static void ResetCache()
+        {
+            cachedStageBattle = null;
+        }
 
         public static void Postfix(SpineActionController __instance, string actionKey)
         {
@@ -31,14 +37,16 @@ namespace muse_dash_test
             {
                 // PlayByKey는 캐릭터 및 모든 노트가 공유하는 핫 패스이므로 첫 줄에서 빠르게 걸러냅니다.
                 if (!string.Equals(actionKey, FlightActionKey, StringComparison.Ordinal)) return;
-                if (__instance is null || __instance.skeletonAnimation is null) return;
+                if (__instance == null || __instance.skeletonAnimation == null) return;
 
-                var stage = StageBattleComponent.instance;
+                if (cachedStageBattle == null)
+                {
+                    cachedStageBattle = StageBattleComponent.instance;
+                }
+                var stage = cachedStageBattle;
                 if (stage == null || !stage.isInGame) return;
 
                 var md = __instance.m_MusicData;
-                if (md == null) return;
-
                 float dt = (float)md.dt;
                 if (dt <= 0.05f) return;
 

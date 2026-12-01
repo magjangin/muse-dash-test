@@ -1,5 +1,4 @@
 using System;
-using MelonLoader;
 using Il2CppAssets.Scripts.Database;
 
 namespace muse_dash_test

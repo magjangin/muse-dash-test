@@ -1,4 +1,3 @@
-using MelonLoader;
 using System;
 using System.Runtime.CompilerServices;
 using Il2CppAssets.Scripts.UI.Panels;
@@ -75,7 +74,10 @@ public class PnlStage_OnEnable_Patch
         try
         {
             AudioSource_SetClip_Patch.RegisterStagePanel(__instance);
-            PnlStageUnlockHelper.TryEnsureUnlockAllMaster("PnlStage.OnEnable");
+            if (ModConfig.EnableCustomChart || ModConfig.EnableCustomTag)
+            {
+                PnlStageUnlockHelper.TryEnsureUnlockAllMaster("PnlStage.OnEnable");
+            }
         }
         catch (Exception ex) { ModLogger.Error($"PnlStage.OnEnable Prefix 예외: {ex}"); }
     }
@@ -85,7 +87,10 @@ public class PnlStage_OnEnable_Patch
         try
         {
             PnlStagePatchHelper.SyncExperimentModeFromStage(__instance);
-            PnlStagePatchHelper.ApplyTagTitle("PnlStage.OnEnable", __instance);
+            if (ModConfig.EnableCustomTag)
+            {
+                PnlStagePatchHelper.ApplyTagTitle("PnlStage.OnEnable", __instance);
+            }
         }
         catch (Exception ex) { ModLogger.Error($"PnlStage.OnEnable Postfix 예외: {ex}"); }
     }
@@ -319,7 +324,10 @@ public class PnlStage_RefreshDiffUI_Patch
     {
         try
         {
-            PnlStageUnlockHelper.TryEnsureUnlockAllMaster("PnlStage.RefreshDiffUI", musicInfo?.uid, logDetailed: true);
+            if (ModConfig.EnableCustomChart || ModConfig.EnableCustomTag)
+            {
+                PnlStageUnlockHelper.TryEnsureUnlockAllMaster("PnlStage.RefreshDiffUI", musicInfo?.uid, logDetailed: true);
+            }
 
             if (musicInfo != null && !string.IsNullOrEmpty(musicInfo.uid))
             {

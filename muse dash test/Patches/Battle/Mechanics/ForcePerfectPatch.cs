@@ -1,5 +1,4 @@
 using System;
-using MelonLoader;
 using Il2CppPeroPeroGames.GlobalDefines;
 using Il2CppFormulaBase;
 

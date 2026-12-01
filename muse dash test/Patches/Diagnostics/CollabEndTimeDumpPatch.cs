@@ -1,7 +1,6 @@
 using HarmonyLib;
 using Il2CppAssets.Scripts.Database;
 using Il2CppPeroPeroGames.GlobalDefines;
-using MelonLoader;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -28,6 +27,7 @@ namespace muse_dash_test
     [HarmonyPatch]
     public static class CollabEndTimeDumpPatch
     {
+        public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static Dictionary<int, string> BuildJsonIndexNameMap()
         {

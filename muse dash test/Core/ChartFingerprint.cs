@@ -69,14 +69,7 @@ namespace muse_dash_test
                     activeCache = Cache;
                 }
 
-                if (!File.Exists(path))
-                {
-                    activeCache.Invalidate(path);
-                    return NoChart;
-                }
-
-                string fingerprint = activeCache.GetOrLoad(path, ComputeFileFingerprint, out _);
-                return fingerprint;
+                return activeCache.GetOrLoad(path, ComputeFileFingerprint, out _) ?? NoChart;
             }
             catch (Exception ex)
             {
