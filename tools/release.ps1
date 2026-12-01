@@ -139,9 +139,11 @@ if ($Publish) {
 
 # ---------------------------------------------------------------- 3. 빌드·테스트
 $gameArgs = @()
-if ($GamePath) {
-    $cleanGamePath = $GamePath.TrimEnd('\', '/')
-    $gameArgs = @("-p:GamePath=$cleanGamePath")
+if (-not [string]::IsNullOrWhiteSpace($GamePath)) {
+    $cleanGamePath = $GamePath.Trim().Trim('"').TrimEnd(' ', '\', '/')
+    if (-not [string]::IsNullOrEmpty($cleanGamePath)) {
+        $gameArgs = @("-p:GamePath=$cleanGamePath")
+    }
 }
 
 Step 'Release 빌드 (게임 Mods 폴더로 복사하지 않음)'
@@ -163,9 +165,9 @@ $testOut | Select-Object -Last 5 | ForEach-Object { Write-Host $_ }
 if ($testExit -ne 0) { throw "로직 테스트 실패 (종료 코드 $testExit)" }
 $testLine = $testOut | Where-Object { $_ -match '^총 \d+개 테스트' } | Select-Object -Last 1
 
-Step '문서 대조(CODE_REFERENCE)'
+Step '문서 대조(CODE_REFERENCE 및 마크다운 링크)'
 & (Join-Path $PSScriptRoot 'check-code-reference.ps1')
-if ($LASTEXITCODE -ne 0) { throw "CODE_REFERENCE.md에 없는 소스 파일이 있습니다(위 목록)." }
+if ($LASTEXITCODE -ne 0) { throw "CODE_REFERENCE 대조 또는 마크다운 상대 링크 검증에 실패했습니다(위 목록)." }
 
 # ---------------------------------------------------------------- 4. 산출물
 Step '산출물'

@@ -8,7 +8,7 @@
 | 구분 | 수정 위치 | 의미 |
 | --- | --- | --- |
 | 보스 액션 트리거 | `DBStageInfoPatch.cs` (`Patches/Database/Stage/`)의 `ExperimentNotes` | `in`, `boss_far_atk_1_start`, `boss_far_atk_2_start`, `out` 같은 보스 동작 실행 |
-| 실제 보스 프리팹 | BMS 차트의 첫 `in` 노트(우선) → 없으면 `BossPatch.cs` (`Patches/Battle/Mechanics/`)의 `BossRewriteRules` | 화면에 보이는 보스 오브젝트 변경 |
+| 실제 보스 프리팹 | BMS 차트의 첫 `in` 노트(`BossPatch.cs` `TryGetFirstBmsBoss`, 동적 교체는 `BossPatch.DynamicSwap.cs`) | 화면에 보이는 보스 오브젝트 결정 |
 
 ## 핵심 개념
 
@@ -163,8 +163,8 @@ UID의 앞 두 자리 `zz`는 씬 계열입니다. 보스 토큰은 뒤 4자리(
 그래서 “보스가 안 나온다”는 문제는 보통 두 종류로 나뉩니다.
 
 - 보스 액션 트리거가 안 들어간 경우: `DBStageInfoPatch.cs` (`Patches/Database/Stage/`)의 `ExperimentNotes`와 `empty_000` 로그를 봅니다.
-- 실제 보스 모델이 원하는 것으로 안 바뀐 경우: BMS의 첫 `in` 노트(`BmsBossSwapPlanner`)와 `BossPatch.cs` (`Patches/Battle/Mechanics/`)의 `BossRewriteRules`, 그리고 `Boss.InitBossObject` 로그를 봅니다.
-- 보스 씬 전환이 의심되는 경우: `Boss.SceneBossChange` 로그(배틀 중 씬마다 찍히므로 `LogLevel = "Verbose"`에서만 출력)를 봅니다. 이 패치는 값을 바꾸지 않고 관찰만 합니다.
+- 실제 보스 모델이 원하는 것으로 안 바뀐 경우: BMS의 첫 `in` 노트(`BmsBossSwapPlanner`)와 `Boss.InitBossObject` 로그를 봅니다. (예전의 정적 `BossRewriteRules` 폴백 배열은 제거되어, `in` 노트가 없으면 호스트 원본 보스 이름이 그대로 유지됩니다.)
+- 보스 씬 전환이 의심되는 경우: `Boss.SceneBossChange` 로그(`LogLevel = "Verbose"`)를 봅니다. 커스텀 차트 플레이 중(`!IsDynamicBossSwap`)에는 배경 씬 전환 노트로 현재 보스가 꺼지지 않도록 `Boss_SceneBossChange_Patch`가 원본 호출을 막습니다(`return false`). 공식곡과 `swap:` 동적 교체 도중에는 원본 `SceneBossChange`가 그대로 실행됩니다.
 - 음악 씬 자체가 다르게 로드되는지 확인하려면 `[GameMusicScene.LoadScene]` 로그를 봅니다. 커스텀 곡은 `info.txt`의 `씬번호`(`scene_NN`)로 씬 이름이 바뀌어 로드됩니다(`GameMusicScenePatch.cs`).
 
 ## 보스 노트 기어 후보 UID
@@ -211,37 +211,17 @@ new ExperimentNoteSpec { Label = "보스 기어 노트 070902", Uid = "070902", 
 
 ## 실제 보스 프리팹 바꾸기
 
-수정 위치:
+구현 위치:
 
 ```text
 muse dash test/Patches/Battle/Mechanics/BossPatch.cs
+muse dash test/Patches/Battle/Mechanics/BossPatch.DynamicSwap.cs
 ```
 
 > [!NOTE]
-> **적용 순서**: 커스텀 차트를 적용 중일 때 `Boss.InitBossObject`는 (1) **BMS 차트의 첫 `in` 노트**에서 보스 이름·씬을 읽어 쓰고, 그런 노트가 없을 때만 (2) 아래 `BossRewriteRules`를 폴백으로 씁니다. 그러니 BMS로 만든 차트는 규칙 배열을 고칠 필요가 없습니다. 공식곡(커스텀 차트 미적용)에서는 아무것도 바꾸지 않습니다.
+> 커스텀 차트를 적용 중일 때 `Boss.InitBossObject`는 **BMS 차트의 첫 `in` 노트**(`TryGetFirstBmsBoss`)에서 보스 이름·씬 번호를 읽어 적용하며, 뒤따르는 `swap:`용 보스들도 `PrewarmBmsBosses`로 미리 로드합니다. (예전에 코드에 있던 `BossRewriteRules` / `BossRule` 정적 폴백 배열은 제거되었으므로, `in` 노트가 없는 차트는 호스트 원본 보스를 그대로 씁니다. 크리스마스 설정이 켜진 곡의 5번 보스는 `0501_boss_christmas`로 정규화됩니다.) 공식곡(커스텀 차트 미적용)에서는 아무것도 바꾸지 않습니다.
 
-현재 저장소에 들어 있는 기본 규칙은 아래입니다.
-
-```csharp
-private static readonly BossRule[] BossRewriteRules = new[]
-{
-    new BossRule { OrigName = "*", OrigScene = null, OrigIsLast = null, NewName = "0701_boss", NewScene = 7 },
-};
-```
-
-이 규칙은 모든 보스 호출을 `0701_boss`, `scene 7`로 바꿉니다. `OrigName="*"`는 원래 보스 이름을 가리지 않고 모두 매칭한다는 뜻입니다. `OrigScene=null`은 원래 씬을 가리지 않는다는 뜻입니다. `OrigIsLast=null`은 마지막 보스 여부도 가리지 않습니다. (예전 문서는 이 자리를 `0401_boss`/scene 4로 적었지만, 코드의 기본값은 `0701_boss`/7입니다. 둘 다 존재하는 보스라 다른 값으로 바꿔 시험해 볼 수 있습니다.)
-
-다른 보스를 테스트하려면 `NewName`, `NewScene`만 바꿉니다.
-
-```csharp
-new BossRule { OrigName = "*", OrigScene = null, OrigIsLast = null, NewName = "0401_boss", NewScene = 4 },
-```
-
-특정 원본 보스만 바꾸고 싶으면 조건을 좁힙니다.
-
-```csharp
-new BossRule { OrigName = "0501_boss", OrigScene = 5, OrigIsLast = true, NewName = "0401_boss", NewScene = 4 },
-```
+BMS `#WAVxx`에서 `040101_등장.wav`(첫 2자리 `04` = `scene 4` → `0401_boss`, 뒤 4자리 `0101` = `in`)처럼 보스 등장 노트를 배치하면 자동으로 해당 보스 프리팹이 선택됩니다. (실험 노트로 테스트할 때도 `in` WAV 정의 또는 `swap:0401_boss:4` 액션을 사용합니다.)
 
 ## 로그 확인
 
@@ -249,8 +229,7 @@ new BossRule { OrigName = "0501_boss", OrigScene = 5, OrigIsLast = true, NewName
 
 ```text
 Il2Cpp.Boss.InitBossObject 호출: name=0501_boss, scene=5, isLast=True, instance=...
-Il2Cpp.Boss.InitBossObject: BMS 첫 'in' 노트를 통한 동적 보스 매핑 적용 -> name=0401_boss, scene=4   ← BMS에서 정해진 경우
-Il2Cpp.Boss.InitBossObject: Static 폴백 변경 적용 -> name=0701_boss, scene=7                          ← BossRewriteRules가 쓰인 경우
+Il2Cpp.Boss.InitBossObject: BMS 첫 'in' 노트를 통한 동적 보스 매핑 적용 -> name=0401_boss, scene=4
 Il2Cpp.Boss.InitBossObject 완료: name=0401_boss, scene=4, isLast=True
 ```
 
@@ -276,24 +255,20 @@ Il2Cpp.Boss.InitBossObject 완료: name=0401_boss, scene=4, isLast=True
 - 액션 트리거라면 `실험 노트 추가` 로그에 `prefab=empty_000`이 찍히는지
 - 보스 발사체라면 `prefab=070601_road_nor_1` 같은 일반 프리팹과 `dt=0.7`이 찍히는지
 - `dt=0`, `dt=0.7` 또는 직접 지정한 `Dt`가 의도대로 찍히는지
-- `Boss.InitBossObject: … 매핑 적용` 또는 `Static 폴백 변경 적용` 로그가 찍히는지 (`변경 건너뜀`이면 커스텀 차트가 적용되지 않은 판입니다)
+- `Boss.InitBossObject: … 매핑 적용` 로그가 찍히는지 (`변경 건너뜀`이면 커스텀 차트가 적용되지 않은 판입니다)
 - `NewName`, `NewScene` 조합이 실제 존재하는 보스인지
 - `in -> action -> out` 순서가 너무 이상하지 않은지
 - 게임이 해당 구간에서 실제로 보스를 초기화하는 타이밍인지
 
 ## 실험 추천 순서
 
-처음에는 보스 액션 하나만 넣습니다.
+처음에는 보스 액션(`ExperimentNotes` 또는 BMS 첫 `in` 노트) 하나만 넣습니다.
 
 ```csharp
 new ExperimentNoteSpec { Label = "보스 등장", Uid = "050101", NoteType = 0, Pathway = 0, BossAction = "in", StartTick = 15.0 },
 ```
 
-그 다음 `BossPatch.cs`에서 모든 보스를 원하는 보스로 리디렉션합니다.
-
-```csharp
-new BossRule { OrigName = "*", OrigScene = null, OrigIsLast = null, NewName = "0401_boss", NewScene = 4 },
-```
+다른 씬 보스를 띄우려면 BMS 첫 `in` 노트의 2자리 씬 코드(`040101` 등)를 지정하거나 `BossAction = "swap:0401_boss:4"` 동적 스왑을 사용합니다.
 
 보스가 뜨면 `boss_far_atk_1_start`, `boss_far_atk_1_end`, `boss_far_atk_2_start`, `boss_far_atk_2_end`, `out`을 추가합니다. 한 번에 너무 많은 변수를 바꾸면 원인 파악이 어려워집니다.
 
@@ -345,7 +320,7 @@ new BossRule { OrigName = "*", OrigScene = null, OrigIsLast = null, NewName = "0
    - ③에서 `self`/`hierarchy`가 `True`, `curBossIsIn`이 `True`면 성공입니다.
    - ③에서도 `self=False`라면 활성화가 막힌 것이고, `curBossIsIn=False`라면 `Play("in")`이 안 먹은 것입니다.
 3. **리디렉션 필터 우회**:
-   `BossPatch.cs`에 등록된 글로벌 리디렉션 룰(`OrigName = "*"`)에 걸려 교체하려는 보스가 강제로 첫 번째 보스로 덮어써지는 일을 `CustomPlaySession.Current.IsDynamicBossSwap` 플래그로 우회 차단합니다(교체 호출이 끝나면 `finally`에서 꺼집니다).
+   동적 교체 중 호출되는 `InitBossObject`가 다시 BMS 첫 `in` 노트 매핑이나 `SceneBossChange` 차단에 걸리지 않도록 `CustomPlaySession.Current.IsDynamicBossSwap` 플래그로 우회합니다(교체 호출이 끝나면 `finally`에서 꺼집니다).
 4. **자동 등장 연출**:
    새로운 보스 프리팹이 조립되는 즉시, 내부적으로 등장 애니메이션(`Play("in")`)을 자동 트리거하여 즉각 부드럽게 화면 안으로 날아 들어오게 만듭니다.
 

@@ -3,6 +3,19 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.9] - 감사 24차: 도구·스크립트 견고화·전 문서 실측 정합성 동기화·저장소 위생 정리
+
+v0.17.8 이후 3차 감사(24차)에서 릴리즈/빌드/초기화/분석 스크립트의 방어력을 높이고, `README.md`·가이드·실험·아키텍처·MD2 문서 전반의 실코드 불일치 항목을 일괄 정정했습니다.
+
+### 도구 · 스크립트 · 저장소 위생
+- **`tools/check-code-reference.ps1` & `tools/release.ps1`**: 마크다운 상대 링크 검증 범위에 루트 `CHANGELOG.md`를 추가(총 55개 마크다운 파일 검증)했고, `release.ps1`의 `$GamePath` 따옴표·공백·슬래시 정규화(공백 시 `-p:GamePath` 생략) 및 문서 검증 오류 메시지를 정정했습니다.
+- **`build.bat` & `scripts/`**: `build.bat`에서 MSBuild 실행 전 비어 있거나 존재하지 않는 `GAME_PATH`를 즉시 차단하고 Visual Studio `BuildTools` 에디션을 탐색 목록에 추가했습니다. `scripts/reset_progress.bat`는 백업 파일명에 `<steamID>` 접두(`!TIMESTAMP!_!SAV_NAME!`)를 보존하고 삭제(`DEL_ERR`/`REG_ERR`) 실패 시 exit 1로 종료하도록 보강했으며, `scripts/scene_survey.py`는 `goOfTr.get(t)` 안전 조회 및 400개 절단 전 `nsprites_distinct` 집계를 적용했습니다.
+- **`.gitignore` 및 작업 트리 정리**: 로컬 `IsilDump/`와 빈 `.agents/` 디렉터리를 `.gitignore`에 추가하고 미추적 빈 `.agents/` 폴더를 제거했습니다.
+
+### 문서 정합성 전수 동기화
+- **보스·크리스마스·강제 퍼펙트·오프라인 샌드박스 정정**: 제거된 `BossRewriteRules`/`BossRule` 잔재를 `MODDING.md`·`LOGGING_AND_TROUBLESHOOTING.md`·`BOSS_EXPERIMENTS.md`·`CODE_REFERENCE.md`에서 정리하고 `Boss_SceneBossChange_Patch`의 커스텀 차트 보스 유지 차단을 명시했습니다. `ForceChristmas` 범위(공식곡·전역, 커스텀 곡 `info.txt` 격리)와 `ForcePerfectPatch`(`Cool(2)`/`Great(3)`만 승격, `Miss(1)` 순정 유지), `OfflineNetworkSandboxPatch.Private_SendRequest`·`DLCVerify` Prefix/Postfix·`OFFLINE_SANDBOX.txt` 시작 시 1회 로드(`Reload()`)를 관련 가이드 및 MD2 문서에 반영했습니다.
+- **내부 구조·링크·표 동기화**: `CODE_REFERENCE.md`(`MusicButtonCell_UiRefresh_Patch`), `CUSTOM_CHART_GUIDE.md`(`아티스트` 키 행 추가·빈 행 제거·전용 BMS 에디터 안내), `MOBILE_TOUCH_AND_INPUT_GUIDE.md`(설정 UI 로그 Verbose 전용), `GHOST_NOTE_ALPHA_HOLD.md`(`AnimCacheKey` 구조체 키), `StageBattleComponent_Reconstruction.md`(패치 줄 번호 링크 현행화), `MOD_SYSTEM_BLUEPRINT.md`(`DataManager.Save` Prefix/Postfix), `MD2_TAG_RETARGET_MAP.md`(누락 훅 3행 및 `m_MaskValue` 딕셔너리 분리 반영), `MUSE_DASH_2_SPECULATIVE_GUIDE.md`(BGA 15ms/±15%/0.5s·진행바 오디오 길이 기준·AP `Cool 0`+골드 단색·`skin test/character|note/` 구조)를 실제 코드 기준으로 동기화했습니다.
+
 ## [0.17.8] - 감사 23차: 업데이트 내성 격리·핫패스 할당/마샬링 제거·죽은 코드/로그 정리
 
 v0.17.7 이후 2차 전수 감사(23차)에서 업데이트 시 JIT/링킹 실패 위험, 프레임·로드 핫패스의 불필요한 할당·IL2CPP 마샬링, 죽은 코드 및 반복 로그 노이즈를 정리했습니다.

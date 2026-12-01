@@ -60,14 +60,15 @@ if !SAV_COUNT! GTR 1 (
 )
 
 if defined FOUND_SAV (
+    for %%N in ("!FOUND_SAV!") do set "SAV_NAME=%%~nxN"
     echo [INFO] 세이브 파일 발견: !FOUND_SAV!
-    copy /Y "!FOUND_SAV!" "!BACKUP_DIR!\MuseDashSaves_!TIMESTAMP!.sav" >nul
+    copy /Y "!FOUND_SAV!" "!BACKUP_DIR!\!TIMESTAMP!_!SAV_NAME!" >nul
     if errorlevel 1 (
         echo [ERROR] 세이브 파일 백업에 실패했습니다. 아무것도 삭제하지 않고 중단합니다.
         pause
         exit /b 1
     )
-    echo [INFO] 백업 완료 -^> !BACKUP_DIR!\MuseDashSaves_!TIMESTAMP!.sav
+    echo [INFO] 백업 완료 -^> !BACKUP_DIR!\!TIMESTAMP!_!SAV_NAME!
 ) else (
     echo [WARN] 세이브 파일을 찾지 못했습니다: !SAV_DIR!\*MuseDashSaves.sav
 )
@@ -100,10 +101,12 @@ if not errorlevel 1 (
 )
 
 :: 3. 모든 백업이 확인된 뒤에만 삭제합니다
+set "DEL_ERR=0"
 if defined FOUND_SAV (
     del /F /Q "!FOUND_SAV!"
     if exist "!FOUND_SAV!" (
         echo [ERROR] 세이브 파일을 지우지 못했습니다. 백업은 남아 있습니다: !FOUND_SAV!
+        set "DEL_ERR=1"
     ) else (
         echo [INFO] 세이브 파일 삭제 완료.
     )
@@ -133,6 +136,19 @@ if "!FOUND_REG_SPACE!"=="0" if "!FOUND_REG_NOSPACE!"=="0" (
 )
 if "!REG_ERR!"=="1" (
     echo [WARN] 일부 레지스트리 키를 삭제하지 못했습니다. 백업은 !BACKUP_DIR! 에 보관되어 있습니다.
+)
+
+if "!DEL_ERR!"=="1" set "HAS_ERR=1"
+if "!REG_ERR!"=="1" set "HAS_ERR=1"
+if defined HAS_ERR (
+    echo.
+    echo ========================================
+    echo [ERROR] 일부 항목을 삭제하지 못했습니다.
+    echo ========================================
+    echo 백업 파일은 다음 폴더에 보관되어 있습니다:
+    echo   !BACKUP_DIR!
+    pause
+    exit /b 1
 )
 
 echo.

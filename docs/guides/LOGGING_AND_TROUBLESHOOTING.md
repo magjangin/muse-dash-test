@@ -169,37 +169,16 @@ showTick=15
 
 ### 2. 실제 보스 프리팹이 바뀌었는지
 
-보스 이름/씬은 (1) BMS 차트의 첫 `in` 노트에서 정해지고, 그런 노트가 없을 때만 (2) `BossPatch.cs` (`Patches/Battle/Mechanics/`)의 `BossRewriteRules`가 매칭됩니다.
+보스 이름/씬은 BMS 차트의 첫 `in` 노트에서 정해집니다([BossPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/BossPatch.cs)).
 
 로그:
 
 ```text
 Il2Cpp.Boss.InitBossObject 호출: name=..., scene=..., isLast=..., instance=...
 Il2Cpp.Boss.InitBossObject: BMS 첫 'in' 노트를 통한 동적 보스 매핑 적용 -> name=0601_boss, scene=6
-Il2Cpp.Boss.InitBossObject: Static 폴백 변경 적용 -> name=0701_boss, scene=7
 ```
 
-`호출`·`변경 건너뜀`은 `LogLevel = "Verbose"`에서만 나옵니다. Info에서 `… 적용`·`완료`가 없으면 Verbose로 바꿔 보십시오. `변경 건너뜀`만 있으면 커스텀 차트가 적용되지 않은 판이고, 둘 다 없으면 규칙 조건이 안 맞은 것입니다.
-
-확인할 점 (`BossRewriteRules`를 쓰는 경우):
-
-- `OrigName`이 너무 좁게 잡혀 있지 않은지
-- `OrigScene`이 현재 씬과 다른 값인지
-- `OrigIsLast`가 실제 값과 다른지
-- `NewName`, `NewScene` 조합이 실제 존재하는 보스인지
-
-처음 실험할 때는 조건을 넓게 두는 편이 좋습니다.
-
-```csharp
-new BossRule
-{
-    OrigName = "*",
-    OrigScene = null,
-    OrigIsLast = null,
-    NewName = "0601_boss",
-    NewScene = 6
-},
-```
+`호출`·`변경 건너뜀`은 `LogLevel = "Verbose"`에서만 나옵니다. Info에서 `… 매핑 적용`·`완료`가 없으면 Verbose로 바꿔 보십시오. `변경 건너뜀`만 있으면 커스텀 차트가 적용되지 않은 판이고, 둘 다 없으면 BMS에 유효한 `in` 보스 노트(`BossName`/`BossScene`)가 없는 것입니다(예전의 정적 `BossRewriteRules` 폴백 배열은 제거되었습니다).
 
 ## 곡 제목/아티스트가 안 바뀔 때
 
@@ -299,7 +278,7 @@ LogLevel = "Auto" # "Auto", "Silent", "Error", "Warning", "Info", "Verbose"
 | --- | --- | --- |
 | `DBStageInfo_SetRuntimeMusicData_Patch.DebugExperimentNotes` (`DBStageInfoPatch.cs`) | `false` | `true`로 바꾸고 다시 빌드하면 노트 생성 전후 상태를 Info로 자세히 출력하고 호출 스택까지 남깁니다. |
 | `SpineActionContract.DumpEnabled` (`Spine/Patch_SpineActionContract.cs`) | `false` | `true`로 바꾸고 다시 빌드하면 배틀 캐릭터의 액션·애니메이션 목록을 `spine contract/` 폴더에 txt로 덤프합니다. 꺼져 있으면 폴더도 만들지 않습니다. |
-| `GameMusicScene_InitTimer_Patch` / `GameMusicScene_PreLoadEnemy_Patch`의 `EnableDebugLogs` | `true`(하드코딩) | `InitTimer`는 Info(비-Verbose에서는 비어 있는 분포 생략), `PreLoadEnemy`는 `Prepare()` 게이트가 걸린 **Verbose 전용** 진단 로그입니다. |
+| `GameMusicScene_InitTimer_Patch` / `GameMusicScene_PreLoadEnemy_Patch` | `ModConfig.EnableCustomChart` + `LogLevel` | `InitTimer`는 타이머 확장 시 `Info`, `PRE frame`·씬 구간 점검은 `Verbose`로 출력합니다. `PreLoadEnemy`는 `EnableDebugLogs => ModLogger.IsLevelEnabled(ModLogLevel.Verbose)` 가드로 **Verbose 전용** 스캔을 수행합니다. |
 
 > `DumpMusicList`는 스위치가 아니라 함수입니다. **`LogLevel = "Verbose"`일 때만** 공식곡을 로드할 때 원본 차트의 미등록 노트(씬 01~12 범위 밖 또는 특수 타입)를 훑습니다(README의 "특수 기믹 곡 스캔" 조사용). 이전 문서가 안내하던 `DumpStageBattleComponentProperties`/`DumpStageInfo`는 코드에서 제거되었습니다. 노트 상세 덤프(`StageBattleMusicDataDump`)는 호출하는 곳 없이 남아 있다가 지웠습니다. `StageBattleComponent`를 리플렉션으로 전부 훑는 진단이라 [CHECKLIST.md](CHECKLIST.md)의 "깊게 훑는 진단" 항목에 걸리기도 합니다. 꼭 필요하면 커밋 `e896584`의 `StageBattleComponentPatch.cs`에서 되살리되, 기본값 off로 두십시오.
 

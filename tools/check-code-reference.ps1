@@ -1,5 +1,5 @@
 ﻿# 모드 소스(.cs) 파일마다 docs/architecture/CODE_REFERENCE.md에 이름이 한 번이라도 나오고,
-# README.md / AGENTS.md / docs/**/*.md 의 상대 마크다운 링크가 모두 실제 파일을 가리키는지 확인합니다.
+# README.md / AGENTS.md / CHANGELOG.md / docs/**/*.md 의 상대 마크다운 링크가 모두 실제 파일을 가리키는지 확인합니다.
 # (CI "Logic Tests" 워크플로에서 실행)
 #
 # 왜: 2026-11-25 감사 9차에서 모드 소스 161개 중 73개가 레퍼런스 문서에 한 번도 나오지 않았습니다.
@@ -41,9 +41,9 @@ if ($missing) {
 
 Write-Host "CODE_REFERENCE 대조 통과: 모든 소스 파일이 문서에 있습니다." -ForegroundColor Green
 
-# README.md, AGENTS.md, docs/**/*.md 상대 링크 무결성 검증
+# README.md, AGENTS.md, CHANGELOG.md, docs/**/*.md 상대 링크 무결성 검증
 $markdownFiles = @()
-foreach ($topName in @('README.md', 'AGENTS.md')) {
+foreach ($topName in @('README.md', 'AGENTS.md', 'CHANGELOG.md')) {
     $topPath = Join-Path $root $topName
     if (Test-Path -LiteralPath $topPath -PathType Leaf) {
         $markdownFiles += Get-Item -LiteralPath $topPath

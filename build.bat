@@ -22,7 +22,7 @@ if /I "%~1"=="release" (
 :: Find MSBuild
 set "MSBUILD_PATH="
 for %%v in (18 2026 2022) do (
-    for %%e in (Community Professional Enterprise) do (
+    for %%e in (Community Professional Enterprise BuildTools) do (
         if exist "C:\Program Files\Microsoft Visual Studio\%%v\%%e\MSBuild\Current\Bin\MSBuild.exe" (
             set "MSBUILD_PATH=C:\Program Files\Microsoft Visual Studio\%%v\%%e\MSBuild\Current\Bin\MSBuild.exe"
             goto :found
@@ -66,6 +66,17 @@ set "GAME_PATH=!GAME_PATH:"=!"
 if "!GAME_PATH:~-1!"==" " set "GAME_PATH=!GAME_PATH:~0,-1!" & goto :trim_game_path
 if "!GAME_PATH:~-1!"=="\" set "GAME_PATH=!GAME_PATH:~0,-1!" & goto :trim_game_path
 if "!GAME_PATH:~-1!"=="/" set "GAME_PATH=!GAME_PATH:~0,-1!" & goto :trim_game_path
+
+if "!GAME_PATH!"=="" (
+    echo [ERROR] GAME_PATH is empty after trimming.
+    pause
+    exit /b 1
+)
+if not exist "!GAME_PATH!" (
+    echo [ERROR] GAME_PATH does not exist: !GAME_PATH!
+    pause
+    exit /b 1
+)
 
 set "MODS_DIR=!GAME_PATH!\Mods"
 set "TARGET_DLL=!MODS_DIR!\%DLL_NAME%"

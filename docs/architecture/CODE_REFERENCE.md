@@ -146,9 +146,10 @@ PC 환경에서 마우스 클릭 및 터치스크린 입력을 가로채어 모�
 > [!TIP]
 > 모바일 터치 설정 복원 및 배틀 입력 파이프라인에 관한 정밀 명세는 **[📱 MOBILE_TOUCH_AND_INPUT_GUIDE.md](../guides/MOBILE_TOUCH_AND_INPUT_GUIDE.md)** 문서를 참조하세요.
 
-### 📂 [Mechanics/BossPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/BossPatch.cs)
-* **`Boss_InitBossObject_Patch`**: 보스 렌더링용 캐릭터 프리팹 명칭 및 씬을 교체 적용하는 룰 시스템입니다.
-* **`Boss_Play_Patch`**: 인게임 도중 `swap:[보스명]:[씬번호]` 키워드가 삽입된 보스 액션을 만나면, 현재 보스 오브젝트와 상위 부모 트랜스폼을 감지해 실시간 보스 캐릭터 스왑을 연출합니다.
+### 📂 [Mechanics/BossPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/BossPatch.cs) & [BossPatch.DynamicSwap.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/BossPatch.DynamicSwap.cs)
+* **`Boss_InitBossObject_Patch`**: 커스텀 차트(`ShouldApplyExperimentChart`)에서 BMS 첫 `in` 노트의 보스 이름·씬을 적용하고 후속 `swap:` 보스들을 `PrewarmBmsBosses`로 사전 로드합니다(예전의 정적 `BossRewriteRules` 폴백 배열은 제거됨).
+* **`Boss_SceneBossChange_Patch`**: 커스텀 차트 플레이 중(`!IsDynamicBossSwap`) 배경 씬 전환 노트로 인해 현재 보스가 꺼지지 않도록 `SceneBossChange` 호출을 차단(`return false`)해 보스를 유지합니다.
+* **`Boss_Play_Patch`**: 인게임 도중 `swap:[보스명]:[씬번호]` 키워드가 삽입된 보스 액션을 만나면 `m_CurBossObject`와 부모 트랜스폼을 활성화한 뒤 실시간 보스 캐릭터 스왑을 연출합니다.
 
 ### 📂 [UI/PnlBattleGameStartPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/PnlBattleGameStartPatch.cs)
 `PnlBattle.GameStart` Postfix입니다. 호출 로그를 남기고 Discord Presence를 "플레이 중"으로 갱신합니다. **영상 재생은 이 파일이 아니라 아래 `HwaBattleMediaController`가 합니다.**
@@ -259,8 +260,8 @@ IL2CPP에서 직접 접근하기 어려운 필드나 프라이빗 구조체를 �
 * **`MusicButtonCell_OnButtonClicked_Patch`**:
   * **(Prefix)** 곡 셀 클릭(`OnButtonClicked`) 시점에 해당 셀의 `musicInfo.uid`를 `CustomPlaySession.Current.LastClickedMusicUid`에 기록하고 `RememberMusicSelection(uid)`로 세션 선택 상태를 갱신합니다.
   * **(Postfix)** 클릭 처리 직후 `SelectedMusicUid`와 `LastClickedMusicUid`를 `[Postfix]` 로그로 출력하여 두 UID의 동기화/Stale 여부를 진단합니다.
-* **`MusicButtonCell_InitMusicCell_Patch` (Postfix)**:
-  * 셀 초기화(`InitMusicCell`) 시 가상 곡(`CustomContentIds.IsVirtualSong`)에 한해 캐시된 manifest(`info.txt`)의 제목·아티스트로 셀 내부 `Text` 컴포넌트(`SongTitle`/`Artist` 등)를 덮어씁니다.
+* **`MusicButtonCell_UiRefresh_Patch` (Postfix)**:
+  * `UiRefresh`(`InitMusicCell` 내부에서도 호출됨) 시 가상 곡(`CustomContentIds.IsVirtualSong`)에 한해 캐시된 manifest(`info.txt`)의 제목·아티스트로 셀 내부 `Text` 컴포넌트(`SongTitle`/`Artist` 등)를 덮어씁니다.
   * 곡 폴더의 `cover.png`를 디코딩·캐싱(`CoverImageManager`)하여 셀의 `ImgCover` 스프라이트로 교체하고, 진단을 위해 UID당 1회 현재 커버명을 `[CoverDiag]`로 로깅합니다.
 * **[CoverImageManager.cs](../../muse%20dash%20test/Patches/UI/Music/CoverImageManager.cs)**: 곡 폴더의 `cover.png`를 `Texture2D`/`Sprite`로 디코딩하여 UID별로 최대 64개까지 LRU 캐싱(초과 시 가장 오래 미사용 항목의 네이티브 리소스 파괴)하며, 파일이 없거나 디코딩에 실패한 UID는 `missing` 집합에 기록해 불필요한 재시도 I/O를 차단합니다.
 
@@ -366,7 +367,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
   * 다중 난이도 BMS 채보 및 리소스 수명 주기 관리 (`HwaResourceManager.cs`)
   * 전역 세션 및 기능 토글 모듈 (`CustomPlaySession.cs`, `ModConfig.cs`)
 * **별도 하위 프로젝트**: 게임 비의존 순수 로직 단위 테스트는 `muse dash test.LogicTests/`에, 오프라인 정적 시그니처 덤퍼는 `SignatureDumper/SignatureDumper.cs`에 분리되어 있습니다.
-* **전체 파일 목록은 아래 12절이 기준입니다.** 위 2~10절은 주요 파일만 자세히 다루고, 나머지 파일은 12절에 한 줄씩 있습니다. 새 `.cs` 파일을 만들면 12절에 한 줄을 추가하십시오. CI(`Logic Tests`)가 `tools/check-code-reference.ps1`로 모든 소스 파일 이름(`.cs` 단위)이 이 문서나 `ARCHITECTURE.md`에 있는지 확인하고, 빠지면 실패합니다(2026-11-25 감사 9차: 소스 161개 중 73개가 이 문서에 없었습니다).
+* **전체 파일 목록은 아래 12절이 기준입니다.** 위 2~10절은 주요 파일만 자세히 다루고, 나머지 파일은 12절에 한 줄씩 있습니다. 새 `.cs` 파일을 만들면 12절에 한 줄을 추가하십시오. CI(`Logic Tests`)가 `tools/check-code-reference.ps1`로 모든 소스 파일 이름(`.cs` 단위)이 이 문서나 `ARCHITECTURE.md`에 있는지 확인하고 `README.md`·`AGENTS.md`·`CHANGELOG.md`·`docs/**/*.md`의 상대 마크다운 링크 무결성도 함께 검사해, 빠지거나 깨지면 실패합니다(2026-11-25 감사 9차: 소스 161개 중 73개가 이 문서에 없었습니다).
 
 ---
 
@@ -458,7 +459,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | 파일 | 역할 |
 | --- | --- |
 | `Sandbox/OfflineCustomSandbox.cs` | `OFFLINE_SANDBOX.txt`로 오프라인 샌드박스(DLC 허용·구매시각·검증 우회) 켜고 끄기 |
-| `Sandbox/OfflineNetworkSandboxPatch.cs` | 샌드박스 중 외부 서버 요청 차단·로컬 랭킹 |
+| `Sandbox/OfflineNetworkSandboxPatch.cs` | 샌드박스 중 외부 서버 요청(`SendRequest`·`Private_SendRequest` + `m_RetryCount` 차단)·로컬 랭킹 |
 | `Scene/ChristmasFestivalPatch.cs` | 크리스마스 연출 강제(곡 `info.txt`·`ForceChristmas`) |
 | `Scene/GameMusicScenePatch.cs` · `GameMusicScenePreLoadEnemyPatch.cs` · `GameMusicSceneRunPatch.cs` | 씬 로드·노트 풀·씬 슬롯 관찰(진단) |
 | `Scene/GameMusicSceneInitPatch.cs` | 씬 배경 스왑 중 노트 무변형 보호(`IsIgnoreCurrentNoteChecking`)와 `InitTimer` 총 시간 확장 |

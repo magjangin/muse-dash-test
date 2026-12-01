@@ -22,7 +22,8 @@ def survey(f):
         parts=[]; t=trOfGo.get(gid); seen=set()
         while t and t not in seen:
             seen.add(t)
-            parts.append(gos[goOfTr[t]].m_Name if goOfTr[t] in gos else "?"); t=father.get(t)
+            gid_t = goOfTr.get(t)
+            parts.append(gos[gid_t].m_Name if gid_t in gos else "?"); t=father.get(t)
             if t==0: break
         return "/".join(reversed(parts))
     def cls(o):
@@ -62,8 +63,8 @@ def survey(f):
             elif t=="ParticleSystem": r["particles"]+=1
             elif t=="MeshRenderer": r["mesh"]+=1
     for k,r in res.items():
-        r["monos"]=dict(r["monos"]); r["children"]=sorted(r["children"]); r["spritenames"]=dict(r["spritenames"].most_common(400)); r["monoPaths"]=dict(r["monoPaths"])
         r["nsprites_distinct"]=len(r["spritenames"])
+        r["monos"]=dict(r["monos"]); r["children"]=sorted(r["children"]); r["spritenames"]=dict(r["spritenames"].most_common(400)); r["monoPaths"]=dict(r["monoPaths"])
     return res,clips
 for f in sorted(glob.glob(os.path.join(D,"gamescene_*_assets_all_*.bundle"))):
     n=os.path.basename(f).split("_assets_all")[0]
