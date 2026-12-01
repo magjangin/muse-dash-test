@@ -32,3 +32,8 @@
 6. **빌드·배포·릴리즈**
    - **빌드·배포**: `dotnet build`(또는 `build.bat`) → `H:\muse dash hwa\Mods\muse-dash-custom-chart.dll`로 자동 배포. `[AutoDeploy] Successfully deployed` 줄과 `ls -la "H:/muse dash hwa/Mods/"`로 확인.
    - **릴리즈**: `ModInfo.Version`과 `CHANGELOG.md` `## [<버전>]`을 함께 올리고 `main`에 머지한 뒤, 게임 설치 PC에서 `.\tools\release.ps1 -Publish` 실행(버전·git·CI 확인 → Release 빌드(`SkipDeploy`) → 로직 테스트 → 태그 푸시 → `gh release create`, 첨부는 `muse-dash-custom-chart.dll` 하나). 모드 빌드는 게임 interop DLL이 필요해 GitHub Actions에서는 불가(`release.ps1` 바깥에서 `2>&1`로 감싸지 말 것).
+
+## GitHub 릴리스 배포 규칙
+
+- **GitHub 릴리스에 배포할 때는 빌드된 `.dll` 파일 자체를 릴리스 에셋으로 올린다.** zip으로 묶어 올리지 않는다.
+- 여러 DLL이 필요하면 각 `.dll`을 개별 에셋으로 첨부한다. (2026-12-01 사용자 지시)
