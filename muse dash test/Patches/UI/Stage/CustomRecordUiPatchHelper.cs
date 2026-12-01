@@ -117,12 +117,17 @@ namespace muse_dash_test
             }
         }
 
-        public static System.Collections.IEnumerator DelayedApplyPrep(Il2Cpp.PnlPreparation prep, float delay)
+        public static System.Collections.IEnumerator DelayedApplyPrep(Il2Cpp.PnlPreparation prep, float delay, int generation = -1)
         {
             yield return new WaitForSeconds(delay);
+            if (generation >= 0 && generation != DelayedPrepGeneration) yield break;
             if (prep == null || prep.gameObject == null || !prep.gameObject.activeInHierarchy) yield break;
             ApplyCustomRecordToPnlPreparation(prep);
         }
+
+        private static int DelayedPrepGeneration;
+
+        internal static int NextDelayedPrepGeneration() => System.Threading.Interlocked.Increment(ref DelayedPrepGeneration);
 
         public static void ApplyCustomRecordToPnlRecord(Il2Cpp.PnlRecord pnlRecord)
         {

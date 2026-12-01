@@ -75,6 +75,12 @@ namespace muse_dash_test
             {
                 customClaimedUids.Clear();
             }
+            lock (bmsReloadLock)
+            {
+                pendingReloadUids.Clear();
+                reloadRetryCounts.Clear();
+                bmsReloadTimer?.Change(System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
+            }
             CoverImageManager.ClearCache();
             ChartFingerprint.ClearCache();
             SongAudioFiles.ClearCache();
@@ -116,9 +122,10 @@ namespace muse_dash_test
         /// </summary>
         private static void RegisterSongDirectory(string uid, string dir)
         {
-            ModConfig.VerboseLog($"[HwaResourceManager] [{uid}] 매핑 시도: folder={dir}");
+            ModLogger.Verbose($"[HwaResourceManager] [{uid}] 매핑 시도: folder={dir}");
 
             HwaManifest manifest = LoadHwaManifest(dir) ?? CreateFallbackManifest(uid, dir);
+            manifest.SongRootDirectory = dir;
             if (string.IsNullOrEmpty(manifest.SourcePath))
             {
                 manifest.SourcePath = Path.Combine(dir, "info.txt");
@@ -160,10 +167,10 @@ namespace muse_dash_test
                 {
                     customClaimedUids.Add(trimmedHostUid);
                 }
-                ModConfig.VerboseLog($"[HwaResourceManager] [{uid}] 숙주 uid '{trimmedHostUid}'를 커스텀 곡으로 등록했습니다.");
+                ModLogger.Verbose($"[HwaResourceManager] [{uid}] 숙주 uid '{trimmedHostUid}'를 커스텀 곡으로 등록했습니다.");
             }
 
-            ModConfig.VerboseLog($"[HwaResourceManager] [{uid}] 등록 완료: {HwaManifestLoader.DescribeManifest(manifest)}");
+            ModLogger.Verbose($"[HwaResourceManager] [{uid}] 등록 완료: {HwaManifestLoader.DescribeManifest(manifest)}");
         }
 
         private static HwaManifest CreateFallbackManifest(string uid, string dir)
@@ -174,7 +181,7 @@ namespace muse_dash_test
                 dirName = "HwaRoot";
             }
 
-            ModConfig.VerboseLog($"[HwaResourceManager] [{uid}] 설정 파일(info.txt)이 없어 폴백 설정을 생성했습니다.");
+            ModLogger.Verbose($"[HwaResourceManager] [{uid}] 설정 파일(info.txt)이 없어 폴백 설정을 생성했습니다.");
             return new HwaManifest
             {
                 SourcePath = Path.Combine(dir, "info.txt"),

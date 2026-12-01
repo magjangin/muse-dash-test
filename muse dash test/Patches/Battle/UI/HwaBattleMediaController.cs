@@ -83,6 +83,7 @@ namespace muse_dash_test
             fallbackBgmLookupAttempted = false;
             mediaGeneration++;
             StopActiveBattleCoroutine();
+            DestroyActiveVideoQuad(null);
             // 여기서 즉시 Destroy하면 아직 새 클립이 로드되기 전이라 AudioManager.bgm.clip이 파괴된 클립을 가리켜
             // 재시작/결과창이 멈춥니다(b14b0a5 참고). 대신 은퇴 목록에 옮겨 두고 AudioManager.bgm.clip이 다른 클립으로
             // 교체된 뒤에 DestroyUnreferencedRetiredClips에서 안전하게 해제합니다.
@@ -233,10 +234,12 @@ namespace muse_dash_test
         {
             string uid = CustomPlaySession.Current.LastKnownMusicUid;
 
+            bool isRootFallback = true;
             string songDir = HwaResourceManager.HwaFolderPath;
             if (HwaResourceManager.TryGetSongDirectory(uid, out string customDir) && !string.IsNullOrEmpty(customDir))
             {
                 songDir = customDir;
+                isRootFallback = false;
             }
 
             Camera mainCam = Camera.main;
@@ -245,7 +248,7 @@ namespace muse_dash_test
                 ModLogger.Msg($"[HwaBattleMediaController] 메인 카메라 감지 완료: name={mainCam.name}, position={mainCam.transform.position}");
                 if (InputOverlay.enableCinema)
                 {
-                    TryPlayVideo(mainCam, songDir);
+                    TryPlayVideo(mainCam, songDir, includeSubdirectories: !isRootFallback);
                 }
                 else
                 {
@@ -257,8 +260,8 @@ namespace muse_dash_test
                 ModLogger.Warning("[HwaBattleMediaController] 메인 카메라를 찾지 못했습니다.");
             }
 
-            // 곡 선택 화면 미리듣기와 같은 규칙으로 고릅니다(SongAudioFiles).
-            string oggPath = SongAudioFiles.ResolveBgmOggPath(songDir);
+            // 곡 선택 화면 미리듣기와 같은 규칙으로 고릅니다(SongAudioFiles). 루트 폴백 시에는 다른 곡 하위 폴더를 훑지 않습니다.
+            string oggPath = SongAudioFiles.ResolveBgmOggPath(songDir, includeSubdirectories: !isRootFallback);
             if (string.IsNullOrWhiteSpace(oggPath))
             {
                 ModLogger.Msg($"[HwaBattleMediaController] ogg 파일을 찾지 못했습니다: folder={songDir}");

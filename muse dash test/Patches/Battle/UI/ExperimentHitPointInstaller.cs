@@ -106,7 +106,7 @@ namespace muse_dash_test
             {
                 string uid = CustomPlaySession.Current.LastKnownMusicUid;
 
-                if (cachedCandidates == null)
+                if (cachedCandidates == null || cachedCandidates.Count == 0)
                 {
                     cachedCandidates = ResolveHitPointScenes(uid);
                 }
@@ -154,11 +154,12 @@ namespace muse_dash_test
                     }
                 }
 
+                bool scannedPrefabsThisRetry = false;
                 for (int i = 0; i < candidates.Count; i++)
                 {
                     SceneCandidate candidate = candidates[i];
                     string prefabName = $"HitPoints_{candidate.Scene:00}";
-                    GameObject prefab = FindInactivePrefab(prefabName);
+                    GameObject prefab = FindInactivePrefab(prefabName, ref scannedPrefabsThisRetry);
                     if (prefab == null)
                     {
                         continue;
@@ -234,7 +235,7 @@ namespace muse_dash_test
             return GameObject.Find(name);
         }
 
-        private static GameObject FindInactivePrefab(string prefabName)
+        private static GameObject FindInactivePrefab(string prefabName, ref bool scannedThisRetry)
         {
             if (prefabCache.TryGetValue(prefabName, out GameObject cached))
             {
@@ -245,17 +246,27 @@ namespace muse_dash_test
                 prefabCache.Remove(prefabName);
             }
 
+            if (scannedThisRetry)
+            {
+                return null;
+            }
+            scannedThisRetry = true;
+
             var gameObjects = Resources.FindObjectsOfTypeAll<GameObject>();
             for (int i = 0; i < gameObjects.Count; i++)
             {
                 GameObject gameObject = gameObjects[i];
                 if (gameObject != null
                     && !gameObject.scene.IsValid()
-                    && string.Equals(gameObject.name, prefabName, StringComparison.Ordinal))
+                    && gameObject.name.StartsWith("HitPoints_", StringComparison.Ordinal))
                 {
-                    prefabCache[prefabName] = gameObject;
-                    return gameObject;
+                    prefabCache[gameObject.name] = gameObject;
                 }
+            }
+
+            if (prefabCache.TryGetValue(prefabName, out GameObject found) && found != null)
+            {
+                return found;
             }
 
             // 찾지 못한 결과는 캐시하지 않습니다. 프리팹이 나중에 로드될 수 있어 다음 시도에서 다시 찾아야 합니다.

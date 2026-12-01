@@ -1,6 +1,4 @@
-using MelonLoader;
 using System;
-using System.Linq;
 using System.Runtime.CompilerServices;
 using muse_dash_test;
 
@@ -16,15 +14,7 @@ public class Boss_InitBossObject_Patch
      확인한 정답:
      - name: 0401_boss
      - scene: txt의 씬 번호를 그대로 사용
-
-     다른 보스를 실험하려면 BossRewriteRules의 NewName/NewScene만 바꾸면 됩니다.
     */
-
-    public class BossRule { public string OrigName; public int? OrigScene; public bool? OrigIsLast; public string NewName; public int NewScene; }
-
-    // 간단한 매핑 규칙: (원래이름, 원래씬, 원래IsLast) -> (변경이름, 변경씬)
-    // 기본값은 빈 배열입니다 (기본적으로 씬/차트가 요청한 보스를 유지하며, 하드코딩된 특정 보스로 강제 변경하지 않습니다).
-    private static readonly BossRule[] BossRewriteRules = Array.Empty<BossRule>();
 
     private static bool TryGetFirstBmsBoss(out string bossName, out int bossScene)
     {
@@ -196,21 +186,6 @@ public class Boss_InitBossObject_Patch
                 name = firstBossName;
                 scene = firstBossScene;
                 return;
-            }
-
-            // 2. BMS에서 찾지 못한 경우 기존 Static Rewrite Rules를 폴백으로 수행
-            foreach (var r in BossRewriteRules)
-            {
-                bool nameMatch = (r.OrigName == "*") || (name == r.OrigName);
-                bool sceneMatch = (!r.OrigScene.HasValue) || (scene == r.OrigScene.Value);
-                bool isLastMatch = (!r.OrigIsLast.HasValue) || (isLast == r.OrigIsLast.Value);
-                if (nameMatch && sceneMatch && isLastMatch)
-                {
-                    ModLogger.Msg($"Il2Cpp.Boss.InitBossObject: Static 폴백 변경 적용 -> name={r.NewName}, scene={r.NewScene}");
-                    name = r.NewName;
-                    scene = r.NewScene;
-                    break;
-                }
             }
         }
         catch (Exception ex)

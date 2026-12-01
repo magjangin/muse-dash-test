@@ -76,11 +76,36 @@ namespace SignatureDumper
                     var dumper = new AssemblySignatureDumper(options);
                     dumper.Dump();
 
+                    string backupDir = moduleOutputDir + ".backup";
+                    if (Directory.Exists(backupDir))
+                    {
+                        Directory.Delete(backupDir, recursive: true);
+                    }
+
+                    bool movedExisting = false;
                     if (Directory.Exists(moduleOutputDir))
                     {
-                        Directory.Delete(moduleOutputDir, recursive: true);
+                        Directory.Move(moduleOutputDir, backupDir);
+                        movedExisting = true;
                     }
-                    Directory.Move(stagingDir, moduleOutputDir);
+
+                    try
+                    {
+                        Directory.Move(stagingDir, moduleOutputDir);
+                    }
+                    catch
+                    {
+                        if (movedExisting && !Directory.Exists(moduleOutputDir) && Directory.Exists(backupDir))
+                        {
+                            Directory.Move(backupDir, moduleOutputDir);
+                        }
+                        throw;
+                    }
+
+                    if (movedExisting && Directory.Exists(backupDir))
+                    {
+                        Directory.Delete(backupDir, recursive: true);
+                    }
 
                     Console.WriteLine($"  완료: {targetName}");
                 }

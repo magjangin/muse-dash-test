@@ -21,10 +21,10 @@ namespace muse_dash_test
         // ──────────────────────────────────────────────
         // 경로 및 키 상수
         // ──────────────────────────────────────────────
-        private const string FlagFileName = "OFFLINE_SANDBOX.txt";
-        private const string FlagKey      = "오프라인_샌드박스";
-        private const string ValueOn      = "활성화";
-        private const string ValueOff     = "비활성화";
+        private const string FlagFileName = OfflineSandboxRules.FlagFileName;
+        private const string FlagKey      = OfflineSandboxRules.FlagKey;
+        private const string ValueOn      = OfflineSandboxRules.ValueOn;
+        private const string ValueOff     = OfflineSandboxRules.ValueOff;
 
         private static string FlagFilePath =>
             Path.Combine(
@@ -47,7 +47,9 @@ namespace muse_dash_test
         }
 
         // ──────────────────────────────────────────────
-        // 재로드: 런타임 중 언제든 호출해 상태를 갱신
+        // 재로드: 런타임 중 플래그 값을 갱신합니다.
+        // 주의: 아래 Harmony 패치들은 Prepare() => IsEnabled 를 쓰므로 시작 시 비활성화였다면
+        //       게임을 재시작해야 패치가 적용됩니다.
         // ──────────────────────────────────────────────
         public static void Reload()
         {
@@ -59,7 +61,7 @@ namespace muse_dash_test
                 if (IsEnabled != prev)
                 {
                     ModLogger.Msg(IsEnabled
-                        ? "[OfflineSandbox] ✅ 오프라인 샌드박스가 활성화되었습니다."
+                        ? "[OfflineSandbox] ✅ 오프라인 샌드박스가 활성화되었습니다 (시작 시 비활성 상태였다면 재시작 필요)."
                         : "[OfflineSandbox] ⛔ 오프라인 샌드박스가 비활성화되었습니다.");
                 }
                 else
@@ -102,38 +104,7 @@ namespace muse_dash_test
         }
 
         internal static bool TryParseFlagText(string text, out bool enabled)
-        {
-            enabled = false;
-            if (string.IsNullOrEmpty(text)) return false;
-
-            using (var reader = new StringReader(text))
-            {
-                string rawLine;
-                while ((rawLine = reader.ReadLine()) != null)
-                {
-                    string line = rawLine.Trim();
-                    if (line.Length == 0 || line[0] == '#' || line.StartsWith("//", StringComparison.Ordinal))
-                    {
-                        continue;
-                    }
-
-                    int eq = line.IndexOf('=');
-                    if (eq <= 0) continue;
-
-                    string key = line.Substring(0, eq).Trim();
-                    if (!string.Equals(key, FlagKey, StringComparison.Ordinal))
-                    {
-                        continue;
-                    }
-
-                    string val = line.Substring(eq + 1).Trim();
-                    enabled = val.Equals(ValueOn, StringComparison.OrdinalIgnoreCase);
-                    return true;
-                }
-            }
-
-            return false;
-        }
+            => OfflineSandboxRules.TryParseFlagText(text, out enabled);
 
         private static void WriteFlag(bool enable)
         {
@@ -168,7 +139,7 @@ namespace muse_dash_test
     // ──────────────────────────────────────────────────────────────────────────
     // Harmony 패치: BIsDlcInstalled
     // ──────────────────────────────────────────────────────────────────────────
-    [HarmonyPatch(typeof(SteamApps), nameof(SteamApps.BIsDlcInstalled))]
+    [HarmonyPatch(typeof(SteamApps), nameof(SteamApps.BIsDlcInstalled), new Type[] { typeof(AppId_t) })]
     public class OfflineCustomSandboxPatch
     {
         private static HashSet<uint> loggedDLCs = new HashSet<uint>();
@@ -204,9 +175,46 @@ namespace muse_dash_test
     }
 
     // ──────────────────────────────────────────────────────────────────────────
+    // Harmony 패치: GetEarliestPurchaseUnixTime
+    // ISIL 실측: SteamManager.DLCVerify / CheckMPVerify 는 BIsDlcInstalled(true) 직후
+    // GetDlcUnlockTime → SteamApps.GetEarliestPurchaseUnixTime(AppId_t)를 호출합니다.
+    // Steamworks 미초기화(완전 오프라인/에뮬레이터 없음) 상태에서 이 호출이 예외를 던지면
+    // DataManager["IAP"][default_unlock_all] = true 와 Postfix까지 도달하지 못하고 중단됩니다.
+    // ──────────────────────────────────────────────────────────────────────────
+    [HarmonyPatch(typeof(SteamApps), nameof(SteamApps.GetEarliestPurchaseUnixTime), new Type[] { typeof(AppId_t) })]
+    public class OfflinePurchaseTimePatch
+    {
+        private const uint PreMusePlusUnixTimestamp = 1600000000u; // 2020-09-13 UTC
+        private static bool loggedError;
+
+        static bool Prepare() => OfflineCustomSandbox.IsEnabled;
+
+        static bool Prefix(ref uint __result, AppId_t nAppID)
+        {
+            try
+            {
+                if (!OfflineCustomSandbox.IsEnabled)
+                    return true;
+
+                __result = PreMusePlusUnixTimestamp;
+                return false;
+            }
+            catch (Exception ex)
+            {
+                if (!loggedError)
+                {
+                    loggedError = true;
+                    ModLogger.Warning($"[OfflineSandbox] GetEarliestPurchaseUnixTime 패치 예외 (원본으로 복귀, appId={nAppID.m_AppId}): {ex.Message}");
+                }
+                return true;
+            }
+        }
+    }
+
+    // ──────────────────────────────────────────────────────────────────────────
     // Harmony 패치: DLCVerify
     // ──────────────────────────────────────────────────────────────────────────
-    [HarmonyPatch(typeof(SteamManager), nameof(SteamManager.DLCVerify))]
+    [HarmonyPatch(typeof(SteamManager), nameof(SteamManager.DLCVerify), new Type[0])]
     public class OfflineVerifyPatch
     {
         private static bool loggedError;

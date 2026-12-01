@@ -80,15 +80,21 @@ namespace muse_dash_test
     {
         private static bool Prepare() => ModConfig.EnableCustomTag;
 
-        private static void Prefix() => SelectedSongLocalizationScope.Enter();
+        private static void Prefix()
+        {
+            try { SelectedSongLocalizationScope.Enter(); }
+            catch (Exception ex) { ModLogger.Verbose($"[SetSelectedMusicNameTxt.Awake] Prefix 예외: {ex.Message}"); }
+        }
 
         private static void Postfix(Il2Cpp.SetSelectedMusicNameTxt __instance)
         {
-            try
-            {
-                SetSelectedMusicNameTxtPatchHelper.Apply(__instance, "Awake");
-            }
-            finally { SelectedSongLocalizationScope.Exit(); }
+            SetSelectedMusicNameTxtPatchHelper.Apply(__instance, "Awake");
+        }
+
+        private static void Finalizer()
+        {
+            try { SelectedSongLocalizationScope.Exit(); }
+            catch (Exception ex) { ModLogger.Verbose($"[SetSelectedMusicNameTxt.Awake] Finalizer 예외: {ex.Message}"); }
         }
     }
 
@@ -97,15 +103,21 @@ namespace muse_dash_test
     {
         private static bool Prepare() => ModConfig.EnableCustomTag;
 
-        private static void Prefix() => SelectedSongLocalizationScope.Enter();
+        private static void Prefix()
+        {
+            try { SelectedSongLocalizationScope.Enter(); }
+            catch (Exception ex) { ModLogger.Verbose($"[SetSelectedMusicNameTxt.OnEnable] Prefix 예외: {ex.Message}"); }
+        }
 
         private static void Postfix(Il2Cpp.SetSelectedMusicNameTxt __instance)
         {
-            try
-            {
-                SetSelectedMusicNameTxtPatchHelper.Apply(__instance, "OnEnable");
-            }
-            finally { SelectedSongLocalizationScope.Exit(); }
+            SetSelectedMusicNameTxtPatchHelper.Apply(__instance, "OnEnable");
+        }
+
+        private static void Finalizer()
+        {
+            try { SelectedSongLocalizationScope.Exit(); }
+            catch (Exception ex) { ModLogger.Verbose($"[SetSelectedMusicNameTxt.OnEnable] Finalizer 예외: {ex.Message}"); }
         }
     }
 }

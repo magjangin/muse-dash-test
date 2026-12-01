@@ -70,10 +70,18 @@ namespace muse_dash_test
         {
             songDir = null;
             var manifest = GetManifest(uid);
-            if (manifest != null && !string.IsNullOrEmpty(manifest.SourcePath))
+            if (manifest != null)
             {
-                songDir = Path.GetDirectoryName(manifest.SourcePath);
-                return !string.IsNullOrEmpty(songDir);
+                if (!string.IsNullOrEmpty(manifest.SongRootDirectory))
+                {
+                    songDir = manifest.SongRootDirectory;
+                    return true;
+                }
+                if (!string.IsNullOrEmpty(manifest.SourcePath))
+                {
+                    songDir = Path.GetDirectoryName(manifest.SourcePath);
+                    return !string.IsNullOrEmpty(songDir);
+                }
             }
             return false;
         }

@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 
 namespace muse_dash_test
 {
@@ -27,6 +28,7 @@ namespace muse_dash_test
     [HarmonyPatch]
     public static class CollabEndTimeDumpPatch
     {
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private static Dictionary<int, string> BuildJsonIndexNameMap()
         {
             var map = new Dictionary<int, string>();

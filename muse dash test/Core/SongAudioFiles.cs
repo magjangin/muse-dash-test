@@ -38,8 +38,8 @@ namespace muse_dash_test
             lock (ResolveCache) ResolveCache.Clear();
         }
 
-        /// <summary>곡 폴더(하위 폴더 포함)에서 BGM ogg 경로를 찾습니다. 없거나 읽지 못하면 null입니다.</summary>
-        public static string ResolveBgmOggPath(string songDir)
+        /// <summary>곡 폴더에서 BGM ogg 경로를 찾습니다. 없거나 읽지 못하면 null입니다.</summary>
+        public static string ResolveBgmOggPath(string songDir, bool includeSubdirectories = true)
         {
             try
             {
@@ -48,12 +48,13 @@ namespace muse_dash_test
                     return null;
                 }
 
+                string cacheKey = includeSubdirectories ? songDir : songDir + "|top";
                 long now = Environment.TickCount64;
                 bool hasFreshHit = false;
                 (string path, long tickMs, long dirWriteTicks) hit;
                 lock (ResolveCache)
                 {
-                    hasFreshHit = ResolveCache.TryGetValue(songDir, out hit)
+                    hasFreshHit = ResolveCache.TryGetValue(cacheKey, out hit)
                         && now - hit.tickMs < CacheTtlMs;
                 }
 
@@ -74,16 +75,17 @@ namespace muse_dash_test
                     return null;
                 }
 
-                string[] oggFiles = Directory.GetFiles(songDir, "*.ogg", SearchOption.AllDirectories);
+                SearchOption searchOption = includeSubdirectories ? SearchOption.AllDirectories : SearchOption.TopDirectoryOnly;
+                string[] oggFiles = Directory.GetFiles(songDir, "*.ogg", searchOption);
                 if (oggFiles.Length == 0)
                 {
-                    lock (ResolveCache) ResolveCache[songDir] = (null, now, dirWriteTicks);
+                    lock (ResolveCache) ResolveCache[cacheKey] = (null, now, dirWriteTicks);
                     return null;
                 }
 
-                string[] txtFiles = Directory.GetFiles(songDir, "*.txt", SearchOption.AllDirectories);
+                string[] txtFiles = Directory.GetFiles(songDir, "*.txt", searchOption);
                 string picked = PickBgmOgg(oggFiles, txtFiles);
-                lock (ResolveCache) ResolveCache[songDir] = (picked, now, dirWriteTicks);
+                lock (ResolveCache) ResolveCache[cacheKey] = (picked, now, dirWriteTicks);
                 return picked;
             }
             catch (Exception ex)

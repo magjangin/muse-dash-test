@@ -4,9 +4,11 @@ using System.Reflection;
 using muse_dash_test;
 
 // Il2Cpp.PnlPreparation OnEnable 후킹
-[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.OnEnable))]
+[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.OnEnable), new Type[0])]
 public class PnlPreparation_OnEnable_Patch
 {
+    public static bool Prepare() => ModConfig.EnableCustomChart || ModConfig.EnableCustomTag;
+
     public static void Prefix(Il2Cpp.PnlPreparation __instance)
     {
         try
@@ -33,11 +35,13 @@ public class PnlPreparation_OnEnable_Patch
             HwaMenuBgmController.TriggerMenuBgmChange(selectedUid);
 
             CustomRecordUiPatchHelper.ApplyCustomRecordToPnlPreparation(__instance);
-            MelonCoroutines.Start(CustomRecordUiPatchHelper.DelayedApplyPrep(__instance, 0.25f));
-            MelonCoroutines.Start(CustomRecordUiPatchHelper.DelayedApplyPrep(__instance, 1.0f));
+            int recGen = CustomRecordUiPatchHelper.NextDelayedPrepGeneration();
+            int diagGen = PnlMusicDiagnostics.NextPrepApplyGeneration();
+            MelonCoroutines.Start(CustomRecordUiPatchHelper.DelayedApplyPrep(__instance, 0.25f, recGen));
+            MelonCoroutines.Start(CustomRecordUiPatchHelper.DelayedApplyPrep(__instance, 1.0f, recGen));
 
-            MelonCoroutines.Start(PnlMusicDiagnostics.DelayedApplyPrepMusicInfo(__instance, "PnlPreparation.OnEnable.Delay", 0.25f));
-            MelonCoroutines.Start(PnlMusicDiagnostics.DelayedApplyPrepMusicInfo(__instance, "PnlPreparation.OnEnable.DelayLong", 1.0f));
+            MelonCoroutines.Start(PnlMusicDiagnostics.DelayedApplyPrepMusicInfo(__instance, "PnlPreparation.OnEnable.Delay", 0.25f, diagGen));
+            MelonCoroutines.Start(PnlMusicDiagnostics.DelayedApplyPrepMusicInfo(__instance, "PnlPreparation.OnEnable.DelayLong", 1.0f, diagGen));
         }
         catch (Exception ex)
         {
@@ -47,7 +51,7 @@ public class PnlPreparation_OnEnable_Patch
 }
 
 // Il2Cpp.PnlPreparation.OnDownloadBestReport 후킹
-[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.OnDownloadBestReport))]
+[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.OnDownloadBestReport), new Type[0])]
 public class PnlPreparation_OnDownloadBestReport_Patch
 {
     public static bool Prepare() => ModConfig.EnableCustomTag;
@@ -79,9 +83,11 @@ public class PnlPreparation_OnDownloadBestReport_Patch
             PnlMusicDiagnostics.ApplyPrepMusicInfo(__instance, "PnlPreparation.OnDownloadBestReport");
 
             CustomRecordUiPatchHelper.ApplyCustomRecordToPnlPreparation(__instance);
-            MelonCoroutines.Start(CustomRecordUiPatchHelper.DelayedApplyPrep(__instance, 0.25f));
+            int recGen = CustomRecordUiPatchHelper.NextDelayedPrepGeneration();
+            int diagGen = PnlMusicDiagnostics.NextPrepApplyGeneration();
+            MelonCoroutines.Start(CustomRecordUiPatchHelper.DelayedApplyPrep(__instance, 0.25f, recGen));
 
-            MelonCoroutines.Start(PnlMusicDiagnostics.DelayedApplyPrepMusicInfo(__instance, "PnlPreparation.OnDownloadBestReport.Delay", 0.25f));
+            MelonCoroutines.Start(PnlMusicDiagnostics.DelayedApplyPrepMusicInfo(__instance, "PnlPreparation.OnDownloadBestReport.Delay", 0.25f, diagGen));
         }
         catch (Exception ex)
         {
@@ -174,7 +180,7 @@ public class PnlPreparation_OnDownloadBestReport_Patch
 }
 
 // Il2Cpp.PnlPreparation RefreshUi 후킹
-[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.RefreshUi))]
+[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.RefreshUi), new Type[0])]
 public class PnlPreparation_RefreshUi_Patch
 {
     public static bool Prepare() => ModConfig.EnableCustomTag;
@@ -191,9 +197,11 @@ public class PnlPreparation_RefreshUi_Patch
             PnlMusicDiagnostics.ApplyPrepMusicInfo(__instance, "PnlPreparation.RefreshUi");
 
             CustomRecordUiPatchHelper.ApplyCustomRecordToPnlPreparation(__instance);
-            MelonCoroutines.Start(CustomRecordUiPatchHelper.DelayedApplyPrep(__instance, 0.25f));
+            int recGen = CustomRecordUiPatchHelper.NextDelayedPrepGeneration();
+            int diagGen = PnlMusicDiagnostics.NextPrepApplyGeneration();
+            MelonCoroutines.Start(CustomRecordUiPatchHelper.DelayedApplyPrep(__instance, 0.25f, recGen));
 
-            MelonCoroutines.Start(PnlMusicDiagnostics.DelayedApplyPrepMusicInfo(__instance, "PnlPreparation.RefreshUi.Delay", 0.25f));
+            MelonCoroutines.Start(PnlMusicDiagnostics.DelayedApplyPrepMusicInfo(__instance, "PnlPreparation.RefreshUi.Delay", 0.25f, diagGen));
         }
         catch (Exception ex)
         {
@@ -202,11 +210,11 @@ public class PnlPreparation_RefreshUi_Patch
     }
 }
 
-// Il2Cpp.PnlPreparation.GameStart 후킹
-[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.GameStart))]
+// Il2Cpp.PnlPreparation.GameStart 후킹 (Verbose 진단 전용)
+[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.GameStart), new Type[0])]
 public class PnlPreparation_GameStart_Patch
 {
-    public static bool Prepare() => ModConfig.EnableCustomTag;
+    public static bool Prepare() => ModConfig.EnableCustomTag && ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 
     public static void Postfix(Il2Cpp.PnlPreparation __instance)
     {
@@ -222,11 +230,11 @@ public class PnlPreparation_GameStart_Patch
     }
 }
 
-// Il2Cpp.PnlPreparation.OnBattleStart 후킹
-[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.OnBattleStart))]
+// Il2Cpp.PnlPreparation.OnBattleStart 후킹 (Verbose 진단 전용)
+[HarmonyLib.HarmonyPatch(typeof(Il2Cpp.PnlPreparation), nameof(Il2Cpp.PnlPreparation.OnBattleStart), new Type[0])]
 public class PnlPreparation_OnBattleStart_Patch
 {
-    public static bool Prepare() => ModConfig.EnableCustomTag;
+    public static bool Prepare() => ModConfig.EnableCustomTag && ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 
     public static void Postfix(Il2Cpp.PnlPreparation __instance)
     {

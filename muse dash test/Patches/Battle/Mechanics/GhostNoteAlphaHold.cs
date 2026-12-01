@@ -156,23 +156,53 @@ namespace muse_dash_test
         /// <summary>프레임 한 칸에서 알파가 놓인 위치.</summary>
         private const int AlphaOffset = 4;
 
+        private readonly struct AnimCacheKey : IEquatable<AnimCacheKey>
+        {
+            public readonly IntPtr DataPtr;
+            public readonly string AnimName;
+
+            public AnimCacheKey(IntPtr dataPtr, string animName)
+            {
+                DataPtr = dataPtr;
+                AnimName = animName;
+            }
+
+            public bool Equals(AnimCacheKey other)
+            {
+                return DataPtr == other.DataPtr && string.Equals(AnimName, other.AnimName, StringComparison.Ordinal);
+            }
+
+            public override bool Equals(object obj) => obj is AnimCacheKey other && Equals(other);
+
+            public override int GetHashCode()
+            {
+                unchecked
+                {
+                    int hash = DataPtr.GetHashCode();
+                    return (hash * 397) ^ (AnimName != null ? StringComparer.Ordinal.GetHashCode(AnimName) : 0);
+                }
+            }
+        }
+
         /// <summary>
         /// 캐시 키 → 손대기 전의 알파 값들(타임라인 순서 → 키 순서로 평평하게).
         /// `SkeletonData`는 프로세스 내내 공유되므로, 설정을 끄면 이 값으로 되돌려야 원래 페이드가 살아납니다.
         ///
-        /// <para><b>키에 스켈레톤을 포함해야 합니다.</b> 지상(`071701_road_nor_1`)과 공중(`071704_air_nor_1`) 고스트 노트는
-        /// 서로 다른 프리팹이라 `SkeletonData`도 따로인데, 애니메이션 이름은 같을 수 있습니다.
-        /// 이름만으로 키를 잡으면 먼저 처리된 쪽 때문에 나머지가 "이미 했다"고 건너뛰어집니다.</para>
+        /// <para><b>키에 <see cref="IntPtr"/> 포인터를 사용합니다.</b> 지상(`071701_road_nor_1`)과 공중(`071704_air_nor_1`)
+        /// 고스트 노트는 서로 다른 프리팹이라 `SkeletonData` 포인터도 달라 애니메이션 이름이 같아도 충돌하지 않습니다.</para>
         /// </summary>
-        private static readonly Dictionary<string, float[]> originalAlphas = new Dictionary<string, float[]>(StringComparer.Ordinal);
+        private static readonly Dictionary<AnimCacheKey, float[]> originalAlphas = new Dictionary<AnimCacheKey, float[]>();
 
         /// <summary>캐시 키 → 지금 불투명으로 덮인 상태인가. 상태가 같으면 아무것도 하지 않습니다.</summary>
-        private static readonly Dictionary<string, bool> opaqueAnimations = new Dictionary<string, bool>(StringComparer.Ordinal);
+        private static readonly Dictionary<AnimCacheKey, bool> opaqueAnimations = new Dictionary<AnimCacheKey, bool>();
+
+        /// <summary>현재 1로 덮어쓴 상태인 애니메이션 키 집합. 비어 있으면 기본(꺼짐) 상태에서 즉시 복귀합니다.</summary>
+        private static readonly HashSet<AnimCacheKey> currentlyOpaqueKeys = new HashSet<AnimCacheKey>();
 
         /// <summary>
         /// 곡 시작/재시작 시 적용 상태 캐시(<see cref="opaqueAnimations"/>)만 초기화하여
         /// 새로 인스턴스화된 프리팹의 알파가 항상 정상 적용되도록 합니다.
-        /// <para><see cref="originalAlphas"/>는 지우지 않습니다. <c>SkeletonData</c>는 GameRestart 및
+        /// <para><see cref="originalAlphas"/>와 <see cref="currentlyOpaqueKeys"/>는 지우지 않습니다. <c>SkeletonData</c>는 GameRestart 및
         /// AssetBundle 재사용 시 메모리 포인터를 유지한 채 공유되므로, 원본 알파를 지워 버리면
         /// 고스트 보이기를 끈 곡에서 불투명 덮어쓰기를 영구적으로 되돌릴 수 없게 됩니다.</para>
         /// </summary>
@@ -187,11 +217,11 @@ namespace muse_dash_test
             try
             {
                 // 게이트 순서가 곧 성능입니다. PlayByKey는 캐릭터·모든 노트가 공유하는 뜨거운 경로라
-                // 대부분의 호출이 첫 줄에서 끝나야 합니다. 고스트 보이기 설정이 꺼져 있고 이번 배틀에서 덮어쓴
-                // 원본 알파도 없다면(기본 상태), 모든 노트의 m_MusicData 박싱·uid 마샬링 없이 순수 관리 코드만으로 돌아갑니다.
+                // 대부분의 호출이 첫 줄에서 끝나야 합니다. 고스트 보이기 설정이 꺼져 있고 현재 덮어쓴
+                // 애니메이션도 없다면, 모든 노트의 m_MusicData 박싱·uid 마샬링 없이 순수 관리 코드만으로 돌아갑니다.
                 if (!string.Equals(actionKey, FlightActionKey, StringComparison.Ordinal)) return;
                 bool opaque = GhostNoteVisibility.IsEnabledForCurrentSong();
-                if (!opaque && originalAlphas.Count == 0) return;
+                if (!opaque && currentlyOpaqueKeys.Count == 0) return;
                 if (!GhostNoteIdentity.IsGhost(__instance)) return;
 
                 ApplyToCurrentAnimation(__instance, opaque);
@@ -212,8 +242,7 @@ namespace muse_dash_test
             string animationName = controller.currentAnimationName;
             if (string.IsNullOrEmpty(animationName)) return;
 
-            // 네이티브 포인터(data.Pointer)를 포함해야 씬 재진입/리트라이 시 새 메모리에 로드된 SkeletonData를 구별하여 다시 덮습니다.
-            string cacheKey = SkeletonNameOf(controller, data) + "|0x" + data.Pointer.ToString("X") + "|" + animationName;
+            var cacheKey = new AnimCacheKey(data.Pointer, animationName);
 
             // 이미 원하는 상태면 끝. 스켈레톤+애니메이션 조합당 한 번씩만 실제로 손댑니다.
             if (opaqueAnimations.TryGetValue(cacheKey, out bool state) && state == opaque)
@@ -225,6 +254,7 @@ namespace muse_dash_test
             if (!opaque && !originalAlphas.ContainsKey(cacheKey))
             {
                 opaqueAnimations[cacheKey] = false;
+                currentlyOpaqueKeys.Remove(cacheKey);
                 return;
             }
 
@@ -273,8 +303,11 @@ namespace muse_dash_test
 
             if (capture != null) originalAlphas[cacheKey] = capture.ToArray();
             opaqueAnimations[cacheKey] = opaque;
+            if (opaque) currentlyOpaqueKeys.Add(cacheKey);
+            else currentlyOpaqueKeys.Remove(cacheKey);
 
-            ModLogger.Msg($"[GhostNote.AlphaTimeline] {ObjectNameOf(controller)} '{cacheKey}' {(opaque ? "고정" : "복원")} 완료: 타임라인 {count}개 중 컬러 {colorTimelines}개, " +
+            string skelDesc = $"{SkeletonNameOf(controller, data)}|0x{data.Pointer:X}|{animationName}";
+            ModLogger.Msg($"[GhostNote.AlphaTimeline] {ObjectNameOf(controller)} '{skelDesc}' {(opaque ? "고정" : "복원")} 완료: 타임라인 {count}개 중 컬러 {colorTimelines}개, " +
                             $"알파 키 {alphaKeys}개를 {(opaque ? "1로 고정" : "원본으로 되돌림")} (이동/스케일 타임라인은 그대로)");
         }
 

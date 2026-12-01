@@ -14,7 +14,7 @@ namespace muse_dash_test
         private static readonly string[] ChristmasTokens = { "크리스마스", "christmas", "xmas" };
         private static readonly string[] AlbumTokens = { "가져올앨범", "앨범", "album" };
         private static readonly string[] UidTokens = { "uid" };
-        private static readonly string[] CustomArtistTokens = { "커스텀아티스트", "customartist", "customauthor" };
+        private static readonly string[] CustomArtistTokens = { "커스텀곡아티스트", "커스텀아티스트", "커스텀작곡가", "customsongartist", "custommusicartist", "customartist", "customauthor" };
         private static readonly string[] LevelDesignerTokens = { "레벨디자이너", "leveldesigner" };
         private static readonly string[] ArtistTokens = { "artist", "아티스트", "author" };
         private static readonly string[] CustomTitleTokens = { "커스텀곡제목", "커스텀곡이름", "커스텀곡명", "customsongtitle", "customsongname", "customtitle" };
@@ -54,29 +54,8 @@ namespace muse_dash_test
                 ModLogger.Verbose($"[HwaResourceManager] txt 파일 {txtFiles.Length}개 발견(하위 폴더 포함): {string.Join(", ", Array.ConvertAll(txtFiles, file => GetRelativeHwaPath(folderPath, file)))}");
 
                 Array.Sort(txtFiles, StringComparer.OrdinalIgnoreCase);
-                string preferred = null;
-                string fallbackInfo1 = null;
-                foreach (var file in txtFiles)
-                {
-                    string fileName = Path.GetFileName(file);
-                    if (string.Equals(fileName, "info.txt", StringComparison.OrdinalIgnoreCase))
-                    {
-                        preferred = file;
-                        break;
-                    }
-                    if (fallbackInfo1 == null && string.Equals(fileName, "info1.txt", StringComparison.OrdinalIgnoreCase))
-                    {
-                        fallbackInfo1 = file;
-                    }
-                    if (preferred == null)
-                    {
-                        preferred = file;
-                    }
-                }
-                if (preferred != null && !string.Equals(Path.GetFileName(preferred), "info.txt", StringComparison.OrdinalIgnoreCase) && fallbackInfo1 != null)
-                {
-                    preferred = fallbackInfo1;
-                }
+                string rootFullDir = Path.GetFullPath(folderPath).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+                string preferred = SelectPreferredManifestFile(txtFiles, rootFullDir);
 
                 if (string.IsNullOrWhiteSpace(preferred) || !File.Exists(preferred))
                 {
@@ -391,12 +370,71 @@ namespace muse_dash_test
                 return null;
             }
 
-            if (double.TryParse(value.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double parsed))
+            if (double.TryParse(value.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double parsed)
+                && !double.IsNaN(parsed)
+                && !double.IsInfinity(parsed))
             {
                 return parsed;
             }
 
             return null;
+        }
+
+        private static string SelectPreferredManifestFile(string[] sortedTxtFiles, string rootFullDir)
+        {
+            string bestInfo = null;
+            int bestInfoDepth = int.MaxValue;
+            string bestInfo1 = null;
+            int bestInfo1Depth = int.MaxValue;
+            string bestAny = null;
+            int bestAnyDepth = int.MaxValue;
+
+            foreach (var file in sortedTxtFiles)
+            {
+                string fileName = Path.GetFileName(file);
+                int depth = GetRelativeDirectoryDepth(rootFullDir, file);
+                if (string.Equals(fileName, "info.txt", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (depth < bestInfoDepth)
+                    {
+                        bestInfoDepth = depth;
+                        bestInfo = file;
+                    }
+                }
+                else if (string.Equals(fileName, "info1.txt", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (depth < bestInfo1Depth)
+                    {
+                        bestInfo1Depth = depth;
+                        bestInfo1 = file;
+                    }
+                }
+
+                if (depth < bestAnyDepth)
+                {
+                    bestAnyDepth = depth;
+                    bestAny = file;
+                }
+            }
+
+            return bestInfo ?? bestInfo1 ?? bestAny;
+        }
+
+        private static int GetRelativeDirectoryDepth(string rootFullDir, string filePath)
+        {
+            string dir = Path.GetDirectoryName(Path.GetFullPath(filePath))?.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) ?? string.Empty;
+            if (string.Equals(dir, rootFullDir, StringComparison.OrdinalIgnoreCase)) return 0;
+            if (dir.Length <= rootFullDir.Length) return 1;
+
+            int depth = 0;
+            for (int i = rootFullDir.Length; i < dir.Length; i++)
+            {
+                if (dir[i] == Path.DirectorySeparatorChar || dir[i] == Path.AltDirectorySeparatorChar)
+                {
+                    depth++;
+                }
+            }
+            return depth > 0 ? depth : 1;
         }
 
         internal static string DescribeManifest(HwaManifest manifest)

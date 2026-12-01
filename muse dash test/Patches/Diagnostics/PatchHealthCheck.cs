@@ -165,9 +165,11 @@ namespace muse_dash_test
 
             foreach (var target in EnumerateTargets(type, classTarget))
             {
-                string label = $"{type.Name} → {target.Describe()}";
-                if (!seen.Add(label)) continue;
+                string targetDesc = target.Describe();
+                string seenKey = $"{type.FullName ?? type.Name} → {targetDesc}";
+                if (!seen.Add(seenKey)) continue;
 
+                string label = $"{type.Name} → {targetDesc}";
                 if (target.DeclaringType == null)
                 {
                     unresolvable.Add(label);

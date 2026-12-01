@@ -75,8 +75,10 @@ if defined FOUND_SAV (
 :: 2. 레지스트리 백업 (키가 있을 때만 내보냅니다. 내보내기가 실패하면 아무것도 지우지 않고 중단합니다)
 echo.
 echo [INFO] 레지스트리 백업 중...
+set "FOUND_REG_SPACE=0"
 reg query "HKCU\Software\PeroPeroGames\Muse Dash" >nul 2>&1
 if not errorlevel 1 (
+    set "FOUND_REG_SPACE=1"
     reg export "HKCU\Software\PeroPeroGames\Muse Dash" "!BACKUP_DIR!\Registry_MuseDash_space_!TIMESTAMP!.reg" /y >nul 2>&1
     if errorlevel 1 (
         echo [ERROR] 레지스트리 백업 실패 - Muse Dash 키. 아무것도 삭제하지 않고 중단합니다.
@@ -85,8 +87,10 @@ if not errorlevel 1 (
     )
 )
 
+set "FOUND_REG_NOSPACE=0"
 reg query "HKCU\Software\PeroPeroGames\MuseDash" >nul 2>&1
 if not errorlevel 1 (
+    set "FOUND_REG_NOSPACE=1"
     reg export "HKCU\Software\PeroPeroGames\MuseDash" "!BACKUP_DIR!\Registry_MuseDash_nospace_!TIMESTAMP!.reg" /y >nul 2>&1
     if errorlevel 1 (
         echo [ERROR] 레지스트리 백업 실패 - MuseDash 키. 아무것도 삭제하지 않고 중단합니다.
@@ -105,9 +109,31 @@ if defined FOUND_SAV (
     )
 )
 
-reg delete "HKCU\Software\PeroPeroGames\Muse Dash" /f >nul 2>&1
-reg delete "HKCU\Software\PeroPeroGames\MuseDash" /f >nul 2>&1
-echo [INFO] 레지스트리 삭제 완료.
+set "REG_ERR=0"
+if "!FOUND_REG_SPACE!"=="1" (
+    reg delete "HKCU\Software\PeroPeroGames\Muse Dash" /f >nul 2>&1
+    if errorlevel 1 (
+        echo [ERROR] 레지스트리 삭제 실패: HKCU\Software\PeroPeroGames\Muse Dash
+        set "REG_ERR=1"
+    ) else (
+        echo [INFO] 레지스트리 삭제 완료: HKCU\Software\PeroPeroGames\Muse Dash
+    )
+)
+if "!FOUND_REG_NOSPACE!"=="1" (
+    reg delete "HKCU\Software\PeroPeroGames\MuseDash" /f >nul 2>&1
+    if errorlevel 1 (
+        echo [ERROR] 레지스트리 삭제 실패: HKCU\Software\PeroPeroGames\MuseDash
+        set "REG_ERR=1"
+    ) else (
+        echo [INFO] 레지스트리 삭제 완료: HKCU\Software\PeroPeroGames\MuseDash
+    )
+)
+if "!FOUND_REG_SPACE!"=="0" if "!FOUND_REG_NOSPACE!"=="0" (
+    echo [INFO] 삭제할 레지스트리 키가 없었습니다.
+)
+if "!REG_ERR!"=="1" (
+    echo [WARN] 일부 레지스트리 키를 삭제하지 못했습니다. 백업은 !BACKUP_DIR! 에 보관되어 있습니다.
+)
 
 echo.
 echo ========================================

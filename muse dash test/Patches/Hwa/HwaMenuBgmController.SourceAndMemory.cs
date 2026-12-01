@@ -9,6 +9,9 @@ namespace muse_dash_test
     public static partial class HwaMenuBgmController
     {
         private static readonly List<RetiredClip> retiredMenuClips = new List<RetiredClip>();
+        private static bool sweepPending;
+
+        internal static bool HasRetiredClips => retiredMenuClips.Count > 0;
 
         /// <summary>
         /// 밀려난 스트리밍 클립을 이 시간(실시간 초)이 지나기 전에는 파괴하지 않습니다.
@@ -36,14 +39,51 @@ namespace muse_dash_test
 
             retiredMenuClips.Add(new RetiredClip { Clip = clip, RetiredAt = Time.realtimeSinceStartup });
             // 다른 곳에서 정리를 부르지 않아도(곡을 고른 채 그대로 두거나 화면을 떠난 경우) 유예가 끝나면 해제되게 합니다.
-            MelonCoroutines.Start(SweepRetiredClipsAfterGrace());
+            if (!sweepPending)
+            {
+                sweepPending = true;
+                MelonCoroutines.Start(SweepRetiredClipsAfterGrace());
+            }
         }
 
         private static IEnumerator SweepRetiredClipsAfterGrace()
         {
-            // RetiredAt 판정이 Time.realtimeSinceStartup(비배율 벽시계)을 쓰므로 코루틴 대기도 실시간 기준으로 맞춥니다.
-            yield return new WaitForSecondsRealtime(RetireGraceSeconds + 0.5f);
-            DestroyUnreferencedRetiredClips("retire grace elapsed");
+            try
+            {
+                while (retiredMenuClips.Count > 0)
+                {
+                    // RetiredAt 판정이 Time.realtimeSinceStartup(비배율 벽시계)을 쓰므로 코루틴 대기도 실시간 기준으로 맞춥니다.
+                    yield return new WaitForSecondsRealtime(RetireGraceSeconds + 0.5f);
+                    DestroyUnreferencedRetiredClips("retire grace elapsed");
+
+                    AudioSource activeSource = GameBgmSource.TryGetWithNameFallback(out _);
+                    IntPtr activeClipPtr = (activeSource != null && activeSource.clip != null)
+                        ? activeSource.clip.Pointer
+                        : IntPtr.Zero;
+                    if (!HasPendingUnreferencedClip(activeClipPtr))
+                    {
+                        break;
+                    }
+                }
+            }
+            finally
+            {
+                sweepPending = false;
+            }
+        }
+
+        private static bool HasPendingUnreferencedClip(IntPtr activeClipPtr)
+        {
+            for (int i = 0; i < retiredMenuClips.Count; i++)
+            {
+                AudioClip c = retiredMenuClips[i].Clip;
+                if (c == null) continue;
+                if (activeClipPtr == IntPtr.Zero || c.Pointer != activeClipPtr)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         public static void DestroyUnreferencedRetiredClips(string reason)

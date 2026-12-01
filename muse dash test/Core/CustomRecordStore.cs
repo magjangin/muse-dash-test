@@ -220,7 +220,8 @@ namespace muse_dash_test
                 try
                 {
                     DiscordPresenceManager.ResolveSongDetails(uid, out string title, out _);
-                    DiscordPresenceManager.SetResults(title, finalScore, finalAccuracy, finalIsFullCombo, finalIsAllPerfect);
+                    // 역대 최고 기록이 아니라 이번 플레이의 실제 결과를 방송합니다.
+                    DiscordPresenceManager.SetResults(title, score, accuracy, isFullCombo, isAllPerfect);
                 }
                 catch (Exception ex)
                 {

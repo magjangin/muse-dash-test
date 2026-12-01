@@ -1,5 +1,3 @@
-using MelonLoader;
-
 namespace muse_dash_test
 {
     /// <summary>

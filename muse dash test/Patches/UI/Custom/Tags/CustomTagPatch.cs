@@ -14,7 +14,7 @@ namespace muse_dash_test
         /// <summary>
         /// 런타임에 게임 데이터베이스에 우리의 "실험 모드" 커스텀 태그 카테고리를 동적으로 주입합니다.
         /// </summary>
-        [HarmonyPatch(typeof(MusicTagManager), nameof(MusicTagManager.InitAlbumTagInfo))]
+        [HarmonyPatch(typeof(MusicTagManager), nameof(MusicTagManager.InitAlbumTagInfo), new System.Type[0])]
         internal partial class MusicTagPatch
         {
             private static bool Prepare() => ModConfig.EnableCustomTag;
@@ -41,6 +41,7 @@ namespace muse_dash_test
     /// 커스텀 태그(1999)일 때 게임 내부의 RefreshStageDisplayMusics에서 발생하는 NullReferenceException을 우회합니다.
     /// -1(지금 태그)은 지금 태그가 커스텀일 때만 막습니다(판정은 <see cref="TagRefreshRules"/>).
     /// </summary>
+    // 의도적으로 Prepare() 없음: CustomTag 비활성 상태에서도 세이브에 남은 1999 태그 인덱스를 0으로 정리하는 안전망 역할을 수행한다.
     [HarmonyPatch(typeof(MusicTagManager), nameof(MusicTagManager.RefreshStageDisplayMusics), new Type[] { typeof(int) })]
     public class MusicTagManager_RefreshStageDisplayMusics_Patch
     {

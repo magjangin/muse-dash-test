@@ -83,19 +83,19 @@ namespace muse_dash_test
         /// WriteConfigFile은 필드 값을 그대로 출력하므로 사용자가 적어 둔 값이 보존되고,
         /// 옛 키 이름(<see cref="GhostNotesLegacyKey"/>)도 파싱 단계에서 흡수되어 새 이름으로 옮겨집니다.</para>
         /// </summary>
-        private static void EnsureCanonicalConfigFile()
+        private static bool EnsureCanonicalConfigFile()
         {
             string text = ReadConfigTextRobust();
             if (string.IsNullOrEmpty(text))
             {
-                WriteConfigFile("config.txt가 비어 있어 기본값으로 다시 생성했습니다");
-                return;
+                // 기존 파일이 잠겼거나 저장 중 0바이트로 읽힌 경우 기본값으로 덮어쓰지 않고 다음 폴링에 재시도합니다.
+                return false;
             }
 
             // 이미 읽은 텍스트를 바로 파싱해 이중 I/O를 없애고, 파싱 실패 시 기본값으로 기존 config.txt를 덮어쓰지 않도록 즉시 중단합니다.
             if (!ParseConfigText(text))
             {
-                return;
+                return false;
             }
 
             if (!IsCanonicalConfigText(text, out string reason))
@@ -108,6 +108,7 @@ namespace muse_dash_test
             {
                 lastWriteTime = File.GetLastWriteTime(configPath);
             }
+            return true;
         }
 
         /// <summary>

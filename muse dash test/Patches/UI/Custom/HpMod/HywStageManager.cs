@@ -16,6 +16,7 @@ namespace muse_dash_test
         private bool isInStage = false;
         private bool stageEnded = false;
         private UnityEngine.UI.Text targetTextComponent = null;
+        private int attemptedHealthBarId = 0;
 
         // 워터마크 복구 검사 주기. 매 프레임 텍스트를 읽지 않기 위한 스로틀입니다.
         private float noteEventTimer = 0f;
@@ -30,12 +31,14 @@ namespace muse_dash_test
         public void NotifyBattleLoaded()
         {
             stageEnded = false;
+            attemptedHealthBarId = 0;
             HealthBarFinder.ResetCache();
             HywTextStyler.ResetCache();
         }
 
         public static void OnSceneChanged()
         {
+            IsInStageStatic = false;
             instance?.ResetForSceneChange();
             HealthBarFinder.ResetCache();
             HywTextStyler.ResetCache();
@@ -47,6 +50,7 @@ namespace muse_dash_test
             isInStage = false;
             IsInStageStatic = false;
             targetTextComponent = null;
+            attemptedHealthBarId = 0;
             noteEventTimer = 0f;
         }
 
@@ -69,6 +73,7 @@ namespace muse_dash_test
             isInStage = false;
             IsInStageStatic = false;
             targetTextComponent = null;
+            attemptedHealthBarId = 0;
             ModLogger.Msg(logMessage);
         }
 
@@ -105,17 +110,20 @@ namespace muse_dash_test
                     targetTextComponent = null;
                 }
 
-                bool foundHealth = HealthBarFinder.FindHealthBar() != null;
+                var healthBarGo = HealthBarFinder.FindHealthBar();
+                bool foundHealth = healthBarGo != null;
 
                 if (foundHealth)
                 {
+                    int barId = healthBarGo.GetInstanceID();
                     if (!isInStage)
                     {
                         // 최초 진입
                         isInStage = true;
                         IsInStageStatic = true;
                         targetTextComponent = null;
-                        
+                        attemptedHealthBarId = barId;
+
                         // 아래는 워터마크 적용만 EnableHpTextMod에 묶습니다.
                         // 위의 isInStage/IsInStageStatic 추적은 입력 오버레이·판정바·HitPoint 설치와
                         // OnGUI 게이트가 함께 쓰므로 이 설정과 무관하게 항상 돌아야 합니다.
@@ -125,10 +133,10 @@ namespace muse_dash_test
                             ModifyHealthBar();
                         }
                     }
-                    else if (HywHpText.ShouldApply && targetTextComponent == null)
+                    else if (HywHpText.ShouldApply && targetTextComponent == null && attemptedHealthBarId != barId)
                     {
-                        // 재시작 감지 (이전 스테이지 컴포넌트가 파괴됨)
-                        targetTextComponent = null;
+                        // 재시작 감지 (새 체력바 오브젝트가 생겼는데 아직 워터마크가 붙지 않은 경우)
+                        attemptedHealthBarId = barId;
                         ModLogger.Msg("[HywHpTextMod] 스테이지 재시작 감지: UI를 다시 덮어씁니다.");
                         ModifyHealthBar();
                     }

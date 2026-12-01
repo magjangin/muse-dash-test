@@ -202,5 +202,37 @@ namespace muse_dash_test.LogicTests
                 catch (IOException) { }
             }
         }
+
+        public static void ModLogMessageHandler_SkipsInterpolationExpressionsWhenLevelDisabled()
+        {
+            ModLogLevel prev = ModLogger.CurrentLogLevel;
+            try
+            {
+                ModLogger.CurrentLogLevel = ModLogLevel.Error;
+                int evaluated = 0;
+                int Eval() { evaluated++; return 42; }
+
+                // Disabled 레벨(Verbose/Msg)에서는 핸들러가 구멍 식을 평가조차 하지 않아야 합니다.
+                ModLogger.Verbose($"disabled {Eval()}");
+                ModLogger.Msg($"disabled {Eval()}");
+                Assert.Equal(0, evaluated);
+            }
+            finally
+            {
+                ModLogger.CurrentLogLevel = prev;
+            }
+        }
+
+        public static void OfflineSandboxRules_TryParseFlagText_ParsesEnabledDisabledAndComments()
+        {
+            Assert.False(OfflineSandboxRules.TryParseFlagText(null, out _));
+            Assert.False(OfflineSandboxRules.TryParseFlagText("# comment only\n// another", out _));
+
+            Assert.True(OfflineSandboxRules.TryParseFlagText("# header\n오프라인_샌드박스 = 활성화\n", out bool on));
+            Assert.True(on);
+
+            Assert.True(OfflineSandboxRules.TryParseFlagText("오프라인_샌드박스 = 비활성화", out bool off));
+            Assert.False(off);
+        }
     }
 }
