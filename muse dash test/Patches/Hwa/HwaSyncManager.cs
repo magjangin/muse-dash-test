@@ -127,7 +127,29 @@ namespace muse_dash_test
         /// 배틀 컨텍스트 자체가 사라졌으면 <see cref="ResetCache"/>로 캐시를 버리고 <c>false</c>를 반환합니다.
         /// 배틀 안인데 슬라이더만 없거나 비활성인 경우에는 진행바 갱신만 건너뛰고 <c>true</c>를 돌려주어 BGA 싱크가 계속 돌게 합니다.
         /// </summary>
+        private static bool progressBarAccessDisabled;
+
         private static bool TryUpdateProgressBar()
+        {
+            if (progressBarAccessDisabled || !ModConfig.EnableCustomChart)
+            {
+                return battleActive;
+            }
+
+            try
+            {
+                return TryUpdateProgressBarCore();
+            }
+            catch (Exception ex) when (ex is MissingMemberException || ex is TypeLoadException || ex is System.MissingMethodException)
+            {
+                progressBarAccessDisabled = true;
+                ModLogger.Warning($"[HwaSync] 진행바 UI 접근 실패로 진행바 갱신만 비활성화합니다(BGA 동기화는 유지): {ex.GetType().Name}: {ex.Message}");
+                return battleActive;
+            }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static bool TryUpdateProgressBarCore()
         {
             float now = Time.unscaledTime;
             if (now < nextProgressSliderLookupTime)

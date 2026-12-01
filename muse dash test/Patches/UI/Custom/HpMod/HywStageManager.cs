@@ -1,5 +1,4 @@
-﻿using UnityEngine;
-using MelonLoader;
+using UnityEngine;
 
 namespace muse_dash_test
 {
@@ -79,76 +78,69 @@ namespace muse_dash_test
 
         public void CheckForStageAndModify()
         {
-            try
+            var pnl = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
+            bool isBattleActive = pnl != null && pnl.CurrentBattleUIComp != null && pnl.gameObject != null && pnl.gameObject.activeInHierarchy;
+
+            if (!isBattleActive)
             {
-                var pnl = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
-                bool isBattleActive = pnl != null && pnl.CurrentBattleUIComp != null && pnl.gameObject != null && pnl.gameObject.activeInHierarchy;
+                stageEnded = false;
+                LeaveStage("[HywHpTextMod] 스테이지 종료 감지.");
+                return;
+            }
 
-                if (!isBattleActive)
-                {
-                    stageEnded = false;
-                    LeaveStage("[HywHpTextMod] 스테이지 종료 감지.");
-                    return;
-                }
+            if (stageEnded)
+            {
+                return;
+            }
 
-                if (stageEnded)
-                {
-                    return;
-                }
+            // 이미 체력바 텍스트 컴포넌트를 확보했고 현재 씬에서 활성 상태이면
+            // 매 주기 무거운 GameObject.Find 16개 씬 전체 순회 검색을 건너뜁니다.
+            if (isInStage && targetTextComponent != null && targetTextComponent.gameObject != null && targetTextComponent.gameObject.activeInHierarchy)
+            {
+                IsInStageStatic = true;
+                return;
+            }
 
-                // 이미 체력바 텍스트 컴포넌트를 확보했고 현재 씬에서 활성 상태이면
-                // 매 주기 무거운 GameObject.Find 16개 씬 전체 순회 검색을 건너뜁니다.
-                if (isInStage && targetTextComponent != null && targetTextComponent.gameObject != null && targetTextComponent.gameObject.activeInHierarchy)
+            // 체력바 컴포넌트가 파괴되었거나 비활성화(결과 화면 진입 등)되었으면 캐시를 리셋합니다.
+            if (targetTextComponent != null && (targetTextComponent.gameObject == null || !targetTextComponent.gameObject.activeInHierarchy))
+            {
+                targetTextComponent = null;
+            }
+
+            var healthBarGo = HealthBarFinder.FindHealthBar();
+            bool foundHealth = healthBarGo != null;
+
+            if (foundHealth)
+            {
+                int barId = healthBarGo.GetInstanceID();
+                if (!isInStage)
                 {
+                    // 최초 진입
+                    isInStage = true;
                     IsInStageStatic = true;
-                    return;
-                }
-
-                // 체력바 컴포넌트가 파괴되었거나 비활성화(결과 화면 진입 등)되었으면 캐시를 리셋합니다.
-                if (targetTextComponent != null && (targetTextComponent.gameObject == null || !targetTextComponent.gameObject.activeInHierarchy))
-                {
                     targetTextComponent = null;
-                }
+                    attemptedHealthBarId = barId;
 
-                var healthBarGo = HealthBarFinder.FindHealthBar();
-                bool foundHealth = healthBarGo != null;
-
-                if (foundHealth)
-                {
-                    int barId = healthBarGo.GetInstanceID();
-                    if (!isInStage)
+                    // 아래는 워터마크 적용만 EnableHpTextMod에 묶습니다.
+                    // 위의 isInStage/IsInStageStatic 추적은 입력 오버레이·판정바·HitPoint 설치와
+                    // OnGUI 게이트가 함께 쓰므로 이 설정과 무관하게 항상 돌아야 합니다.
+                    if (HywHpText.ShouldApply)
                     {
-                        // 최초 진입
-                        isInStage = true;
-                        IsInStageStatic = true;
-                        targetTextComponent = null;
-                        attemptedHealthBarId = barId;
-
-                        // 아래는 워터마크 적용만 EnableHpTextMod에 묶습니다.
-                        // 위의 isInStage/IsInStageStatic 추적은 입력 오버레이·판정바·HitPoint 설치와
-                        // OnGUI 게이트가 함께 쓰므로 이 설정과 무관하게 항상 돌아야 합니다.
-                        if (HywHpText.ShouldApply)
-                        {
-                            ModLogger.Msg("[HywHpTextMod] 스테이지 진입 감지: UI 덮어쓰기를 실행합니다.");
-                            ModifyHealthBar();
-                        }
-                    }
-                    else if (HywHpText.ShouldApply && targetTextComponent == null && attemptedHealthBarId != barId)
-                    {
-                        // 재시작 감지 (새 체력바 오브젝트가 생겼는데 아직 워터마크가 붙지 않은 경우)
-                        attemptedHealthBarId = barId;
-                        ModLogger.Msg("[HywHpTextMod] 스테이지 재시작 감지: UI를 다시 덮어씁니다.");
+                        ModLogger.Msg("[HywHpTextMod] 스테이지 진입 감지: UI 덮어쓰기를 실행합니다.");
                         ModifyHealthBar();
                     }
                 }
-                else
+                else if (HywHpText.ShouldApply && targetTextComponent == null && attemptedHealthBarId != barId)
                 {
-                    LeaveStage("[HywHpTextMod] 스테이지 종료 감지.");
+                    // 재시작 감지 (새 체력바 오브젝트가 생겼는데 아직 워터마크가 붙지 않은 경우)
+                    attemptedHealthBarId = barId;
+                    ModLogger.Msg("[HywHpTextMod] 스테이지 재시작 감지: UI를 다시 덮어씁니다.");
+                    ModifyHealthBar();
                 }
             }
-            catch (System.Exception ex)
+            else
             {
-                ModLogger.Msg($"[HywHpTextMod] 오류 발생: {ex.Message}");
+                LeaveStage("[HywHpTextMod] 스테이지 종료 감지.");
             }
         }
 

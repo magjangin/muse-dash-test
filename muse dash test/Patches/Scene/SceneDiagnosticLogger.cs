@@ -1,4 +1,3 @@
-using MelonLoader;
 using System;
 using System.Collections.Generic;
 
@@ -12,7 +11,7 @@ namespace muse_dash_test
 
         public static bool ShouldLog(string key, int minIntervalFrames = 1)
         {
-            if (!EnableLogs || !ModLogger.IsLevelEnabled(ModLogLevel.Info)) return false;
+            if (!EnableLogs || !ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return false;
 
             int frame = GetFrameCount();
             if (!LastLogFrameByKey.TryGetValue(key, out int lastFrame) || frame - lastFrame >= minIntervalFrames)
@@ -28,7 +27,7 @@ namespace muse_dash_test
         {
             if (!ShouldLog(key, minIntervalFrames)) return;
             if (string.IsNullOrEmpty(message)) return;
-            ModLogger.Msg(message);
+            ModLogger.Verbose(message);
         }
 
         private static int GetFrameCount()

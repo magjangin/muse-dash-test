@@ -1,4 +1,3 @@
-using MelonLoader;
 using System;
 using System.Reflection;
 using System.Collections;

@@ -37,7 +37,7 @@ namespace muse_dash_test
         /// <returns>본문이 예외 없이 실행되면 true, 비활성화 상태이거나 예외 발생 시 false.</returns>
         public static bool Run(string feature, Action body, int maxConsecutiveFailures = DefaultMaxConsecutiveFailures)
         {
-            if (body == null) return false;
+            if (body == null || string.IsNullOrEmpty(feature)) return false;
 
             if (!States.TryGetValue(feature, out State state))
             {

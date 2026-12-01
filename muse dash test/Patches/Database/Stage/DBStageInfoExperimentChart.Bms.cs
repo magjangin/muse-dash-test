@@ -1,5 +1,4 @@
 using System;
-using MelonLoader;
 using muse_dash_test;
 using System.Globalization;
 

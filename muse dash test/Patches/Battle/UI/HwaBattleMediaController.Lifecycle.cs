@@ -1,4 +1,3 @@
-﻿using MelonLoader;
 using System;
 using UnityEngine;
 using UnityEngine.Video;
@@ -51,18 +50,18 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg("[HwaBattleMediaController] PauseMedia 호출됨 - 비디오 및 BGM을 일시정지합니다.");
+                ModLogger.Verbose("[HwaBattleMediaController] PauseMedia 호출됨 - 비디오 및 BGM을 일시정지합니다.");
                 VideoPlayer vp = GetActiveVideoPlayer();
                 if (vp != null && vp.isPlaying)
                 {
                     vp.Pause();
-                    ModLogger.Msg("[HwaBattleMediaController] 배경 비디오 재생을 일시정지했습니다.");
+                    ModLogger.Verbose("[HwaBattleMediaController] 배경 비디오 재생을 일시정지했습니다.");
                 }
 
                 if (injectedAudioSource != null && injectedAudioSource.isPlaying)
                 {
                     injectedAudioSource.Pause();
-                    ModLogger.Msg("[HwaBattleMediaController] 주입된 BGM 오디오 재생을 일시정지했습니다.");
+                    ModLogger.Verbose("[HwaBattleMediaController] 주입된 BGM 오디오 재생을 일시정지했습니다.");
                 }
 
                 AudioSource bgm = GetFallbackBgmSource();

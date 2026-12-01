@@ -1,4 +1,3 @@
-using MelonLoader;
 using Il2Cpp;
 using Il2CppAssets.Scripts.Database;
 using Il2CppAssets.Scripts.Database.DataClass;

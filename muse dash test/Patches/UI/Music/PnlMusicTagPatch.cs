@@ -1,6 +1,5 @@
 using HarmonyLib;
 using Il2CppAssets.Scripts.UI.Panels.PnlMusicTag;
-using MelonLoader;
 using System;
 
 namespace muse_dash_test

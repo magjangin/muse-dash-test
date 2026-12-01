@@ -1,4 +1,3 @@
-using MelonLoader;
 using System;
 using System.Reflection;
 using System.Collections.Generic;
@@ -39,6 +38,7 @@ namespace muse_dash_test
                 if (Root == null) return false;
                 if (TitleTexts.Count > 0 && TitleTexts[0] == null) return false;
                 if (ArtistTexts.Count > 0 && ArtistTexts[0] == null) return false;
+                if (DesignerNameTexts.Count > 0 && DesignerNameTexts[0] == null) return false;
                 return true;
             }
         }

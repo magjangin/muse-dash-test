@@ -1,7 +1,6 @@
 using HarmonyLib;
 using Il2CppAssets.Scripts.Structs.Network;
 using Il2CppAssets.Scripts.UI.Panels;
-using MelonLoader;
 using System;
 using System.Runtime.CompilerServices;
 

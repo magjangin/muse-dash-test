@@ -87,7 +87,10 @@ namespace muse_dash_test
                 videoPlayer.Prepare();
                 ModLogger.Msg("[HwaBattleMediaController.Video] BGA 비디오 준비를 시작했습니다(음악 시작 때 BGM 위치에서 재생, 영상 오디오 켬).");
 
-                MelonCoroutines.Start(MonitorVideoPlayback(videoPlayer, mediaGeneration));
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                {
+                    MelonCoroutines.Start(MonitorVideoPlayback(videoPlayer, mediaGeneration));
+                }
             }
             catch (Exception ex)
             {

@@ -1,4 +1,3 @@
-using MelonLoader;
 using muse_dash_test;
 using System;
 
@@ -66,25 +65,7 @@ public class GameMusicScene_Run_Patch
             var list = db != null ? db.musicList : null;
             if (list == null) { ModLogger.Verbose("[GameMusicScene.Run]   >> musicList = (null)"); return; }
 
-            var hist = new System.Collections.Generic.SortedDictionary<string, int>(StringComparer.Ordinal);
-            var firstNonNull = new System.Collections.Generic.List<string>(6);
-            int nullCount = 0;
-            for (int i = 0; i < list.Count; i++)
-            {
-                var note = list[i];
-                var noteData = note?.noteData;
-                string uid = noteData?.uid;
-                if (string.IsNullOrEmpty(uid)) { nullCount++; continue; }
-                string zz = uid.Length >= 2 ? uid.Substring(0, 2) : uid;
-                hist[zz] = hist.TryGetValue(zz, out int c) ? c + 1 : 1;
-                if (firstNonNull.Count < 6) firstNonNull.Add(uid);
-            }
-            var sb = new System.Text.StringBuilder();
-            sb.Append($"Count={list.Count}, nullUid={nullCount}, zz분포={{");
-            bool first = true;
-            foreach (var kv in hist) { if (!first) sb.Append(", "); sb.Append($"{kv.Key}:{kv.Value}"); first = false; }
-            sb.Append($"}}, 첫non-null=[{string.Join(", ", firstNonNull)}]");
-            ModLogger.Verbose($"[GameMusicScene.Run]   >> musicList {sb}");
+            ModLogger.Verbose($"[GameMusicScene.Run]   >> musicList Count={list.Count}, {GameMusicScene_PreLoadEnemy_Patch.DescribeCompact(list)}");
         }
         catch (Exception ex) { ModLogger.Error($"[GameMusicScene.Run] musicList 덤프 예외: {ex}"); }
     }

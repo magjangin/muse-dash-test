@@ -1,4 +1,3 @@
-﻿using MelonLoader;
 using System;
 using System.Runtime.CompilerServices;
 using Il2CppFormulaBase;
@@ -138,7 +137,7 @@ namespace muse_dash_test
             // 게임의 일시정지 흐름 안입니다. 여기서 던지면 게임 쪽 Pause 처리까지 끊기므로 반드시 삼킵니다.
             try
             {
-                ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.Pause 호출됨");
+                ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.Pause 호출됨");
                 HwaBattleMediaController.PauseMedia();
             }
             catch (Exception ex)

@@ -1,4 +1,3 @@
-using MelonLoader;
 using System;
 using UnityEngine;
 using muse_dash_test;

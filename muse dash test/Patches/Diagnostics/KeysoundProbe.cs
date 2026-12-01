@@ -268,7 +268,7 @@ namespace muse_dash_test
 
         private static string ClipNameOf(AudioClip clip)
         {
-            if (clip is null) return "(null clip)";
+            if (clip == null) return "(null clip)";
             IntPtr pointer = clip.Pointer;
             if (clipNameByPointer.TryGetValue(pointer, out string cached)) return cached;
             string name = clip.name ?? "(unnamed)";
@@ -309,14 +309,20 @@ namespace muse_dash_test
             }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        private static float ReadStageTimeCore()
+        private static StageBattleComponent GetStageBattle()
         {
             if (cachedStageBattle == null)
             {
                 cachedStageBattle = StageBattleComponent.instance;
             }
-            return cachedStageBattle != null ? cachedStageBattle.timeFromMusicStart : -1f;
+            return cachedStageBattle;
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static float ReadStageTimeCore()
+        {
+            var stage = GetStageBattle();
+            return stage != null ? stage.timeFromMusicStart : -1f;
         }
 
         private static string DescribeSource(AudioSource source)
@@ -378,7 +384,7 @@ namespace muse_dash_test
 
         private static void DescribeNoKeysoundAttack(int id, uint resultCode)
         {
-            var stage = StageBattleComponent.instance;
+            var stage = GetStageBattle();
             if (stage == null) return;
             var md = stage.GetMusicDataByIdx(id);
             if (md == null) return;

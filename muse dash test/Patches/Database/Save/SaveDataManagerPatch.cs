@@ -1,5 +1,4 @@
 using HarmonyLib;
-using MelonLoader;
 using Il2CppAssets.Scripts.PeroTools.Nice.Datas;
 using Il2CppAssets.Scripts.PeroTools.Nice.Interface;
 using Il2CppSystem.Collections.Generic;

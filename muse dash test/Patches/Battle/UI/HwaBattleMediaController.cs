@@ -200,7 +200,7 @@ namespace muse_dash_test
         {
             if (!ModConfig.EnableBattleMedia)
             {
-                ModLogger.Msg("[HwaBattleMediaController.Debug] 스킵: ModConfig에서 BattleMedia 기능이 비활성화됨");
+                ModLogger.Verbose("[HwaBattleMediaController.Debug] 스킵: ModConfig에서 BattleMedia 기능이 비활성화됨");
                 return;
             }
             try
@@ -210,7 +210,7 @@ namespace muse_dash_test
 
                 if (battleMediaInjectionStarted)
                 {
-                    ModLogger.Msg("[HwaBattleMediaController.Debug] 스킵: 이미 이번 배틀에서 주입을 시작함 (battleMediaInjectionStarted=true)");
+                    ModLogger.Verbose("[HwaBattleMediaController.Debug] 스킵: 이미 이번 배틀에서 주입을 시작함 (battleMediaInjectionStarted=true)");
                     return;
                 }
 
@@ -245,7 +245,7 @@ namespace muse_dash_test
             Camera mainCam = Camera.main;
             if (mainCam != null)
             {
-                ModLogger.Msg($"[HwaBattleMediaController] 메인 카메라 감지 완료: name={mainCam.name}, position={mainCam.transform.position}");
+                ModLogger.Verbose($"[HwaBattleMediaController] 메인 카메라 감지 완료: name={mainCam.name}, position={mainCam.transform.position}");
                 if (InputOverlay.enableCinema)
                 {
                     TryPlayVideo(mainCam, songDir, includeSubdirectories: !isRootFallback);
@@ -283,7 +283,7 @@ namespace muse_dash_test
                 return;
             }
 
-            ModLogger.Msg($"[HwaBattleMediaController] 대상 AudioSource 선택: {DescribeAudioSource(targetSource)}");
+            ModLogger.Verbose($"[HwaBattleMediaController] 대상 AudioSource 선택: {DescribeAudioSource(targetSource)}");
             StopActiveBattleCoroutine();
             activeBattleBgmCoroutine = MelonCoroutines.Start(LoadAndApplyClip(targetSource, oggPath, uid, mediaGeneration));
         }
@@ -348,9 +348,9 @@ namespace muse_dash_test
                 }
 
                 clip.name = Path.GetFileName(oggPath);
-                if (ModLogger.IsLevelEnabled(ModLogLevel.Info))
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
-                    ModLogger.Msg($"[HwaBattleMediaController] 로드한 클립 정보: {DescribeAudioClip(clip)}");
+                    ModLogger.Verbose($"[HwaBattleMediaController] 로드한 클립 정보: {DescribeAudioClip(clip)}");
                 }
 
                 RetireClip(injectedClip);
