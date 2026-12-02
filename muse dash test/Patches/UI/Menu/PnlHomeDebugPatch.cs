@@ -1,3 +1,4 @@
+using HarmonyLib;
 using System;
 using UnityEngine;
 using muse_dash_test;
@@ -8,7 +9,7 @@ namespace muse_dash_test.Patches.UI.Menu
     /// <summary>
     /// 메인 메뉴(PnlMenu) 진입 시 BGM 상태 추적 패치 클래스입니다.
     /// </summary>
-    [HarmonyLib.HarmonyPatch(typeof(PnlMenu), nameof(PnlMenu.OnEnable), new System.Type[0])]
+    [HarmonyPatch(typeof(PnlMenu), nameof(PnlMenu.OnEnable), new System.Type[0])]
     public class PnlMenu_OnEnable_DebugPatch
     {
         public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);

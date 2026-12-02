@@ -1,3 +1,4 @@
+using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using Il2Cpp;
@@ -140,7 +141,7 @@ namespace muse_dash_test
     /// 고스트 노트의 비행 애니메이션에서 알파 키를 걷어냅니다.
     /// `PlayByKey`는 `public` + `string`/`bool`이라 이 프로젝트에서 안전이 확인된 훅 모양입니다.
     /// </summary>
-    [HarmonyLib.HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.PlayByKey), new Type[] { typeof(string), typeof(bool) })]
+    [HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.PlayByKey), new Type[] { typeof(string), typeof(bool) })]
     public class SpineActionController_PlayByKey_GhostNote_Patch
     {
         /// <summary>노트가 날아오는 동안 재생되는 액션 키.</summary>

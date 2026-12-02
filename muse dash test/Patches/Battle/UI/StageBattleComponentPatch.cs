@@ -1,3 +1,4 @@
+using HarmonyLib;
 using System;
 using System.Runtime.CompilerServices;
 using Il2CppFormulaBase;
@@ -10,7 +11,7 @@ namespace muse_dash_test
     //  호출하는 곳이 없어 지웠다. StageBattleComponent의 필드·프로퍼티를 리플렉션으로 전부 훑는 진단이라
     //  CHECKLIST의 "IL2CPP 객체를 리플렉션으로 깊게 훑는 진단" 항목에 해당한다. 필요하면 커밋 e896584의
     //  이 파일에서 되살릴 수 있다.)
-    [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.LoadMusicData), new Type[0])]
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.LoadMusicData), new Type[0])]
     public class StageBattleComponent_LoadMusicData_Patch
     {
         public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
@@ -30,7 +31,7 @@ namespace muse_dash_test
 
     // 숙주 곡에 없는 난이도를 고르면 게임이 없는 차트 에셋을 불러오다 멈춥니다(BmsHostMaps 참고).
     // 숙주 차트는 틀로만 쓰므로 있는 난이도의 에셋을 대신 불러오게 하고, 난이도 번호 자체는 그대로 둡니다.
-    [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.GetMusicDataFromStageInfo),
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.GetMusicDataFromStageInfo),
         new Type[] { typeof(Il2CppAssets.Scripts.Database.MusicInfo) })]
     public class StageBattleComponent_GetMusicDataFromStageInfo_Patch
     {
@@ -75,7 +76,7 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.InitData), new Type[0])]
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.InitData), new Type[0])]
     public class StageBattleComponent_InitData_Patch
     {
         public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Info);
@@ -94,7 +95,7 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Load), new Type[0])]
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Load), new Type[0])]
     public class StageBattleComponent_Load_Patch
     {
         public static void Postfix(StageBattleComponent __instance)
@@ -127,7 +128,7 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Pause), new Type[] { typeof(bool) })]
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Pause), new Type[] { typeof(bool) })]
     public class StageBattleComponent_Pause_Patch
     {
         public static bool Prepare() => ModConfig.EnableBattleMedia;
@@ -147,7 +148,7 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Resume), new Type[] { typeof(bool) })]
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Resume), new Type[] { typeof(bool) })]
     public class StageBattleComponent_Resume_Patch
     {
         public static bool Prepare() => ModConfig.EnableBattleMedia;
@@ -166,7 +167,7 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.End), new Type[0])]
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.End), new Type[0])]
     public class StageBattleComponent_End_Patch
     {
         public static void Postfix(StageBattleComponent __instance)
@@ -218,7 +219,7 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Exit),
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Exit),
         new Type[] { typeof(string), typeof(Il2CppSystem.Action), typeof(bool) })]
     public class StageBattleComponent_Exit_Patch
     {
@@ -239,7 +240,7 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Release), new Type[0])]
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Release), new Type[0])]
     public class StageBattleComponent_Release_Patch
     {
         public static void Postfix(StageBattleComponent __instance)
@@ -258,7 +259,7 @@ namespace muse_dash_test
         }
     }
 
-    [HarmonyLib.HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.GameRestart), new Type[0])]
+    [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.GameRestart), new Type[0])]
     public class StageBattleComponent_GameRestart_Patch
     {
         public static void Postfix(StageBattleComponent __instance)

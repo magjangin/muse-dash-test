@@ -1,25 +1,28 @@
+using HarmonyLib;
 using System;
 using System.Reflection;
 using Il2CppAssets.Scripts.UI.Panels;
-using muse_dash_test;
 
-// PnlBattle.GameStart 호출 로그만 남기는 보조 패치
-[HarmonyLib.HarmonyPatch(typeof(PnlBattle), nameof(PnlBattle.GameStart), new Type[0])]
-public class PnlBattle_GameStart_Patch
+namespace muse_dash_test
 {
-    public static void Postfix(PnlBattle __instance)
+    // PnlBattle.GameStart 호출 로그만 남기는 보조 패치
+    [HarmonyPatch(typeof(PnlBattle), nameof(PnlBattle.GameStart), new Type[0])]
+    public class PnlBattle_GameStart_Patch
     {
-        try
+        public static void Postfix(PnlBattle __instance)
         {
-            ModLogger.Msg($"[PnlBattle.GameStart] 호출됨: {__instance}");
-            string uid = muse_dash_test.CustomPlaySession.Current.LastKnownMusicUid;
-            muse_dash_test.DiscordPresenceManager.UpdateForPlaying(uid);
-            muse_dash_test.HwaSyncManager.SetBattleActive(true);
-            muse_dash_test.SpineActionController_PlayByKey_GhostNote_Patch.ResetCache();
-        }
-        catch (Exception ex)
-        {
-            ModLogger.Error($"[PnlBattleGameStartPatch] 배틀 시작 처리 예외: {ex.Message}");
+            try
+            {
+                ModLogger.Msg($"[PnlBattle.GameStart] 호출됨: {__instance}");
+                string uid = muse_dash_test.CustomPlaySession.Current.LastKnownMusicUid;
+                muse_dash_test.DiscordPresenceManager.UpdateForPlaying(uid);
+                muse_dash_test.HwaSyncManager.SetBattleActive(true);
+                muse_dash_test.SpineActionController_PlayByKey_GhostNote_Patch.ResetCache();
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Error($"[PnlBattleGameStartPatch] 배틀 시작 처리 예외: {ex.Message}");
+            }
         }
     }
 }
