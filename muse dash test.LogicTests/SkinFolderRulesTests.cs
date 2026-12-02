@@ -67,5 +67,34 @@ namespace muse_dash_test.LogicTests
             Assert.Equal(SkinFolderRules.MainRole, SkinFolderRules.CharacterRole("rampage_girl_battle_shadow(Clone)"));
             Assert.Equal(SkinFolderRules.MainRole, SkinFolderRules.CharacterRole(null));
         }
+
+        public static void CharacterCacheKey_WithoutVariant_UsesBaseAndRole()
+        {
+            Assert.Equal("char_1_rampage|main", SkinFolderRules.CharacterCacheKey("char_1_rampage", "main"));
+            Assert.Equal("char_1_rampage|main", SkinFolderRules.CharacterCacheKey("char_1_rampage", "main", null));
+            Assert.Equal("char_1_rampage|ghost", SkinFolderRules.CharacterCacheKey("char_1_rampage", "ghost", ""));
+            Assert.Equal("char_1_rampage|ghost", SkinFolderRules.CharacterCacheKey("char_1_rampage", "ghost", "   "));
+        }
+
+        public static void CharacterCacheKey_WithVariant_SeparatesTouhouBlackFromNormal()
+        {
+            string normal = SkinFolderRules.CharacterCacheKey("char_1_rampage", "ghost");
+            string touhouBlack = SkinFolderRules.CharacterCacheKey(
+                "char_1_rampage",
+                "ghost",
+                "  char_1_rampage_ghost_Material_touhou_black  ");
+
+            Assert.Equal("char_1_rampage|ghost|char_1_rampage_ghost_Material_touhou_black", touhouBlack);
+            Assert.True(normal != touhouBlack, "동방 블랙 변형 캐시 키는 일반 키와 분리되어야 합니다.");
+        }
+
+        public static void CharacterBuildLabel_FormatsWithAndWithoutVariant()
+        {
+            Assert.Equal("char_1_rampage:ghost", SkinFolderRules.CharacterBuildLabel("char_1_rampage", "ghost"));
+            Assert.Equal("char_1_rampage:ghost", SkinFolderRules.CharacterBuildLabel("char_1_rampage", "ghost", " "));
+            Assert.Equal(
+                "char_1_rampage:ghost[char_1_rampage_ghost_Material_touhou_black]",
+                SkinFolderRules.CharacterBuildLabel("char_1_rampage", "ghost", "char_1_rampage_ghost_Material_touhou_black"));
+        }
     }
 }
