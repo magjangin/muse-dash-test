@@ -183,7 +183,7 @@ namespace muse_dash_test
             FeatureGuard.Run("Scene.ResetVictoryCache", Patches.VictoryDataCache.ResetSession);
             FeatureGuard.Run("Scene.ResetMenuBgmCache", HwaMenuBgmController.ResetSceneCache);
             FeatureGuard.Run("Scene.ResetNoteAnimSync", SpineActionController_PlayByKey_NoteLagSync_Patch.ResetCache);
-            FeatureGuard.Run("Scene.ResetSandboxCache", OfflineNetworkSandboxPatch.ResetCache);
+            FeatureGuard.Run("Scene.ResetSandboxCache", OfflineNetworkSandboxPatches.ResetCache);
             FeatureGuard.Run("Scene.ResetNoteSkinCache", NoteSkinInjector.ResetSceneCache);
             FeatureGuard.Run("Scene.ResetCharacterSkinCache", InjectHelper.ResetSceneCache);
             FeatureGuard.Run("Scene.ResetHywStageCache", HywStageManager.OnSceneChanged);

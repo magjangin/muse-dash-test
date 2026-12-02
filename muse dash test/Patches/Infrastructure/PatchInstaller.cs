@@ -21,8 +21,8 @@ namespace muse_dash_test
     /// Prefix였다면 게임 원본 메서드는 아예 실행되지 않습니다. 기능 하나가 꺼지는 데서 끝나지 않고 게임 쪽이
     /// 망가집니다.</para>
     ///
-    /// <para>또한 한 패치 클래스 안에 여러 메서드 패치가 묶여 있을 때(<c>MouseTouchBridgePatch</c>,
-    /// <c>PnlInputMobile_LifecyclePatch</c> 등) 대상 메서드 하나가 사라지면 <c>CreateClassProcessor.Patch()</c>는
+    /// <para>또한 한 패치 클래스 안에 여러 메서드 패치가 묶여 있을 때(<c>MouseTouchBridgePatches</c>,
+    /// <c>PnlInputMobileLifecyclePatches</c> 등) 대상 메서드 하나가 사라지면 <c>CreateClassProcessor.Patch()</c>는
     /// 클래스 전체를 포기합니다. 이 설치기는 일부 대상만 사라진 경우 살아남은 메서드 패치들을 개별 적용하여
     /// 나머지 기능을 살립니다.</para>
     /// </summary>

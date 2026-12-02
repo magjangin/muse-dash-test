@@ -8,13 +8,13 @@ namespace muse_dash_test
     /// <summary>
     /// MusicTagManager 패치를 통해 커스텀 태그 주입 흐름을 안전하게 가로챕니다.
     /// </summary>
-    internal partial class CustomTagPatch
+    internal partial class CustomTagPatches
     {
         /// <summary>
         /// 런타임에 게임 데이터베이스에 우리의 "실험 모드" 커스텀 태그 카테고리를 동적으로 주입합니다.
         /// </summary>
         [HarmonyPatch(typeof(MusicTagManager), nameof(MusicTagManager.InitAlbumTagInfo), new System.Type[0])]
-        internal partial class MusicTagPatch
+        internal partial class MusicTagManager_InitAlbumTagInfo_Patch
         {
             private static bool Prepare() => ModConfig.EnableCustomTag;
 
@@ -30,7 +30,7 @@ namespace muse_dash_test
                 }
                 catch (Exception ex)
                 {
-                    ModLogger.Error($"[CustomTagPatch] RegisterAll 예외: {ex}");
+                    ModLogger.Error($"[CustomTagPatches] RegisterAll 예외: {ex}");
                 }
             }
         }

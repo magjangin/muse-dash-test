@@ -11,7 +11,7 @@ namespace muse_dash_test.Patches.UI.Setting
     /// PC 환경에서 모바일 터치 설정창(PnlInputMobile)을 강제로 활성화하고 동작을 검증하는 테스트 패치 클래스입니다.
     /// </summary>
     [HarmonyPatch(typeof(PnlPlaySetting), nameof(PnlPlaySetting.OnAwake), new Type[0])]
-    public static class PnlPlaySetting_MobileInputPatch
+    public static class PnlPlaySetting_OnAwake_MobileInput_Patch
     {
         public static bool Prepare() => ModConfig.EnableMobileTouch;
 
@@ -72,7 +72,7 @@ namespace muse_dash_test.Patches.UI.Setting
     /// PnlInputMobile의 라이프사이클 및 설정 변경 이벤트 로깅 및 동작 검증 패치
     /// </summary>
     [HarmonyPatch(typeof(PnlInputMobile))]
-    public static class PnlInputMobile_LifecyclePatch
+    public static class PnlInputMobileLifecyclePatches
     {
         public static bool Prepare() => ModConfig.EnableMobileTouch && ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 

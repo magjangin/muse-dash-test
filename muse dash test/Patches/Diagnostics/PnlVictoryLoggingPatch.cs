@@ -13,7 +13,7 @@ namespace muse_dash_test.Patches.Battle.UI
     /// </summary>
     [HarmonyPatch(typeof(PnlVictory), nameof(PnlVictory.OnVictory),
         new Type[] { typeof(Il2CppSystem.Object), typeof(Il2CppSystem.Object), typeof(Il2CppReferenceArray<Il2CppSystem.Object>) })]
-    public static class PnlVictoryLoggingPatch
+    public static class PnlVictory_OnVictory_Logging_Patch
     {
         public static void Prefix(PnlVictory __instance)
         {
@@ -25,7 +25,7 @@ namespace muse_dash_test.Patches.Battle.UI
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlVictoryLoggingPatch.Prefix] 예외 발생: {ex}");
+                ModLogger.Error($"[PnlVictory_OnVictory_Logging_Patch.Prefix] 예외 발생: {ex}");
             }
         }
 
@@ -41,7 +41,7 @@ namespace muse_dash_test.Patches.Battle.UI
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlVictoryLoggingPatch.Postfix] 예외 발생: {ex}");
+                ModLogger.Error($"[PnlVictory_OnVictory_Logging_Patch.Postfix] 예외 발생: {ex}");
             }
         }
 
@@ -78,7 +78,7 @@ namespace muse_dash_test.Patches.Battle.UI
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlVictoryLoggingPatch.LogVictoryDetails] 예외 발생: {ex}");
+                ModLogger.Error($"[PnlVictory_OnVictory_Logging_Patch.LogVictoryDetails] 예외 발생: {ex}");
             }
         }
 

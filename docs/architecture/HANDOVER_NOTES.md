@@ -7,13 +7,13 @@
 
 ## 최근 릴리즈 및 주요 실측 이력
 
-- **마지막 갱신**: 2026-12-02 v0.17.10 릴리즈 (동방 블랙 `Bad Apple!!` 커스텀 캐릭터·분신 스킨 머티리얼 오버라이드 지원: `CustomSkinInjector.ResolveEffectiveMaterial` + `SkeletonRendererCustomMaterials.customMaterialOverrides` 폴백, `SkinFolderRules.CharacterCacheKey` 변형 분리, `Patch_Inject_ReplaceBadApple` 안전망, 로직 테스트 260개 통과 및 실기 확인).
+- **마지막 갱신**: 2026-12-02 v0.17.10 릴리즈 (동방 블랙 `Bad Apple!!` 커스텀 캐릭터·분신 스킨 머티리얼 오버라이드 지원: `CustomSkinInjector.ResolveEffectiveMaterial` + `SkeletonRendererCustomMaterials.customMaterialOverrides` 폴백, `SkinFolderRules.CharacterCacheKey` 변형 분리, `TouhouLogic_ReplaceBadApple_SkinInject_Patch` 안전망, 로직 테스트 260개 통과 및 실기 확인).
 - **직전**: 2026-12-01 v0.17.9 (감사 24차, 로직 테스트 257개. [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md) 27절).
 - 그 이전 이력(v0.14.1~v0.17.8, 감사 1~23차)은 [CHANGELOG.md](../../CHANGELOG.md), [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md), `git log --oneline`, `gh release list`를 참조하십시오.
 
 > **2026-11-27 추가 (v0.17.0 반영)**: 곡 선택 화면 진입 직후 ALL 태그인데 목록이 0곡이던 문제의 원인은 이 모드의 `MusicTagManager_RefreshStageDisplayMusics_Patch`였습니다. 1999 NRE를 막으려고 `-1`(게임이 `m_DbMusicTag.m_CurSelectedTagIndex`로 바꿔 쓰는 "지금 태그" 표식, ISIL)까지 막아 `StageRefreshDBDisplayMusics`·`SelectAllTagAndJumpToAssginIndex`의 목록 갱신이 모두 무시됐습니다(2026-06-06 `d9288c2` 도입, 이유 기록 없음). 이제 `-1`은 지금 태그가 1999일 때만 막습니다(`Core/TagRefreshRules.cs`, 로직 테스트 4개). 실측·실기는 에이전트 브리지(`H:\source\repos\muse dash agent bridge`, `stage.tags`)로 했습니다: 수정 전 `-1` → 변화 없음, `1` → 803곡. 수정 후 진입 직후 803곡, 커스텀 태그 16곡 선택, 커스텀 태그인 채로 재진입해도 오류 0건.
 
-> **2026-11-21 추가**: `MelonPreferences.cfg`의 `EnableCustomTag`(기본 true)를 끄면 `CustomTagPatch.MusicTagPatch.Postfix`가 `CustomTagRegistry.RegisterAll`을 건너뛰어 곡 선택창의 '실험 모드' 태그·가상 앨범·곡이 만들어지지 않습니다(실기: 태그 사라짐, 바닐라 곡 선택 화면). `EnableCustomChart`는 태그를 끄지 못합니다(태그 패치에 게이트가 없었고 실기로 확인). 오프라인 샌드박스(`OFFLINE_SANDBOX.txt`)를 끄면 구매 안내가 뜨는 곡이 있고, 한 번은 `SteamApps.BIsDlcInstalled`에서 `Steamworks is not initialized`가 44회 났습니다(Steam 없이 직접 실행, 원인 미확정). 모드 DLL만 뺀 바닐라는 시작 때 '업데이트 요청' 창에 막혀 곡 선택을 못 봅니다(확인 = `VersionHelper.<ShowUpdateConfirmPopup>b__12_0`의 `OpenURL` 뒤 `Application.Quit`, ISIL 확인). 모드의 프리패스는 `DisableUpdateNoticePatch`가 `CheckVersion`·`CheckNeedUpdate`·`CheckUpdateStateAndShowConfirm`·`ShowUpdateTip`·`ShowUpdateConfirmPopup`을 막아 이 경로 전체를 이미 덮습니다(나머지 `HandleVersionInfo` 등은 `CheckVersion`을 통째로 대체해 불리지 않음). 모드 제거 후 롤백 검증(2026-11-21, 일회성): `DisableUpdateNoticePatch.cs`를 링크하고 `ModLogger` 최소 대역만 둔 소형 모드를 메인 모드 대신 `Mods`에 넣고 실행 → 곡 선택(`PnlStage.PlayMusic` 15회)에 도달, `RefreshStageDisplayMusics(1999)` NRE 없음. 로그의 NRE 1건은 시작 때 `IAPHelper.CheckSelectedSkin`(`StartupCheckDlc`)이며 모드 유무와 무관한 바닐라 쪽입니다. 검증에 쓴 세이브는 `SaveSelectionGuard`가 정리한 것이라 오염된 세이브로의 재현은 아닙니다. 소형 모드는 테스트용이라 저장소에 두지 않았습니다(다시 필요하면 이 방식으로 만들면 됩니다).
+> **2026-11-21 추가**: `MelonPreferences.cfg`의 `EnableCustomTag`(기본 true)를 끄면 `CustomTagPatches.MusicTagManager_InitAlbumTagInfo_Patch.Postfix`가 `CustomTagRegistry.RegisterAll`을 건너뛰어 곡 선택창의 '실험 모드' 태그·가상 앨범·곡이 만들어지지 않습니다(실기: 태그 사라짐, 바닐라 곡 선택 화면). `EnableCustomChart`는 태그를 끄지 못합니다(태그 패치에 게이트가 없었고 실기로 확인). 오프라인 샌드박스(`OFFLINE_SANDBOX.txt`)를 끄면 구매 안내가 뜨는 곡이 있고, 한 번은 `SteamApps.BIsDlcInstalled`에서 `Steamworks is not initialized`가 44회 났습니다(Steam 없이 직접 실행, 원인 미확정). 모드 DLL만 뺀 바닐라는 시작 때 '업데이트 요청' 창에 막혀 곡 선택을 못 봅니다(확인 = `VersionHelper.<ShowUpdateConfirmPopup>b__12_0`의 `OpenURL` 뒤 `Application.Quit`, ISIL 확인). 모드의 프리패스는 `DisableUpdateNoticePatch`가 `CheckVersion`·`CheckNeedUpdate`·`CheckUpdateStateAndShowConfirm`·`ShowUpdateTip`·`ShowUpdateConfirmPopup`을 막아 이 경로 전체를 이미 덮습니다(나머지 `HandleVersionInfo` 등은 `CheckVersion`을 통째로 대체해 불리지 않음). 모드 제거 후 롤백 검증(2026-11-21, 일회성): `DisableUpdateNoticePatch.cs`를 링크하고 `ModLogger` 최소 대역만 둔 소형 모드를 메인 모드 대신 `Mods`에 넣고 실행 → 곡 선택(`PnlStage.PlayMusic` 15회)에 도달, `RefreshStageDisplayMusics(1999)` NRE 없음. 로그의 NRE 1건은 시작 때 `IAPHelper.CheckSelectedSkin`(`StartupCheckDlc`)이며 모드 유무와 무관한 바닐라 쪽입니다. 검증에 쓴 세이브는 `SaveSelectionGuard`가 정리한 것이라 오염된 세이브로의 재현은 아닙니다. 소형 모드는 테스트용이라 저장소에 두지 않았습니다(다시 필요하면 이 방식으로 만들면 됩니다).
 
 ---
 
@@ -73,7 +73,7 @@
 - `GameTouchPlay.TouchResult` / `StageBattleComponent.InitTimeNodeOrder`: 강제 퍼펙트
 - `PnlReadyToggle.PlayReadyGo`·`OnStageStart` Postfix: 배틀 커스텀 BGM/BGA 주입 시작 (`BattleStartSyncPatch.cs`)
 - `StageBattleComponent.FixedOffset`·`FixedMusicOffset` Postfix: BGM 재생 시작·안전망 주입 (`BattleStartSyncPatch.cs`)
-- `DataManager.Save` Prefix/Postfix: 가상 곡 세이브 오염 클렌징·`IsUnlockAllMaster` 복원/재적용 (`SaveDataManagerPatch.cs`)
+- `DataManager.Save` Prefix/Postfix: 가상 곡 세이브 오염 클렌징·`IsUnlockAllMaster` 복원/재적용 (`DataManagerSavePatch.cs`)
 - `SteamApps.BIsDlcInstalled` / `SteamApps.GetEarliestPurchaseUnixTime` / `SteamManager.DLCVerify` Prefix/Postfix: 오프라인 샌드박스 토글 (`OfflineCustomSandbox.cs`, 구매 시각은 `1600000000u`)
 
 ---

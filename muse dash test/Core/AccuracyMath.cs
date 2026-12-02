@@ -25,7 +25,7 @@ namespace muse_dash_test
         /// <summary>
         /// ALL PERFECT(풀콤보 + Great 0 + Miss 0 + Cool 0 + 실제 정확도 100%)인지 판정합니다.
         /// 읽지 못한 판정 수(<see cref="UnreadableJudgeCount"/>)나 <c>NaN</c> 정확도는 AP가 아닙니다.
-        /// 승리 배너(<c>APModPatch.VictoryBanner</c>), 효과음 뮤트(<c>AllPerfectSound</c>), 기록 저장이 모두 이 한 곳을 씁니다.
+        /// 승리 배너(<c>VictoryBannerPatch</c>), 효과음 뮤트(<c>AllPerfectSound</c>), 기록 저장이 모두 이 한 곳을 씁니다.
         /// </summary>
         public static bool IsAllPerfect(bool isFullCombo, int great, int miss, int cool = 0, float trueAccuracy = 1.0f)
         {

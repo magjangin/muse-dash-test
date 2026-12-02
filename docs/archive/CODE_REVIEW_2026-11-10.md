@@ -10,7 +10,7 @@
 
 ### 1.1 곡 선택 화면 판정의 스캔 제한이 준비 패널 탐색을 굶겼다 (버그)
 
-- 위치: [HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Hwa/HwaMenuBgmController.cs) `IsStageSelectionContextActive`
+- 위치: [HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Media/HwaMenuBgmController.cs) `IsStageSelectionContextActive`
 - `9bf98d4`가 씬 스캔을 30프레임 간격으로 제한하면서 `PnlStage`와 `PnlPreparation`이 `lastScanFrame` 하나를 따로따로 검사했습니다. 앞 블록이 `lastScanFrame`을 지금 프레임으로 올린 직후라 뒤 블록의 조건(`0 >= 30`)은 늘 거짓이었습니다.
 - 결과: `PnlStage`를 찾지 못하는 동안(캐시가 비어 있고 패널이 꺼져 있을 때)에는 `PnlPreparation`을 한 번도 찾지 않습니다. 그 상태로 준비 화면에 있으면 "곡 선택 화면이 아님"으로 판정되어 커스텀 미리듣기가 멈추고 원곡 클립 차단이 풀립니다.
 - 수정: 스캔 허용 여부를 한 번만 판정하고 같은 차례에 두 패널을 모두 찾습니다. 간격은 `ScanIntervalFrames` 상수로 뺐습니다.
@@ -23,12 +23,12 @@
 
 ### 1.3 판정바 훅이 타격마다 `MusicData`를 두 번 복사 (할당)
 
-- 위치: [JudgmentBar.cs](../../muse%20dash%20test/Patches/UI/Custom/JudgmentBar.cs) `GameTouchPlay_TouchResult_Patch`
+- 위치: [JudgmentBar.cs](../../muse%20dash%20test/Patches/Battle/Hud/JudgmentBar.cs) `GameTouchPlay_TouchResult_Patch`
 - `tno.md == null` 검사와 `var md = tno.md`가 각각 구조체 전체를 새 박스로 복사했습니다. 박싱 getter는 null을 돌려주지 못하므로 앞의 검사는 늘 거짓입니다([CHECKLIST](../guides/CHECKLIST.md) "값 타입 필드" 항목). 한 번만 읽도록 고쳤고 `GameGlobal.gGameMusic`도 한 번만 읽습니다.
 
 ### 1.4 BGA가 없는 곡에서 0.1초마다 카메라를 다시 찾음
 
-- 위치: [HwaSyncManager.cs](../../muse%20dash%20test/Patches/Hwa/HwaSyncManager.cs)
+- 위치: [HwaSyncManager.cs](../../muse%20dash%20test/Patches/Media/HwaSyncManager.cs)
 - `isCacheInitialized`는 "찾아봤다"를 기억하려던 플래그였지만 조건이 `!isCacheInitialized || cachedBgaPlayer == null`이라 못 찾은 동안에는 매번 다시 찾았습니다. BGA 없는 커스텀 곡은 곡 내내 초당 10회 `Camera.main`(태그 검색)과 `Transform.Find`를 불렀습니다.
 - 수정: 못 찾은 동안에는 1초에 한 번만 찾습니다(쿼드가 늦게 생길 수 있어 재탐색 자체는 남겼습니다). 플래그는 지웠습니다. 함께 5단 중첩을 조기 반환과 메서드 두 개(`GetOrFindBgaPlayer`, `CorrectVideoDrift`)로 풀었습니다.
 

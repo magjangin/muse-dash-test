@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace muse_dash_test
 {
-    internal partial class CustomTagPatch
+    internal partial class CustomTagPatches
     {
         /// <summary>
         /// MusicInfo.GetLocal 호출 시 가상 곡의 LocalALBUMInfo(name, author)를 즉석 반환하여 로컬라이제이션 오버라이드를 차단합니다.

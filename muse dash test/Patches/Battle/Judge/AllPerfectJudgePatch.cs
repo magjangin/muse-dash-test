@@ -230,7 +230,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Verbose($"[APModPatch] TaskStageTarget 로그 예외: {ex.GetType().Name}: {ex.Message}");
+                ModLogger.Verbose($"[AllPerfectJudgePatch] TaskStageTarget 로그 예외: {ex.GetType().Name}: {ex.Message}");
             }
         }
     }

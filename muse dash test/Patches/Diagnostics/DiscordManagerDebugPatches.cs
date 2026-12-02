@@ -11,7 +11,7 @@ namespace muse_dash_test
     /// 홈 메뉴(패널 홈) 복귀 시 디스코드 프로필을 "In Menu" 상태로 명시적 갱신하는 패치입니다.
     /// </summary>
     [HarmonyPatch]
-    public static class DiscordManagerDebugPatch
+    public static class DiscordManagerDebugPatches
     {
         public static bool Prepare() => ModConfig.EnableDiscordRPC || ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 

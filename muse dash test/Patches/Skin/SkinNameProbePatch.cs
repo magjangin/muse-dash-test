@@ -10,7 +10,7 @@ namespace muse_dash_test
     // 로그에서 이름을 확인해 InjectHelper.TargetToBaseName에 붙여넣으면 된다.
     // (이름 탐색이 끝나면 이 파일은 삭제하거나 그대로 둬도 무방하다.)
     [HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.Awake), new System.Type[0])]
-    internal static class Patch_SkinNameProbe
+    internal static class SpineActionController_Awake_SkinNameProbe_Patch
     {
         /// <summary>
         /// 스킨 기능과 Verbose 로그가 둘 다 켜진 실행에서만 겁니다. 둘 다 시작 때 정해지고 실행 중에는 바뀌지 않습니다

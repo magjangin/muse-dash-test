@@ -1,6 +1,6 @@
 # 📱 모바일 터치 시스템 복원 및 입력 브릿지 가이드 (Mobile Touch & Input Guide)
 
-Muse Dash PC(스팀) 빌드 내부에 잠들어 있던 **모바일 터치 조작 설정 UI(`PnlInputMobile`) 복원**과 **인게임 배틀 마우스/터치 브릿지([`MouseTouchBridgePatch`](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatch.cs))**에 대한 기술 명세 및 동작 원리 문서입니다.
+Muse Dash PC(스팀) 빌드 내부에 잠들어 있던 **모바일 터치 조작 설정 UI(`PnlInputMobile`) 복원**과 **인게임 배틀 마우스/터치 브릿지([`MouseTouchBridgePatches`](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatches.cs))**에 대한 기술 명세 및 동작 원리 문서입니다.
 
 ---
 
@@ -17,7 +17,7 @@ flowchart TD
 
     subgraph Battle ["2. 인게임 배틀 입력 계층"]
         T["터치스크린 (디지타이저)"] -->|Input System| TI["TouchInput 접점 판독"]
-        M["마우스"] --> E["MouseTouchBridgePatch"]
+        M["마우스"] --> E["MouseTouchBridgePatches"]
         TI --> E
         TI -.->|접점이 있는 동안 마우스 차단| M
         E -->|화면 분할 좌표 계산| F{"Air / Ground 판정"}
@@ -47,7 +47,7 @@ flowchart TD
 아래는 핵심만 줄인 요약입니다(실제 코드는 예외 처리와 로그가 더 있습니다). **버튼 리스너 안에서 두 스위치를 매번 확인합니다.** 모바일 터치 모드가 꺼져 있으면 PC 키 설정 패널을 그대로 둡니다.
 ```csharp
 [HarmonyPatch(typeof(PnlPlaySetting), nameof(PnlPlaySetting.OnAwake))]
-public static class PnlPlaySetting_MobileInputPatch
+public static class PnlPlaySetting_OnAwake_MobileInput_Patch
 {
     public static void Postfix(PnlPlaySetting __instance)
     {
@@ -72,7 +72,7 @@ public static class PnlPlaySetting_MobileInputPatch
 
 ---
 
-## 3. 배틀 엔진 마우스/터치 브릿지 ([`MouseTouchBridgePatch.cs`](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatch.cs))
+## 3. 배틀 엔진 마우스/터치 브릿지 ([`MouseTouchBridgePatches.cs`](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatches.cs))
 
 ### 3.1 터치 입력 백엔드: 어느 계층에서 읽는가
 

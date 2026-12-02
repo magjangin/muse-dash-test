@@ -140,7 +140,7 @@ namespace muse_dash_test
     // Harmony 패치: BIsDlcInstalled
     // ──────────────────────────────────────────────────────────────────────────
     [HarmonyPatch(typeof(SteamApps), nameof(SteamApps.BIsDlcInstalled), new Type[] { typeof(AppId_t) })]
-    public class OfflineCustomSandboxPatch
+    public class SteamApps_BIsDlcInstalled_Patch
     {
         private static HashSet<uint> loggedDLCs = new HashSet<uint>();
         private static bool loggedError;
@@ -182,7 +182,7 @@ namespace muse_dash_test
     // DataManager["IAP"][default_unlock_all] = true 와 Postfix까지 도달하지 못하고 중단됩니다.
     // ──────────────────────────────────────────────────────────────────────────
     [HarmonyPatch(typeof(SteamApps), nameof(SteamApps.GetEarliestPurchaseUnixTime), new Type[] { typeof(AppId_t) })]
-    public class OfflinePurchaseTimePatch
+    public class SteamApps_GetEarliestPurchaseUnixTime_Patch
     {
         private const uint PreMusePlusUnixTimestamp = 1600000000u; // 2020-09-13 UTC
         private static bool loggedError;
@@ -215,7 +215,7 @@ namespace muse_dash_test
     // Harmony 패치: DLCVerify
     // ──────────────────────────────────────────────────────────────────────────
     [HarmonyPatch(typeof(SteamManager), nameof(SteamManager.DLCVerify), new Type[0])]
-    public class OfflineVerifyPatch
+    public class SteamManager_DLCVerify_Patch
     {
         private static bool loggedError;
 

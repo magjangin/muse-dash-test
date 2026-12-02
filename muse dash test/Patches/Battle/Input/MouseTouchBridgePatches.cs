@@ -17,7 +17,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
     /// 패드(게임패드/조이스틱) 연결 시에도 패드 입력을 차단하고 마우스 커서/터치스크린 우선으로 강제 전환합니다.
     /// </summary>
     [HarmonyPatch]
-    public static class MouseTouchBridgePatch
+    public static class MouseTouchBridgePatches
     {
         /// <summary>
         /// <c>MelonPreferences.cfg</c>의 <c>EnableMobileTouch</c>가 꺼져 있으면 매 프레임 호출되는 입력·커서 훅 8개를
@@ -90,7 +90,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                 if (!loggedHideCursorError)
                 {
                     loggedHideCursorError = true;
-                    ModLogger.Error($"[MouseTouchBridgePatch] HideCursor.Update Prefix 예외: {ex}");
+                    ModLogger.Error($"[MouseTouchBridgePatches] HideCursor.Update Prefix 예외: {ex}");
                 }
             }
             return true;
@@ -116,7 +116,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                 if (!loggedControllerTypeError)
                 {
                     loggedControllerTypeError = true;
-                    ModLogger.Error($"[MouseTouchBridgePatch] InputManager.controllerType Prefix 예외: {ex}");
+                    ModLogger.Error($"[MouseTouchBridgePatches] InputManager.controllerType Prefix 예외: {ex}");
                 }
             }
             return true;

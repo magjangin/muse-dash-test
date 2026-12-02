@@ -5,7 +5,7 @@ using Il2CppAssets.Scripts.UI.Panels;
 
 namespace muse_dash_test
 {
-    // PnlBattle.GameStart 호출 로그만 남기는 보조 패치
+    // 배틀 시작(PnlBattle.GameStart): Discord 상태를 "플레이 중"으로, BGA 동기화를 켜고, 고스트 노트 캐시를 비웁니다.
     [HarmonyPatch(typeof(PnlBattle), nameof(PnlBattle.GameStart), new Type[0])]
     public class PnlBattle_GameStart_Patch
     {
