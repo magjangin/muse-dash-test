@@ -1,6 +1,6 @@
 # 📱 모바일 터치 시스템 복원 및 입력 브릿지 가이드 (Mobile Touch & Input Guide)
 
-Muse Dash PC(스팀) 빌드 내부에 잠들어 있던 **모바일 터치 조작 설정 UI(`PnlInputMobile`) 복원**과 **인게임 배틀 마우스/터치 브릿지([`MouseTouchBridgePatch`](../../muse%20dash%20test/Patches/Battle/Mechanics/MouseTouchBridgePatch.cs))**에 대한 기술 명세 및 동작 원리 문서입니다.
+Muse Dash PC(스팀) 빌드 내부에 잠들어 있던 **모바일 터치 조작 설정 UI(`PnlInputMobile`) 복원**과 **인게임 배틀 마우스/터치 브릿지([`MouseTouchBridgePatch`](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatch.cs))**에 대한 기술 명세 및 동작 원리 문서입니다.
 
 ---
 
@@ -33,7 +33,7 @@ flowchart TD
 
 ---
 
-## 2. 모바일 설정 UI 복원 ([`PnlInputMobilePatch.cs`](../../muse%20dash%20test/Patches/UI/Setting/PnlInputMobilePatch.cs))
+## 2. 모바일 설정 UI 복원 ([`PnlInputMobilePatch.cs`](../../muse%20dash%20test/Patches/Menu/Setting/PnlInputMobilePatch.cs))
 
 ### 2.1 패널 구조 및 역할
 * **`PnlPlaySetting`:** 인게임 전체 설정 관리 패널. PC 환경에서는 기본적으로 PC용 키 설정(`m_PnlInputSettingStandlone`)을 띄우도록 되어 있음.
@@ -72,7 +72,7 @@ public static class PnlPlaySetting_MobileInputPatch
 
 ---
 
-## 3. 배틀 엔진 마우스/터치 브릿지 ([`MouseTouchBridgePatch.cs`](../../muse%20dash%20test/Patches/Battle/Mechanics/MouseTouchBridgePatch.cs))
+## 3. 배틀 엔진 마우스/터치 브릿지 ([`MouseTouchBridgePatch.cs`](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatch.cs))
 
 ### 3.1 터치 입력 백엔드: 어느 계층에서 읽는가
 

@@ -67,7 +67,7 @@
 - `StageBattleComponent.GetMusicDataFromStageInfo`: 숙주에 없는 난이도의 차트 에셋 대체 (`StageBattleComponentPatch.cs`)
 - `StageBattleComponent.IsIgnoreCurrentNoteChecking` / `GameMusicScene.IsIgnoreCurrentNoteChecking`: 씬 스왑 노트 무변형 보호
 - `SpineActionController.PlayByKey`: 고스트 알파 고정 + 스폰 지연 위치 보정
-- `SpineActionController.Init` Postfix / `TouhouLogic.ReplaceBadApple` Postfix: 캐릭터·노트 스킨 주입 (`Patch_Inject_BlackGirlBattle.cs` → `NoteSkinInjector`; 노트는 `OnControllerStart`에서 다시 주입하지 않음)
+- `SpineActionController.Init` Postfix / `TouhouLogic.ReplaceBadApple` Postfix: 캐릭터·노트 스킨 주입 (`SkinInjectPatches.cs` → `NoteSkinInjector`; 노트는 `OnControllerStart`에서 다시 주입하지 않음)
 - `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex` / `MusicInfo.GetLocal`: 커스텀 곡 제목 현지화
 - `TaskStageTarget.GetAccuracy*`: 커스텀 곡 정확도 계산
 - `GameTouchPlay.TouchResult` / `StageBattleComponent.InitTimeNodeOrder`: 강제 퍼펙트

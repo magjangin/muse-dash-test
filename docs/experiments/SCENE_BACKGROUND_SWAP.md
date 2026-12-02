@@ -5,11 +5,11 @@
 
 관련 파일:
 
-- `muse dash test/Patches/Scene/GameMusicScenePatch.cs` — 초기 배경 씬(`LoadScene`) 리다이렉션
-- `muse dash test/Patches/Scene/GameMusicSceneInitPatch.cs` — `StageBattleComponent.IsIgnoreCurrentNoteChecking` 및 `GameMusicScene.IsIgnoreCurrentNoteChecking` 후킹(노트 정체 덮어쓰기 원천 차단) + 장시간 곡 `InitTimer` 확장
-- `muse dash test/Patches/Scene/GameMusicScenePreLoadEnemyPatch.cs` — 풀 빌드 전후 무변형 정체 진단
-- `muse dash test/Patches/Scene/SceneFlowPatch.cs` — 런타임 `ChangeNote` 차단(배경 `ChangeScene`만 통과)
-- `muse dash test/Patches/Database/Stage/DBStageInfoExperimentChart.Bms.cs` — 씬 전환 노트(`0004yy`)의 `ibms_id`(`1O`~`1Y`) 매핑
+- `muse dash test/Patches/Battle/Scene/GameMusicScenePatch.cs` — 초기 배경 씬(`LoadScene`) 리다이렉션
+- `muse dash test/Patches/Battle/Scene/GameMusicSceneInitPatch.cs` — `StageBattleComponent.IsIgnoreCurrentNoteChecking` 및 `GameMusicScene.IsIgnoreCurrentNoteChecking` 후킹(노트 정체 덮어쓰기 원천 차단) + 장시간 곡 `InitTimer` 확장
+- `muse dash test/Patches/Battle/Scene/GameMusicScenePreLoadEnemyPatch.cs` — 풀 빌드 전후 무변형 정체 진단
+- `muse dash test/Patches/Battle/Scene/SceneFlowPatch.cs` — 런타임 `ChangeNote` 차단(배경 `ChangeScene`만 통과)
+- `muse dash test/Patches/Chart/DBStageInfoExperimentChart.Bms.cs` — 씬 전환 노트(`0004yy`)의 `ibms_id`(`1O`~`1Y`) 매핑
 
 ---
 

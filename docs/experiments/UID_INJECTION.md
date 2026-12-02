@@ -10,7 +10,7 @@
 - **UID 표기에 대해**: 아래 본문에는 곡 예시로 `1999-0`이 자주 나옵니다. 현행 규칙에서 `1999-0`은 **가상 앨범**의 UID이고, 가상 곡은 `1999-1`부터 시작합니다(`CustomContentIds.CreateVirtualSongUid`). 초기 메모라서 그대로 두었으니 곡 UID로 읽을 때는 `1999-1`로 바꿔 생각하세요.
 
 **전제조건**
-- `CustomTagPatch.cs` 같은 파일로 앨범/태그를 먼저 주입해야 합니다. (참조: [muse dash test/Patches/UI/Custom/Tags/CustomTagPatch.cs](../../muse%20dash%20test/Patches/UI/Custom/Tags/CustomTagPatch.cs))
+- `CustomTagPatch.cs` 같은 파일로 앨범/태그를 먼저 주입해야 합니다. (참조: [muse dash test/Patches/Menu/Tags/CustomTagPatch.cs](../../muse%20dash%20test/Patches/Menu/Tags/CustomTagPatch.cs))
 - Il2Cpp 타입(예: `Il2CppAssets.Scripts.Database.MusicInfo`, `GlobalDataBase.dbMusic`, `GlobalDataBase.dbMusicTag`)에 접근 가능한 상태여야 합니다.
 
 **핵심 개념 요약**
@@ -41,7 +41,7 @@
    - 가능한 방법 B: `PnlStage` 인스턴스의 내부 `MusicInfo` 필드(또는 프로퍼티)를 리플렉션으로 직접 설정하고 `Refresh()` 호출.
 
 **권장 구현(샘플, 간단)**
-- 파일 위치 제안(당시): `muse dash test/Patches/UI/CustomUidRegistrar.cs` — 현재는 이 별도 파일 대신 `Patches/UI/Custom/Tags/CustomTagRegistry.cs`로 구현되어 실제로 만들어지지 않았습니다.
+- 파일 위치 제안(당시): `muse dash test/Patches/UI/CustomUidRegistrar.cs` — 현재는 이 별도 파일 대신 `Patches/Menu/Tags/CustomTagRegistry.cs`로 구현되어 실제로 만들어지지 않았습니다.
 
 샘플 코드(개념적):
 ```csharp
@@ -87,12 +87,12 @@ if(stage != null) {
 
 **UID 관련 후보 메서드 (코드베이스에서 발견된 항목)**
 - `Il2CppAssets.Scripts.Database.MusicInfo` 접근자: `get_uid()` / `set_uid()` — `MusicInfo`의 uid를 읽고 쓸 수 있습니다. (이 접근자는 초기 조사 때 리플렉션 덤프에서 확인했습니다. 그 덤프 파일은 저장소에 남아 있지 않습니다.)
-- `GlobalDataBase.dbMusicTag.AddCustomAlbumTagsSort(int)` — 커스텀 태그 UID를 태그 정렬 목록에 등록합니다. (파일: muse dash test/Patches/UI/Custom/Tags/CustomTagPatch.cs)
-- `GlobalDataBase.dbMusicTag.AddAlbumTagData(int, AlbumTagInfo)` — 앨범/태그 데이터를 글로벌 DB에 최종 등록합니다. (파일: muse dash test/Patches/UI/Custom/Tags/CustomTagPatch.cs)
-- `CustomPlaySession.Current.LastKnownMusicUid` — 현재 곡 UID를 해석하는 유일한 창구입니다(세션 선택 → `PnlStage` → 마지막 클릭 순). `PnlStage`를 직접 뒤지는 단계는 `PnlStagePatchHelper.FindSelectedMusicUidOnStage()`가 맡습니다. (파일: muse dash test/Core/CustomPlaySession.cs, muse dash test/Patches/UI/Pnl/PnlStagePatchHelper.TextDebug.cs)
-- `PnlStage` / `LongSongNameController` 관련 패치들 — UI에서 `selectedUid`를 처리하거나 강제 변경 로그를 남기는 위치입니다. (파일: muse dash test/Patches/UI/Stage/PnlStagePatch.cs)
-- `PnlMusicTagPatchLogger.ApplyCustomCellTitle()` — `cell.musicInfo.uid`로 셀을 식별해 제목을 변경합니다; 셀 레벨에서 UID를 검사하는 좋은 예제입니다. (파일: muse dash test/Patches/UI/Music/PnlMusicTagPatch.cs)
-- `PnlMusicDiagnostics.ExtractMusicInfo(...)` — 패널 객체에서 `MusicInfo`를 추출하는 유틸리티로, UI→데이터 연동 흐름을 이해하는 데 유용합니다. (파일: muse dash test/Patches/UI/Music/PnlMusicDiagnostics.Extraction.cs)
-- `DBStageInfoExperimentChart`의 UID 처리 로직 — 노트/스테이지 도메인에서 UID를 생성/변환/할당하는 예시가 존재합니다. (파일: muse dash test/Patches/Database/Stage/DBStageInfoExperimentChart.cs)
+- `GlobalDataBase.dbMusicTag.AddCustomAlbumTagsSort(int)` — 커스텀 태그 UID를 태그 정렬 목록에 등록합니다. (파일: muse dash test/Patches/Menu/Tags/CustomTagPatch.cs)
+- `GlobalDataBase.dbMusicTag.AddAlbumTagData(int, AlbumTagInfo)` — 앨범/태그 데이터를 글로벌 DB에 최종 등록합니다. (파일: muse dash test/Patches/Menu/Tags/CustomTagPatch.cs)
+- `CustomPlaySession.Current.LastKnownMusicUid` — 현재 곡 UID를 해석하는 유일한 창구입니다(세션 선택 → `PnlStage` → 마지막 클릭 순). `PnlStage`를 직접 뒤지는 단계는 `PnlStagePatchHelper.FindSelectedMusicUidOnStage()`가 맡습니다. (파일: muse dash test/Core/CustomPlaySession.cs, muse dash test/Patches/Menu/Stage/PnlStagePatchHelper.TextDebug.cs)
+- `PnlStage` / `LongSongNameController` 관련 패치들 — UI에서 `selectedUid`를 처리하거나 강제 변경 로그를 남기는 위치입니다. (파일: muse dash test/Patches/Menu/Stage/PnlStagePatch.cs)
+- `PnlMusicTagPatchLogger.ApplyCustomCellTitle()` — `cell.musicInfo.uid`로 셀을 식별해 제목을 변경합니다; 셀 레벨에서 UID를 검사하는 좋은 예제입니다. (파일: muse dash test/Patches/Menu/Music/PnlMusicTagPatch.cs)
+- `PnlMusicDiagnostics.ExtractMusicInfo(...)` — 패널 객체에서 `MusicInfo`를 추출하는 유틸리티로, UI→데이터 연동 흐름을 이해하는 데 유용합니다. (파일: muse dash test/Patches/Menu/Music/PnlMusicDiagnostics.Extraction.cs)
+- `DBStageInfoExperimentChart`의 UID 처리 로직 — 노트/스테이지 도메인에서 UID를 생성/변환/할당하는 예시가 존재합니다. (파일: muse dash test/Patches/Chart/DBStageInfoExperimentChart.cs)
 
 위 후보들은 `1999-0`을 생성·등록·선택 상태로 만드는 구현에서 직접 참고하거나 호출할 수 있는 지점들입니다. 문서 상단의 절차와 조합해 실제 구현을 진행하면 됩니다.
