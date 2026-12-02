@@ -334,7 +334,7 @@ namespace muse_dash_test
 
     [HarmonyPatch(typeof(GameTouchPlay), nameof(GameTouchPlay.TouchResult),
         new Type[] { typeof(int), typeof(byte), typeof(uint), typeof(TimeNodeOrder), typeof(bool), typeof(bool) })]
-    public static class GameTouchPlay_TouchResult_Patch
+    public static class GameTouchPlay_TouchResult_JudgmentBar_Patch
     {
         private static bool loggedError;
 

@@ -116,7 +116,7 @@ namespace muse_dash_test
 
     // 오브젝트가 처음 생성될 때(Init).
     [HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.Init), typeof(int), typeof(int))]
-    internal static class Patch_Inject_Init
+    internal static class SpineActionController_Init_SkinInject_Patch
     {
         static bool Prepare() => ModConfig.EnableSpineSkin || SpineActionContract.IsDumpEnabled;
 
@@ -143,7 +143,7 @@ namespace muse_dash_test
 
     // 스테이지 (재)시작마다 불릴 것으로 추정되는 지점. 재시도/재진입 시에도 주입되도록 커버.
     [HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.OnControllerStart), new Type[0])]
-    internal static class Patch_Inject_OnControllerStart
+    internal static class SpineActionController_OnControllerStart_SkinInject_Patch
     {
         static bool Prepare() => ModConfig.EnableSpineSkin || SpineActionContract.IsDumpEnabled;
         static void Postfix(SpineActionController __instance)
@@ -166,7 +166,7 @@ namespace muse_dash_test
 
     // TouhouLogic.ReplaceBadApple이 Init 이후에 불려 CustomMaterialOverride가 뒤늦게 채워지는 경로도 커버합니다.
     [HarmonyPatch(typeof(TouhouLogic), nameof(TouhouLogic.ReplaceBadApple), new Type[] { typeof(GameObject) })]
-    internal static class Patch_Inject_ReplaceBadApple
+    internal static class TouhouLogic_ReplaceBadApple_SkinInject_Patch
     {
         static bool Prepare() => ModConfig.EnableSpineSkin;
 

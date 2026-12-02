@@ -25,7 +25,7 @@ namespace muse_dash_test
     /// Deserialize 완료 직후(Postfix) 전체 목록을 한 번 로그로 덤프한다.
     /// </summary>
     [HarmonyPatch]
-    public static class CollabEndTimeDumpPatch
+    public static class CollabEndTimeDumpPatches
     {
         public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
         [MethodImpl(MethodImplOptions.NoInlining)]

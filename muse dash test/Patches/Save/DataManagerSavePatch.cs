@@ -13,7 +13,7 @@ namespace muse_dash_test
     /// 정밀하게 제거하여 원본 세이브 파일의 순수성을 보장하는 하모니 패치 클래스입니다.
     /// </summary>
     [HarmonyPatch(typeof(DataManager), nameof(DataManager.Save), new System.Type[0])]
-    public static class SaveDataManagerPatch
+    public static class DataManager_Save_Patch
     {
         [HarmonyPrefix]
         public static void Prefix(DataManager __instance)
@@ -29,12 +29,12 @@ namespace muse_dash_test
             {
                 if (__instance == null) return;
 
-                ModLogger.Verbose($"[SaveDataManagerPatch] DataManager.Save() 호출 감지 - 오염 방지를 위한 정밀 클렌징을 개시합니다. (persistentDataPath={Application.persistentDataPath})");
+                ModLogger.Verbose($"[DataManager_Save_Patch] DataManager.Save() 호출 감지 - 오염 방지를 위한 정밀 클렌징을 개시합니다. (persistentDataPath={Application.persistentDataPath})");
 
                 var datas = __instance.datas;
                 if (datas == null)
                 {
-                    ModLogger.Warning("[SaveDataManagerPatch] DataManager.datas가 null입니다.");
+                    ModLogger.Warning("[DataManager_Save_Patch] DataManager.datas가 null입니다.");
                     return;
                 }
 
@@ -45,11 +45,11 @@ namespace muse_dash_test
                 CleanAchievementLists(datas);
                 CleanAccountLists(datas);
 
-                ModLogger.Verbose($"[SaveDataManagerPatch] 세이브 데이터 정밀 정화 완료(제거 필드 {totalRemovedFields}개). 깨끗한 상태로 안전하게 저장을 계속 진행합니다.");
+                ModLogger.Verbose($"[DataManager_Save_Patch] 세이브 데이터 정밀 정화 완료(제거 필드 {totalRemovedFields}개). 깨끗한 상태로 안전하게 저장을 계속 진행합니다.");
             }
             catch (System.Exception ex)
             {
-                ModLogger.Error($"[SaveDataManagerPatch] Save Prefix 정화 중 예외 발생: {ex}");
+                ModLogger.Error($"[DataManager_Save_Patch] Save Prefix 정화 중 예외 발생: {ex}");
             }
         }
 
@@ -73,7 +73,7 @@ namespace muse_dash_test
 
                 if (keysToRemove.Count == 0) continue;
 
-                ModLogger.Msg($"[SaveDataManagerPatch] -> '{k}' 컬렉션에서 가상 필드 {keysToRemove.Count}개 제거 중: {string.Join(", ", keysToRemove)}");
+                ModLogger.Msg($"[DataManager_Save_Patch] -> '{k}' 컬렉션에서 가상 필드 {keysToRemove.Count}개 제거 중: {string.Join(", ", keysToRemove)}");
                 foreach (var key in keysToRemove)
                 {
                     fields.Remove(key);
@@ -129,7 +129,7 @@ namespace muse_dash_test
                 int removed = CleanStringList(strList);
                 if (removed > 0)
                 {
-                    ModLogger.Msg($"[SaveDataManagerPatch] -> Account.{sk} 리스트에서 가상 항목 {removed}개 클렌징 완료.");
+                    ModLogger.Msg($"[DataManager_Save_Patch] -> Account.{sk} 리스트에서 가상 항목 {removed}개 클렌징 완료.");
                 }
             }
 
@@ -161,7 +161,7 @@ namespace muse_dash_test
             int removed = CleanIDataList(dataList);
             if (removed > 0)
             {
-                ModLogger.Msg($"[SaveDataManagerPatch] -> {sectionName}.{fieldKey} 리스트에서 {logLabel} {removed}개 클렌징 완료.");
+                ModLogger.Msg($"[DataManager_Save_Patch] -> {sectionName}.{fieldKey} 리스트에서 {logLabel} {removed}개 클렌징 완료.");
             }
         }
 
@@ -179,7 +179,7 @@ namespace muse_dash_test
                 int passRemoved = CleanStringList(passList);
                 if (passRemoved > 0)
                 {
-                    ModLogger.Msg($"[SaveDataManagerPatch] -> Achievement.{pk} 리스트에서 가상 클리어 {passRemoved}개 클렌징 완료.");
+                    ModLogger.Msg($"[DataManager_Save_Patch] -> Achievement.{pk} 리스트에서 가상 클리어 {passRemoved}개 클렌징 완료.");
                 }
             }
         }
@@ -198,7 +198,7 @@ namespace muse_dash_test
             }
             catch (System.Exception ex)
             {
-                ModLogger.Warning($"[SaveDataManagerPatch] Postfix 예외: {ex.Message}");
+                ModLogger.Warning($"[DataManager_Save_Patch] Postfix 예외: {ex.Message}");
             }
         }
 
@@ -234,7 +234,7 @@ namespace muse_dash_test
             }
             catch (System.Exception ex)
             {
-                ModLogger.Error($"[SaveDataManagerPatch] IsUnlockAllMaster {reason} 실패: {ex}");
+                ModLogger.Error($"[DataManager_Save_Patch] IsUnlockAllMaster {reason} 실패: {ex}");
             }
         }
 
@@ -269,7 +269,7 @@ namespace muse_dash_test
                     catch (System.Exception ex)
                     {
                         _savedSongResultUnavailable = true;
-                        ModLogger.Verbose($"[SaveDataManagerPatch] SavedSongResult 직접 조회 비활성화, fields 폴백 전환: {ex.GetType().Name}");
+                        ModLogger.Verbose($"[DataManager_Save_Patch] SavedSongResult 직접 조회 비활성화, fields 폴백 전환: {ex.GetType().Name}");
                     }
                 }
 

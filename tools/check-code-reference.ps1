@@ -21,8 +21,8 @@ if (-not (Test-Path -LiteralPath $codeRefPath -PathType Leaf)) {
 
 $docText = Get-Content -LiteralPath $codeRefPath -Raw -Encoding utf8
 
-# 파일명(.cs 포함) 단위로 대조합니다. 확장자를 뺀 부분 문자열로만 찾으면 CustomTagPatch.cs 가
-# CustomTagPatch.AlbumPatches.cs 에, MusicInfoWrapper.cs 가 MusicInfoWrapper.listIndex 에 묻혀 누락됩니다.
+# 파일명(.cs 포함) 단위로 대조합니다. 확장자를 뺀 부분 문자열로만 찾으면 CustomTagPatches.cs 가
+# CustomTagPatches.Album.cs 에, MusicInfoWrapper.cs 가 MusicInfoWrapper.listIndex 에 묻혀 누락됩니다.
 $missing = Get-ChildItem -LiteralPath $sourceRoot -Recurse -Filter '*.cs' -File |
     Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' } |
     ForEach-Object { $_.Name } |

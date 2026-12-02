@@ -10,7 +10,7 @@
 - **UID 표기에 대해**: 아래 본문에는 곡 예시로 `1999-0`이 자주 나옵니다. 현행 규칙에서 `1999-0`은 **가상 앨범**의 UID이고, 가상 곡은 `1999-1`부터 시작합니다(`CustomContentIds.CreateVirtualSongUid`). 초기 메모라서 그대로 두었으니 곡 UID로 읽을 때는 `1999-1`로 바꿔 생각하세요.
 
 **전제조건**
-- `CustomTagPatch.cs` 같은 파일로 앨범/태그를 먼저 주입해야 합니다. (참조: [muse dash test/Patches/Menu/Tags/CustomTagPatch.cs](../../muse%20dash%20test/Patches/Menu/Tags/CustomTagPatch.cs))
+- `CustomTagPatches.cs` 같은 파일로 앨범/태그를 먼저 주입해야 합니다. (참조: [muse dash test/Patches/Menu/Tags/CustomTagPatches.cs](../../muse%20dash%20test/Patches/Menu/Tags/CustomTagPatches.cs))
 - Il2Cpp 타입(예: `Il2CppAssets.Scripts.Database.MusicInfo`, `GlobalDataBase.dbMusic`, `GlobalDataBase.dbMusicTag`)에 접근 가능한 상태여야 합니다.
 
 **핵심 개념 요약**
@@ -78,7 +78,7 @@ if(stage != null) {
 **주의사항 및 팁**
 - IL2CPP 환경에서는 직접 `new`로 Il2Cpp 타입을 생성하거나 내부 컬렉션에 추가하는 방식이 미묘하게 다를 수 있으므로, 리플렉션과 기존 인스턴스 복사를 조합해 안전하게 구현하세요.
 - UI 갱신은 메인 스레드(유니티 스레드)에서 수행되어야 합니다. 코루틴 또는 `UnityEngine.Object` 관련 API를 사용하세요.
-- 기존 `CustomTagPatch.cs`, `PnlMusicTagPatch.cs`, `PnlStagePatchHelper.cs`의 로그 출력을 참고해 올바른 시점(패널 초기화 직후 등)에 등록/선택 코드를 호출하세요.
+- 기존 `CustomTagPatches.cs`, `PnlMusicTagPatch.cs`, `PnlStagePatchHelper.cs`의 로그 출력을 참고해 올바른 시점(패널 초기화 직후 등)에 등록/선택 코드를 호출하세요.
 - UID 변조 패치는 진단용으로만 짧게 사용하고, 정식 구현에서는 제거하는 편이 안전합니다. UID만 바뀌고 `MusicInfo`가 그대로인 상태는 UI 불일치와 준비 화면 오표시를 만들기 쉽습니다.
 - 외부 커버/음원/프리팹까지 완전히 새로 로딩해야 하는 단계에서만 네이티브 훅 필요성을 다시 판단합니다. 먼저 Addressables/AssetBundle/UnityWebRequest 같은 C# 경로와 기존 에셋 키 재사용 가능성을 확인하세요.
 
@@ -87,8 +87,8 @@ if(stage != null) {
 
 **UID 관련 후보 메서드 (코드베이스에서 발견된 항목)**
 - `Il2CppAssets.Scripts.Database.MusicInfo` 접근자: `get_uid()` / `set_uid()` — `MusicInfo`의 uid를 읽고 쓸 수 있습니다. (이 접근자는 초기 조사 때 리플렉션 덤프에서 확인했습니다. 그 덤프 파일은 저장소에 남아 있지 않습니다.)
-- `GlobalDataBase.dbMusicTag.AddCustomAlbumTagsSort(int)` — 커스텀 태그 UID를 태그 정렬 목록에 등록합니다. (파일: muse dash test/Patches/Menu/Tags/CustomTagPatch.cs)
-- `GlobalDataBase.dbMusicTag.AddAlbumTagData(int, AlbumTagInfo)` — 앨범/태그 데이터를 글로벌 DB에 최종 등록합니다. (파일: muse dash test/Patches/Menu/Tags/CustomTagPatch.cs)
+- `GlobalDataBase.dbMusicTag.AddCustomAlbumTagsSort(int)` — 커스텀 태그 UID를 태그 정렬 목록에 등록합니다. (파일: muse dash test/Patches/Menu/Tags/CustomTagPatches.cs)
+- `GlobalDataBase.dbMusicTag.AddAlbumTagData(int, AlbumTagInfo)` — 앨범/태그 데이터를 글로벌 DB에 최종 등록합니다. (파일: muse dash test/Patches/Menu/Tags/CustomTagPatches.cs)
 - `CustomPlaySession.Current.LastKnownMusicUid` — 현재 곡 UID를 해석하는 유일한 창구입니다(세션 선택 → `PnlStage` → 마지막 클릭 순). `PnlStage`를 직접 뒤지는 단계는 `PnlStagePatchHelper.FindSelectedMusicUidOnStage()`가 맡습니다. (파일: muse dash test/Core/CustomPlaySession.cs, muse dash test/Patches/Menu/Stage/PnlStagePatchHelper.TextDebug.cs)
 - `PnlStage` / `LongSongNameController` 관련 패치들 — UI에서 `selectedUid`를 처리하거나 강제 변경 로그를 남기는 위치입니다. (파일: muse dash test/Patches/Menu/Stage/PnlStagePatch.cs)
 - `PnlMusicTagPatchLogger.ApplyCustomCellTitle()` — `cell.musicInfo.uid`로 셀을 식별해 제목을 변경합니다; 셀 레벨에서 UID를 검사하는 좋은 예제입니다. (파일: muse dash test/Patches/Menu/Music/PnlMusicTagPatch.cs)

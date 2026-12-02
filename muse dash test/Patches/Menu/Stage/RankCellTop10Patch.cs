@@ -11,7 +11,7 @@ namespace muse_dash_test.Patches.UI.Stage
     /// </summary>
     // [회귀 조사 결과] 이 훅을 비활성화해도 결과창 전환 문제는 그대로였다 → 무죄. 재활성화함.
     [HarmonyPatch(typeof(RankCell), nameof(RankCell.SetValue), new Type[] { typeof(int), typeof(string), typeof(int), typeof(float) })]
-    public class RankCell_SetValue_HookPatch
+    public class RankCell_SetValue_Top10_Patch
     {
         public static void Prefix(RankCell __instance, int number, string nickName, int score, float acc)
         {
@@ -23,7 +23,7 @@ namespace muse_dash_test.Patches.UI.Stage
                 var inv = System.Globalization.CultureInfo.InvariantCulture;
                 ModLogger.Verbose($"🎯 [RankCell.SetValue] Number={number.ToString("D2", inv)}, NickName='{nickName}', Score={score.ToString("N0", inv)}, Acc={displayAcc.ToString("F2", inv)}% (UID={uid ?? "unknown"})");
             }
-            catch (Exception ex) { ModLogger.Verbose($"[RankCellHook] 무시된 예외: {ex.Message}"); }
+            catch (Exception ex) { ModLogger.Verbose($"[RankCellTop10] 무시된 예외: {ex.Message}"); }
         }
 
         public static void Postfix(RankCell __instance, int number)
@@ -39,7 +39,7 @@ namespace muse_dash_test.Patches.UI.Stage
                     }
                 }
             }
-            catch (Exception ex) { ModLogger.Verbose($"[RankCellHook] 무시된 예외: {ex.Message}"); }
+            catch (Exception ex) { ModLogger.Verbose($"[RankCellTop10] 무시된 예외: {ex.Message}"); }
         }
     }
 }

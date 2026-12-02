@@ -9,13 +9,13 @@ using System.Collections.Generic;
 
 namespace muse_dash_test
 {
-    internal partial class CustomTagPatch
+    internal partial class CustomTagPatches
     {
         /// <summary>
         /// 태그 화면 로딩 시 발생할 수 있는 1000개 앨범 순회 병목 렉을 해결하는 성능 최적화 패치입니다.
         /// </summary>
         [HarmonyPatch(typeof(MusicTagManager), nameof(MusicTagManager.InitDatas), new Type[0])]
-        internal static class Fix1000AlbumsPatch
+        internal static class MusicTagManager_InitDatas_Patch
         {
             private static bool Prepare() => ModConfig.EnableCustomTag;
 

@@ -11,7 +11,7 @@ namespace muse_dash_test
     /// 백그라운드 웹 요청을 원천 차단하고 랭킹을 100% 로컬 독립형으로 격리하는 패치입니다.
     /// </summary>
     [HarmonyPatch]
-    public static class OfflineNetworkSandboxPatch
+    public static class OfflineNetworkSandboxPatches
     {
         public static bool Prepare() => OfflineCustomSandbox.IsEnabled;
 

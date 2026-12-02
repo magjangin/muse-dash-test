@@ -418,7 +418,7 @@ Muse Dash의 실제 계정 진행도는 두 곳에 나뉘어 저장됩니다.
 | `HKCU\Software\PeroPeroGames\Muse Dash` (및 `MuseDash` 키) | 해상도, 언어, 그래픽 옵션 등 Unity `PlayerPrefs` 설정값 | `Account_h362646116` 등의 값도 있지만 실제 클리어 진행도의 최종 소스는 아님 |
 | `%LOCALAPPDATA%\Steam\MuseDash\<steamID>MuseDashSaves.sav` | 실제 계정 진행도(클리어 기록, 최고점수, 언락 상태 등) | **Steam Cloud로 동기화됨** |
 
-`SaveDataManagerPatch.cs`의 `DataManager.Save()` 패치에서 `Application.persistentDataPath`를 로그로 찍어보면 `C:\Users\...\AppData\LocalLow\PeroPeroGames\MuseDash`가 나오지만, 여긴 로그/캐시만 있고 실제 세이브 파일은 없다 — 진짜 세이브는 위 표의 `.sav` 경로에 있다.
+`DataManagerSavePatch.cs`의 `DataManager.Save()` 패치에서 `Application.persistentDataPath`를 로그로 찍어보면 `C:\Users\...\AppData\LocalLow\PeroPeroGames\MuseDash`가 나오지만, 여긴 로그/캐시만 있고 실제 세이브 파일은 없다 — 진짜 세이브는 위 표의 `.sav` 경로에 있다.
 
 ### 진행도를 완전히 초기화하려면
 

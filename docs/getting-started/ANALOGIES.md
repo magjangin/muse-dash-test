@@ -100,5 +100,5 @@
 | 잘 되는 것 복사 + 이름표 교체 | `MemberwiseClone()` + 메타데이터 덮어쓰기 |
 | 복사된 가격표 떼기 | `CleanPurchaseProperties` |
 | 점검 센서 | `PatchHealthCheck` |
-| 간판 교체 | `APModPatch` 올 퍼펙트 배너 |
+| 간판 교체 | `VictoryBannerPatch` 올 퍼펙트 배너 |
 | 렌즈 앞 스크린 | `HwaBattleMediaController` 커스텀 BGA |

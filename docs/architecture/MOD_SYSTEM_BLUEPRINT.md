@@ -28,13 +28,13 @@ graph TD
     
     subgraph 3. 인게임 배틀 및 결과 렌더링
         PlayBattle[배틀 플레이 시작] --> HUD_Cache[VictoryDataCache: HUD 폰트 캐싱]
-        PlayBattle --> AccOverride[APModPatch: 런타임 실시간 정확도 재계산 & 오버라이드]
+        PlayBattle --> AccOverride[AllPerfectJudgePatch: 런타임 실시간 정확도 재계산 & 오버라이드]
         PlayBattle --> VictoryShow[PnlVictory2dManager.OnShowVictory: ALL PERFECT 여부 판단]
         VictoryShow --> BannerInject["ALL PERFECT ! 골드 배너 동적 생성 및 이미지 숨김"]
     end
     
     subgraph 4. 종료 및 안전한 세이브
-        PlayEnd[플레이 종료 / 메인 복귀] --> SavePatch[SaveDataManagerPatch: DataManager.Save Prefix]
+        PlayEnd[플레이 종료 / 메인 복귀] --> SavePatch[DataManager_Save_Patch: DataManager.Save Prefix]
         SavePatch --> PurifyMemory["가상 곡 UIDs (1999- 접두사) 메모리 정밀 청소"]
         PurifyMemory --> PhysicsSave[물리 디스크 저장: 순정 상태 세이브 보장]
     end
@@ -50,7 +50,7 @@ graph TD
 
 | 후킹 대상 클래스 및 메서드 | 패치 타입 | 구현 파일 | 주요 역할 및 유지보수적 목적 |
 | :--- | :---: | :--- | :--- |
-| `DataManager.Save` | **Prefix/Postfix** | [SaveDataManagerPatch.cs](../../muse%20dash%20test/Patches/Save/SaveDataManagerPatch.cs) | 물리 저장 직전 가상 선택·세이브 오염 정화(`SaveSelectionGuard`) 및 저장 후 런타임 선택·전체 마스터 해금 복원 |
+| `DataManager.Save` | **Prefix/Postfix** | [DataManagerSavePatch.cs](../../muse%20dash%20test/Patches/Save/DataManagerSavePatch.cs) | 물리 저장 직전 가상 선택·세이브 오염 정화(`SaveSelectionGuard`) 및 저장 후 런타임 선택·전체 마스터 해금 복원 |
 | `DBStageInfo.SetRuntimeMusicData` | **Postfix** | [DBStageInfoPatch.cs](../../muse%20dash%20test/Patches/Chart/DBStageInfoPatch.cs) | 커스텀 차트(BMS)를 읽어 인게임 가상 런타임 노트로 복제 및 변환 주입 |
 | `TaskStageTarget.AddScore` | **Prefix** | [AllPerfectJudgePatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AllPerfectJudgePatch.cs) | 실시간 점수 누계 수집 및 인게임 HUD 폰트 리소스 캐싱 |
 | `TaskStageTarget.GetAccuracy` | **Postfix** | [AllPerfectJudgePatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AllPerfectJudgePatch.cs) | 소수점 3자리 반올림 가독 정확도 출력 (`GetTrueAccuracyNew` 기반) |
@@ -63,7 +63,7 @@ graph TD
 | `PnlPreparation.OnEnable` | **Postfix** | [PnlPreparationPatch.cs](../../muse%20dash%20test/Patches/Menu/Stage/PnlPreparationPatch.cs) | 준비 화면 진입 시 가상 곡이면 BGM 핫스왑을 트리거하고 커스텀 기록 UI를 적용 |
 | `AudioSource.clip` (setter) | **Prefix** | [AudioSource_SetClip_Patch.cs](../../muse%20dash%20test/Patches/Media/AudioSource_SetClip_Patch.cs) | `GameBgmSource`(`AudioManager.bgm`) 참조 비교로 게임이 커스텀 BGM 위에 클립을 덮어쓰려 할 때 방어 |
 | `PnlPlaySetting.OnAwake` | **Postfix** | [PnlInputMobilePatch.cs](../../muse%20dash%20test/Patches/Menu/Setting/PnlInputMobilePatch.cs) | PC 입력 설정 클릭 시 모바일 전용 터치 조작 설정창(`PnlInputMobile`) 강제 복원 |
-| `StandloneController.GetButtonDown/GetButton/GetButtonUp` | **Postfix** | [MouseTouchBridgePatch.cs](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatch.cs) | 마우스 클릭/터치를 공중/지상으로 변환 주입 및 상호 배타적 필터링으로 PC 키 충돌 차단 |
+| `StandloneController.GetButtonDown/GetButton/GetButtonUp` | **Postfix** | [MouseTouchBridgePatches.cs](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatches.cs) | 마우스 클릭/터치를 공중/지상으로 변환 주입 및 상호 배타적 필터링으로 PC 키 충돌 차단 |
 
 ---
 
@@ -99,7 +99,7 @@ $$\text{Accuracy (All-Object)} = \min\left(1.0, \frac{\text{Perfect} + \text{Gre
 
 ## 4. ALL PERFECT 결과 배너 동적 주입 연출 (Victory Banner Injection)
 
-결과 창 진입 시 `APModPatch`가 가상의 게임 오브젝트를 빌드하는 프로세스입니다.
+결과 창 진입 시 `VictoryBannerPatch`가 가상의 게임 오브젝트를 빌드하는 프로세스입니다.
 
 1. **오브젝트 구조 탐색**:
    * Victory 화면 컴포넌트 내부의 `fullCombo` 트랜스폼 하위 자식들(`ImgF`, `ImgU`, `ImgL` 등)을 전부 비활성화(`SetActive(false)`) 처리합니다.

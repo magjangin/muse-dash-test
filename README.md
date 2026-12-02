@@ -92,8 +92,8 @@
   * `MelonPreferences.cfg`의 `EnableCustomTag=false`면 곡 선택창의 '실험 모드' 태그·가상 앨범·곡을 만들지 않습니다(게임을 새로 켜야 반영).
 
 * **감사 6~24차 및 ALL 태그 목록 수정·판정/AP/강제퍼펙트·일본어 Shift-JIS 디코딩·싱크 정밀화·네이티브 리소스·업데이트 내성·도구/문서 동기화 [v0.16.1 ~ v0.17.9]** ✅
-  * `HwaSyncManager`·`BossPatch`·`GameMusicScenePreLoadEnemyPatch` `NoInlining` 격리 확대, `OffsetHookPatches`·`NoteAnimationSyncPatch`·`PnlMusicOverride` null 가드, `PnlStagePatch` 기능 게이트 정렬, `DiscordPresenceManager`·`MouseTouchBridgePatch`·진단 패치 Verbose/조기 반환 최적화 및 `release.ps1`·`check-code-reference.ps1`·`build.bat`·`scripts/*` 견고화·전 문서 정합성 동기화를 마쳤습니다.
-  * ALL PERFECT 판정에 `Cool 0` 및 실제 정확도 100% 검증을 추가하고 `NoInlining`으로 격리했으며, `ForcePerfect` 중도 해제 시 사전 판정 테이블(`m_TimeNodeOrders`) 원본 복원, `JudgmentBar` 스킬/엘핀 자동 타격 제외 및 키 입력 시각(`gTouch.tickTime`) 반영, `MouseTouchBridgePatch` 단타 레인 판정·메뉴 BGM 배틀 진입 시 즉시 은퇴·`DLCVerify` Postfix·진행바 미탐색 0.5초 쿨다운을 적용했습니다.
+  * `HwaSyncManager`·`BossPatch`·`GameMusicScenePreLoadEnemyPatch` `NoInlining` 격리 확대, `OffsetHookPatches`·`NoteAnimationSyncPatch`·`PnlMusicOverride` null 가드, `PnlStagePatch` 기능 게이트 정렬, `DiscordPresenceManager`·`MouseTouchBridgePatches`·진단 패치 Verbose/조기 반환 최적화 및 `release.ps1`·`check-code-reference.ps1`·`build.bat`·`scripts/*` 견고화·전 문서 정합성 동기화를 마쳤습니다.
+  * ALL PERFECT 판정에 `Cool 0` 및 실제 정확도 100% 검증을 추가하고 `NoInlining`으로 격리했으며, `ForcePerfect` 중도 해제 시 사전 판정 테이블(`m_TimeNodeOrders`) 원본 복원, `JudgmentBar` 스킬/엘핀 자동 타격 제외 및 키 입력 시각(`gTouch.tickTime`) 반영, `MouseTouchBridgePatches` 단타 레인 판정·메뉴 BGM 배틀 진입 시 즉시 은퇴·`DLCVerify` Postfix·진행바 미탐색 0.5초 쿨다운을 적용했습니다.
   * 일본어 Shift-JIS BMS·`info.txt`가 CP949 확장 한글로 깨지던 인코딩 충돌을 문자군 점수로 해결하고(`TextFileDecoder`), 레디·고 연출 생략 설정에서도 `PnlReadyToggle.OnStageStart` 보조 훅과 정밀 지연 시크로 커스텀 BGM/BGA 싱크를 보장합니다. UMPC 멀티터치 슬롯 컨트롤 캐싱(초당 ~2,600회 IL2CPP 래퍼 할당 제거)과 승리 화면 체력바 탐색 차단으로 프레임 드랍 요인을 제거했습니다.
   * ALL PERFECT 판정(승리 배너·풀콤보 효과음 뮤트·기록 배지)을 한 곳으로 모으고, 게임 업데이트로 판정 수를 못 읽게 되면 AP로 오판하지 않습니다. 배틀 중 노트 스킨 파일을 바꿔도 화면의 노트가 깨지지 않고(옛 스킨은 씬 전환 때 해제), 배틀 진행바 갱신의 매 프레임 할당을 없앴으며 진행바 비활성 시에도 BGA 영상이 독립 재생됩니다.
   * 곡 선택 화면 진입 직후 ALL 태그 목록이 0곡으로 비던 버그(`RefreshStageDisplayMusics(-1)` 오차단)를 수정했습니다(`TagRefreshRules`).
@@ -196,102 +196,82 @@
 │   │   └── ...
 │   ├── Integration/          # Discord RPC 연동
 │   │   └── DiscordPresenceManager.cs
-│   ├── Patches/              # Harmony 런타임 패치 클래스들
-│   │   ├── Battle/           # 인게임 배틀 제어 및 연출
-│   │   │   ├── Mechanics/    # 오토플레이, 강제 퍼펙트, 피버 차단, 보스 스왑, 고스트/노트 동기화
-│   │   │   │   ├── AutoPlayPatch.cs
-│   │   │   │   ├── BossPatch*.cs
-│   │   │   │   ├── ChangeFeverValuePatch.cs
-│   │   │   │   ├── ForcePerfectPatch.cs
-│   │   │   │   ├── GhostNoteAlphaHold.cs
-│   │   │   │   ├── MouseTouchBridgePatch.cs
-│   │   │   │   └── NoteAnimationSyncPatch.cs
-│   │   │   └── UI/           # 올 퍼펙트 배너, 폰트 캐싱, BGA/미디어, 진행바, 배틀 시작 동기화
-│   │   │       ├── APModPatch*.cs # 정확도 재계산 + ALL PERFECT 배너 (3파일 분할)
-│   │   │       ├── AllPerfectSound.cs
-│   │   │       ├── BattleStartSyncPatch.cs
-│   │   │       ├── ExperimentHitPointInstaller*.cs
-│   │   │       ├── HwaBattleMediaController*.cs
-│   │   │       ├── PnlBattleGameStartLoggingPatch.cs
-│   │   │       ├── PnlVictoryLoggingPatch.cs
-│   │   │       ├── ProgressBarPatch.cs
-│   │   │       └── StageBattleComponentPatch.cs
+│   ├── Patches/              # Harmony 런타임 패치 (기능별 폴더, 규칙: docs/architecture/CODE_REFERENCE.md 12절)
+│   │   ├── Infrastructure/   # 패치 설치기·헬스체크 (JIT 실패·대상 누락·Prepare 비활성 격리)
+│   │   │   ├── PatchInstaller.cs
+│   │   │   └── PatchHealthCheck*.cs
 │   │   ├── Common/           # Il2Cpp 래퍼, 리플렉션 헬퍼
 │   │   │   ├── AlbumsInfoWrapper.cs
 │   │   │   ├── Il2CppWrapperBase.cs
 │   │   │   ├── ModReflection.cs
 │   │   │   └── MusicInfoWrapper.cs
-│   │   ├── Database/         # 런타임 차트 및 세이브 데이터 관련 패치
-│   │   │   ├── Save/         # 세이브 가상 데이터 클렌징 및 마지막 선택 바닐라 보호
-│   │   │   │   ├── SaveDataManagerPatch.cs
-│   │   │   │   └── SaveSelectionGuard.cs
-│   │   │   └── Stage/        # 인메모리 차트 수명 주기 제어 및 BMS 주입
-│   │   │       ├── DBStageInfoPatch.cs
-│   │   │       └── DBStageInfoExperimentChart*.cs
-│   │   ├── Diagnostics/      # 판정 오프셋/딜레이 추적, 키음 계측, 헬스 체크
-│   │   │   ├── CollabEndTimeDumpPatch.cs
-│   │   │   ├── DiscordManagerDebugPatch.cs
-│   │   │   ├── GlobalOffsetDiagnostics.cs
-│   │   │   ├── HwaChartDiagnostics.cs
-│   │   │   ├── KeysoundProbe*.cs  # 키음 누락 관찰 계측 (배틀 중 F8 덤프)
-│   │   │   ├── OffsetHookPatches.cs
-│   │   │   ├── PatchHealthCheck*.cs
-│   │   │   └── PatchInstaller.cs  # 패치 적용 (JIT 실패·대상 누락·Prepare 비활성 격리)
-│   │   ├── Hwa/              # Hwa 리소스, 매니페스트, BGM 스왑, 동기화
+│   │   ├── Chart/            # 커스텀 채보 주입 (인메모리 차트 수명 주기, BMS 주입, HitPoints 설치)
+│   │   │   ├── DBStageInfoPatch.cs
+│   │   │   ├── DBStageInfoExperimentChart*.cs
+│   │   │   └── ExperimentHitPointInstaller*.cs
+│   │   ├── Battle/           # 인게임 배틀
+│   │   │   ├── StageBattleComponentPatch.cs # 배틀 수명 주기(로드·일시정지·종료)
+│   │   │   ├── PnlBattleGameStartPatch.cs   # 배틀 시작: Discord·BGA 동기화·고스트 캐시
+│   │   │   ├── Scene/        # 씬 전환·보스 스왑·크리스마스 강제·씬 스왑 노트 보호
+│   │   │   │   ├── BossPatch*.cs
+│   │   │   │   ├── ChristmasFestivalPatch.cs
+│   │   │   │   ├── GameMusicScene*.cs
+│   │   │   │   ├── NoteIdentityGuardPatch.cs
+│   │   │   │   ├── SceneFlowPatch.cs
+│   │   │   │   └── SceneDiagnosticLogger.cs / ScenePatchHelpers.cs
+│   │   │   ├── Judge/        # 판정·정확도·ALL PERFECT·오토플레이·피버
+│   │   │   │   ├── AccuracyCalculator.cs
+│   │   │   │   ├── AllPerfectJudgePatch.cs
+│   │   │   │   ├── AllPerfectSound.cs
+│   │   │   │   ├── AutoPlayPatch.cs
+│   │   │   │   ├── ChangeFeverValuePatch.cs
+│   │   │   │   └── ForcePerfectPatch.cs
+│   │   │   ├── Input/        # 마우스·터치 입력 브리지
+│   │   │   │   └── MouseTouchBridgePatches.cs
+│   │   │   ├── Notes/        # 고스트 노트 알파, 노트 애니메이션 시각 보정
+│   │   │   │   ├── GhostNoteAlphaHold.cs
+│   │   │   │   └── NoteAnimationSyncPatch.cs
+│   │   │   ├── Hud/          # 진행바, 판정바, 키 입력 오버레이, 체력바
+│   │   │   │   ├── HpMod/
+│   │   │   │   ├── InputOverlay*.cs
+│   │   │   │   ├── JudgmentBar.cs
+│   │   │   │   └── ProgressBarPatch.cs
+│   │   │   └── Result/       # 결과 화면 ALL PERFECT 배너
+│   │   │       └── VictoryBannerPatch.cs
+│   │   ├── Media/            # 커스텀 BGM·BGA·메뉴 미리듣기, 곡 리소스·매니페스트
 │   │   │   ├── AudioManager_PlayBgm_Patch.cs
 │   │   │   ├── AudioSource_SetClip_Patch.cs
-│   │   │   ├── HwaManifest.cs
-│   │   │   ├── HwaManifestLoader.cs
+│   │   │   ├── BattleStartSyncPatch.cs
+│   │   │   ├── HwaBattleMediaController*.cs
+│   │   │   ├── HwaManifest.cs / HwaManifestLoader.cs
 │   │   │   ├── HwaMenuBgmController*.cs
 │   │   │   ├── HwaResourceManager*.cs
 │   │   │   └── HwaSyncManager.cs
-│   │   ├── Sandbox/          # 오프라인 샌드박스 (DLC 잠금 해제 및 검증 우회 토글, 공식 서버 요청 차단)
+│   │   ├── Menu/             # 메뉴 화면
+│   │   │   ├── Home/         # 메인 메뉴 BGM 정지, 업데이트 안내 차단(항상 켜짐)
+│   │   │   ├── Stage/        # 곡 선택/준비 화면, 기록·리포트 카드, 히든 해금 안내, 랭킹 Top 10
+│   │   │   ├── Music/        # 곡 셀 커버·제목·태그, 미리듣기 진단
+│   │   │   ├── Tags/         # 동적 가상 앨범/태그 이식 (+ Support/)
+│   │   │   └── Setting/      # 모바일 입력 설정창(PnlInputMobile) 복원
+│   │   ├── Save/             # 세이브 가상 데이터 클렌징 및 마지막 선택 바닐라 보호
+│   │   │   ├── DataManagerSavePatch.cs
+│   │   │   └── SaveSelectionGuard.cs
+│   │   ├── Sandbox/          # 오프라인 샌드박스 (DLC 잠금 해제·검증 우회 토글, 공식 서버 요청 차단)
 │   │   │   ├── OfflineCustomSandbox.cs
-│   │   │   └── OfflineNetworkSandboxPatch.cs
-│   │   ├── Scene/            # 씬 전환 흐름 제어, 배틀 씬 초기화, 크리스마스 강제, 씬 스왑 노트 보호
-│   │   │   ├── ChristmasFestivalPatch.cs
-│   │   │   ├── GameMusicScene*.cs
-│   │   │   ├── SceneFlowPatch.cs
-│   │   │   └── SceneDiagnosticLogger.cs / ScenePatchHelpers.cs
-│   │   └── UI/               # UI 정보 변조 및 커스텀 가상 앨범
-│   │       ├── Custom/       # 커스텀 태그, 체력바, 입력 오버레이, 판정바
-│   │       │   ├── HpMod/    # 배틀 체력바 스타일러
-│   │       │   ├── Tags/     # 동적 가상 앨범/태그 이식 (+ Support/)
-│   │       │   ├── InputOverlay*.cs # 키보드 입력 시각화 오버레이
-│   │       │   └── JudgmentBar.cs
-│   │       ├── Menu/         # 홈 화면 진단, 메뉴 BGM 정지
-│   │       ├── Music/        # 곡 셀 앨범아트, 태그, 핫스왑, 덤프
-│   │       │   ├── CoverImageManager.cs
-│   │       │   ├── MusicButtonAreaTitlePatch.cs
-│   │       │   ├── MusicButtonCellPatch.cs
-│   │       │   ├── MusicStageCellPatch.cs
-│   │       │   ├── PnlMusicOverride.cs
-│   │       │   ├── PnlMusicTagPatch.cs
-│   │       │   └── PnlMusicDiagnostics*.cs
-│   │       ├── Pnl/          # PnlStage 텍스트 탐색 헬퍼, 곡명 텍스트 대치
-│   │       │   ├── PnlStagePatchHelper*.cs
-│   │       │   └── SetSelectedMusicNameTxtPatch.cs
-│   │       ├── Setting/      # 모바일 입력 설정창(PnlInputMobile) 복원
-│   │       │   └── PnlInputMobilePatch.cs
-│   │       ├── Welcome/      # 업데이트 알림·버전 점검 차단(항상 켜짐)
-│   │       │   └── DisableUpdateNoticePatch.cs
-│   │       └── Stage/        # 곡 선택/준비 화면, 기록 카드, 리포트 카드, 랭크
-│   │           ├── CustomRecordUiPatchHelper.cs
-│   │           ├── HiddenUnlockGuide*.cs # 곡 선택창 히든 해금 조건 표시 (데이터·배치 2파일, 문구 규칙: Core/HiddenUnlockText.cs)
-│   │           ├── PnlPreparationPatch.cs
-│   │           ├── PnlRankLoggingPatch.cs
-│   │           ├── PnlRecordPatch.cs
-│   │           ├── PnlReportCardPatch.cs
-│   │           ├── PnlStagePatch.cs
-│   │           └── RankCellTop10Patch.cs
-│   ├── Spine/                # Spine 커스텀 스킨(캐릭터·노트) 주입 및 아키텍처 제어
-│   │   ├── CustomSkinInjector.cs
-│   │   ├── NoteSkinInjector.cs
-│   │   ├── NoteSkinRules.cs
-│   │   ├── SkinInjectPatches.cs
-│   │   ├── SkinNameProbePatch.cs
-│   │   ├── SpineActionContract.cs
-│   │   └── SkinFolderRules.cs
+│   │   │   └── OfflineNetworkSandboxPatches.cs
+│   │   ├── Skin/             # Spine 커스텀 스킨(캐릭터·노트) 주입
+│   │   │   ├── CustomSkinInjector.cs
+│   │   │   ├── NoteSkinInjector.cs / NoteSkinRules.cs
+│   │   │   ├── SkinFolderRules.cs
+│   │   │   ├── SkinInjectPatches.cs
+│   │   │   └── SkinNameProbePatch.cs / SpineActionContract.cs
+│   │   └── Diagnostics/      # 관찰·로그 전용 (게임 동작 불변): 오프셋, 키음 계측(F8), 결과·메뉴·랭킹 로그
+│   │       ├── CollabEndTimeDumpPatches.cs
+│   │       ├── DiscordManagerDebugPatches.cs
+│   │       ├── GlobalOffsetDiagnostics.cs / HwaChartDiagnostics.cs
+│   │       ├── KeysoundProbe*.cs
+│   │       ├── OffsetHookPatches.cs
+│   │       └── PnlMenuDebugPatch.cs / PnlRankLoggingPatch.cs / PnlVictoryLoggingPatch.cs
 │   ├── Properties/           # AssemblyInfo (어셈블리 메타데이터·버전; MelonInfo/MelonGame은 MainMod.cs)
 │   ├── Resources/            # DLL 내장 리소스 (tag_icon.png)
 │   ├── MainMod.cs            # MelonLoader 진입점 (MelonMod)
@@ -356,7 +336,7 @@
 | `EnableHiddenGuide` | `true` | 곡 선택창에 히든 해금 조건(예: Master 버튼 여러 번 연타) 표시. 게임 중에 끄고 켤 때는 `config.txt`의 `히든해금표시`를 쓰세요(둘 다 켜져 있어야 표시) |
 | `EnableInputOverlay` | `true` | 인게임 실시간 키보드 입력 오버레이 HUD 표시 |
 | `EnableJudgmentBar` | `true` | 화면 하단 판정 타임라인 시각화 그래프 UI 표시 |
-| `EnableDiscordRPC` | `true` | Discord Rich Presence 실시간 상태 연동. 끄면 `DiscordPresenceManager` 전송과 `DiscordManagerDebugPatch` 상태 가로채기 훅이 모두 비활성화됩니다([상세](docs/guides/DISCORD_RICH_PRESENCE.md)) |
+| `EnableDiscordRPC` | `true` | Discord Rich Presence 실시간 상태 연동. 끄면 `DiscordPresenceManager` 전송과 `DiscordManagerDebugPatches` 상태 가로채기 훅이 모두 비활성화됩니다([상세](docs/guides/DISCORD_RICH_PRESENCE.md)) |
 | `EnableHpTextMod` | `true` | 배틀 체력바 텍스트 워터마크 표시 |
 | `EnableAPMod` | `true` | 올 퍼펙트 배너 및 결과 화면 처리. 끄면 ALL PERFECT 골드 배너 교체만 건너뛰며, 정확도 계산 오버라이드·스테이지 종료 표시·커스텀 곡 기록 저장은 이 값과 무관하게 동작합니다(배틀 미디어는 승리 배너에서 끊지 않고 `End`/`Exit`/`Release`에서 정지) |
 | `EnableAllPerfectSound` | `true` | 올 퍼펙트 달성 시 기본 풀콤보 효과음(`sfx_full_combo`)을 뮤트하여 올 퍼펙트 배너 연출과 겹치지 않게 합니다 |
