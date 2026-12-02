@@ -69,23 +69,41 @@ namespace muse_dash_test
             return false;
         }
 
-        // 캐시 키(세트|역할)별로 처음 본 원본 머티리얼. 캐시가 비워진 뒤 다시 만들 때, 오브젝트가 이미 우리 에셋을 들고 있어
+        // 캐시 키(세트|역할|변형)별로 처음 본 원본 머티리얼. 캐시가 비워진 뒤 다시 만들 때, 오브젝트가 이미 우리 에셋을 들고 있어
         // 원본 머티리얼을 다시 읽을 수 없으므로 여기서 꺼내 씁니다.
         private static readonly Dictionary<string, Material> SourceMaterials = new Dictionary<string, Material>(StringComparer.Ordinal);
+        // baseName|role 별로 게임 원본 SkeletonDataAsset의 기본 아틀라스 머티리얼을 기억합니다.
+        // OnControllerStart/ReplaceBadApple처럼 이미 커스텀 에셋이 씌워진 상태에서도 CustomMaterialOverride 매핑 조회에 사용합니다.
+        private static readonly Dictionary<string, Material> OriginalPrimaryMaterials = new Dictionary<string, Material>(StringComparer.Ordinal);
         // 기본 빈 캐릭터 폴더 상태에서 매 배틀(본체·ghost × Init/OnControllerStart)마다 디스크 조회와 안내 로그가 반복되지 않도록
         // 부재 확인 시각(2초 유효)과 최초 1회 안내 여부를 기억합니다. 파일을 새로 넣으면 2초 뒤 즉시 인식됩니다.
         private const float MissingRevalidateSeconds = 2f;
         private static readonly Dictionary<string, float> MissingCheckedAt = new Dictionary<string, float>(StringComparer.Ordinal);
         private static readonly HashSet<string> LoggedMissingSets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary>원본 <see cref="SkeletonDataAsset"/>의 기본 아틀라스 머티리얼을 세트·역할별로 기억합니다.</summary>
+        public static void RememberOriginalPrimary(string baseName, string role, Material primary)
+        {
+            if (string.IsNullOrEmpty(baseName) || string.IsNullOrEmpty(role) || primary == null) return;
+            OriginalPrimaryMaterials[baseName + "|" + role] = primary;
+        }
+
+        /// <summary>기억해 둔 원본 <see cref="SkeletonDataAsset"/>의 기본 아틀라스 머티리얼을 반환합니다(파괴됐으면 null).</summary>
+        public static Material GetRememberedOriginalPrimary(string baseName, string role)
+        {
+            if (string.IsNullOrEmpty(baseName) || string.IsNullOrEmpty(role)) return null;
+            return OriginalPrimaryMaterials.TryGetValue(baseName + "|" + role, out var mat) && mat != null ? mat : null;
+        }
+
         /// <summary>
         /// 캐릭터 스킨 에셋을 만들거나 캐시에서 꺼냅니다. <paramref name="role"/>은 같은 세트를 다른 머티리얼로 그리는 오브젝트를
-        /// 나눕니다(본체 <c>main</c> / 동시치기 분신 <c>ghost</c>). <paramref name="materialSource"/>는 원본 스켈레톤의 아틀라스 머티리얼이며,
+        /// 나눕니다(본체 <c>main</c> / 동시치기 분신 <c>ghost</c>). <paramref name="materialVariant"/>는 동방 블랙(<c>*_touhou_black</c>) 같은
+        /// <c>CustomMaterialOverride</c> 변형을 일반 캐시와 분리합니다. <paramref name="materialSource"/>는 복사할 머티리얼이며,
         /// 셰이더와 속성을 그대로 복사하고 텍스처만 스킨으로 바꿉니다(<see cref="BuildAsset"/>).
         /// </summary>
-        public static SkeletonDataAsset GetOrBuild(string baseName, string role, Material materialSource)
+        public static SkeletonDataAsset GetOrBuild(string baseName, string role, Material materialSource, string materialVariant = null)
         {
-            string key = baseName + "|" + role;
+            string key = SkinFolderRules.CharacterCacheKey(baseName, role, materialVariant);
             if (materialSource != null) SourceMaterials[key] = materialSource;
 
             // Unity Object의 == 오버로드 때문에, 네이티브 오브젝트가 파괴되면(씬 전환 중 회수 등)
@@ -117,7 +135,7 @@ namespace muse_dash_test
             MissingCheckedAt.Remove(key);
             LoggedMissingSets.Remove(baseName);
             var skeletonDataAsset = BuildAsset(
-                baseName + ":" + role,
+                SkinFolderRules.CharacterBuildLabel(baseName, role, materialVariant),
                 pngPath,
                 atlasPath,
                 jsonPath,
@@ -161,6 +179,108 @@ namespace muse_dash_test
                 if (material != null) return material;
             }
             return null;
+        }
+
+        /// <summary>
+        /// <see cref="SkeletonAnimation.CustomMaterialOverride"/>(<c>*_touhou_black</c> 등)를 반영해
+        /// 현재 렌더링에 실제로 쓰여야 할 머티리얼과 변형 이름(<paramref name="overrideVariant"/>)을 찾습니다.
+        /// 이미 커스텀 에셋이 주입된 상태에서도 오버라이드가 살아 있으면 변형 이름을 유지합니다.
+        /// </summary>
+        public static Material ResolveEffectiveMaterial(
+            SkeletonAnimation ska,
+            SkeletonDataAsset current,
+            Material fallbackOriginalPrimary,
+            out string overrideVariant)
+        {
+            overrideVariant = null;
+            try
+            {
+                return ResolveEffectiveMaterialCore(ska, current, fallbackOriginalPrimary, out overrideVariant);
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[CustomSkinInjector] 실효 머티리얼 조회 예외: {ex.GetType().Name}: {ex.Message}");
+                overrideVariant = null;
+                return current != null && !IsCachedAsset(current) ? PrimaryMaterialOf(current) : null;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static Material ResolveEffectiveMaterialCore(
+            SkeletonAnimation ska,
+            SkeletonDataAsset current,
+            Material fallbackOriginalPrimary,
+            out string overrideVariant)
+        {
+            overrideVariant = null;
+            bool isCached = current != null && IsCachedAsset(current);
+            Material originalPrimary = !isCached && current != null ? PrimaryMaterialOf(current) : fallbackOriginalPrimary;
+
+            if (ska != null)
+            {
+                var overrides = ska.CustomMaterialOverride;
+                if (overrides != null && overrides.Count > 0)
+                {
+                    if (originalPrimary != null && overrides.TryGetValue(originalPrimary, out var matched) && matched != null)
+                    {
+                        overrideVariant = SafeMaterialVariantName(matched);
+                        return matched;
+                    }
+
+                    var enumerator = overrides.GetEnumerator();
+                    while (enumerator.MoveNext())
+                    {
+                        var candidate = enumerator.Current.Value;
+                        if (candidate != null)
+                        {
+                            overrideVariant = SafeMaterialVariantName(candidate);
+                            return candidate;
+                        }
+                    }
+                }
+
+                // SetParent(비활성 부모) 등으로 SkeletonRendererCustomMaterials.OnDisable()이 먼저 호출되면
+                // CustomMaterialOverride 사전은 비워지지만 컴포넌트의 overrideDisabled = false 상태는 그대로 남아 있습니다.
+                var srcm = ska.GetComponent<SkeletonRendererCustomMaterials>();
+                var list = srcm != null ? srcm.customMaterialOverrides : null;
+                if (list != null && list.Count > 0)
+                {
+                    Material firstActive = null;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        var ov = list[i];
+                        if (ov == null || ov.overrideDisabled) continue;
+                        var rep = ov.replacementMaterial;
+                        if (rep == null) continue;
+                        if (originalPrimary != null && ov.originalMaterial != null && ov.originalMaterial.Pointer == originalPrimary.Pointer)
+                        {
+                            overrideVariant = SafeMaterialVariantName(rep);
+                            return rep;
+                        }
+                        if (firstActive == null) firstActive = rep;
+                    }
+                    if (firstActive != null)
+                    {
+                        overrideVariant = SafeMaterialVariantName(firstActive);
+                        return firstActive;
+                    }
+                }
+            }
+
+            return !isCached ? originalPrimary : null;
+        }
+
+        private static string SafeMaterialVariantName(Material material)
+        {
+            if (material == null) return null;
+            try
+            {
+                return !string.IsNullOrEmpty(material.name) ? material.name : "override";
+            }
+            catch
+            {
+                return "override";
+            }
         }
 
         /// <summary>
@@ -434,6 +554,7 @@ namespace muse_dash_test
                 }
                 Cache.Clear();
                 SourceMaterials.Clear();
+                OriginalPrimaryMaterials.Clear();
                 MissingCheckedAt.Clear();
                 LoggedMissingSets.Clear();
                 ModLogger.Verbose("[CustomSkinInjector] Spine 스킨 캐시 및 네이티브 에셋을 전면 초기화했습니다.");
