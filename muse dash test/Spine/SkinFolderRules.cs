@@ -51,6 +51,25 @@ namespace muse_dash_test
         public static string CharacterRole(string objectName) =>
             objectName != null && objectName.EndsWith("_ghost(Clone)", StringComparison.Ordinal) ? GhostRole : MainRole;
 
+        /// <summary>
+        /// 캐릭터 스킨 캐시 키를 만듭니다. 동방 블랙(<c>*_touhou_black</c>)처럼 머티리얼 오버라이드 변형이 있으면
+        /// 일반 곡 캐시와 섞이지 않도록 변형 키를 뒤에 붙입니다.
+        /// </summary>
+        public static string CharacterCacheKey(string baseName, string role, string materialVariant = null)
+        {
+            string variant = string.IsNullOrWhiteSpace(materialVariant) ? null : materialVariant.Trim();
+            return variant == null ? baseName + "|" + role : baseName + "|" + role + "|" + variant;
+        }
+
+        /// <summary>
+        /// 캐릭터 스킨 <c>BuildAsset</c> 로그 라벨을 만듭니다.
+        /// </summary>
+        public static string CharacterBuildLabel(string baseName, string role, string materialVariant = null)
+        {
+            string variant = string.IsNullOrWhiteSpace(materialVariant) ? null : materialVariant.Trim();
+            return variant == null ? baseName + ":" + role : baseName + ":" + role + "[" + variant + "]";
+        }
+
         /// <summary>옛 배치(<c>{root}/{세트}</c>)의 세트 폴더입니다.</summary>
         public static string LegacySetDirectory(string root, string baseName) => Path.Combine(root, baseName);
 

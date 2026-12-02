@@ -83,6 +83,7 @@ H:\muse dash hwa\skin test\
   (`SkinFolderRules.CharacterRole`). 원본 머티리얼을 못 읽으면 예전처럼 `Spine/Skeleton` 셰이더로 만들고 경고를 남깁니다.
   (2026-11-20: 모든 스킨을 `Spine/Skeleton`으로 만들어 분신이 본체처럼 불투명하게 나왔습니다.)
   로그 `[Inject] … 스킨 주입 완료 (ghost, char_3_black_ghost_Material…)`에서 어떤 머티리얼로 그렸는지 봅니다.
+- **동방 블랙(`Bad Apple!!`) 실루엣 지원**: 본체(`*_touhou_black`, `PeroPeroGames/BadApple`)와 동시치기 분신(`*_ghost_Material_touhou_black`, `Unlit/Ghost`)의 머티리얼 오버라이드(`CustomMaterialOverride` 및 `SkeletonRendererCustomMaterials.customMaterialOverrides`)도 그대로 이어받으며, 일반 곡과 별도 캐시(`SkinFolderRules.CharacterCacheKey`)로 관리됩니다(v0.17.10).
 
 ## 2. 만드는 순서
 

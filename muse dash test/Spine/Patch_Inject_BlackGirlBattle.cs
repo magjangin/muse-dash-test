@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Il2Cpp;
+using Il2CppAssets.Scripts.TouhouLogic;
 using Il2CppSpine.Unity;
 using UnityEngine;
 
@@ -82,16 +83,21 @@ namespace muse_dash_test
                 return;
             }
 
-            // 원본 아틀라스 머티리얼을 그대로 복사해 텍스처만 바꿉니다. 분신(_ghost)은 전용 셰이더로 반투명 하늘색으로
-            // 그려지는데, 이 머티리얼을 버리면 본체처럼 불투명하게 나옵니다(PrimaryMaterialOf 주석).
-            // OnControllerStart에서 다시 불릴 때는 이미 우리 에셋이라 원본을 읽지 않고 캐시(역할별)를 씁니다.
-            var current = ska.skeletonDataAsset;
-            Material source = current != null && !CustomSkinInjector.IsCachedAsset(current)
-                ? CustomSkinInjector.PrimaryMaterialOf(current)
-                : null;
+            // 원본 아틀라스 머티리얼과 SkeletonAnimation.CustomMaterialOverride(*_touhou_black 등)를 반영해
+            // 실효 머티리얼을 복사하고 텍스처만 바꿉니다. 분신(_ghost)은 전용 셰이더로 반투명 하늘색(또는 동방 블랙)으로
+            // 그려지며, OnControllerStart·ReplaceBadApple에서 다시 불릴 때도 동일 변형 캐시 키를 유지합니다.
             string role = SkinFolderRules.CharacterRole(objName);
+            var current = ska.skeletonDataAsset;
+            if (current != null && !CustomSkinInjector.IsCachedAsset(current))
+            {
+                var origPrimary = CustomSkinInjector.PrimaryMaterialOf(current);
+                if (origPrimary != null) CustomSkinInjector.RememberOriginalPrimary(baseName, role, origPrimary);
+            }
 
-            var customAsset = CustomSkinInjector.GetOrBuild(baseName, role, source);
+            var rememberedPrimary = CustomSkinInjector.GetRememberedOriginalPrimary(baseName, role);
+            Material source = CustomSkinInjector.ResolveEffectiveMaterial(ska, current, rememberedPrimary, out string materialVariant);
+
+            var customAsset = CustomSkinInjector.GetOrBuild(baseName, role, source, materialVariant);
             if (customAsset == null)
             {
                 return;
@@ -103,7 +109,8 @@ namespace muse_dash_test
 
             ska.skeletonDataAsset = customAsset;
             ska.Initialize(true);
-            ModLogger.Msg($"[Inject] {objName}에 {baseName} 스킨 주입 완료 ({role}, {CustomSkinInjector.DescribeMaterial(CustomSkinInjector.PrimaryMaterialOf(customAsset))})");
+            string roleTag = string.IsNullOrEmpty(materialVariant) ? role : role + "/" + materialVariant;
+            ModLogger.Msg($"[Inject] {objName}에 {baseName} 스킨 주입 완료 ({roleTag}, {CustomSkinInjector.DescribeMaterial(CustomSkinInjector.PrimaryMaterialOf(customAsset))})");
         }
     }
 
@@ -153,6 +160,30 @@ namespace muse_dash_test
             catch (Exception ex)
             {
                 ModLogger.Verbose($"[SpineActionController.OnControllerStart] Postfix 예외: {ex.Message}");
+            }
+        }
+    }
+
+    // TouhouLogic.ReplaceBadApple이 Init 이후에 불려 CustomMaterialOverride가 뒤늦게 채워지는 경로도 커버합니다.
+    [HarmonyPatch(typeof(TouhouLogic), nameof(TouhouLogic.ReplaceBadApple), new Type[] { typeof(GameObject) })]
+    internal static class Patch_Inject_ReplaceBadApple
+    {
+        static bool Prepare() => ModConfig.EnableSpineSkin;
+
+        static void Postfix(GameObject go)
+        {
+            try
+            {
+                if (!ModConfig.EnableSpineSkin || !InputOverlay.enableCharacterSkin || go == null) return;
+                var sac = go.GetComponent<SpineActionController>();
+                if (sac != null)
+                {
+                    InjectHelper.TryInject(sac);
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[TouhouLogic.ReplaceBadApple] Postfix 예외: {ex.Message}");
             }
         }
     }
