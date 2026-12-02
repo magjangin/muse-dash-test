@@ -116,6 +116,22 @@ namespace muse_dash_test
             // 3. Skeleton mapping for special gameplay notes & audios
             string lowerName = nameWithoutExt.ToLowerInvariant();
 
+            // 0005xx~0011xx 공식 기믹·퀴즈 노트는 xx=06/07/08/09가 보스 발사체·톱니와 겹치므로 가장 먼저 확정합니다.
+            if (BmsGimmickNotes.TryLookup(info.Uid, out OfficialGimmickNoteInfo gimmick))
+            {
+                info.NoteType = gimmick.NoteType;
+                info.KeyAudio = "0";
+                bool hasExplicitDoublePrefab = gimmick.IsFlyingNote
+                    && !string.IsNullOrEmpty(info.PrefabName)
+                    && info.PrefabName.StartsWith(info.Uid + "_double_", StringComparison.OrdinalIgnoreCase);
+                info.PrefabName = hasExplicitDoublePrefab ? info.PrefabName : gimmick.DefaultPrefabName;
+                if (info.Dt < 0.0)
+                {
+                    info.Dt = gimmick.DefaultDt;
+                }
+                return info;
+            }
+
             // UID의 xx 자리(zzxxyy 구조)를 확인합니다
             bool typeResolvedFromUid = false;
             if (info.Uid != null && info.Uid.Length == 6)

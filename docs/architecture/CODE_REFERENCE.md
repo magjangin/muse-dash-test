@@ -382,6 +382,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `BmsModels.cs` | 파서 결과 모델(노트·BPM 변경·마디 길이)과 같은 틱의 변경 적용 순서 |
 | `BmsWavParser.cs` | `#WAV` 정의에서 uid·dt를 읽음. 폴더 접두를 `\`·`/` 둘 다 직접 자름(CHECKLIST 1절), 보스 발사체 속도 2·3 uid → 속도 1 매핑 |
 | `BmsDtTable.cs` | 노트 계열별 dt 권장표·허용 범위(5번 씬 발사체 전용 값 포함, HANDOVER_NOTES 1절) |
+| `BmsGimmickNotes.cs` | 공식 기믹·퀴즈 노트(`0005xx`~`0011xx`) 45종 레지스트리 및 접두사 판별(게임 비의존) |
 | `BmsFileNames.cs` | BMS 파일 이름 판정(임시 파일 제외, 난이도 접미 등) |
 | `BmsHostMaps.cs` | 숙주 곡에 없는 난이도일 때 대신 불러올 차트 에셋 난이도 결정(`0-4`·`0-0` Master NRE 방지) |
 | `BmsChartSet.cs` · `BmsNoteMatcher.cs` · `BmsBossSwapPlanner.cs` | 난이도별 채보 묶음·재로드 병합, 노트 uid 매칭, 보스 스왑 계획 |
@@ -410,11 +411,13 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `UnlockAllMasterGuard.cs` | 표시용으로 강제한 `IsUnlockAllMaster` 원래 값을 캡처해 저장 때 원복 |
 | `HealthBarFinder.cs` | 배틀 체력바 오브젝트 탐색(이름 후보 + 캐시) |
 | `CustomContentIds.cs` · `CustomPlaySession.cs` · `SongAudioFiles.cs` · `GameBgmSource.cs` | 가상 uid 규칙, 현재 곡 세션, 곡 폴더 음원 선택, 게임 BGM 소스 참조(이름으로 찾지 않음) |
+| `CustomQuizQuestionParser.cs` | 2025 만우절 퀴즈 배틀(`84-0` 숙주) 활성화 판정 및 커스텀 문항 파일(`questions.txt`/`quiz.txt`) 파서(게임 비의존) |
 
 ### `Patches/Battle/`
 | 파일 | 역할 |
 | --- | --- |
 | `Mechanics/BossPatch.DynamicSwap.cs` | 보스 동적 스왑과 꺼진 보스 오브젝트 재활성화 |
+| `Mechanics/FoolQuizPatch.cs` | `FoolQaActManager.IsSelectFoolQaActSong` 확장(가상 `84-0` 숙주) 및 `BattleQuestionData.InitData` 커스텀 문항 주입 |
 | `Mechanics/NoteAnimationSyncPatch.cs` | 늦게 스폰된 Spine 노트의 비행 애니메이션 시각 보정(`PlayByKey("in")`) |
 | `UI/AllPerfectSound.cs` | AP일 때 풀콤보 효과음 뮤트(`AudioSource.PlayOneShot` 전역 훅, 클립별 판정 캐시) |
 | `UI/BattleStartSyncPatch.cs` | 커스텀 BGM/BGA 주입을 레디·고 뒤로, 재생을 `FixedOffset` 시점으로 |

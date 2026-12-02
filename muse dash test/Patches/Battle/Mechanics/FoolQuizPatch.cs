@@ -1,0 +1,183 @@
+using HarmonyLib;
+using Il2CppAssets.Scripts.Database;
+using Il2CppGameCore.GameObjectLogics.GameObjectManager._2025FoolActivity;
+using Il2CppGameCore.GameObjectLogics.GameObjectManager.BattleQuestion;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Runtime.CompilerServices;
+
+namespace muse_dash_test
+{
+    internal static class FoolQuizHelper
+    {
+        private static string lastLoggedActiveUid;
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        internal static string TryGetActiveMusicUid()
+        {
+            try
+            {
+                return GlobalDataBase.dbMusicTag?.CurMusicInfo()?.uid;
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[FoolQuiz] CurMusicInfo 조회 중 예외: {ex.Message}");
+                return null;
+            }
+        }
+
+        internal static bool IsVirtualFoolQaSong(string activeUid)
+        {
+            if (string.IsNullOrEmpty(activeUid))
+            {
+                return false;
+            }
+
+            HwaResourceManager.TryGetHostUid(activeUid, out string resolvedHostUid);
+            string manifestHostUid = HwaResourceManager.GetManifest(activeUid)?.Uid;
+            return CustomQuizQuestionParser.ShouldEnableFoolQaActForHost(activeUid, resolvedHostUid, manifestHostUid);
+        }
+
+        internal static void LogActivatedOnce(string activeUid)
+        {
+            if (string.Equals(lastLoggedActiveUid, activeUid, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            lastLoggedActiveUid = activeUid;
+            ModLogger.Msg($"[FoolQuiz] 가상 곡({activeUid})의 숙주가 84-0이므로 공식 퀴즈 배틀 모드를 활성화합니다.");
+        }
+    }
+
+    /// <summary>
+    /// 2025 만우절 퀴즈 배틀(<c>84-0</c> 喵斯摇) 판정 훅.
+    /// 바닐라 <see cref="FoolQaActManager.IsSelectFoolQaActSong"/>는 <c>CurMusicInfo().uid == "84-0"</c>만 확인하므로,
+    /// <c>84-0</c>을 숙주로 복제한 가상 곡(<c>1999-N</c>)에서도 true를 반환하도록 확장합니다.
+    /// </summary>
+    [HarmonyPatch(typeof(FoolQaActManager), nameof(FoolQaActManager.IsSelectFoolQaActSong), new Type[0])]
+    public static class FoolQaActManager_IsSelectFoolQaActSong_Patch
+    {
+        static bool Prepare() => ModConfig.EnableCustomChart;
+
+        static void Postfix(ref bool __result)
+        {
+            try
+            {
+                if (__result)
+                {
+                    return;
+                }
+
+                string curUid = FoolQuizHelper.TryGetActiveMusicUid();
+                if (!FoolQuizHelper.IsVirtualFoolQaSong(curUid))
+                {
+                    return;
+                }
+
+                __result = true;
+                FoolQuizHelper.LogActivatedOnce(curUid);
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning($"[FoolQuiz] IsSelectFoolQaActSong Postfix 중 예외: {ex.Message}");
+            }
+        }
+    }
+
+    /// <summary>
+    /// <see cref="BattleQuestionData.InitData"/> Postfix.
+    /// <c>84-0</c> 숙주 가상 곡 폴더에 <c>questions.txt</c> 또는 <c>quiz.txt</c>가 있으면 커스텀 문항으로 교체하고,
+    /// 없으면 공식 퀴즈 문항을 그대로 유지합니다.
+    /// </summary>
+    [HarmonyPatch(typeof(BattleQuestionData), nameof(BattleQuestionData.InitData), new Type[0])]
+    public static class BattleQuestionData_InitData_Patch
+    {
+        static bool Prepare() => ModConfig.EnableCustomChart;
+
+        static void Postfix(BattleQuestionData __instance)
+        {
+            try
+            {
+                if (__instance == null)
+                {
+                    return;
+                }
+
+                string curUid = FoolQuizHelper.TryGetActiveMusicUid();
+                if (!FoolQuizHelper.IsVirtualFoolQaSong(curUid))
+                {
+                    return;
+                }
+
+                string songDir = HwaResourceManager.GetManifest(curUid)?.SongRootDirectory;
+                if (CustomQuizQuestionParser.TryLoadFromSongDirectory(songDir, out List<CustomQuizQuestion> customQuestions, out string loadedPath))
+                {
+                    ReplaceQuestions(__instance, customQuestions);
+                    ModLogger.Msg($"[FoolQuiz] [{curUid}] 커스텀 퀴즈 {customQuestions.Count}문항을 주입했습니다: {Path.GetFileName(loadedPath)}");
+                    return;
+                }
+
+                int officialCount = CountOfficialQuestions(__instance);
+                ModLogger.Msg($"[FoolQuiz] [{curUid}] 커스텀 퀴즈 파일이 없어 공식 퀴즈 {officialCount}문항을 그대로 사용합니다.");
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning($"[FoolQuiz] BattleQuestionData.InitData Postfix 중 예외: {ex.Message}");
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static int CountOfficialQuestions(BattleQuestionData instance)
+        {
+            return instance.m_BattleQuestionList != null ? instance.m_BattleQuestionList.Count : 0;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ReplaceQuestions(BattleQuestionData instance, List<CustomQuizQuestion> customQuestions)
+        {
+            var questionList = instance.m_BattleQuestionList;
+            if (questionList == null)
+            {
+                questionList = new Il2CppSystem.Collections.Generic.List<DBBattleQuestion>(customQuestions.Count);
+                instance.m_BattleQuestionList = questionList;
+            }
+            else
+            {
+                questionList.Clear();
+            }
+
+            var localizedList = instance.m_BattleQuestionLocalizedList;
+            if (localizedList == null)
+            {
+                localizedList = new Il2CppSystem.Collections.Generic.List<DBLocalizedBattleQuestion>(customQuestions.Count);
+                instance.m_BattleQuestionLocalizedList = localizedList;
+            }
+            else
+            {
+                localizedList.Clear();
+            }
+
+            for (int i = 0; i < customQuestions.Count; i++)
+            {
+                CustomQuizQuestion item = customQuestions[i];
+                var q = new DBBattleQuestion
+                {
+                    m_QuestionId = item.Id
+                };
+                var localized = new DBLocalizedBattleQuestion
+                {
+                    m_QuestionId = item.Id,
+                    m_QuestionStr = item.Question,
+                    m_RightAnswer = item.RightAnswer,
+                    m_WrongAnswer = item.WrongAnswer
+                };
+                questionList.Add(q);
+                localizedList.Add(localized);
+            }
+
+            instance.m_ShowQuestionNumber = 0;
+        }
+    }
+}

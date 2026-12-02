@@ -28,6 +28,14 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         public const int Sandbag = 8;
         /// <summary>씬 전환 토글 노트.</summary>
         public const int SceneToggle = 9;
+        /// <summary>공식 기믹 노트 시작 경계(000501 자동 타격 켜기 = 10 ~ 001102 퀴즈 종료 = 51).</summary>
+        public const int AutoPlayOn = 10;
+        /// <summary>2025 만우절 퀴즈 시작 트리거(001101).</summary>
+        public const int QuestionStart = 50;
+        /// <summary>2025 만우절 퀴즈 종료/답변 노트(001102).</summary>
+        public const int QuestionEnd = 51;
+
+        public static bool IsOfficialGimmick(int noteType) => noteType >= AutoPlayOn;
     }
 
     /// <summary>
@@ -83,7 +91,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         private static bool HasLaneSpeedYy(string uid)
         {
             if (uid == null || uid.Length < 6) return false;
-            if (uid.StartsWith("0004", System.StringComparison.Ordinal)) return false;
+            if (muse_dash_test.BmsGimmickNotes.IsNoLaneSpeedZeroPrefixUid(uid)) return false;
             return !(uid[2] == '0' && uid[3] == '1');
         }
     }

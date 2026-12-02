@@ -190,7 +190,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
                 blueNoteCount++;
             }
 
-            if (type == NoteTypes.Boss || type == NoteTypes.SceneToggle || uid.StartsWith("0004", StringComparison.Ordinal))
+            if (type == NoteTypes.Boss || type == NoteTypes.SceneToggle || NoteTypes.IsOfficialGimmick(type) || uid.StartsWith("0004", StringComparison.Ordinal))
             {
                 continue;
             }
@@ -348,7 +348,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         // 공식 곡은 PERFECT와 최고 콤보가 같습니다. 게임의 공식 노트 표에서 해당 uid 행을 바탕으로 삼습니다.
         NoteConfigData noteData;
         NoteConfigData official = null;
-        bool usesOfficialRow = IsItemNoteType(noteType) && TryCloneOfficialNoteConfig(uid, currentNoteData, out official);
+        bool usesOfficialRow = IsOfficialRowNoteType(noteType) && TryCloneOfficialNoteConfig(uid, currentNoteData, out official);
         if (usesOfficialRow)
         {
             // MoveNote가 미리 기록한 id를 유지합니다(비-BMS 폴백 경로에서는 SortBmsNotesByShowTick이 돌지 않으므로 필수).
@@ -406,8 +406,11 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
 
         noteData.sceneChangeNames = null;
 
-        string resolvedPrefab = ResolvePrefabName(spec, noteType, uid, pathway);
-        if (resolvedPrefab != null) noteData.prefab_name = resolvedPrefab;
+        if (!(usesOfficialRow && NoteTypes.IsOfficialGimmick(noteType) && string.IsNullOrEmpty(spec.PrefabName) && !string.IsNullOrEmpty(noteData.prefab_name)))
+        {
+            string resolvedPrefab = ResolvePrefabName(spec, noteType, uid, pathway);
+            if (resolvedPrefab != null) noteData.prefab_name = resolvedPrefab;
+        }
 
         string resolvedKeyAudio = ResolveKeyAudio(spec, noteType, uid);
         if (resolvedKeyAudio != null) noteData.key_audio = resolvedKeyAudio;
@@ -505,7 +508,7 @@ public partial class DBStageInfo_SetRuntimeMusicData_Patch
         if (noteData != null)
         {
             string uid = noteData.uid ?? string.Empty;
-            if (noteData.type == NoteTypes.SceneToggle || uid.StartsWith("0004", StringComparison.Ordinal))
+            if (noteData.type == NoteTypes.SceneToggle || NoteTypes.IsOfficialGimmick((int)noteData.type) || uid.StartsWith("0004", StringComparison.Ordinal))
             {
                 note.doubleIdx = -1;
             }

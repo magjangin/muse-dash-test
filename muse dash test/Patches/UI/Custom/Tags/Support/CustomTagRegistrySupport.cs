@@ -264,6 +264,7 @@ namespace muse_dash_test
                 var host = new MusicInfoWrapper(originalInfo);
                 int[] hostMaps = BmsHostMaps.AvailableDifficulties(new[] { host.difficulty1, host.difficulty2, host.difficulty3, host.difficulty4, host.difficulty5 });
                 HwaResourceManager.RememberHostMaps(uid, hostMaps);
+                HwaResourceManager.RememberHostUid(uid, originalInfo.uid);
                 ModLogger.Verbose($"[CustomTagRegistry] [{uid}] 숙주 {originalInfo.uid}에 있는 난이도: {string.Join(",", hostMaps)}");
 
                 ApplyVirtualSongMetadata(clonedInfo, uid, name, author, levelDesigner, diff1, diff2, diff3, diff4, diff5);
