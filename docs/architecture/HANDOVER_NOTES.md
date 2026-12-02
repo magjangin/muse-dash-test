@@ -7,9 +7,9 @@
 
 ## 최근 릴리즈 및 주요 실측 이력
 
-- **마지막 갱신**: 2026-12-01 v0.17.9 릴리즈 (감사 24차: `tools/check-code-reference.ps1` `CHANGELOG.md` 링크 검사 확장, `tools/release.ps1`·`build.bat`·`scripts/reset_progress.bat`·`scripts/scene_survey.py`·`.gitignore` 견고화, `README.md`·`CODE_REFERENCE.md`·`MODDING.md`·`LOGGING_AND_TROUBLESHOOTING.md`·`CUSTOM_CHART_GUIDE.md`·`CUSTOM_SKIN_GUIDE.md`·`MOBILE_TOUCH_AND_INPUT_GUIDE.md`·`OFFLINE_CUSTOM_SANDBOX_GUIDE.md`·`BOSS_EXPERIMENTS.md`·`NOTE_EXPERIMENTS.md`·`GHOST_NOTE_ALPHA_HOLD.md`·`MOD_SYSTEM_BLUEPRINT.md`·`StageBattleComponent_Reconstruction.md`·`MD2_TAG_RETARGET_MAP.md`·`MUSE_DASH_2_SPECULATIVE_GUIDE.md` 실코드 동기화. Release 빌드 경고 0, 로직 테스트 257개 통과. 결과는 [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md) 27절).
-- **직전**: 2026-12-01 v0.17.8 (감사 23차, 로직 테스트 257개. 26절).
-- 그 이전 이력(v0.14.1~v0.17.7, 감사 1~22차)은 [CHANGELOG.md](../../CHANGELOG.md), [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md), `git log --oneline`, `gh release list`를 참조하십시오.
+- **마지막 갱신**: 2026-12-02 v0.17.10 릴리즈 (동방 블랙 `Bad Apple!!` 커스텀 캐릭터·분신 스킨 머티리얼 오버라이드 지원: `CustomSkinInjector.ResolveEffectiveMaterial` + `SkeletonRendererCustomMaterials.customMaterialOverrides` 폴백, `SkinFolderRules.CharacterCacheKey` 변형 분리, `Patch_Inject_ReplaceBadApple` 안전망, 로직 테스트 260개 통과 및 실기 확인).
+- **직전**: 2026-12-01 v0.17.9 (감사 24차, 로직 테스트 257개. [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md) 27절).
+- 그 이전 이력(v0.14.1~v0.17.8, 감사 1~23차)은 [CHANGELOG.md](../../CHANGELOG.md), [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md), `git log --oneline`, `gh release list`를 참조하십시오.
 
 > **2026-11-27 추가 (v0.17.0 반영)**: 곡 선택 화면 진입 직후 ALL 태그인데 목록이 0곡이던 문제의 원인은 이 모드의 `MusicTagManager_RefreshStageDisplayMusics_Patch`였습니다. 1999 NRE를 막으려고 `-1`(게임이 `m_DbMusicTag.m_CurSelectedTagIndex`로 바꿔 쓰는 "지금 태그" 표식, ISIL)까지 막아 `StageRefreshDBDisplayMusics`·`SelectAllTagAndJumpToAssginIndex`의 목록 갱신이 모두 무시됐습니다(2026-06-06 `d9288c2` 도입, 이유 기록 없음). 이제 `-1`은 지금 태그가 1999일 때만 막습니다(`Core/TagRefreshRules.cs`, 로직 테스트 4개). 실측·실기는 에이전트 브리지(`H:\source\repos\muse dash agent bridge`, `stage.tags`)로 했습니다: 수정 전 `-1` → 변화 없음, `1` → 803곡. 수정 후 진입 직후 803곡, 커스텀 태그 16곡 선택, 커스텀 태그인 채로 재진입해도 오류 0건.
 
@@ -41,7 +41,7 @@
 - 사용자가 Spine에서 내보낸 스킨 원본은 `H:\유튜브 곡 모음\음악원본 저작권 O\뮤즈대쉬\내 커스텀 스킨\`에 있습니다(예: `char_1_rampage.atlas/.json/.png`). "스킨 수정했으니 넣어줘"는 여기서 `H:\muse dash hwa\skin test\character\{세트}\`(노트는 `note\{스켈레톤}\`)로 덮어쓰는 뜻이며, 드라이브 전체를 검색하지 마십시오.
 - 노트 세트는 원본 `SkeletonDataAsset` 이름(`0411_road_SkeletonData` → `0411_road`)으로 고르고, 프리팹 `actionData`가 부르는 애니메이션이 하나라도 없으면 그 노트는 건너뜁니다([CUSTOM_SKIN_GUIDE.md](../guides/CUSTOM_SKIN_GUIDE.md)).
 - 노트 스킨은 **크리스마스 곡에만** 씌웁니다: `ChristmasFestival.ShouldApplyNoteSkinForCurrentSong`(배경·보스 판정 `ShouldForceForCurrentSong`과 같되 config.txt `공식곡에서도 크리스마스 적용하기`는 보지 않음. 그 옵션은 공식 곡의 5번 씬 배경·보스만 바꾸고 `isChristmas`도 건드리지 않음, 2026-11-13 실기 확인)(info.txt `크리스마스 … = 활성화`/`true` 또는 `ForceChristmas`)으로 판정하고, 노트 `Init`마다 부르지 않게 2초 동안 재사용합니다.
-- 스킨 아틀라스는 원본 스켈레톤의 아틀라스 머티리얼(`PrimaryMaterial`)을 복사해 텍스처만 바꿉니다(`CustomSkinInjector.BuildAsset`의 `materialPropertySource`, 캐릭터·노트 공통). 동시치기 분신(`*_ghost(Clone)`)은 본체와 같은 텍스처를 전용 셰이더 머티리얼(`char_*_ghost_Material`, `_ColorR/G/B`·`_Alpha`·`_Distortion`)로 그려 반투명 하늘색으로 보이므로 캐릭터 캐시 키를 세트|역할(`SkinFolderRules.CharacterRole`: `main`/`ghost`)로 나눕니다. 원본 머티리얼을 못 읽으면 `Spine/Skeleton` 셰이더로 물러납니다.
+- 스킨 아틀라스는 원본 스켈레톤의 아틀라스 머티리얼(`PrimaryMaterial`)을 복사해 텍스처만 바꿉니다(`CustomSkinInjector.BuildAsset`의 `materialPropertySource`, 캐릭터·노트 공통). 동시치기 분신(`*_ghost(Clone)`)은 본체와 같은 텍스처를 전용 셰이더 머티리얼(`char_*_ghost_Material`, `_ColorR/G/B`·`_Alpha`·`_Distortion`)로 그려 반투명 하늘색으로 보이므로 캐릭터 캐시 키를 세트|역할(`SkinFolderRules.CharacterRole`: `main`/`ghost`)로 나눕니다. 또한 동방 블랙(`Bad Apple!!`)에서는 `TouhouLogic.ReplaceBadApple`이 `*_touhou_black` 머티리얼(`PeroPeroGames/BadApple`, 분신은 `Unlit/Ghost`)을 오버라이드하므로, `ResolveEffectiveMaterial`이 `ska.CustomMaterialOverride`와 `SkeletonRendererCustomMaterials.customMaterialOverrides`(`!overrideDisabled`, `SetParent` 중 `OnDisable()`로 사전이 비워지는 경우 대비)를 함께 읽어 변형 캐시 키(`SkinFolderRules.CharacterCacheKey`)로 분리합니다. 원본 머티리얼을 못 읽으면 `Spine/Skeleton` 셰이더로 물러납니다.
 - 스킨 파일이 바뀌어 노트 스킨 에셋을 새로 만들면 옛 에셋은 바로 파괴하지 않고 씬 전환(`NoteSkinInjector.ResetSceneCache`) 때 `CustomSkinInjector.DestroyRuntimeAsset`으로 하위 리소스까지 해제합니다(노트는 풀링되어 같은 배틀에서 옛 에셋 머티리얼로 계속 그려지기 때문).
 - 캐릭터 스킨은 모든 곡에 적용되며, `save custom key/config.txt` [8] `캐릭터 커스텀 스킨=0/1`로 한꺼번에 끌 수 있습니다(`InputOverlay.enableCharacterSkin`, 집행은 `InjectHelper.TryInject` 한 곳; 사용자가 세트별 항목보다 한 줄 스위치를 원함; 캐릭터↔세트 연결표 `TargetToBaseName`은 게임 오브젝트 이름과 세트 이름이 달라 코드에 둡니다. 노트는 이름이 같아 연결표가 없습니다).
 
@@ -67,7 +67,7 @@
 - `StageBattleComponent.GetMusicDataFromStageInfo`: 숙주에 없는 난이도의 차트 에셋 대체 (`StageBattleComponentPatch.cs`)
 - `StageBattleComponent.IsIgnoreCurrentNoteChecking` / `GameMusicScene.IsIgnoreCurrentNoteChecking`: 씬 스왑 노트 무변형 보호
 - `SpineActionController.PlayByKey`: 고스트 알파 고정 + 스폰 지연 위치 보정
-- `SpineActionController.Init` Postfix: 캐릭터·노트 스킨 주입 (`Patch_Inject_BlackGirlBattle.cs` → `NoteSkinInjector`; 노트는 `OnControllerStart`에서 다시 주입하지 않음)
+- `SpineActionController.Init` Postfix / `TouhouLogic.ReplaceBadApple` Postfix: 캐릭터·노트 스킨 주입 (`Patch_Inject_BlackGirlBattle.cs` → `NoteSkinInjector`; 노트는 `OnControllerStart`에서 다시 주입하지 않음)
 - `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex` / `MusicInfo.GetLocal`: 커스텀 곡 제목 현지화
 - `TaskStageTarget.GetAccuracy*`: 커스텀 곡 정확도 계산
 - `GameTouchPlay.TouchResult` / `StageBattleComponent.InitTimeNodeOrder`: 강제 퍼펙트

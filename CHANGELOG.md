@@ -3,6 +3,15 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.10] - 동방 블랙(Bad Apple!!) 커스텀 캐릭터·분신 스킨 머티리얼 오버라이드 지원
+
+`Bad Apple!!`(`scene_touhou_black`)에서 커스텀 캐릭터 스킨과 동시치기 분신(`*_ghost`)이 일반 컬러/하늘색으로 남던 문제를 수정했습니다(`Bad Apple!!` 실기 확인 완료).
+
+- **`CustomSkinInjector.ResolveEffectiveMaterial`**: `SkeletonAnimation.CustomMaterialOverride`와 `SkeletonRendererCustomMaterials.customMaterialOverrides`(`!overrideDisabled`) 폴백 조회를 추가해, `SetParent` 중 `OnDisable()`로 사전이 비워져도 동방 블랙(`*_touhou_black`) 본체(`PeroPeroGames/BadApple`)·동시치기 분신(`Unlit/Ghost`) 머티리얼을 그대로 이어받도록 수정했습니다.
+- **`SkinFolderRules.CharacterCacheKey`·`CharacterBuildLabel`**: 머티리얼 오버라이드 변형별로 캐릭터 스킨 캐시 키를 분리해 일반 곡과 동방 블랙 곡을 오갈 때 캐시가 섞이지 않게 했습니다.
+- **`Patch_Inject_ReplaceBadApple`**: `TouhouLogic.ReplaceBadApple(GameObject)` Postfix 안전망을 추가해 `Init` 이후 오버라이드가 채워지는 경로도 덮었습니다.
+- **로직 테스트**: 변형 캐시 키 및 라벨 단위 테스트 3종을 추가했습니다(총 260개 통과).
+
 ## [0.17.9] - 감사 24차: 도구·스크립트 견고화·전 문서 실측 정합성 동기화·저장소 위생 정리
 
 v0.17.8 이후 3차 감사(24차)에서 릴리즈/빌드/초기화/분석 스크립트의 방어력을 높이고, `README.md`·가이드·실험·아키텍처·MD2 문서 전반의 실코드 불일치 항목을 일괄 정정했습니다.
