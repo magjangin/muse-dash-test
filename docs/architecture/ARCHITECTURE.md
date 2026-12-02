@@ -18,13 +18,13 @@
 | 1 | `muse dash test/MainMod.cs` | MelonLoader 진입점, 초기화, 프레임 업데이트, 씬 전환 처리 |
 | 2 | `muse dash test/Core/FeatureGuard.cs` | 기능별 예외 격리, 로그 스로틀링, 자동 비활성화 |
 | 3 | `muse dash test/Patches/Common/ModReflection.cs` | 리플렉션 멤버 조회·속성 읽기/쓰기 공통 헬퍼. 패치 대상은 각 `[HarmonyPatch]`의 `typeof(...)` + `nameof(...)`에 있음 |
-| 4 | `muse dash test/Patches/Diagnostics/PatchHealthCheck.cs` | 시작 시 Harmony 패치 대상 생존 여부 점검 |
-| 5 | `muse dash test/Patches/Hwa/HwaResourceManager.cs` | `hwa/` 곡 폴더 탐색, manifest/BMS 캐시, 커스텀 UID 판정 |
-| 6 | `muse dash test/Patches/Hwa/HwaManifestLoader.cs` | `info.txt` 파싱 |
-| 7 | `muse dash test/Patches/UI/Custom/Tags/CustomTagRegistry.cs` | 커스텀 태그/가상 앨범/가상 곡 주입 진입점 |
+| 4 | `muse dash test/Patches/Infrastructure/PatchHealthCheck.cs` | 시작 시 Harmony 패치 대상 생존 여부 점검 |
+| 5 | `muse dash test/Patches/Media/HwaResourceManager.cs` | `hwa/` 곡 폴더 탐색, manifest/BMS 캐시, 커스텀 UID 판정 |
+| 6 | `muse dash test/Patches/Media/HwaManifestLoader.cs` | `info.txt` 파싱 |
+| 7 | `muse dash test/Patches/Menu/Tags/CustomTagRegistry.cs` | 커스텀 태그/가상 앨범/가상 곡 주입 진입점 |
 | 8 | `muse dash test/Core/CustomPlaySession.cs` | 현재 선택 곡, 실험 모드 여부, 커스텀 차트 적용 여부 저장 |
-| 9 | `muse dash test/Patches/Database/Stage/DBStageInfoPatch.cs` | 게임의 런타임 차트 생성 시점을 잡는 핵심 Harmony 패치 |
-| 10 | `muse dash test/Patches/Database/Stage/DBStageInfoExperimentChart.cs` | 실제 노트 복제, 이동, 타입 적용, BMS 주입 실행 |
+| 9 | `muse dash test/Patches/Chart/DBStageInfoPatch.cs` | 게임의 런타임 차트 생성 시점을 잡는 핵심 Harmony 패치 |
+| 10 | `muse dash test/Patches/Chart/DBStageInfoExperimentChart.cs` | 실제 노트 복제, 이동, 타입 적용, BMS 주입 실행 |
 
 ---
 

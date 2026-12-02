@@ -50,20 +50,20 @@ graph TD
 
 | 후킹 대상 클래스 및 메서드 | 패치 타입 | 구현 파일 | 주요 역할 및 유지보수적 목적 |
 | :--- | :---: | :--- | :--- |
-| `DataManager.Save` | **Prefix/Postfix** | [SaveDataManagerPatch.cs](../../muse%20dash%20test/Patches/Database/Save/SaveDataManagerPatch.cs) | 물리 저장 직전 가상 선택·세이브 오염 정화(`SaveSelectionGuard`) 및 저장 후 런타임 선택·전체 마스터 해금 복원 |
-| `DBStageInfo.SetRuntimeMusicData` | **Postfix** | [DBStageInfoPatch.cs](../../muse%20dash%20test/Patches/Database/Stage/DBStageInfoPatch.cs) | 커스텀 차트(BMS)를 읽어 인게임 가상 런타임 노트로 복제 및 변환 주입 |
-| `TaskStageTarget.AddScore` | **Prefix** | [APModPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.cs) | 실시간 점수 누계 수집 및 인게임 HUD 폰트 리소스 캐싱 |
-| `TaskStageTarget.GetAccuracy` | **Postfix** | [APModPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.cs) | 소수점 3자리 반올림 가독 정확도 출력 (`GetTrueAccuracyNew` 기반) |
-| `TaskStageTarget.GetTrueAccuracy` | **Postfix** | [APModPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.cs) | 일반 노트 기반 정확도 계산 공식 오버라이드 |
-| `TaskStageTarget.GetTrueAccuracyNew` | **Postfix** | [APModPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.cs) | 기어, 하트, 음표를 합산한 종합 오브젝트 정확도 공식 오버라이드 |
-| `PnlVictory2dManager.OnShowVictory` | **Postfix** | [APModPatch.VictoryBanner.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.VictoryBanner.cs) | 스테이지 종료 표시·커스텀 곡 기록 저장(`EnableAPMod` 무관) 및 ALL PERFECT 달성 시 골드 3D 텍스트 배너 주입 |
-| `TaskStageTarget.IsFullCombo` | **Postfix** | [APModPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/APModPatch.cs) | 결과 화면에서 쓸 `TaskStageTarget` 인스턴스를 캐싱 (`EnableAPMod`가 꺼져 있어도 `GetAccuracy`에서 확보) |
-| `ChangeHealthValue.OnGameStart/OnHpRateChange/OnHpDeduct/OnHpAdd` | **Postfix** | [ChangeHealthValuePatch.cs](../../muse%20dash%20test/Patches/UI/Custom/HpMod/ChangeHealthValuePatch.cs) | 체력바 텍스트를 `made in 화영왕` 워터마크로 교체 (`EnableHpTextMod` 켜짐 + 커스텀 차트 적용 중일 때만). 체력 값이나 사망 판정은 건드리지 않습니다 |
-| `PnlStage.RefreshDiffUI(MusicInfo)` | **Prefix/Postfix** | [PnlStagePatch.cs](../../muse%20dash%20test/Patches/UI/Stage/PnlStagePatch.cs) | 곡 선택 시 난이도 UI를 갱신하고, 가상 곡이면 `HwaMenuBgmController.TriggerMenuBgmChange`로 메뉴 BGM을 핫스왑 (같은 메서드에 [HiddenUnlockGuide.cs](../../muse%20dash%20test/Patches/UI/Stage/HiddenUnlockGuide.cs)의 패치도 붙어 있음) |
-| `PnlPreparation.OnEnable` | **Postfix** | [PnlPreparationPatch.cs](../../muse%20dash%20test/Patches/UI/Stage/PnlPreparationPatch.cs) | 준비 화면 진입 시 가상 곡이면 BGM 핫스왑을 트리거하고 커스텀 기록 UI를 적용 |
-| `AudioSource.clip` (setter) | **Prefix** | [AudioSource_SetClip_Patch.cs](../../muse%20dash%20test/Patches/Hwa/AudioSource_SetClip_Patch.cs) | `GameBgmSource`(`AudioManager.bgm`) 참조 비교로 게임이 커스텀 BGM 위에 클립을 덮어쓰려 할 때 방어 |
-| `PnlPlaySetting.OnAwake` | **Postfix** | [PnlInputMobilePatch.cs](../../muse%20dash%20test/Patches/UI/Setting/PnlInputMobilePatch.cs) | PC 입력 설정 클릭 시 모바일 전용 터치 조작 설정창(`PnlInputMobile`) 강제 복원 |
-| `StandloneController.GetButtonDown/GetButton/GetButtonUp` | **Postfix** | [MouseTouchBridgePatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/MouseTouchBridgePatch.cs) | 마우스 클릭/터치를 공중/지상으로 변환 주입 및 상호 배타적 필터링으로 PC 키 충돌 차단 |
+| `DataManager.Save` | **Prefix/Postfix** | [SaveDataManagerPatch.cs](../../muse%20dash%20test/Patches/Save/SaveDataManagerPatch.cs) | 물리 저장 직전 가상 선택·세이브 오염 정화(`SaveSelectionGuard`) 및 저장 후 런타임 선택·전체 마스터 해금 복원 |
+| `DBStageInfo.SetRuntimeMusicData` | **Postfix** | [DBStageInfoPatch.cs](../../muse%20dash%20test/Patches/Chart/DBStageInfoPatch.cs) | 커스텀 차트(BMS)를 읽어 인게임 가상 런타임 노트로 복제 및 변환 주입 |
+| `TaskStageTarget.AddScore` | **Prefix** | [AllPerfectJudgePatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AllPerfectJudgePatch.cs) | 실시간 점수 누계 수집 및 인게임 HUD 폰트 리소스 캐싱 |
+| `TaskStageTarget.GetAccuracy` | **Postfix** | [AllPerfectJudgePatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AllPerfectJudgePatch.cs) | 소수점 3자리 반올림 가독 정확도 출력 (`GetTrueAccuracyNew` 기반) |
+| `TaskStageTarget.GetTrueAccuracy` | **Postfix** | [AllPerfectJudgePatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AllPerfectJudgePatch.cs) | 일반 노트 기반 정확도 계산 공식 오버라이드 |
+| `TaskStageTarget.GetTrueAccuracyNew` | **Postfix** | [AllPerfectJudgePatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AllPerfectJudgePatch.cs) | 기어, 하트, 음표를 합산한 종합 오브젝트 정확도 공식 오버라이드 |
+| `PnlVictory2dManager.OnShowVictory` | **Postfix** | [VictoryBannerPatch.cs](../../muse%20dash%20test/Patches/Battle/Result/VictoryBannerPatch.cs) | 스테이지 종료 표시·커스텀 곡 기록 저장(`EnableAPMod` 무관) 및 ALL PERFECT 달성 시 골드 3D 텍스트 배너 주입 |
+| `TaskStageTarget.IsFullCombo` | **Postfix** | [AllPerfectJudgePatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AllPerfectJudgePatch.cs) | 결과 화면에서 쓸 `TaskStageTarget` 인스턴스를 캐싱 (`EnableAPMod`가 꺼져 있어도 `GetAccuracy`에서 확보) |
+| `ChangeHealthValue.OnGameStart/OnHpRateChange/OnHpDeduct/OnHpAdd` | **Postfix** | [ChangeHealthValuePatch.cs](../../muse%20dash%20test/Patches/Battle/Hud/HpMod/ChangeHealthValuePatch.cs) | 체력바 텍스트를 `made in 화영왕` 워터마크로 교체 (`EnableHpTextMod` 켜짐 + 커스텀 차트 적용 중일 때만). 체력 값이나 사망 판정은 건드리지 않습니다 |
+| `PnlStage.RefreshDiffUI(MusicInfo)` | **Prefix/Postfix** | [PnlStagePatch.cs](../../muse%20dash%20test/Patches/Menu/Stage/PnlStagePatch.cs) | 곡 선택 시 난이도 UI를 갱신하고, 가상 곡이면 `HwaMenuBgmController.TriggerMenuBgmChange`로 메뉴 BGM을 핫스왑 (같은 메서드에 [HiddenUnlockGuide.cs](../../muse%20dash%20test/Patches/Menu/Stage/HiddenUnlockGuide.cs)의 패치도 붙어 있음) |
+| `PnlPreparation.OnEnable` | **Postfix** | [PnlPreparationPatch.cs](../../muse%20dash%20test/Patches/Menu/Stage/PnlPreparationPatch.cs) | 준비 화면 진입 시 가상 곡이면 BGM 핫스왑을 트리거하고 커스텀 기록 UI를 적용 |
+| `AudioSource.clip` (setter) | **Prefix** | [AudioSource_SetClip_Patch.cs](../../muse%20dash%20test/Patches/Media/AudioSource_SetClip_Patch.cs) | `GameBgmSource`(`AudioManager.bgm`) 참조 비교로 게임이 커스텀 BGM 위에 클립을 덮어쓰려 할 때 방어 |
+| `PnlPlaySetting.OnAwake` | **Postfix** | [PnlInputMobilePatch.cs](../../muse%20dash%20test/Patches/Menu/Setting/PnlInputMobilePatch.cs) | PC 입력 설정 클릭 시 모바일 전용 터치 조작 설정창(`PnlInputMobile`) 강제 복원 |
+| `StandloneController.GetButtonDown/GetButton/GetButtonUp` | **Postfix** | [MouseTouchBridgePatch.cs](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatch.cs) | 마우스 클릭/터치를 공중/지상으로 변환 주입 및 상호 배타적 필터링으로 PC 키 충돌 차단 |
 
 ---
 

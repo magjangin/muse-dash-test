@@ -57,7 +57,7 @@ IL2CPP Interop 객체에 직접 바인딩하여 다루면 게임 업데이트 �
 
 ## 🏷️ 3. 커스텀 태그 및 가상 곡/앨범 동적 주입 (Custom Tag & Registry)
 
-[CustomTagRegistry.cs](../../muse%20dash%20test/Patches/UI/Custom/Tags/CustomTagRegistry.cs) 클래스는 커스텀 카테고리(실험 모드)를 동적으로 이식하는 일련의 시퀀스를 지휘합니다.
+[CustomTagRegistry.cs](../../muse%20dash%20test/Patches/Menu/Tags/CustomTagRegistry.cs) 클래스는 커스텀 카테고리(실험 모드)를 동적으로 이식하는 일련의 시퀀스를 지휘합니다.
 
 1. **태그 탭 생성**:
    태그 버튼이 인스턴스화되는 시점에 모드가 개입하여 아래 사양의 가상 태그를 등록합니다.
@@ -89,7 +89,7 @@ IL2CPP Interop 객체에 직접 바인딩하여 다루면 게임 업데이트 �
 ## 🛠️ 5. 확장 및 변형 개발자 가이드 (Developer Extension)
 
 ### 5.1 새로운 가상 곡을 추가하고 싶을 때
-**코드를 고칠 필요가 없습니다.** 가상 곡은 `hwa` 폴더의 곡 폴더 목록에서 만들어집니다. [CustomTagRegistrySupport.cs](../../muse%20dash%20test/Patches/UI/Custom/Tags/Support/CustomTagRegistrySupport.cs)의 `BuildAndInjectVirtualSongs`가 `HwaResourceManager.GetVirtualUids()`가 돌려주는 UID(`1999-1`, `1999-2`, … — 폴더 정렬 순서대로)마다 곡을 하나씩 주입합니다. 곡 폴더를 추가하고 게임을 다시 켜면 "실험 모드" 태그 탭에 나타납니다. 폴더 구성과 `info.txt` 작성법은 [CUSTOM_CHART_GUIDE.md](../guides/CUSTOM_CHART_GUIDE.md)를 보세요.
+**코드를 고칠 필요가 없습니다.** 가상 곡은 `hwa` 폴더의 곡 폴더 목록에서 만들어집니다. [CustomTagRegistrySupport.cs](../../muse%20dash%20test/Patches/Menu/Tags/Support/CustomTagRegistrySupport.cs)의 `BuildAndInjectVirtualSongs`가 `HwaResourceManager.GetVirtualUids()`가 돌려주는 UID(`1999-1`, `1999-2`, … — 폴더 정렬 순서대로)마다 곡을 하나씩 주입합니다. 곡 폴더를 추가하고 게임을 다시 켜면 "실험 모드" 태그 탭에 나타납니다. 폴더 구성과 `info.txt` 작성법은 [CUSTOM_CHART_GUIDE.md](../guides/CUSTOM_CHART_GUIDE.md)를 보세요.
 
 제목, 아티스트, 레벨 디자이너, 난이도는 곡 폴더의 `info.txt`에서 읽고, 없으면 `화영왕 <번호>`와 기본 난이도로 채웁니다.
 

@@ -1,6 +1,6 @@
 # 판정바 오차 계산 점검 (REA)
 
-판정바([JudgmentBar.cs](../../muse%20dash%20test/Patches/UI/Custom/JudgmentBar.cs))가 보여 주는 오차가 게임이 실제로 판정에 쓴 오차와 같은지, 게임 본문을 REA(Ghidra)로 디컴파일해 대조한 기록입니다.
+판정바([JudgmentBar.cs](../../muse%20dash%20test/Patches/Battle/Hud/JudgmentBar.cs))가 보여 주는 오차가 게임이 실제로 판정에 쓴 오차와 같은지, 게임 본문을 REA(Ghidra)로 디컴파일해 대조한 기록입니다.
 
 - 점검일: 2026-10-25, 게임 6.7.0(IL2CPP), 모드 v0.11.0
 - 방법: `GameAssembly.dll`에서 대상 함수만 `rea-hwa/tools/pe_slice.py`로 잘라 REA `open_binary`(provider `ghidra`) → `procedure_pseudo_code`. 필드 위치는 `cpp2il_out`을 `ilspycmd -t`로 확인했습니다.

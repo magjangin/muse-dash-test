@@ -212,7 +212,7 @@
 │   │   │       ├── BattleStartSyncPatch.cs
 │   │   │       ├── ExperimentHitPointInstaller*.cs
 │   │   │       ├── HwaBattleMediaController*.cs
-│   │   │       ├── PnlBattleGameStartPatch.cs
+│   │   │       ├── PnlBattleGameStartLoggingPatch.cs
 │   │   │       ├── PnlVictoryLoggingPatch.cs
 │   │   │       ├── ProgressBarPatch.cs
 │   │   │       └── StageBattleComponentPatch.cs
@@ -279,18 +279,18 @@
 │   │           ├── CustomRecordUiPatchHelper.cs
 │   │           ├── HiddenUnlockGuide*.cs # 곡 선택창 히든 해금 조건 표시 (데이터·배치 2파일, 문구 규칙: Core/HiddenUnlockText.cs)
 │   │           ├── PnlPreparationPatch.cs
-│   │           ├── PnlRankHookPatch.cs
+│   │           ├── PnlRankLoggingPatch.cs
 │   │           ├── PnlRecordPatch.cs
 │   │           ├── PnlReportCardPatch.cs
 │   │           ├── PnlStagePatch.cs
-│   │           └── RankCellHookPatch.cs
+│   │           └── RankCellTop10Patch.cs
 │   ├── Spine/                # Spine 커스텀 스킨(캐릭터·노트) 주입 및 아키텍처 제어
 │   │   ├── CustomSkinInjector.cs
 │   │   ├── NoteSkinInjector.cs
 │   │   ├── NoteSkinRules.cs
-│   │   ├── Patch_Inject_BlackGirlBattle.cs
-│   │   ├── Patch_SkinNameProbe.cs
-│   │   ├── Patch_SpineActionContract.cs
+│   │   ├── SkinInjectPatches.cs
+│   │   ├── SkinNameProbePatch.cs
+│   │   ├── SpineActionContract.cs
 │   │   └── SkinFolderRules.cs
 │   ├── Properties/           # AssemblyInfo (어셈블리 메타데이터·버전; MelonInfo/MelonGame은 MainMod.cs)
 │   ├── Resources/            # DLL 내장 리소스 (tag_icon.png)

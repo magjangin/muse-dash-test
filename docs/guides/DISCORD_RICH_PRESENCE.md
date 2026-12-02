@@ -61,9 +61,9 @@ Il2Cpp.DiscordManager.SetUpdateActivity(bool isPlaying, string levelInfo)
   - UID 기반 곡 제목/아티스트 정보 해독 헬퍼 (`ResolveSongDetails`)
 - **[CustomPlaySession.cs](../../muse%20dash%20test/Core/CustomPlaySession.cs)**:
   - 곡 탐색 및 선택 이벤트 시 `DiscordPresenceManager.UpdateForSelection(uid)` 호출 (`EnableDiscordRPC` 게이트 적용)
-- **[HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Hwa/HwaMenuBgmController.cs)**:
+- **[HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Media/HwaMenuBgmController.cs)**:
   - 곡 선택 패널 이탈(`StopCustomMenuBgm`) 시 `DiscordPresenceManager.SetIdleState()` 호출로 메뉴 상태 복원 (`EnableDiscordRPC` 게이트 적용)
-- **[PnlBattleGameStartPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/PnlBattleGameStartPatch.cs)**:
+- **[PnlBattleGameStartLoggingPatch.cs](../../muse%20dash%20test/Patches/Diagnostics/PnlBattleGameStartLoggingPatch.cs)**:
   - 배틀 시작(`PnlBattle.GameStart` Postfix) 시 `DiscordPresenceManager.UpdateForPlaying` 호출
 - **[CustomRecordStore.cs](../../muse%20dash%20test/Core/CustomRecordStore.cs)**:
   - 커스텀 곡 결과 저장 시 `DiscordPresenceManager.SetResults`로 `CLEAR!`/`FULL COMBO!`/`ALL PERFECT!`와 정확도를 표시

@@ -62,7 +62,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 
 1. **덤프부터 뜹니다.** MelonLoader가 `Il2CppAssemblies`를 새로 만들면 SignatureDumper로 `Decompiled/`를 다시 뜹니다. **이전 덤프를 지우기 전에 복사해 두십시오.** 6.7.0 BGM 사고(아래 Phase 4)는 "업데이트 전 덤프에는 없던 `AudioManager.m_BgmOneShotSource`"를 비교로 찾았습니다. 2편에서는 1편 덤프가 그 "이전 덤프" 역할을 합니다.
 2. **빌드가 되는지 봅니다.** `typeof`/`nameof`로 쓴 게임 멤버는 여기서 전부 걸립니다. 컴파일 오류 목록이 곧 "이름이 바뀐 멤버" 목록입니다.
-3. **게임에서 한 번 켜고 `[PatchInstaller]`, `[PatchHealth]` 줄을 봅니다.** 1편은 패치 메서드가 현재 게임으로 JIT 되지 않으면 그 클래스를 **걸지 않고** 이름을 남깁니다([PatchInstaller.cs](../../muse%20dash%20test/Patches/Diagnostics/PatchInstaller.cs)). 깨진 패치가 걸리면 기능 하나로 끝나지 않고 게임 원본까지 멈추기 때문입니다(JIT에 실패한 Prefix는 호출마다 예외를 내고 원본 메서드도 실행되지 않음). 2편 모드에도 이 구조를 먼저 옮기십시오. (주의: `PatchInstaller`는 패치 메서드 자체의 JIT만 검사하며, 패치 메서드가 호출하는 **하위 헬퍼 메서드나 대리자의 JIT 실패**는 감지하지 못합니다. 따라서 버전 변경 위험이 있는 게임 멤버 접근은 별도 헬퍼 메서드로 빼고 패치 본문에서 `try/catch`로 감싸는 격리 패턴을 함께 써야 합니다. 이때 Prefix의 `catch`는 예외를 삼키기만 하면 안 되고 `return true`로 **원본 메서드가 실행되도록** 돌려줘야 합니다. 예외를 삼키고 `false`를 반환하면 원본이 실행되지 않아 게임이 멈춥니다.)
+3. **게임에서 한 번 켜고 `[PatchInstaller]`, `[PatchHealth]` 줄을 봅니다.** 1편은 패치 메서드가 현재 게임으로 JIT 되지 않으면 그 클래스를 **걸지 않고** 이름을 남깁니다([PatchInstaller.cs](../../muse%20dash%20test/Patches/Infrastructure/PatchInstaller.cs)). 깨진 패치가 걸리면 기능 하나로 끝나지 않고 게임 원본까지 멈추기 때문입니다(JIT에 실패한 Prefix는 호출마다 예외를 내고 원본 메서드도 실행되지 않음). 2편 모드에도 이 구조를 먼저 옮기십시오. (주의: `PatchInstaller`는 패치 메서드 자체의 JIT만 검사하며, 패치 메서드가 호출하는 **하위 헬퍼 메서드나 대리자의 JIT 실패**는 감지하지 못합니다. 따라서 버전 변경 위험이 있는 게임 멤버 접근은 별도 헬퍼 메서드로 빼고 패치 본문에서 `try/catch`로 감싸는 격리 패턴을 함께 써야 합니다. 이때 Prefix의 `catch`는 예외를 삼키기만 하면 안 되고 `return true`로 **원본 메서드가 실행되도록** 돌려줘야 합니다. 예외를 삼키고 `false`를 반환하면 원본이 실행되지 않아 게임이 멈춥니다.)
 4. **컴파일러가 못 보는 이름을 대조합니다.** Harmony 대상 문자열, 래퍼·리플렉션 멤버명을 덤프와 맞춰 봅니다. 주의할 점 두 가지:
    - Harmony는 대상을 **그 클래스에 직접 선언된 멤버에서만** 찾습니다(`AccessTools.DeclaredMethod`). 부모 클래스로 옮겨진 메서드는 "있는데도" 못 겁니다. 1편 `PatchHealthCheck`는 부모까지 찾기 때문에 이 경우 초록불이 켜질 수 있습니다.
    - `ModReflection`은 `m_` 접두사·대소문자 무시·백킹 필드 폴백까지 허용해서 **틀린 멤버를 조용히 잡을 수 있고**, 백킹 필드조차 없는 순수 계산형 읽기 전용 프로퍼티는 쓸 때 1회 경고를 남기고 **실패**합니다(1편 `MusicInfo.musicName` 등이 그렇습니다). "찾았는가"와 "쓸 수 있는가"를 따로 보십시오.
@@ -178,14 +178,14 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 - **검색 키워드**: `SetRuntimeMusicData`, `LoadChart`, `InitializeStage`, `MusicData`
 - **목표**: 게임이 순정 차트를 런타임 노트 리스트로 **다 조립한 직후**, 노트 생성기(`NoteSpawner`)가 그 리스트를 읽기 전 지점을 찾습니다. 1편은 `DBStageInfo.SetRuntimeMusicData`의 **Postfix**입니다(Prefix가 아님). 게임이 만든 리스트를 템플릿 삼아 쓰기 때문에 "만들어진 뒤"여야 합니다.
 
-### 2. 차트 변조 메커니즘 (1편 실제 흐름, [DBStageInfoExperimentChart.cs](../../muse%20dash%20test/Patches/Database/Stage/DBStageInfoExperimentChart.cs))
-- 순정 리스트의 `[0]`(앵커)과 `[1]`(노트 템플릿) 두 개를 기본 템플릿으로 복제해 둡니다. 일반 노트는 이 템플릿을 복제한 뒤 UID·타입·시각만 바꿔 만듭니다. **단, 음표(`0003`, 타입 7)와 하트(`0002`, 타입 6) 같은 수집형 아이템 노트는 일반 노트 템플릿을 그대로 복제하면 타격 판정 관련 필드가 남아 타격 노트(`PERFECT`)로 집계되므로(실측: `maxCombo`보다 `PERFECT`가 더 많아짐), 반드시 `NoteDataMananger.instance.GetNoteByUid(uid)`에서 공식 아이템 노트 행을 가져와 복제해야 합니다**([DBStageInfoExperimentChart.Resolve.cs](../../muse%20dash%20test/Patches/Database/Stage/DBStageInfoExperimentChart.Resolve.cs)).
+### 2. 차트 변조 메커니즘 (1편 실제 흐름, [DBStageInfoExperimentChart.cs](../../muse%20dash%20test/Patches/Chart/DBStageInfoExperimentChart.cs))
+- 순정 리스트의 `[0]`(앵커)과 `[1]`(노트 템플릿) 두 개를 기본 템플릿으로 복제해 둡니다. 일반 노트는 이 템플릿을 복제한 뒤 UID·타입·시각만 바꿔 만듭니다. **단, 음표(`0003`, 타입 7)와 하트(`0002`, 타입 6) 같은 수집형 아이템 노트는 일반 노트 템플릿을 그대로 복제하면 타격 판정 관련 필드가 남아 타격 노트(`PERFECT`)로 집계되므로(실측: `maxCombo`보다 `PERFECT`가 더 많아짐), 반드시 `NoteDataMananger.instance.GetNoteByUid(uid)`에서 공식 아이템 노트 행을 가져와 복제해야 합니다**([DBStageInfoExperimentChart.Resolve.cs](../../muse%20dash%20test/Patches/Chart/DBStageInfoExperimentChart.Resolve.cs)).
 - **노트 속도(1·2·3단)와 동시치기(Double Note) 처리**([NOTE_SPEED_DT.md](../experiments/NOTE_SPEED_DT.md)):
   - 6자리 UID `zzxxyy`의 `yy`(`01`~`18`)는 3개씩 끊어 `(yy - 1) / 3`이 레인·모션 묶음(짝수 묶음=지상, 홀수 묶음=공중)이고 `(yy - 1) % 3 + 1`이 속도(1·2·3)입니다(씬 전환 `0004yy`와 보스 본체 `xx=01` 제외).
   - 속도 2·3 노트는 게임 에셋에 프리팹 끝자리 `_2`·`_3`만 존재하므로(`_1`로 두면 프리팹이 없어 노트가 안 보임), 프리팹 이름 끝자리(`GetPrefabVariant`), `noteData.speed`, 지상/공중 판정을 모두 `yy`의 속도에 맞춰야 합니다. 보스 원거리 탄(`xx=06/07/08`)의 속도 2·3(`yy=02/03`, `05/06`)은 보스 발사 모션 조회 시 속도 1의 키(`01`/`04`)로 정규화합니다.
   - 노트의 등장 애니메이션은 `time - dt` 시점에 Spine 액션 `in`을 재생하며, 비행 속도는 `dt`가 아니라 `yy`가 고른 Spine 애니메이션 길이(`frames / 30`초)가 결정합니다. 따라서 `dt`는 기본적으로 WAV 정의의 `_dt`를 그대로 씁니다(권장값: 일반 노트 속도 1=`1.48`, 속도 2=`1.28`, 속도 3=`1.18`. 홀드는 `1.47`/`1.26`/`1.10`, 보스 발사체는 `0.8`/`0.76`/`0.6`: [HOLD_BAR_LENGTH_DT.md](../experiments/HOLD_BAR_LENGTH_DT.md)). 곡 `info.txt`에 `dt를 권장 표로 고치기 = 활성화`가 있을 때만 권장표([BmsDtTable.cs](../../muse%20dash%20test/Bms/BmsDtTable.cs))로 덮어쓰고(`ApplyDtTable`, 샌드백·보스 톱니 제외), 꺼져 있으면 허용 범위 밖 값을 경고만 합니다([DT_RECOMMENDED_TABLE.md](../guides/DT_RECOMMENDED_TABLE.md)). 홀드 dt가 다른 이유는 게임이 홀드 막대 길이를 dt가 아니라 속도 단계의 고정 시간으로 그리기 때문이니, 2편에서도 노트 계열별로 dt를 따로 재야 합니다.
   - 같은 틱의 지상+공중 동시치기(`ApplyBmsDoubleState`)에서도 `isDouble`/`doubleIdx`만 묶고 각 노트의 `dt`와 `showTick`은 덮어쓰지 않아야 서로 다른 속도의 동시치기 연출이 깨지지 않습니다. 짝은 **일반 노트(타입 1)끼리만** 묶습니다. 홀드 머리·꼬리를 짝에 넣었더니 짝마다 `BaseEnemyObjectController.OnControllerAttacked` NRE가 났습니다(되돌림).
-- **씬 배경 전환은 노트를 건드리지 않게 막습니다**([GameMusicSceneInitPatch.cs](../../muse%20dash%20test/Patches/Scene/GameMusicSceneInitPatch.cs), [SCENE_BACKGROUND_SWAP.md](../experiments/SCENE_BACKGROUND_SWAP.md)). 1편 `StageBattleComponent.LoadMusicData`는 씬 전환이 켜지면 이후 노트의 `noteData`(`uid`, `prefab_name`)와 `configData.note_uid`를 씬 번호로 덮어씁니다. 예전엔 덮어쓴 뒤 복구하는 2단 우회를 썼지만, ISIL 분석으로 `StageBattleComponent.IsIgnoreCurrentNoteChecking(string)`과 `GameMusicScene.IsIgnoreCurrentNoteChecking(int, string)`이 `true`면 배경 목록만 등록하고 노트 덮어쓰기는 건너뛴다는 것을 찾아, 커스텀 곡에서 이 둘을 `true`로 답하게 바꿨습니다(`musicList` 무변형). 2편에서도 "배경을 바꾸면 노트가 바뀐다"면 변형·복구보다 이런 건너뛰기 분기부터 찾으십시오.
+- **씬 배경 전환은 노트를 건드리지 않게 막습니다**([GameMusicSceneInitPatch.cs](../../muse%20dash%20test/Patches/Battle/Scene/GameMusicSceneInitPatch.cs), [SCENE_BACKGROUND_SWAP.md](../experiments/SCENE_BACKGROUND_SWAP.md)). 1편 `StageBattleComponent.LoadMusicData`는 씬 전환이 켜지면 이후 노트의 `noteData`(`uid`, `prefab_name`)와 `configData.note_uid`를 씬 번호로 덮어씁니다. 예전엔 덮어쓴 뒤 복구하는 2단 우회를 썼지만, ISIL 분석으로 `StageBattleComponent.IsIgnoreCurrentNoteChecking(string)`과 `GameMusicScene.IsIgnoreCurrentNoteChecking(int, string)`이 `true`면 배경 목록만 등록하고 노트 덮어쓰기는 건너뛴다는 것을 찾아, 커스텀 곡에서 이 둘을 `true`로 답하게 바꿨습니다(`musicList` 무변형). 2편에서도 "배경을 바꾸면 노트가 바뀐다"면 변형·복구보다 이런 건너뛰기 분기부터 찾으십시오.
 - 리스트를 `Clear()`하고 앵커를 되돌려 넣은 뒤, `BmsParser`가 해석한 노트를 `Add`합니다. 이어서 더블 노트 상태를 맞추고 `showTick` 순으로 정렬합니다.
 - **복제 함수는 필드를 하나씩 손으로 복사합니다.** 게임 업데이트로 노트 데이터에 필드가 생기면 그 필드는 조용히 빠집니다. 1편 6.7.0 대조에서는 `MusicData` 15개, `NoteConfigData` 27개, `MusicConfigData` 6개 멤버를 빠짐없이 복사하고 있었습니다. 2편에서는 이 대조를 가장 먼저 다시 하십시오.
 - 노트끼리는 `objId`(1편은 `short`)로 서로를 가리킵니다. 롱노트는 잘게 전개되어 노트 수가 빨리 불어나므로 상한을 감시합니다.
@@ -218,10 +218,10 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 > - **소팅 레이어 및 오더**: UI 및 노트, 캐릭터 등의 인게임 스프라이트를 가리지 않도록 `MeshRenderer`의 `sortingLayerName`은 `"Background"`, `sortingOrder`는 `-17` 이하의 충분히 낮은 값으로 지정하여 백그라운드 영역으로 완벽히 밀어내야 합니다.
 
 > [!TIP]
-> **오디오-비디오 싱크 — 비디오만 맞추고 BGM은 절대 시크하지 않습니다** ([HwaSyncManager.cs](../../muse%20dash%20test/Patches/Hwa/HwaSyncManager.cs)):
+> **오디오-비디오 싱크 — 비디오만 맞추고 BGM은 절대 시크하지 않습니다** ([HwaSyncManager.cs](../../muse%20dash%20test/Patches/Media/HwaSyncManager.cs)):
 > - 기준 시계는 커스텀 BGM의 `AudioSource.time`이고, BGM이 없으면 `StageBattleComponent.timeFromMusicStart`입니다. 이 시계에 비디오(`VideoPlayer.time`)만 맞춥니다(0.1초마다 검사, 오차 `15ms` 초과 시 `playbackSpeed` 최대 `±15%` 미세 조정, `0.5초` 초과 시 시크, 시크 뒤 쿨다운 `2초`·일시정지 복귀 쿨다운 `0.5초`, 루프 영상은 경계 위상 접기).
 > - **막다른 길(1편 실제 사고)**: 예전엔 진행바(`sldProgress.value`) 비율로 목표 시간을 계산해 BGM `time`까지 강제로 맞췄습니다. 진행바가 호스트 곡 길이로 돌아서 기준 자체가 틀렸고, 스트리밍 Ogg(`streamAudio = true`)를 시크할 때마다 디코더 재탐색 히치가 나서, 게임이 노트 시계로 읽는 `bgm.time`이 흔들려 노트가 밀렸습니다. 2편에서도 리듬 게임의 음악 시계는 읽기만 하십시오.
-> - **진행바도 따로 고쳐야 합니다** ([ProgressBarPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/ProgressBarPatch.cs)): 1편 `PnlBattle.MusicProgressInit`은 커스텀 `.ogg`가 로드되기 전에 불려 호스트 곡 길이로 DOTween을 만듭니다. 그래서 그 트윈의 세터(컴파일러 생성 메서드 `_MusicProgressInit_b__48_1(float)`)와 `StageBattleComponent.GetTimeProgress()`를 **커스텀 오디오 길이**(음원이 없을 때만 채보 길이로 폴백) 기준 비율로 바꿉니다. 세터 이름은 빌드마다 번호가 바뀌기 쉬우니 2편에서 가장 먼저 깨질 훅으로 보십시오.
+> - **진행바도 따로 고쳐야 합니다** ([ProgressBarPatch.cs](../../muse%20dash%20test/Patches/Battle/Hud/ProgressBarPatch.cs)): 1편 `PnlBattle.MusicProgressInit`은 커스텀 `.ogg`가 로드되기 전에 불려 호스트 곡 길이로 DOTween을 만듭니다. 그래서 그 트윈의 세터(컴파일러 생성 메서드 `_MusicProgressInit_b__48_1(float)`)와 `StageBattleComponent.GetTimeProgress()`를 **커스텀 오디오 길이**(음원이 없을 때만 채보 길이로 폴백) 기준 비율로 바꿉니다. 세터 이름은 빌드마다 번호가 바뀌기 쉬우니 2편에서 가장 먼저 깨질 훅으로 보십시오.
 
 
 ---
@@ -265,7 +265,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 - **검색 키워드**: `Save`, `Serialize`, `SaveDataManager`, `LocalSave`, `CloudSave`
 - **목표**: 게임 저장 명령이 실행되는 시점의 **Prefix 후크**를 뚫어줍니다. 1편은 `Il2CppAssets.Scripts.PeroTools.Nice.Datas.DataManager.Save()`의 Prefix + Postfix입니다(6.7.0 기준 같은 클래스에 `_Save()`, `FixSave()`도 있으니 2편에서는 **저장 경로가 하나뿐인지** 먼저 확인하십시오).
 
-### 2. 세이브 정화(Sanitization) (1편 실제 동작, [SaveDataManagerPatch.cs](../../muse%20dash%20test/Patches/Database/Save/SaveDataManagerPatch.cs))
+### 2. 세이브 정화(Sanitization) (1편 실제 동작, [SaveDataManagerPatch.cs](../../muse%20dash%20test/Patches/Save/SaveDataManagerPatch.cs))
 - 저장 직전 `1999-`로 시작하는 항목을 걸러냅니다(`CustomContentIds.IsVirtualContent`). 보는 곳: 각 데이터 묶음의 필드 키, `Achievement.highest`(최고 기록), `Achievement.recentPassLevelData`(최근 플레이), `easy_pass`/`hard_pass`/`master_pass`(난이도별 클리어 목록).
 - **화면용으로 강제한 값도 저장 직전에 되돌립니다.** 1편은 곡 선택 화면에서 잠금을 풀려고 `IsUnlockAllMaster`를 강제로 `true`로 바꾸는데, 그대로 두면 이 값이 세이브에 영구히 남습니다. 그래서 처음 강제할 때 원래 값을 한 번 기억해 두고([UnlockAllMasterGuard.cs](../../muse%20dash%20test/Core/UnlockAllMasterGuard.cs)), `Save()` Prefix에서 원래 값으로 돌린 뒤 저장하고 Postfix에서 다시 강제합니다(원본 `Save`가 예외를 던지면 Postfix가 건너뛰어지므로 다음 곡 선택 진입 때 다시 걸림). 2편에서도 "가상 UID 지우기"만이 아니라 "표시용으로 바꾼 진짜 세이브 값 되돌리기"까지 정화 범위에 넣으십시오.
 - **커스텀 곡 기록은 게임 세이브 대신 모드 전용 폴더(`record/`)에 따로 씁니다**([CustomRecordStore.cs](../../muse%20dash%20test/Core/CustomRecordStore.cs)). 2편에서도 "게임 세이브에서 지우기"와 "우리 쪽에 따로 남기기"를 짝으로 옮기십시오.
@@ -281,7 +281,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 - **스킨 세트 폴더 스캔**: `skin test/character/<set_name>/` (예: `skin test/character/char_3_black/`) 및 노트 스킨 `skin test/note/<skeleton_name>/` 폴더(옛 평면 배치 `skin test/<set_name>/` 폴백 지원)에서 개별 텍스처, 아틀라스, 스켈레톤 JSON 데이터를 감지합니다.
 - **ILSpy 분석 및 훅 타겟**:
   - **검색 키워드**: `SpineActionController`, `SkeletonAnimation`, `SkeletonDataAsset`, `CreateRuntimeInstance`
-  - **1편 실제 방식** ([Patch_Inject_BlackGirlBattle.cs](../../muse%20dash%20test/Spine/Patch_Inject_BlackGirlBattle.cs), [CustomSkinInjector.cs](../../muse%20dash%20test/Spine/CustomSkinInjector.cs)): Spine 초기화 함수를 건드리지 않습니다. 캐릭터 오브젝트가 준비되는 `SpineActionController.Init(int, int)`와 `OnControllerStart()`의 **Postfix**에서, **GameObject 이름**(`black_girl_battle(Clone)` 등)으로 대상을 고른 뒤 `SpineAtlasAsset.CreateRuntimeInstance` → `SkeletonDataAsset.CreateRuntimeInstance`로 만든 에셋을 `skeletonAnimation.skeletonDataAsset`에 넣고 `Initialize(true)`로 다시 초기화합니다. 6.7.0에서도 주입 성공 로그가 남아 있습니다.
+  - **1편 실제 방식** ([SkinInjectPatches.cs](../../muse%20dash%20test/Patches/Skin/SkinInjectPatches.cs), [CustomSkinInjector.cs](../../muse%20dash%20test/Patches/Skin/CustomSkinInjector.cs)): Spine 초기화 함수를 건드리지 않습니다. 캐릭터 오브젝트가 준비되는 `SpineActionController.Init(int, int)`와 `OnControllerStart()`의 **Postfix**에서, **GameObject 이름**(`black_girl_battle(Clone)` 등)으로 대상을 고른 뒤 `SpineAtlasAsset.CreateRuntimeInstance` → `SkeletonDataAsset.CreateRuntimeInstance`로 만든 에셋을 `skeletonAnimation.skeletonDataAsset`에 넣고 `Initialize(true)`로 다시 초기화합니다. 6.7.0에서도 주입 성공 로그가 남아 있습니다.
   - 대상 이름은 덤프로 알 수 없어서, `SpineActionController.Awake` Postfix(`Patch_SkinNameProbe`)가 이름에 `battle`이 든 오브젝트를 로그로 찍어 줍니다. 2편에서도 이 탐침부터 옮기면 대상 목록을 빨리 채울 수 있습니다.
 - **2편 주의사항**: Spine 런타임 버전(예: Spine 3.8 → Spine 4.x)이 업그레이드되면 아틀라스 헤더 및 메쉬 UV 좌표 포맷이 변경될 수 있으므로, Spine 버전 매칭을 사전에 점검해야 합니다. 1편 6.7.0은 아직 3.8 계열 타입 이름(`ColorTimeline`, `TwoColorTimeline`)을 씁니다(Phase 7이 이 구조에 기대고 있습니다).
 
@@ -293,7 +293,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 
 ### 1. ILSpy 분석 및 훅 타겟
 - **검색 키워드**: `SpineActionController`, `PlayByKey`, `PlayAnimation`
-- **목표**: 노트 오브젝트가 애니메이션을 트는 `PlayByKey(string actionKey, bool isOverride)`의 **Postfix**를 잡습니다(1편 [GhostNoteAlphaHold.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/GhostNoteAlphaHold.cs)).
+- **목표**: 노트 오브젝트가 애니메이션을 트는 `PlayByKey(string actionKey, bool isOverride)`의 **Postfix**를 잡습니다(1편 [GhostNoteAlphaHold.cs](../../muse%20dash%20test/Patches/Battle/Notes/GhostNoteAlphaHold.cs)).
 
 ### 2. 1편에서 실제로 푼 방법 — 코드가 아니라 애니메이션 데이터
 - 고스트 노트가 사라지는 원인은 C# 코드가 아니라 **Spine 애니메이션의 알파 키**였습니다. 고스트 노트가 날아오는 동안 도는 액션은 `in`(애니메이션 `in_nor_44`) 하나이고, 이 애니메이션의 컬러 타임라인이 알파를 깎습니다.
@@ -301,7 +301,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 - `SkeletonData`는 프로세스 전체가 공유하므로, 덮기 전 알파를 기억해 두었다가 설정이 꺼진 곡에서는 되돌립니다. 곡별 설정은 커스텀 곡이면 `info.txt`, 공식곡이면 `config.txt`를 따릅니다.
 - **확인된 막다른 길**(2편에서 다시 파지 않도록): `SetAlpha`, `OnNoteDisappear`, `NoteDisappearLogic`은 고스트 노트에 대해 불리지 않았고, 애니메이션을 통째로 바꾸면 비행 이동까지 사라져 노트가 멈췄습니다. 알파 필드는 노트 데이터(`NoteConfigData`/`MusicData`) 어디에도 없어서 차트 주입 단계에서는 손댈 수 없습니다.
 - **해결된 재진입 캐시 함정**: 배틀을 나갔다 다시 들어오면 `SkeletonData` 네이티브 인스턴스가 새로 만들어지는데, 캐시 키를 스켈레톤 이름과 애니메이션 이름으로만 잡으면 모드가 "이미 덮어썼다"고 착각해 두 번째 판부터 고스트 노트가 다시 투명해졌습니다. 캐시 키를 **`AnimCacheKey(IntPtr DataPtr, string AnimName)`** 구조체로 관리(언로드된 에셋은 `PruneUnloadedAssets`로 정리)하고 배틀 시작(`PnlBattle.GameStart`) 때마다 `ResetCache()`를 호출하여 해결했습니다. 2편에서도 처음부터 네이티브 포인터를 캐시 키에 넣으십시오.
-- **같은 `PlayByKey("in")` 자리에 두 번째 패치가 있습니다 — 늦게 스폰된 노트 위치 보정**([NoteAnimationSyncPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/NoteAnimationSyncPatch.cs)). 프레임 드랍 직후 `showTick`보다 늦게 스폰된 노트는 게임의 `OnControllerStart` → `FixSpineAnim()`이 지연만큼 애니메이션을 앞당겨야 하는데, ISIL로 보니 `FixSpineAnim`은 `Animator`만 앞당기고 `SkeletonAnimation`(Spine 노트) 분기가 빠져 있어 노트가 판정선보다 오른쪽에 뒤처졌습니다. 그래서 `currentAnimationTime = timeFromMusicStart - showTick`을 넣고 `ForceUpdateSkAnim`으로 즉시 반영합니다(지연이 20ms 이하이거나 dt의 85% 이상이면 건너뜀). `PlayByKey`는 캐릭터·모든 노트가 지나는 핫 패스라 첫 줄에서 `actionKey`로 거릅니다. 2편에서도 "프레임이 튄 직후에만 노트가 밀린다"면 엔진의 스폰 지연 보정 함수부터 의심하십시오.
+- **같은 `PlayByKey("in")` 자리에 두 번째 패치가 있습니다 — 늦게 스폰된 노트 위치 보정**([NoteAnimationSyncPatch.cs](../../muse%20dash%20test/Patches/Battle/Notes/NoteAnimationSyncPatch.cs)). 프레임 드랍 직후 `showTick`보다 늦게 스폰된 노트는 게임의 `OnControllerStart` → `FixSpineAnim()`이 지연만큼 애니메이션을 앞당겨야 하는데, ISIL로 보니 `FixSpineAnim`은 `Animator`만 앞당기고 `SkeletonAnimation`(Spine 노트) 분기가 빠져 있어 노트가 판정선보다 오른쪽에 뒤처졌습니다. 그래서 `currentAnimationTime = timeFromMusicStart - showTick`을 넣고 `ForceUpdateSkAnim`으로 즉시 반영합니다(지연이 20ms 이하이거나 dt의 85% 이상이면 건너뜀). `PlayByKey`는 캐릭터·모든 노트가 지나는 핫 패스라 첫 줄에서 `actionKey`로 거릅니다. 2편에서도 "프레임이 튄 직후에만 노트가 밀린다"면 엔진의 스폰 지연 보정 함수부터 의심하십시오.
 - `SpineActionContract`는 알파를 제어하는 장치가 아니라 **애니메이션 목록을 파일로 떨어뜨리는 읽기 전용 탐침**입니다(개발자 스위치로만 켜짐). 위 `in_nor_44`를 찾은 것도 이 덤프였습니다.
 
 ---
@@ -319,7 +319,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 
 모드 시연 영상 제작, 커스텀 차트 난이도 테스트, 봇 시뮬레이션을 위해 판정을 정밀 조작하거나 화면에 키 입력 시각화를 렌더링합니다.
 
-### 1. All-Perfect Parameter Mod ([ForcePerfectPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/ForcePerfectPatch.cs))
+### 1. All-Perfect Parameter Mod ([ForcePerfectPatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/ForcePerfectPatch.cs))
 - **2단계 방어 구조 (1편 6.7.0 ISIL 분석으로 완성)**:
   1. **1단계 — 사전 판정 테이블 조작 (`StageBattleComponent.InitTimeNodeOrder` Postfix)**: 게임은 곡 로드 시 각 노트의 시간축 오프셋마다 판정 등급(`Great`/`Cool`/`Prefect`)을 미리 구워 둔 리스트(`StageBattleComponent.m_TimeNodeOrders`)를 만듭니다. 이 테이블에서 `result`가 `Great(3)` 또는 `Cool(2)`인 칸을 `Prefect(4)`로 덮어씁니다(배틀 도중 설정을 켰을 때도 즉시 현재 테이블을 승격).
      - **막다른 길**: 처음엔 모든 칸에 `isPerfectNode = true`도 켰습니다. 그런데 게임은 이 값을 "정확한 시각" 표시로 쓰고, 홀드 꼬리에서는 `LongPressController.OnControllerHit` → `TouchEndResult`가 `isPerfectNode`나 `isRight`가 켜진 칸에서 홀드를 끝냅니다. 그래서 꼬리 판정 창의 첫 칸에서 홀드가 일찍 끝났습니다. 게임의 Perfect 계열 스킬도 이 플래그는 건드리지 않습니다. `BlackSkill`(`Character_12`)은 칸을 만들기 전에 `BattleProperty.hitRangeAddValue`로 판정 범위만 넓히고(`TimeNodeOrderFactory.RangeFixed`), `RampageSkill` 등은 `TouchResult`에서 결과 값만 바꿉니다. 2편에서도 판정표의 구조 플래그는 그대로 두고 결과 값만 바꾸십시오.

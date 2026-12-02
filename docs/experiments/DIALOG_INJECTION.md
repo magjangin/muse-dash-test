@@ -11,7 +11,7 @@ git show 0220555 --stat
 ```
 
 ```bash
-git checkout 0220555 -- "muse dash test/Patches/Hwa/HwaDialogFile.cs" "muse dash test/Patches/Database/Stage/DialogInjectPatch.cs" "muse dash test/Patches/Database/Stage/DBStageInfoDialogClearPatch.cs"
+git checkout 0220555 -- "muse dash test/Patches/Media/HwaDialogFile.cs" "muse dash test/Patches/Chart/DialogInjectPatch.cs" "muse dash test/Patches/Chart/DBStageInfoDialogClearPatch.cs"
 ```
 
 복구 전에 아래 **[재도입 전 반드시 고칠 것](#재도입-전-반드시-고칠-것)** 항목을 먼저 읽으세요. 알려진 파싱 버그가 하나 들어 있습니다.
