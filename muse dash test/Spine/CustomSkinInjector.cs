@@ -238,6 +238,33 @@ namespace muse_dash_test
                         }
                     }
                 }
+
+                // SetParent(비활성 부모) 등으로 SkeletonRendererCustomMaterials.OnDisable()이 먼저 호출되면
+                // CustomMaterialOverride 사전은 비워지지만 컴포넌트의 overrideDisabled = false 상태는 그대로 남아 있습니다.
+                var srcm = ska.GetComponent<SkeletonRendererCustomMaterials>();
+                var list = srcm != null ? srcm.customMaterialOverrides : null;
+                if (list != null && list.Count > 0)
+                {
+                    Material firstActive = null;
+                    for (int i = 0; i < list.Count; i++)
+                    {
+                        var ov = list[i];
+                        if (ov == null || ov.overrideDisabled) continue;
+                        var rep = ov.replacementMaterial;
+                        if (rep == null) continue;
+                        if (originalPrimary != null && ov.originalMaterial != null && ov.originalMaterial.Pointer == originalPrimary.Pointer)
+                        {
+                            overrideVariant = SafeMaterialVariantName(rep);
+                            return rep;
+                        }
+                        if (firstActive == null) firstActive = rep;
+                    }
+                    if (firstActive != null)
+                    {
+                        overrideVariant = SafeMaterialVariantName(firstActive);
+                        return firstActive;
+                    }
+                }
             }
 
             return !isCached ? originalPrimary : null;
