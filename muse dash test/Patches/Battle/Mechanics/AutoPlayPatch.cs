@@ -1,3 +1,4 @@
+using HarmonyLib;
 using System;
 using Il2CppAssets.Scripts.Database;
 
@@ -8,7 +9,7 @@ namespace muse_dash_test
     // config.txt의 '오토플레이' 값이 게임 시작 직후 첫 로드부터 반영되며,
     // 게임 도중 저장하면 다음 판부터 변경된 값이 즉시 적용됩니다.
 
-    [HarmonyLib.HarmonyPatch(typeof(DBSkill), nameof(DBSkill.SetAutoPlay), new Type[] { typeof(bool) })]
+    [HarmonyPatch(typeof(DBSkill), nameof(DBSkill.SetAutoPlay), new Type[] { typeof(bool) })]
     public class DBSkill_SetAutoPlay_Patch
     {
         public static bool Prepare() => ModConfig.EnableAutoPlay;

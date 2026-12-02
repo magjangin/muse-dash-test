@@ -1,3 +1,4 @@
+using HarmonyLib;
 using System;
 using Il2Cpp;
 using Il2CppFormulaBase;
@@ -18,7 +19,7 @@ namespace muse_dash_test
     /// 판정선에 도달할 때까지 실제 판정 시각보다 뒤로 밀려 보이게 됩니다.</description></item>
     /// </list>
     /// </summary>
-    [HarmonyLib.HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.PlayByKey), new Type[] { typeof(string), typeof(bool) })]
+    [HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.PlayByKey), new Type[] { typeof(string), typeof(bool) })]
     public class SpineActionController_PlayByKey_NoteLagSync_Patch
     {
         private const string FlightActionKey = "in";

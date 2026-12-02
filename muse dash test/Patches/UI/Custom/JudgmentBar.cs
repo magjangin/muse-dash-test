@@ -1,3 +1,4 @@
+using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using MelonLoader;
@@ -331,7 +332,7 @@ namespace muse_dash_test
     // 플레이어의 히트 판정 발생 시 오차ms 연동 훅
     // ==========================================
 
-    [HarmonyLib.HarmonyPatch(typeof(GameTouchPlay), nameof(GameTouchPlay.TouchResult),
+    [HarmonyPatch(typeof(GameTouchPlay), nameof(GameTouchPlay.TouchResult),
         new Type[] { typeof(int), typeof(byte), typeof(uint), typeof(TimeNodeOrder), typeof(bool), typeof(bool) })]
     public static class GameTouchPlay_TouchResult_Patch
     {
