@@ -7,8 +7,8 @@
 
 ## 최근 릴리즈 및 주요 실측 이력
 
-- **마지막 갱신**: 2026-12-02 v0.17.10 릴리즈 (동방 블랙 `Bad Apple!!` 커스텀 캐릭터·분신 스킨 머티리얼 오버라이드 지원: `CustomSkinInjector.ResolveEffectiveMaterial` + `SkeletonRendererCustomMaterials.customMaterialOverrides` 폴백, `SkinFolderRules.CharacterCacheKey` 변형 분리, `TouhouLogic_ReplaceBadApple_SkinInject_Patch` 안전망, 로직 테스트 260개 통과 및 실기 확인).
-- **직전**: 2026-12-01 v0.17.9 (감사 24차, 로직 테스트 257개. [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md) 27절).
+- **마지막 갱신**: 2026-12-03 v0.17.12 릴리즈 (에이징 커브 기본 꺼짐, `84-0` 퀴즈 배틀 `FoolQuizPatch` 및 공식 기믹 노트 45종 `BmsGimmickNotes` 통합, `EnableQuizDiagnostics` 퀴즈/물음표 메서드 진단 로그 모드 추가, Release 빌드 경고 0, 로직 테스트 278개 통과).
+- **직전**: 2026-12-03 v0.17.11 (패치 구조 정리, 에이징 커브 진단 재미 모드, 커스텀 스킨 셰이더 손상 복구, 로직 테스트 271개) · 2026-12-02 v0.17.10 (동방 블랙 `Bad Apple!!` 커스텀 캐릭터·분신 스킨, 로직 테스트 260개).
 - 그 이전 이력(v0.14.1~v0.17.8, 감사 1~23차)은 [CHANGELOG.md](../../CHANGELOG.md), [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md), `git log --oneline`, `gh release list`를 참조하십시오.
 
 > **2026-11-27 추가 (v0.17.0 반영)**: 곡 선택 화면 진입 직후 ALL 태그인데 목록이 0곡이던 문제의 원인은 이 모드의 `MusicTagManager_RefreshStageDisplayMusics_Patch`였습니다. 1999 NRE를 막으려고 `-1`(게임이 `m_DbMusicTag.m_CurSelectedTagIndex`로 바꿔 쓰는 "지금 태그" 표식, ISIL)까지 막아 `StageRefreshDBDisplayMusics`·`SelectAllTagAndJumpToAssginIndex`의 목록 갱신이 모두 무시됐습니다(2026-06-06 `d9288c2` 도입, 이유 기록 없음). 이제 `-1`은 지금 태그가 1999일 때만 막습니다(`Core/TagRefreshRules.cs`, 로직 테스트 4개). 실측·실기는 에이전트 브리지(`H:\source\repos\muse dash agent bridge`, `stage.tags`)로 했습니다: 수정 전 `-1` → 변화 없음, `1` → 803곡. 수정 후 진입 직후 803곡, 커스텀 태그 16곡 선택, 커스텀 태그인 채로 재진입해도 오류 0건.
