@@ -20,6 +20,7 @@ namespace muse_dash_test
         public static MelonPreferences_Entry<bool> DiscordRpcEntry { get; private set; }
         public static MelonPreferences_Entry<bool> HpTextModEntry { get; private set; }
         public static MelonPreferences_Entry<bool> ApModEntry { get; private set; }
+        public static MelonPreferences_Entry<bool> AllGreatBannerEntry { get; private set; }
         public static MelonPreferences_Entry<bool> AllPerfectSoundEntry { get; private set; }
         public static MelonPreferences_Entry<bool> AutoPlayEntry { get; private set; }
         public static MelonPreferences_Entry<bool> ForcePerfectEntry { get; private set; }
@@ -40,6 +41,7 @@ namespace muse_dash_test
         public static bool EnableDiscordRPC => DiscordRpcEntry?.Value ?? true;
         public static bool EnableHpTextMod => HpTextModEntry?.Value ?? true;
         public static bool EnableAPMod => ApModEntry?.Value ?? true;
+        public static bool EnableAllGreatBanner => AllGreatBannerEntry?.Value ?? true;
         public static bool EnableAllPerfectSound => AllPerfectSoundEntry?.Value ?? true;
         public static bool EnableAutoPlay => AutoPlayEntry?.Value ?? true;
         public static bool EnableForcePerfect => ForcePerfectEntry?.Value ?? true;
@@ -71,6 +73,7 @@ namespace muse_dash_test
             DiscordRpcEntry = Category.CreateEntry("EnableDiscordRPC", true, description: "Discord Rich Presence 연동 상태 표시 활성화");
             HpTextModEntry = Category.CreateEntry("EnableHpTextMod", true, description: "체력바 텍스트 워터마크 및 HitPoint 표시 연동 활성화");
             ApModEntry = Category.CreateEntry("EnableAPMod", true, description: "올 퍼펙트 및 판정/정확도 계산 오버라이드 활성화");
+            AllGreatBannerEntry = Category.CreateEntry("EnableAllGreatBanner", true, description: "올 그레이트(풀콤보 + Perfect 0 + Great만 달성) 시 승리 배너를 초록색 'ALL GREAT !'로 표시 활성화");
             AllPerfectSoundEntry = Category.CreateEntry("EnableAllPerfectSound", true, description: "올 퍼펙트 달성 시 기본 풀콤보 효과음(sfx_full_combo) 뮤트 활성화");
             AutoPlayEntry = Category.CreateEntry("EnableAutoPlay", true, description: "오토 플레이 기능 패치 활성화");
             ForcePerfectEntry = Category.CreateEntry("EnableForcePerfect", true, description: "강제 올 퍼펙트 (All-Perfect Parameter Mod) 기능 활성화");

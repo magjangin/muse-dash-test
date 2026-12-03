@@ -37,6 +37,19 @@ namespace muse_dash_test
                 && trueAccuracy >= AllPerfectAccuracyThreshold;
         }
 
+        /// <summary>
+        /// ALL GREAT(풀콤보 + Perfect 0 + Great 1 이상 + Miss 0 + Cool 0)인지 판정합니다.
+        /// 읽지 못한 판정 수(<see cref="UnreadableJudgeCount"/>)가 섞이면 false를 반환해 오판을 막습니다.
+        /// </summary>
+        public static bool IsAllGreat(bool isFullCombo, int perfect, int great, int miss, int cool = 0)
+        {
+            return isFullCombo
+                && perfect == 0
+                && great > 0
+                && miss == 0
+                && cool == 0;
+        }
+
         /// <summary>읽지 못한 판정 수(음수)를 기록용 0으로 바꿉니다. AP 판정에는 원래 값을 쓰십시오(<see cref="IsAllPerfect"/>).</summary>
         public static int CountForRecord(int judgeCount)
         {
