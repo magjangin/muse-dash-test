@@ -138,7 +138,6 @@ namespace muse_dash_test
         private static bool isCardCollapsed;
 
         internal static bool IsRecordingEnabled => ModConfig.EnableAgingCurve && InputOverlay.enableAgingCurve;
-        internal static bool HasReport => currentDisplay != null;
         internal static bool IsCardVisible => isCardVisible && currentDisplay != null && IsRecordingEnabled;
         internal static bool IsCardCollapsed => isCardCollapsed;
         internal static AgingCurveDisplayData CurrentDisplay => currentDisplay;
@@ -264,12 +263,6 @@ namespace muse_dash_test
         internal static void DismissCard()
         {
             isCardVisible = false;
-        }
-
-        internal static void ToggleVisibility()
-        {
-            if (currentDisplay == null || !IsRecordingEnabled) return;
-            isCardVisible = !isCardVisible;
         }
 
         internal static void ToggleCollapsed()

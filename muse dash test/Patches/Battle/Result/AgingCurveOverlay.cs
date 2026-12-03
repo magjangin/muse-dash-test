@@ -21,15 +21,6 @@ namespace muse_dash_test
         private static GUIStyle hintStyle;
         private static GUIStyle buttonStyle;
 
-        public static void PollHotkey()
-        {
-            if (!AgingCurveSession.HasReport || !AgingCurveSession.IsRecordingEnabled) return;
-            if (Input.GetKeyDown(KeyCode.F7))
-            {
-                AgingCurveSession.ToggleVisibility();
-            }
-        }
-
         public static void ResetStyleCache()
         {
             cachedScale = -1f;
@@ -189,7 +180,7 @@ namespace muse_dash_test
 
             // 하단 안내
             GUI.color = new Color(0.62f, 0.67f, 0.75f, 1f);
-            GUI.Label(new Rect(x + pad, cy, innerW * 0.6f, footerH), "[F7] 숨기기 / 다시보기", hintStyle);
+            GUI.Label(new Rect(x + pad, cy, innerW * 0.6f, footerH), "결과 화면 [접기]/[×]", hintStyle);
             hintStyle.alignment = TextAnchor.MiddleRight;
             GUI.Label(new Rect(x + pad + (innerW * 0.6f), cy, innerW * 0.4f, footerH), "※ 재미용 진단", hintStyle);
             hintStyle.alignment = TextAnchor.MiddleLeft;
