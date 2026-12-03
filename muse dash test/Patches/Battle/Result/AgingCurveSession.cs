@@ -31,31 +31,16 @@ namespace muse_dash_test
             Report = report;
             AccentColor = ResolveAccentColor(report);
 
-            if (report.IsAutoPlayDetected)
-            {
-                CollapsedSummaryText = $"진단서: {report.AgeDisplay}";
-                AgeHeaderText = $"게임 피지컬 나이: {report.AgeDisplay}  [{report.RankGrade}]";
-            }
-            else if (report.IsInsufficientSamples)
-            {
-                CollapsedSummaryText = "진단서: 측정 불가";
-                AgeHeaderText = "게임 피지컬 나이: 측정 불가";
-            }
-            else
-            {
-                CollapsedSummaryText = $"진단서: {report.AgeDisplay} ({report.RankGrade})";
-                AgeHeaderText = $"게임 피지컬 나이: {report.AgeDisplay}  [{report.RankGrade} · {report.OverallScore}점]";
-            }
-
+            FormatHeaderTexts(report, out string collapsed, out string ageHeader);
+            CollapsedSummaryText = collapsed;
+            AgeHeaderText = ageHeader;
             DiagnosisTitleText = report.DiagnosisTitle ?? string.Empty;
 
-            string meanSign = report.MeanOffsetMs >= 0f ? "+" : string.Empty;
             ReactionValueText = string.Format(
                 CultureInfo.InvariantCulture,
-                "{0}점 (평균 {1}{2:F1}ms)",
+                "{0}점 (평균 {1})",
                 report.ReactionScore,
-                meanSign,
-                report.MeanOffsetMs);
+                FormatSignedMs(report.MeanOffsetMs));
 
             PrecisionValueText = string.Format(
                 CultureInfo.InvariantCulture,
@@ -63,25 +48,11 @@ namespace muse_dash_test
                 report.PrecisionScore,
                 report.UnstableRate);
 
-            string staminaNote;
-            if (report.IsSpecialResult)
-            {
-                staminaNote = "-";
-            }
-            else if (report.SampleCount < AgingCurveAnalyzer.MinimumStaminaSamples)
-            {
-                staminaNote = "표본 소수";
-            }
-            else
-            {
-                string deltaSign = report.StaminaDeltaMs >= 0f ? "+" : string.Empty;
-                staminaNote = string.Format(CultureInfo.InvariantCulture, "후반 {0}{1:F1}ms", deltaSign, report.StaminaDeltaMs);
-            }
             StaminaValueText = string.Format(
                 CultureInfo.InvariantCulture,
                 "{0}점 ({1})",
                 report.StaminaScore,
-                staminaNote);
+                FormatStaminaNote(report));
 
             BurstMetricLabel = report.UsedBurstMetric ? "고밀도처리" : "노트정확도";
             BurstValueText = report.UsedBurstMetric
@@ -99,6 +70,39 @@ namespace muse_dash_test
             DoctorNoteText = $"소견: {report.DoctorNote}";
         }
 
+        private static void FormatHeaderTexts(AgingCurveReport report, out string collapsed, out string ageHeader)
+        {
+            if (report.IsAutoPlayDetected)
+            {
+                collapsed = $"진단서: {report.AgeDisplay}";
+                ageHeader = $"게임 피지컬 나이: {report.AgeDisplay}  [{report.RankGrade}]";
+                return;
+            }
+
+            if (report.IsInsufficientSamples)
+            {
+                collapsed = "진단서: 측정 불가";
+                ageHeader = "게임 피지컬 나이: 측정 불가";
+                return;
+            }
+
+            collapsed = $"진단서: {report.AgeDisplay} ({report.RankGrade})";
+            ageHeader = $"게임 피지컬 나이: {report.AgeDisplay}  [{report.RankGrade} · {report.OverallScore}점]";
+        }
+
+        private static string FormatSignedMs(float ms)
+        {
+            string sign = ms >= 0f ? "+" : string.Empty;
+            return string.Format(CultureInfo.InvariantCulture, "{0}{1:F1}ms", sign, ms);
+        }
+
+        private static string FormatStaminaNote(AgingCurveReport report)
+        {
+            if (report.IsSpecialResult) return "-";
+            if (report.SampleCount < AgingCurveAnalyzer.MinimumStaminaSamples) return "표본 소수";
+            return $"후반 {FormatSignedMs(report.StaminaDeltaMs)}";
+        }
+
         private static Color ResolveAccentColor(AgingCurveReport report)
         {
             if (report.IsAutoPlayDetected) return new Color(0.72f, 0.45f, 0.98f, 1f);
@@ -106,18 +110,12 @@ namespace muse_dash_test
 
             switch (report.RankGrade)
             {
-                case "SSS":
-                    return new Color(1.0f, 0.82f, 0.20f, 1f);
-                case "S":
-                    return new Color(0.25f, 0.88f, 0.82f, 1f);
-                case "A":
-                    return new Color(0.35f, 0.88f, 0.42f, 1f);
-                case "B":
-                    return new Color(0.96f, 0.82f, 0.28f, 1f);
-                case "C":
-                    return new Color(0.98f, 0.56f, 0.22f, 1f);
-                default:
-                    return new Color(0.94f, 0.30f, 0.30f, 1f);
+                case "SSS": return new Color(1.0f, 0.82f, 0.20f, 1f);
+                case "S": return new Color(0.25f, 0.88f, 0.82f, 1f);
+                case "A": return new Color(0.35f, 0.88f, 0.42f, 1f);
+                case "B": return new Color(0.96f, 0.82f, 0.28f, 1f);
+                case "C": return new Color(0.98f, 0.56f, 0.22f, 1f);
+                default: return new Color(0.94f, 0.30f, 0.30f, 1f);
             }
         }
     }
@@ -132,6 +130,7 @@ namespace muse_dash_test
         private static readonly List<AgingHitSample> samples = new List<AgingHitSample>(512);
         private static bool usedAutoPlay;
         private static bool usedForcePerfect;
+        // 배틀 중 1회만 성급을 판별·로깅하고, 판이 끝날 때(ResetSession)까지 캐시를 유지합니다.
         private static bool? currentSongEligible;
 
         private static AgingCurveDisplayData currentDisplay;
@@ -144,34 +143,17 @@ namespace muse_dash_test
         internal static AgingCurveDisplayData CurrentDisplay => currentDisplay;
 
         /// <summary>
-        /// 배틀 중 쌓인 표본과 도핑 플래그만 비웁니다. 기능이 꺼졌을 때 메모리 누적을 막기 위해 사용합니다.
+        /// 현재 배틀에서 타격 표본을 수집·진단할 수 있는지 확인합니다.
+        /// 비활성 상태거나 6성 초과 곡이면 표본만 비우고 <see cref="currentSongEligible"/> 캐시는 보존합니다.
         /// </summary>
-        internal static void DiscardSamples()
+        internal static bool ShouldCollectInCurrentBattle()
         {
-            if (samples.Count > 0) samples.Clear();
-            usedAutoPlay = false;
-            usedForcePerfect = false;
-            currentSongEligible = null;
-        }
-
-        internal static bool IsCurrentSongEligible()
-        {
-            if (currentSongEligible.HasValue)
+            if (!IsRecordingEnabled || !IsCurrentSongEligible())
             {
-                return currentSongEligible.Value;
+                ClearRecordedSamples();
+                return false;
             }
-
-            TryReadCurrentBattleStarLevel(out string levelStr, out int numericLevel);
-            bool eligible = AgingCurveAnalyzer.IsStarLevelEligible(levelStr, numericLevel, out int starLevel);
-            currentSongEligible = eligible;
-
-            if (!eligible)
-            {
-                string raw = !string.IsNullOrWhiteSpace(levelStr) ? levelStr : numericLevel.ToString(CultureInfo.InvariantCulture);
-                ModLogger.Msg($"[AgingCurve] 난이도 '{raw}'({starLevel}성) — {AgingCurveAnalyzer.MaxAllowedStarLevel}성 이하 전용이라 이번 판 진단을 건너뜁니다.");
-            }
-
-            return eligible;
+            return true;
         }
 
         internal static void MarkAutoPlayUsed()
@@ -187,11 +169,7 @@ namespace muse_dash_test
             bool forcePerfectActive,
             bool autoPlayActive)
         {
-            if (!IsRecordingEnabled)
-            {
-                DiscardSamples();
-                return;
-            }
+            if (!ShouldCollectInCurrentBattle()) return;
 
             if (autoPlayActive) usedAutoPlay = true;
             if (forcePerfectActive) usedForcePerfect = true;
@@ -199,46 +177,20 @@ namespace muse_dash_test
             if (!float.IsFinite(noteTimeSec) || !float.IsFinite(offsetMs)) return;
             if (samples.Count >= MaxSampleCount) return;
 
-            AgingHitGrade grade;
-            if (forcePerfectActive)
-            {
-                float abs = Math.Abs(offsetMs);
-                if (abs <= 50f) grade = AgingHitGrade.Perfect;
-                else if (abs <= 130f) grade = AgingHitGrade.Great;
-                else grade = AgingHitGrade.Cool;
-            }
-            else if (resultCode == (byte)TaskResult.Prefect)
-            {
-                grade = AgingHitGrade.Perfect;
-            }
-            else if (resultCode == (byte)TaskResult.Great)
-            {
-                grade = AgingHitGrade.Great;
-            }
-            else
-            {
-                grade = AgingHitGrade.Cool;
-            }
-
+            AgingHitGrade grade = ResolveHitGrade(offsetMs, resultCode, forcePerfectActive);
             samples.Add(new AgingHitSample(noteTimeSec, offsetMs, grade));
         }
 
         internal static void FinalizeOnVictory()
         {
-            if (!IsRecordingEnabled || !IsCurrentSongEligible())
+            if (!ShouldCollectInCurrentBattle())
             {
                 ResetSession();
                 return;
             }
 
-            if (InputOverlay.forceAutoPlay || TryReadGameAutoPlay())
-            {
-                usedAutoPlay = true;
-            }
-            if (ModConfig.EnableForcePerfect && ForcePerfectState.Enabled)
-            {
-                usedForcePerfect = true;
-            }
+            if (InputOverlay.forceAutoPlay || TryReadGameAutoPlay()) usedAutoPlay = true;
+            if (ModConfig.EnableForcePerfect && ForcePerfectState.Enabled) usedForcePerfect = true;
 
             TryReadVictoryMetrics(
                 out int perfect,
@@ -249,7 +201,7 @@ namespace muse_dash_test
                 out bool isFullCombo,
                 out bool isAllPerfect);
 
-            var input = new AgingCurveInput
+            AgingCurveReport report = AgingCurveAnalyzer.Analyze(new AgingCurveInput
             {
                 Samples = samples,
                 TotalPerfect = perfect,
@@ -261,9 +213,8 @@ namespace muse_dash_test
                 IsAllPerfect = isAllPerfect,
                 UsedAutoPlay = usedAutoPlay,
                 UsedForcePerfect = usedForcePerfect,
-            };
+            });
 
-            AgingCurveReport report = AgingCurveAnalyzer.Analyze(input);
             currentDisplay = new AgingCurveDisplayData(report);
             isCardVisible = true;
             isCardCollapsed = false;
@@ -282,10 +233,7 @@ namespace muse_dash_test
                 report.UnstableRate));
         }
 
-        internal static void DismissCard()
-        {
-            isCardVisible = false;
-        }
+        internal static void DismissCard() => isCardVisible = false;
 
         internal static void ToggleCollapsed()
         {
@@ -293,13 +241,63 @@ namespace muse_dash_test
             isCardCollapsed = !isCardCollapsed;
         }
 
+        /// <summary>
+        /// 배틀·씬이 바뀔 때 표본, 성급 캐시, 결과 카드 상태를 모두 초기화합니다.
+        /// </summary>
         public static void ResetSession()
         {
-            DiscardSamples();
+            ClearRecordedSamples();
+            currentSongEligible = null;
             currentDisplay = null;
             isCardVisible = false;
             isCardCollapsed = false;
             AgingCurveOverlay.ResetStyleCache();
+        }
+
+        /// <summary>
+        /// 쌓인 타격 표본과 도핑 플래그만 비웁니다.
+        /// 성급 캐시(<see cref="currentSongEligible"/>)는 건드리지 않아 7성 이상 곡에서 반복 조회·로그 스팸을 막습니다.
+        /// </summary>
+        private static void ClearRecordedSamples()
+        {
+            if (samples.Count > 0) samples.Clear();
+            usedAutoPlay = false;
+            usedForcePerfect = false;
+        }
+
+        private static bool IsCurrentSongEligible()
+        {
+            if (currentSongEligible.HasValue)
+            {
+                return currentSongEligible.Value;
+            }
+
+            TryReadCurrentBattleStarLevel(out string levelStr, out int numericLevel);
+            bool eligible = AgingCurveAnalyzer.IsStarLevelEligible(levelStr, numericLevel, out int starLevel);
+            currentSongEligible = eligible;
+
+            if (!eligible)
+            {
+                string raw = !string.IsNullOrWhiteSpace(levelStr)
+                    ? levelStr
+                    : numericLevel.ToString(CultureInfo.InvariantCulture);
+                ModLogger.Msg($"[AgingCurve] 난이도 '{raw}'({starLevel}성) — {AgingCurveAnalyzer.MaxAllowedStarLevel}성 이하 전용이라 이번 판 진단을 건너뜁니다.");
+            }
+
+            return eligible;
+        }
+
+        private static AgingHitGrade ResolveHitGrade(float offsetMs, byte resultCode, bool forcePerfectActive)
+        {
+            if (forcePerfectActive)
+            {
+                float abs = Math.Abs(offsetMs);
+                if (abs <= 50f) return AgingHitGrade.Perfect;
+                return abs <= 130f ? AgingHitGrade.Great : AgingHitGrade.Cool;
+            }
+
+            if (resultCode == (byte)TaskResult.Prefect) return AgingHitGrade.Perfect;
+            return resultCode == (byte)TaskResult.Great ? AgingHitGrade.Great : AgingHitGrade.Cool;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
