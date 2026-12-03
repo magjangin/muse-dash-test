@@ -132,6 +132,7 @@ namespace muse_dash_test
         private static readonly List<AgingHitSample> samples = new List<AgingHitSample>(512);
         private static bool usedAutoPlay;
         private static bool usedForcePerfect;
+        private static bool? currentSongEligible;
 
         private static AgingCurveDisplayData currentDisplay;
         private static bool isCardVisible;
@@ -150,6 +151,27 @@ namespace muse_dash_test
             if (samples.Count > 0) samples.Clear();
             usedAutoPlay = false;
             usedForcePerfect = false;
+            currentSongEligible = null;
+        }
+
+        internal static bool IsCurrentSongEligible()
+        {
+            if (currentSongEligible.HasValue)
+            {
+                return currentSongEligible.Value;
+            }
+
+            TryReadCurrentBattleStarLevel(out string levelStr, out int numericLevel);
+            bool eligible = AgingCurveAnalyzer.IsStarLevelEligible(levelStr, numericLevel, out int starLevel);
+            currentSongEligible = eligible;
+
+            if (!eligible)
+            {
+                string raw = !string.IsNullOrWhiteSpace(levelStr) ? levelStr : numericLevel.ToString(CultureInfo.InvariantCulture);
+                ModLogger.Msg($"[AgingCurve] 난이도 '{raw}'({starLevel}성) — {AgingCurveAnalyzer.MaxAllowedStarLevel}성 이하 전용이라 이번 판 진단을 건너뜁니다.");
+            }
+
+            return eligible;
         }
 
         internal static void MarkAutoPlayUsed()
@@ -203,7 +225,7 @@ namespace muse_dash_test
 
         internal static void FinalizeOnVictory()
         {
-            if (!IsRecordingEnabled)
+            if (!IsRecordingEnabled || !IsCurrentSongEligible())
             {
                 ResetSession();
                 return;
@@ -278,6 +300,42 @@ namespace muse_dash_test
             isCardVisible = false;
             isCardCollapsed = false;
             AgingCurveOverlay.ResetStyleCache();
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void TryReadCurrentBattleStarLevel(out string levelStr, out int numericLevel)
+        {
+            levelStr = null;
+            numericLevel = 0;
+
+            try
+            {
+                var stage = GlobalDataBase.s_DbBattleStage;
+                if (stage == null) return;
+
+                levelStr = stage.selectMusicLevelStr;
+                numericLevel = stage.selectedMusicLevel;
+
+                if (string.IsNullOrWhiteSpace(levelStr) && numericLevel <= 0)
+                {
+                    var musicInfo = stage.selectedMusicInfo;
+                    if (musicInfo != null)
+                    {
+                        switch (stage.selectedDifficulty)
+                        {
+                            case 1: levelStr = musicInfo.difficulty1; break;
+                            case 2: levelStr = musicInfo.difficulty2; break;
+                            case 3: levelStr = musicInfo.difficulty3; break;
+                            case 4: levelStr = musicInfo.difficulty4; break;
+                            case 5: levelStr = musicInfo.difficulty5; break;
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[AgingCurve] 배틀 난이도 성급 조회 생략: {ex.GetType().Name}: {ex.Message}");
+            }
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]

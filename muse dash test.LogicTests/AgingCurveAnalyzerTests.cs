@@ -240,5 +240,19 @@ namespace muse_dash_test.LogicTests
             Assert.True(report.PhysicalAge >= 14 && report.PhysicalAge <= 85);
             Assert.True(float.IsFinite(report.DisplayAccuracyPercent));
         }
+
+        public static void StarLevelEligibilityAllowsSixOrBelowAndRejectsSevenOrUnknown()
+        {
+            Assert.True(AgingCurveAnalyzer.IsStarLevelEligible("1", 1, out int s1) && s1 == 1);
+            Assert.True(AgingCurveAnalyzer.IsStarLevelEligible("6", 6, out int s6) && s6 == 6);
+            Assert.True(AgingCurveAnalyzer.IsStarLevelEligible(" 6 ", 0, out int s6Trim) && s6Trim == 6);
+            Assert.True(AgingCurveAnalyzer.IsStarLevelEligible("", 6, out int s6Num) && s6Num == 6);
+
+            Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("7", 7, out int s7) && s7 == 7);
+            Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("11", 11, out _));
+            Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("?", 0, out _));
+            Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("", 0, out _));
+            Assert.False(AgingCurveAnalyzer.IsStarLevelEligible("-1", -1, out _));
+        }
     }
 }

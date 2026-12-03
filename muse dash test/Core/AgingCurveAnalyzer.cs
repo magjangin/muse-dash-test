@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace muse_dash_test
 {
@@ -88,6 +89,7 @@ namespace muse_dash_test
     public static class AgingCurveAnalyzer
     {
         public const int MinimumSampleCount = 10;
+        public const int MaxAllowedStarLevel = 6;
         public const float JustThresholdMs = 15f;
         public const float BurstIntervalSec = 0.18f;
         public const int MinimumBurstSamples = 5;
@@ -145,6 +147,39 @@ namespace muse_dash_test
             new TierSpec(38, 51, 45, 59, "D", "중증 에이징 커브 (관절 보호 요망)", "리듬감보다 손목 피로가 먼저 찾아옵니다. 따뜻한 차 한 잔과 휴식을 처방합니다."),
             new TierSpec(0, 37, 60, 85, "F", "리듬계 원로 (요양 처방)", "손가락이 파업을 선언했습니다. 오늘은 저난이도 힐링 곡으로 요양하세요."),
         };
+
+        /// <summary>
+        /// 배틀 난이도 표기 문자열(<c>selectMusicLevelStr</c> 등)과 숫자(<c>selectedMusicLevel</c>)에서 성급(별 수)을 읽습니다.
+        /// </summary>
+        public static bool TryParseStarLevel(string levelStr, int numericLevel, out int starLevel)
+        {
+            if (!string.IsNullOrWhiteSpace(levelStr)
+                && int.TryParse(levelStr.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed)
+                && parsed > 0)
+            {
+                starLevel = parsed;
+                return true;
+            }
+
+            if (numericLevel > 0)
+            {
+                starLevel = numericLevel;
+                return true;
+            }
+
+            starLevel = 0;
+            return false;
+        }
+
+        /// <summary>
+        /// 에이징 커브 진단 대상 난이도(1성 이상, 6성 이하)인지 판정합니다.
+        /// </summary>
+        public static bool IsStarLevelEligible(string levelStr, int numericLevel, out int resolvedStarLevel)
+        {
+            return TryParseStarLevel(levelStr, numericLevel, out resolvedStarLevel)
+                && resolvedStarLevel >= 1
+                && resolvedStarLevel <= MaxAllowedStarLevel;
+        }
 
         /// <summary>
         /// 수집된 타격 표본과 결과 화면 수치를 바탕으로 에이징 커브 진단서를 생성합니다.
