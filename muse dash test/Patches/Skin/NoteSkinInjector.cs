@@ -306,18 +306,27 @@ namespace muse_dash_test
             if (Sets.TryGetValue(key, out var entry))
             {
                 bool fresh = now - entry.CheckedAt < RevalidateSeconds;
-                if (fresh) return entry.Asset != null ? entry.Asset : null;
+                if (fresh && (entry.Asset == null || CustomSkinInjector.HasHealthyMaterials(entry.Asset)))
+                {
+                    return entry.Asset != null ? entry.Asset : null;
+                }
             }
 
             string skinDir = CustomSkinInjector.GetSetDirectory(SkinKind.Note, baseName);
             NoteSkinRules.GetSetPaths(skinDir, baseName, out string png, out string atlas, out string json);
 
             // 폴더를 옮겨도 크기·수정시각은 그대로라 stamp가 같을 수 있습니다. 내용이 같으니 만든 에셋을 그대로 씁니다.
+            // 단, 씬 전환으로 머티리얼 셰이더가 손상(Hidden/InternalErrorShader)된 경우에는 재빌드합니다.
             long stamp = ReadStamp(png, atlas, json);
-            if (entry != null && entry.Stamp == stamp && (stamp == 0 || entry.Failed || entry.Asset != null))
+            bool healthyExisting = entry?.Asset != null && CustomSkinInjector.HasHealthyMaterials(entry.Asset);
+            if (entry != null && entry.Stamp == stamp && (stamp == 0 || entry.Failed || healthyExisting))
             {
                 entry.CheckedAt = now;
                 return entry.Asset;
+            }
+            if (entry?.Asset != null && !healthyExisting)
+            {
+                ModLogger.Msg($"[NoteSkin] {baseName}: 씬 전환으로 캐시 머티리얼 셰이더 손상 감지({CustomSkinInjector.DescribeMaterial(CustomSkinInjector.PrimaryMaterialOf(entry.Asset))}) → 재빌드합니다.");
             }
 
             // 스킨 파일이 애초에 없는 노트 스켈레톤을 처음 확인한 경우(entry == null && stamp == 0)에는

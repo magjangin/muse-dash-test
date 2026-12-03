@@ -70,6 +70,16 @@ namespace muse_dash_test
             return variant == null ? baseName + ":" + role : baseName + ":" + role + "[" + variant + "]";
         }
 
+        /// <summary>
+        /// 머티리얼의 셰이더 이름이 손상(누락 또는 Unity <c>Hidden/InternalErrorShader</c>)되었는지 판정합니다.
+        /// 씬 전환·번들 언로드 후 캐시된 커스텀 아틀라스 머티리얼의 셰이더가 회수된 경우 재빌드 트리거로 씁니다.
+        /// </summary>
+        public static bool IsBrokenShaderName(string shaderName)
+        {
+            return string.IsNullOrWhiteSpace(shaderName)
+                || string.Equals(shaderName.Trim(), "Hidden/InternalErrorShader", StringComparison.OrdinalIgnoreCase);
+        }
+
         /// <summary>옛 배치(<c>{root}/{세트}</c>)의 세트 폴더입니다.</summary>
         public static string LegacySetDirectory(string root, string baseName) => Path.Combine(root, baseName);
 

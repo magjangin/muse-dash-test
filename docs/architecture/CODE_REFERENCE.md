@@ -515,7 +515,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 ### `Patches/Skin/` · 기타
 | 파일 | 역할 |
 | --- | --- |
-| `CustomSkinInjector.cs` | 스킨 세트 폴더 해석, 원본 머티리얼을 복사한 런타임 아틀라스·`SkeletonDataAsset` 생성·캐시 |
+| `CustomSkinInjector.cs` · `CustomSkinInjector.Lifecycle.cs` | 스킨 세트 폴더 해석, 원본 머티리얼을 복사한 런타임 아틀라스·`SkeletonDataAsset` 생성·캐시(셰이더 손상 시 자동 재빌드) 및 리소스 해제 |
 | `NoteSkinInjector.cs` · `NoteSkinRules.cs` | 크리스마스 곡 노트 스킨 주입과 그 규칙(배율·이름). 파일이 바뀌어 교체된 옛 에셋은 풀링 노트가 쓰는 중일 수 있어 씬 전환(`ResetSceneCache`) 때 해제 |
 | `SkinFolderRules.cs` | 스킨 종류별 폴더 규칙·캐릭터 역할(`main`/`ghost`) |
 | `SkinInjectPatches.cs` | `SpineActionController.Init`/`OnControllerStart` Postfix 캐릭터·노트 스킨 주입(`InjectHelper`) |
