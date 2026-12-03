@@ -49,7 +49,7 @@ Il2Cpp.Boss.InitBossObject: ... 적용 -> name=..., scene=...   (보스가 있�
 봐야 할 위치:
 
 ```text
-muse dash test/Patches/Database/Stage/DBStageInfoPatch.cs
+muse dash test/Patches/Chart/DBStageInfoPatch.cs
 ```
 
 확인할 값:
@@ -140,7 +140,7 @@ new ExperimentNoteSpec
 
 ### 1. 보스 액션 트리거가 들어갔는지
 
-BMS 차트를 쓰는 곡은 등장 노트(WAV UID의 뒤 4자리 `0101`, 예: `010101_…wav`)가 차트에 있어야 하고, BMS가 없는 곡은 `DBStageInfoPatch.cs` (`Patches/Database/Stage/`)의 `ExperimentNotes`에 `BossAction="in"`이 필요합니다.
+BMS 차트를 쓰는 곡은 등장 노트(WAV UID의 뒤 4자리 `0101`, 예: `010101_…wav`)가 차트에 있어야 하고, BMS가 없는 곡은 `DBStageInfoPatch.cs` (`Patches/Chart/`)의 `ExperimentNotes`에 `BossAction="in"`이 필요합니다.
 
 `ExperimentNotes` 예:
 
@@ -169,7 +169,7 @@ showTick=15
 
 ### 2. 실제 보스 프리팹이 바뀌었는지
 
-보스 이름/씬은 BMS 차트의 첫 `in` 노트에서 정해집니다([BossPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/BossPatch.cs)).
+보스 이름/씬은 BMS 차트의 첫 `in` 노트에서 정해집니다([BossPatch.cs](../../muse%20dash%20test/Patches/Battle/Scene/BossPatch.cs)).
 
 로그:
 
@@ -182,7 +182,7 @@ Il2Cpp.Boss.InitBossObject: BMS 첫 'in' 노트를 통한 동적 보스 매핑 �
 
 ## 곡 제목/아티스트가 안 바뀔 때
 
-곡 제목/아티스트/레벨 디자이너 표시는 `hwa` 곡 폴더의 `info.txt`(매니페스트) 값이 우선이고, `PnlMusicOverride.cs` (`Patches/UI/Music/`)가 화면 텍스트에 그 값을 씁니다. 제목을 바꾸려면 코드가 아니라 `info.txt`의 `커스텀곡제목`/`커스텀아티스트`/`레벨디자이너`를 고치세요. 매니페스트 조회가 모두 실패했을 때만 `PnlMusicOverride`의 폴백 상수(`ExperimentTitle = "Custom Chart"` 등)가 표시됩니다. (`EnableSongTitleExperiment`는 항상 `true`인 상수라 끄는 스위치가 아닙니다.)
+곡 제목/아티스트/레벨 디자이너 표시는 `hwa` 곡 폴더의 `info.txt`(매니페스트) 값이 우선이고, `PnlMusicOverride.cs` (`Patches/Menu/Music/`)가 화면 텍스트에 그 값을 씁니다. 제목을 바꾸려면 코드가 아니라 `info.txt`의 `커스텀곡제목`/`커스텀아티스트`/`레벨디자이너`를 고치세요. 매니페스트 조회가 모두 실패했을 때만 `PnlMusicOverride`의 폴백 상수(`ExperimentTitle = "Custom Chart"` 등)가 표시됩니다. (`EnableSongTitleExperiment`는 항상 `true`인 상수라 끄는 스위치가 아닙니다.)
 
 확인할 점:
 
@@ -277,7 +277,7 @@ LogLevel = "Auto" # "Auto", "Silent", "Error", "Warning", "Info", "Verbose"
 | 위치 | 기본값 | 설명 |
 | --- | --- | --- |
 | `DBStageInfo_SetRuntimeMusicData_Patch.DebugExperimentNotes` (`DBStageInfoPatch.cs`) | `false` | `true`로 바꾸고 다시 빌드하면 노트 생성 전후 상태를 Info로 자세히 출력하고 호출 스택까지 남깁니다. |
-| `SpineActionContract.DumpEnabled` (`Spine/Patch_SpineActionContract.cs`) | `false` | `true`로 바꾸고 다시 빌드하면 배틀 캐릭터의 액션·애니메이션 목록을 `spine contract/` 폴더에 txt로 덤프합니다. 꺼져 있으면 폴더도 만들지 않습니다. |
+| `SpineActionContract.DumpEnabled` (`Patches/Skin/SpineActionContract.cs`) | `false` | `true`로 바꾸고 다시 빌드하면 배틀 캐릭터의 액션·애니메이션 목록을 `spine contract/` 폴더에 txt로 덤프합니다. 꺼져 있으면 폴더도 만들지 않습니다. |
 | `GameMusicScene_InitTimer_Patch` / `GameMusicScene_PreLoadEnemy_Patch` | `ModConfig.EnableCustomChart` + `LogLevel` | `InitTimer`는 타이머 확장 시 `Info`, `PRE frame`·씬 구간 점검은 `Verbose`로 출력합니다. `PreLoadEnemy`는 `EnableDebugLogs => ModLogger.IsLevelEnabled(ModLogLevel.Verbose)` 가드로 **Verbose 전용** 스캔을 수행합니다. |
 
 > `DumpMusicList`는 스위치가 아니라 함수입니다. **`LogLevel = "Verbose"`일 때만** 공식곡을 로드할 때 원본 차트의 미등록 노트(씬 01~12 범위 밖 또는 특수 타입)를 훑습니다(README의 "특수 기믹 곡 스캔" 조사용). 이전 문서가 안내하던 `DumpStageBattleComponentProperties`/`DumpStageInfo`는 코드에서 제거되었습니다. 노트 상세 덤프(`StageBattleMusicDataDump`)는 호출하는 곳 없이 남아 있다가 지웠습니다. `StageBattleComponent`를 리플렉션으로 전부 훑는 진단이라 [CHECKLIST.md](CHECKLIST.md)의 "깊게 훑는 진단" 항목에 걸리기도 합니다. 꼭 필요하면 커밋 `e896584`의 `StageBattleComponentPatch.cs`에서 되살리되, 기본값 off로 두십시오.
@@ -418,7 +418,7 @@ Muse Dash의 실제 계정 진행도는 두 곳에 나뉘어 저장됩니다.
 | `HKCU\Software\PeroPeroGames\Muse Dash` (및 `MuseDash` 키) | 해상도, 언어, 그래픽 옵션 등 Unity `PlayerPrefs` 설정값 | `Account_h362646116` 등의 값도 있지만 실제 클리어 진행도의 최종 소스는 아님 |
 | `%LOCALAPPDATA%\Steam\MuseDash\<steamID>MuseDashSaves.sav` | 실제 계정 진행도(클리어 기록, 최고점수, 언락 상태 등) | **Steam Cloud로 동기화됨** |
 
-`SaveDataManagerPatch.cs`의 `DataManager.Save()` 패치에서 `Application.persistentDataPath`를 로그로 찍어보면 `C:\Users\...\AppData\LocalLow\PeroPeroGames\MuseDash`가 나오지만, 여긴 로그/캐시만 있고 실제 세이브 파일은 없다 — 진짜 세이브는 위 표의 `.sav` 경로에 있다.
+`DataManagerSavePatch.cs`의 `DataManager.Save()` 패치에서 `Application.persistentDataPath`를 로그로 찍어보면 `C:\Users\...\AppData\LocalLow\PeroPeroGames\MuseDash`가 나오지만, 여긴 로그/캐시만 있고 실제 세이브 파일은 없다 — 진짜 세이브는 위 표의 `.sav` 경로에 있다.
 
 ### 진행도를 완전히 초기화하려면
 

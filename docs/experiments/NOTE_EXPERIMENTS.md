@@ -1,6 +1,6 @@
 # 노트 실험 가이드
 
-노트 실험은 `muse dash test/Patches/Database/Stage/DBStageInfoPatch.cs`의 `ExperimentNotes` 배열만 수정하면 됩니다. 현재 방식은 원본 차트에서 첫 플레이 노트를 복사한 뒤, 원하는 값으로 바꿔서 새 차트처럼 주입하는 방식입니다.
+노트 실험은 `muse dash test/Patches/Chart/DBStageInfoPatch.cs`의 `ExperimentNotes` 배열만 수정하면 됩니다. 현재 방식은 원본 차트에서 첫 플레이 노트를 복사한 뒤, 원하는 값으로 바꿔서 새 차트처럼 주입하는 방식입니다.
 
 > [!IMPORTANT]
 > **`ExperimentNotes`는 그 곡에 BMS 차트가 없을 때만 쓰입니다.** 곡 폴더에 BMS가 있고 노트로 변환되면 BMS가 배열을 대체합니다(`ApplyExperimentChart`). 반대로 BMS가 없는 곡 슬롯(`hwa/`가 비어 있을 때 만들어지는 테스트 슬롯 포함)에는 이 배열이 그대로 들어가므로, **저장소 기본 배열의 보스 등장(15틱)·퇴장(22틱) 노트가 그 곡에 나옵니다.** 실험을 마친 뒤에는 배열을 원래대로 돌려 두세요.

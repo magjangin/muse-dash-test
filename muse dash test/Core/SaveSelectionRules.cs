@@ -5,7 +5,7 @@ namespace muse_dash_test
 {
     /// <summary>
     /// 세이브의 '마지막 선택' 값(<c>Account</c>)이 모드 전용 콘텐츠를 가리키는지 판정하고, 바닐라가 읽을 수 있는 값으로 바꾸는 규칙입니다.
-    /// 게임에 의존하지 않아 로직 테스트로 검증합니다. 실제 교체는 <c>SaveDataManagerPatch</c>가 저장 직전에 하고 저장 뒤 되돌립니다.
+    /// 게임에 의존하지 않아 로직 테스트로 검증합니다. 실제 교체는 <c>DataManager_Save_Patch</c>가 저장 직전에 하고 저장 뒤 되돌립니다.
     ///
     /// <para><b>왜</b>: 모드에서 커스텀 태그·곡을 고른 채 저장하면 <c>SelectedAlbumTagIndex=1999</c>,
     /// <c>SelectedAlbumUid="1999-0"</c>, <c>SelectedMusicUidFromInfoList="1999-1"</c>이 남습니다. 모드를 빼면 바닐라가 시작할 때

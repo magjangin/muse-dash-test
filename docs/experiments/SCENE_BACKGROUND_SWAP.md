@@ -5,11 +5,11 @@
 
 관련 파일:
 
-- `muse dash test/Patches/Scene/GameMusicScenePatch.cs` — 초기 배경 씬(`LoadScene`) 리다이렉션
-- `muse dash test/Patches/Scene/GameMusicSceneInitPatch.cs` — `StageBattleComponent.IsIgnoreCurrentNoteChecking` 및 `GameMusicScene.IsIgnoreCurrentNoteChecking` 후킹(노트 정체 덮어쓰기 원천 차단) + 장시간 곡 `InitTimer` 확장
-- `muse dash test/Patches/Scene/GameMusicScenePreLoadEnemyPatch.cs` — 풀 빌드 전후 무변형 정체 진단
-- `muse dash test/Patches/Scene/SceneFlowPatch.cs` — 런타임 `ChangeNote` 차단(배경 `ChangeScene`만 통과)
-- `muse dash test/Patches/Database/Stage/DBStageInfoExperimentChart.Bms.cs` — 씬 전환 노트(`0004yy`)의 `ibms_id`(`1O`~`1Y`) 매핑
+- `muse dash test/Patches/Battle/Scene/GameMusicScenePatch.cs` — 초기 배경 씬(`LoadScene`) 리다이렉션
+- `muse dash test/Patches/Battle/Scene/NoteIdentityGuardPatch.cs` — `StageBattleComponent.IsIgnoreCurrentNoteChecking` 및 `GameMusicScene.IsIgnoreCurrentNoteChecking` 후킹(노트 정체 덮어쓰기 원천 차단) + 장시간 곡 `InitTimer` 확장
+- `muse dash test/Patches/Battle/Scene/GameMusicScenePreLoadEnemyPatch.cs` — 풀 빌드 전후 무변형 정체 진단
+- `muse dash test/Patches/Battle/Scene/SceneFlowPatch.cs` — 런타임 `ChangeNote` 차단(배경 `ChangeScene`만 통과)
+- `muse dash test/Patches/Chart/DBStageInfoExperimentChart.Bms.cs` — 씬 전환 노트(`0004yy`)의 `ibms_id`(`1O`~`1Y`) 매핑
 
 ---
 
@@ -45,7 +45,7 @@ Cpp2IL/ISIL 역공학으로 `LoadMusicData()`와 `PreLoad()`의 내부 분기를
 
 ### 2-2. 노트 정체 덮어쓰기 원천 차단 (`IsIgnoreCurrentNoteChecking` 패치)
 
-`GameMusicSceneInitPatch.cs`에서 두 메서드를 Prefix로 후킹하여 커스텀 차트 플레이 중일 때 항상 `true`를 반환하게 합니다.
+`NoteIdentityGuardPatch.cs`에서 두 메서드를 Prefix로 후킹하여 커스텀 차트 플레이 중일 때 항상 `true`를 반환하게 합니다.
 
 1. **`StageBattleComponent.IsIgnoreCurrentNoteChecking(string prefabName)` → `true`**
    - `LoadMusicData()`가 배경 목록(`curSceneChangeType`)과 `isSceneChangeType = true`는 그대로 설정하면서도, 개별 노트의 `noteData`/`configData.note_uid` 덮어쓰기와 `configData.scenes` 채우기를 **전부 건너뜁니다.**
@@ -63,8 +63,8 @@ Cpp2IL/ISIL 역공학으로 `LoadMusicData()`와 `PreLoad()`의 내부 분기를
 | 순서 | 시점 / 후킹 | 파일 | 하는 일 |
 | --- | --- | --- | --- |
 | 1 | `SetRuntimeMusicData` | `DBStageInfoExperimentChart.cs` | BMS 원본 `uid`·`prefab_name`으로 `musicList` 생성 (`0004yy`는 `ibms_id` 매핑) |
-| 2 | `LoadMusicData` | `GameMusicSceneInitPatch.cs` | `StageBattleComponent.IsIgnoreCurrentNoteChecking` → `true` 반환으로 배경만 등록하고 노트 변형 원천 차단 |
+| 2 | `LoadMusicData` | `NoteIdentityGuardPatch.cs` | `StageBattleComponent.IsIgnoreCurrentNoteChecking` → `true` 반환으로 배경만 등록하고 노트 변형 원천 차단 |
 | 3 | `InitTimer` Prefix | `GameMusicSceneInitPatch.cs` | 장시간 커스텀 곡일 때 `FixUpdateTimer` 총 시간(`total`) 확장 및 무변형 `zz` 분포 로깅 |
 | 4 | `LoadScene` Prefix | `GameMusicScenePatch.cs` | 매니페스트 초기 배경(`scene_NN`) 리다이렉션 + 전환 배경 프리로드 |
-| 5 | `PreLoadEnemy` | `GameMusicSceneInitPatch.cs` | `GameMusicScene.IsIgnoreCurrentNoteChecking` → `true` 반환으로 BMS 원본 프리팹 그대로 노트 풀 생성 |
+| 5 | `PreLoadEnemy` | `NoteIdentityGuardPatch.cs` | `GameMusicScene.IsIgnoreCurrentNoteChecking` → `true` 반환으로 BMS 원본 프리팹 그대로 노트 풀 생성 |
 | 6 | 인게임 씬 전환 | `SceneFlowPatch.cs` | `ChangeScene` 통과(배경 전환), `ChangeNote` 차단(노트 외형 유지) |

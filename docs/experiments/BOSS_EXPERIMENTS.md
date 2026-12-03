@@ -7,7 +7,7 @@
 
 | 구분 | 수정 위치 | 의미 |
 | --- | --- | --- |
-| 보스 액션 트리거 | `DBStageInfoPatch.cs` (`Patches/Database/Stage/`)의 `ExperimentNotes` | `in`, `boss_far_atk_1_start`, `boss_far_atk_2_start`, `out` 같은 보스 동작 실행 |
+| 보스 액션 트리거 | `DBStageInfoPatch.cs` (`Patches/Chart/`)의 `ExperimentNotes` | `in`, `boss_far_atk_1_start`, `boss_far_atk_2_start`, `out` 같은 보스 동작 실행 |
 | 실제 보스 프리팹 | BMS 차트의 첫 `in` 노트(`BossPatch.cs` `TryGetFirstBmsBoss`, 동적 교체는 `BossPatch.DynamicSwap.cs`) | 화면에 보이는 보스 오브젝트 결정 |
 
 ## 핵심 개념
@@ -21,7 +21,7 @@
 수정 위치:
 
 ```text
-muse dash test/Patches/Database/Stage/DBStageInfoPatch.cs
+muse dash test/Patches/Chart/DBStageInfoPatch.cs
 ```
 
 예시:
@@ -162,7 +162,7 @@ UID의 앞 두 자리 `zz`는 씬 계열입니다. 보스 토큰은 뒤 4자리(
 
 그래서 “보스가 안 나온다”는 문제는 보통 두 종류로 나뉩니다.
 
-- 보스 액션 트리거가 안 들어간 경우: `DBStageInfoPatch.cs` (`Patches/Database/Stage/`)의 `ExperimentNotes`와 `empty_000` 로그를 봅니다.
+- 보스 액션 트리거가 안 들어간 경우: `DBStageInfoPatch.cs` (`Patches/Chart/`)의 `ExperimentNotes`와 `empty_000` 로그를 봅니다.
 - 실제 보스 모델이 원하는 것으로 안 바뀐 경우: BMS의 첫 `in` 노트(`BmsBossSwapPlanner`)와 `Boss.InitBossObject` 로그를 봅니다. (예전의 정적 `BossRewriteRules` 폴백 배열은 제거되어, `in` 노트가 없으면 호스트 원본 보스 이름이 그대로 유지됩니다.)
 - 보스 씬 전환이 의심되는 경우: `Boss.SceneBossChange` 로그(`LogLevel = "Verbose"`)를 봅니다. 커스텀 차트 플레이 중(`!IsDynamicBossSwap`)에는 배경 씬 전환 노트로 현재 보스가 꺼지지 않도록 `Boss_SceneBossChange_Patch`가 원본 호출을 막습니다(`return false`). 공식곡과 `swap:` 동적 교체 도중에는 원본 `SceneBossChange`가 그대로 실행됩니다.
 - 음악 씬 자체가 다르게 로드되는지 확인하려면 `[GameMusicScene.LoadScene]` 로그를 봅니다. 커스텀 곡은 `info.txt`의 `씬번호`(`scene_NN`)로 씬 이름이 바뀌어 로드됩니다(`GameMusicScenePatch.cs`).
@@ -214,8 +214,8 @@ new ExperimentNoteSpec { Label = "보스 기어 노트 070902", Uid = "070902", 
 구현 위치:
 
 ```text
-muse dash test/Patches/Battle/Mechanics/BossPatch.cs
-muse dash test/Patches/Battle/Mechanics/BossPatch.DynamicSwap.cs
+muse dash test/Patches/Battle/Scene/BossPatch.cs
+muse dash test/Patches/Battle/Scene/BossPatch.DynamicSwap.cs
 ```
 
 > [!NOTE]

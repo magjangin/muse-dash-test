@@ -96,5 +96,17 @@ namespace muse_dash_test.LogicTests
                 "char_1_rampage:ghost[char_1_rampage_ghost_Material_touhou_black]",
                 SkinFolderRules.CharacterBuildLabel("char_1_rampage", "ghost", "char_1_rampage_ghost_Material_touhou_black"));
         }
+
+        public static void IsBrokenShaderName_DetectsNullBlankAndUnityErrorShader()
+        {
+            Assert.True(SkinFolderRules.IsBrokenShaderName(null));
+            Assert.True(SkinFolderRules.IsBrokenShaderName(""));
+            Assert.True(SkinFolderRules.IsBrokenShaderName("   "));
+            Assert.True(SkinFolderRules.IsBrokenShaderName("Hidden/InternalErrorShader"));
+            Assert.True(SkinFolderRules.IsBrokenShaderName("hidden/internalerrorshader"));
+
+            Assert.False(SkinFolderRules.IsBrokenShaderName("Spine/Skeleton Tint"));
+            Assert.False(SkinFolderRules.IsBrokenShaderName("Unlit/Ghost"));
+        }
     }
 }

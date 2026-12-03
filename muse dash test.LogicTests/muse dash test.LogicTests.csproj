@@ -15,8 +15,8 @@
     (같은 어셈블리로 빌드되므로 BmsChart/BmsNote의 internal setter도 그대로 사용 가능)
   -->
   <ItemGroup>
-    <Compile Include="..\muse dash test\Patches\Hwa\HwaManifest.cs" Link="UnderTest\HwaManifest.cs" />
-    <Compile Include="..\muse dash test\Patches\Hwa\HwaManifestLoader.cs" Link="UnderTest\HwaManifestLoader.cs" />
+    <Compile Include="..\muse dash test\Patches\Media\HwaManifest.cs" Link="UnderTest\HwaManifest.cs" />
+    <Compile Include="..\muse dash test\Patches\Media\HwaManifestLoader.cs" Link="UnderTest\HwaManifestLoader.cs" />
     <Compile Include="..\muse dash test\Patches\Diagnostics\OffsetHookPatches.cs" Link="UnderTest\OffsetHookPatches.cs" />
     <Compile Include="..\muse dash test\Bms\*.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <!-- 게임 의존이 없는 순수 판정 규칙만 골라 링크합니다(Core 폴더 전체는 MelonLoader/Il2Cpp를 씁니다). -->
@@ -31,6 +31,7 @@
     <Compile Include="..\muse dash test\Core\TextNormalizer.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Core\GameVersionCheck.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Core\AccuracyMath.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash test\Core\AgingCurveAnalyzer.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Core\ForcePerfectRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Core\JudgmentBarRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Core\CustomRecordStore.Serialization.cs" Link="UnderTest\%(Filename)%(Extension)" />
@@ -45,10 +46,10 @@
     <Compile Include="..\muse dash test\Core\OfflineSandboxRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Core\ModLogger.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Core\ModLogMessageHandler.cs" Link="UnderTest\%(Filename)%(Extension)" />
-    <Compile Include="..\muse dash test\Patches\Database\Stage\DBStageInfoExperimentChart.Schema.cs" Link="UnderTest\%(Filename)%(Extension)" />
-    <Compile Include="..\muse dash test\Patches\Scene\ScenePatchHelpers.cs" Link="UnderTest\%(Filename)%(Extension)" />
-    <Compile Include="..\muse dash test\Spine\NoteSkinRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
-    <Compile Include="..\muse dash test\Spine\SkinFolderRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash test\Patches\Chart\DBStageInfoExperimentChart.Schema.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash test\Patches\Battle\Scene\ScenePatchHelpers.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash test\Patches\Skin\NoteSkinRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash test\Patches\Skin\SkinFolderRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\muse dash test\Resources\tag_icon.png" LogicalName="muse_dash_test.Resources.tag_icon.png" />
   </ItemGroup>
 </Project>

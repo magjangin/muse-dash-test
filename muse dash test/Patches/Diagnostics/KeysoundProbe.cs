@@ -22,7 +22,6 @@ namespace muse_dash_test
     /// 의심 사건 줄은 Verbose, 배틀 요약은 의심 사건이 있을 때만 Info 한 줄입니다. 사용자가 "방금 안 들렸다"고 느낄 때 <b>F8</b>을 누르면 최근 키음 기록을 덤프합니다
     /// (<see cref="Mark"/>).</para>
     /// </summary>
-    [HarmonyPatch(typeof(AttacksController), nameof(AttacksController.PlayOneShot), new Type[] { typeof(string), typeof(AttacksController.KeyAudioType) })]
     internal static partial class KeysoundProbe
     {
         private const int TypeCount = 4;
@@ -99,7 +98,7 @@ namespace muse_dash_test
             ClearEvents();
         }
 
-        public static void Prefix(AttacksController __instance, string keyAudio, AttacksController.KeyAudioType audioType, out ProbeState __state)
+        internal static void BeforePlayOneShot(AttacksController __instance, string keyAudio, AttacksController.KeyAudioType audioType, out ProbeState __state)
         {
             __state = new ProbeState { Type = -1 };
             try
@@ -181,7 +180,7 @@ namespace muse_dash_test
             }
         }
 
-        public static void Postfix(AttacksController __instance, string keyAudio, ProbeState __state)
+        internal static void AfterPlayOneShot(AttacksController __instance, string keyAudio, ProbeState __state)
         {
             try
             {
@@ -338,12 +337,23 @@ namespace muse_dash_test
             ModLogger.Msg($"[KeysoundProbe] 계측 예외({where}, 이후 생략): {ex.GetType().Name}: {ex.Message}");
         }
 
+        /// <summary>키음 호출(<c>AttacksController.PlayOneShot</c>) 계측 진입점입니다. 본문은 <see cref="BeforePlayOneShot"/>/<see cref="AfterPlayOneShot"/>.</summary>
+        [HarmonyPatch(typeof(AttacksController), nameof(AttacksController.PlayOneShot), new Type[] { typeof(string), typeof(AttacksController.KeyAudioType) })]
+        internal static class AttacksController_PlayOneShot_KeysoundProbe_Patch
+        {
+            public static void Prefix(AttacksController __instance, string keyAudio, AttacksController.KeyAudioType audioType, out ProbeState __state)
+                => BeforePlayOneShot(__instance, keyAudio, audioType, out __state);
+
+            public static void Postfix(AttacksController __instance, string keyAudio, ProbeState __state)
+                => AfterPlayOneShot(__instance, keyAudio, __state);
+        }
+
         /// <summary>
         /// 일반 노트 타격 연출. 이 안에서 키음 호출이 0번이면(홀드 제외) "타격했는데 키음 호출 없음"으로 남깁니다.
         /// </summary>
         [HarmonyPatch(typeof(AttacksController), nameof(AttacksController.ShowAttackEffect),
             new Type[] { typeof(int), typeof(uint), typeof(bool) })]
-        internal static class ShowAttackEffectHook
+        internal static class AttacksController_ShowAttackEffect_KeysoundProbe_Patch
         {
             public static void Prefix()
             {

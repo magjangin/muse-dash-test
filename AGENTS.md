@@ -11,7 +11,7 @@
 
 # 인수인계 요약 (Handover)
 
-> 마지막 갱신: 2026-12-02 v0.17.10 릴리즈 (Release 빌드 경고 0, 로직 테스트 260개 통과).  
+> 마지막 갱신: 2026-12-03 v0.17.11 릴리즈 (Release 빌드 경고 0, 로직 테스트 271개 통과).  
 > **상세 설계 의도 · 실측 기록 · 막다른 길(Dead Ends) 전체**는 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md)에 분리해 두었습니다. 관련 영역(제목/현지화, 노트 속도·dt, Spine 스킨, BGM/BGA 싱크, 세이브 보호, 진행바, 키음 계측, 패치 격리 등)을 수정하거나 디버깅하기 전에 반드시 먼저 확인하십시오. 감사 이력은 [AUDIT_2026-11-14.md](docs/architecture/AUDIT_2026-11-14.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md)를 참조하십시오.
 
 1. **게임 버전·고정**: Muse Dash 6.7.0, Unity 2019.4.41f1, MelonLoader v0.7.3. 작업용 사본은 `H:\muse dash hwa`(Steam 밖 독립 사본, 자동 업데이트 차단). 버전 검증 상수는 `GameVersionCheck`(`VerifiedGameVersion` = `6.7.0`, `VerifiedGameAssemblySize` = `67470336`, `VerifiedLoaderVersion` = `0.7.3`).
@@ -22,6 +22,7 @@
    - **미디어·진행바·세이브**: 배틀 BGM/BGA 주입은 `PlayReadyGo`/`OnStageStart`에서 시작하고 재생은 `FixedOffset`에서 시작. 진행바는 `timeFromMusicStart ÷ 커스텀 음원 길이` 공식. 메뉴 미리듣기는 스트리밍 + 3초 유예 후 파괴. `DataManager.Save` Prefix에서 커스텀 선택(1999)을 바닐라 값으로 임시 치환해 세이브 오염 방지(`SaveSelectionGuard`).
    - **커스텀 Spine 스킨**: 좌표 ½ / `scale` × 2 규약. 원본 폴더는 `H:\유튜브 곡 모음\음악원본 저작권 O\뮤즈대쉬\내 커스텀 스킨\`, 배포 폴더는 `H:\muse dash hwa\skin test\character\{세트}\` 및 `note\{스켈레톤}\`(드라이브 전체 검색 금지).
    - **로그 레벨**: 곡·작업당 요약 1줄만 Info, 열거·반복 줄은 Verbose.
+   - **패치 배치·이름 규칙**: Harmony 패치는 모두 `Patches/` 아래 기능별 폴더(`Chart`·`Battle/*`·`Media`·`Menu/*`·`Save`·`Sandbox`·`Skin`)에 두고, 게임 동작을 바꾸지 않는 관찰·로그 전용만 `Diagnostics/`에 둠(옮기기 전 본문 전체 확인). 클래스는 대상 하나면 `대상타입_메서드[_역할]_Patch`, 메서드마다 거는 기능 묶음이면 `기능Patches`. 속성은 `[HarmonyPatch]`, 네임스페이스는 `muse_dash_test` 하나. 상세는 [CODE_REFERENCE.md](docs/architecture/CODE_REFERENCE.md) 12절.
 4. **핵심 훅 (상세는 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md) 2절)**: `DBStageInfo.SetRuntimeMusicData`, `StageBattleComponent.GetMusicDataFromStageInfo`, `IsIgnoreCurrentNoteChecking`, `SpineActionController.Init`/`PlayByKey`, `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex`, `TaskStageTarget.GetAccuracy*`, `GameTouchPlay.TouchResult`/`InitTimeNodeOrder`, `PnlReadyToggle.PlayReadyGo`/`OnStageStart`, `StageBattleComponent.FixedOffset`/`FixedMusicOffset`, `DataManager.Save`, `SteamApps.BIsDlcInstalled`/`GetEarliestPurchaseUnixTime`/`SteamManager.DLCVerify`.
 5. **대표 막다른 길 (전체 24건은 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md) 3절)**:
    - 강제 퍼펙트에서 `isPerfectNode = true` 금지(홀드 조기 종료).

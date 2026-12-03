@@ -24,7 +24,7 @@
 
 ### 2.1 꺼져 있는 모바일 터치 기능의 입력 훅 8개가 항상 걸려 있다 (중간, 측정 필요)
 
-- 위치: [MouseTouchBridgePatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/MouseTouchBridgePatch.cs)
+- 위치: [MouseTouchBridgePatch.cs](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatches.cs)
 - 대상: `StandloneController.GetButton/GetButtonDown/GetButtonUp`, `InputManager.GetButton/GetButtonDown/GetButtonUp(MDButtonType)`, `InputManager.controllerType` getter, `HideCursor.Update`. 모두 매 프레임(버튼 종류마다) 불리는 메서드입니다.
 - `config.txt`의 모바일 터치 기본값은 꺼짐(`InputOverlay.enableMobileTouch = false`)이라 본문은 첫 줄에서 돌아갑니다. 그래도 IL2CPP에서는 훅이 걸려 있는 것만으로 호출마다 네이티브→관리 트램펄린을 지나고, `__instance`·`List<int> __result` 같은 참조 인자를 관리 래퍼로 감쌉니다(호출마다 작은 할당).
 - 개선 방향: 기능이 꺼져 있으면 이 클래스를 걸지 않거나, `config.txt`에서 켤 때 걸고 끌 때 푸는 방식. 지금 `PatchInstaller`는 모든 클래스를 무조건 겁니다.
@@ -42,7 +42,7 @@
 
 ### 2.3 작은 것들 (낮음)
 
-- ✅ 2026-11-10 해결([CODE_REVIEW_2026-11-10.md](CODE_REVIEW_2026-11-10.md) 1.2). `AudioSource.clip` setter Prefix([HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Hwa/HwaMenuBgmController.cs))가 클립을 넣을 때마다 `gameObject.name == "BGM"`으로 거릅니다. 이름 문자열 마샬링이 매번 생기고, 이름으로 고르는 방식이라 [CHECKLIST](../guides/CHECKLIST.md)의 "이름으로 고르지 말 것"에도 걸립니다. [GameBgmSource.cs](../../muse%20dash%20test/Core/GameBgmSource.cs)의 게임 참조와 비교하면 둘 다 풀립니다.
+- ✅ 2026-11-10 해결([CODE_REVIEW_2026-11-10.md](CODE_REVIEW_2026-11-10.md) 1.2). `AudioSource.clip` setter Prefix([HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Media/HwaMenuBgmController.cs))가 클립을 넣을 때마다 `gameObject.name == "BGM"`으로 거릅니다. 이름 문자열 마샬링이 매번 생기고, 이름으로 고르는 방식이라 [CHECKLIST](../guides/CHECKLIST.md)의 "이름으로 고르지 말 것"에도 걸립니다. [GameBgmSource.cs](../../muse%20dash%20test/Core/GameBgmSource.cs)의 게임 참조와 비교하면 둘 다 풀립니다.
 - 판정바 훅이 타격마다 `tno.md`(큰 `MusicData` 구조체)를 통째로 꺼내 `tick` 하나만 씁니다. 판정바를 `GameGlobal.gTouch.tickTime` 기준으로 바꾸면 함께 정리됩니다([JUDGMENT_BAR_TIMING.md](../experiments/JUDGMENT_BAR_TIMING.md)).
 
 ## 3. 문제없다고 본 것

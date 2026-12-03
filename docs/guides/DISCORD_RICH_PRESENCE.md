@@ -37,7 +37,7 @@ Il2Cpp.DiscordManager.SetUpdateActivity(bool isPlaying, string levelInfo)
 
 ---
 
-## 3. 화면 패널별 상태 제어 로직 (`DiscordManagerDebugPatch.cs`)
+## 3. 화면 패널별 상태 제어 로직 (`DiscordManagerDebugPatches.cs`)
 
 ### 📱 패널 컨텍스트 판단 함수
 - **`IsStageSelectionContextActive()`**: `PnlStage`(곡 선택 패널) 또는 `PnlPreparation`(곡 준비 패널)의 `activeInHierarchy` 여부를 확인.
@@ -55,15 +55,15 @@ Il2Cpp.DiscordManager.SetUpdateActivity(bool isPlaying, string levelInfo)
 
 ## 4. 소스 코드 참조 연동 구조
 
-- **[DiscordManagerDebugPatch.cs](../../muse%20dash%20test/Patches/Diagnostics/DiscordManagerDebugPatch.cs)**:
+- **[DiscordManagerDebugPatches.cs](../../muse%20dash%20test/Patches/Diagnostics/DiscordManagerDebugPatches.cs)**:
   - `DiscordManager.SetUpdateActivity` Prefix/Postfix 훅 및 패널 상태 가드 구현
 - **[DiscordPresenceManager.cs](../../muse%20dash%20test/Integration/DiscordPresenceManager.cs)**:
   - UID 기반 곡 제목/아티스트 정보 해독 헬퍼 (`ResolveSongDetails`)
 - **[CustomPlaySession.cs](../../muse%20dash%20test/Core/CustomPlaySession.cs)**:
   - 곡 탐색 및 선택 이벤트 시 `DiscordPresenceManager.UpdateForSelection(uid)` 호출 (`EnableDiscordRPC` 게이트 적용)
-- **[HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Hwa/HwaMenuBgmController.cs)**:
+- **[HwaMenuBgmController.cs](../../muse%20dash%20test/Patches/Media/HwaMenuBgmController.cs)**:
   - 곡 선택 패널 이탈(`StopCustomMenuBgm`) 시 `DiscordPresenceManager.SetIdleState()` 호출로 메뉴 상태 복원 (`EnableDiscordRPC` 게이트 적용)
-- **[PnlBattleGameStartPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/PnlBattleGameStartPatch.cs)**:
+- **[PnlBattleGameStartPatch.cs](../../muse%20dash%20test/Patches/Battle/PnlBattleGameStartPatch.cs)**:
   - 배틀 시작(`PnlBattle.GameStart` Postfix) 시 `DiscordPresenceManager.UpdateForPlaying` 호출
 - **[CustomRecordStore.cs](../../muse%20dash%20test/Core/CustomRecordStore.cs)**:
   - 커스텀 곡 결과 저장 시 `DiscordPresenceManager.SetResults`로 `CLEAR!`/`FULL COMBO!`/`ALL PERFECT!`와 정확도를 표시
@@ -80,7 +80,7 @@ Il2Cpp.DiscordManager.SetUpdateActivity(bool isPlaying, string levelInfo)
 | :--- | :--- |
 | `DiscordPresenceManager` (`UpdateForSelection`, `UpdateForPlaying`, `SetResults`, `SetIdleState`) | `ModConfig.EnableDiscordRPC`가 `false`이면 즉시 반환하여 전송을 건너뜀 |
 | `CustomPlaySession.RememberMusicSelection` / `HwaMenuBgmController.StopCustomMenuBgm` | 직접 `DiscordManager`를 부르지 않고 `DiscordPresenceManager`를 통해 게이트를 거침 |
-| `DiscordManagerDebugPatch` (`SetUpdateActivity` Prefix/Postfix) | `Prepare()`가 `ModConfig.EnableDiscordRPC \|\| Verbose`를 검사하고, Prefix 첫 줄에서도 `EnableDiscordRPC`를 확인해 원본 인자를 변경하지 않음 |
+| `DiscordManagerDebugPatches` (`SetUpdateActivity` Prefix/Postfix) | `Prepare()`가 `ModConfig.EnableDiscordRPC \|\| Verbose`를 검사하고, Prefix 첫 줄에서도 `EnableDiscordRPC`를 확인해 원본 인자를 변경하지 않음 |
 
 > **참고**: 게임 본체 자체의 기본 Discord Rich Presence 연동은 그대로 유지됩니다. 게임 자체의 활동 표시까지 숨기려면 Discord 앱 설정에서 '게임 활동 표시'를 끄세요.
 

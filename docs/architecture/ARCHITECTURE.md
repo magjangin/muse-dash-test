@@ -18,13 +18,13 @@
 | 1 | `muse dash test/MainMod.cs` | MelonLoader 진입점, 초기화, 프레임 업데이트, 씬 전환 처리 |
 | 2 | `muse dash test/Core/FeatureGuard.cs` | 기능별 예외 격리, 로그 스로틀링, 자동 비활성화 |
 | 3 | `muse dash test/Patches/Common/ModReflection.cs` | 리플렉션 멤버 조회·속성 읽기/쓰기 공통 헬퍼. 패치 대상은 각 `[HarmonyPatch]`의 `typeof(...)` + `nameof(...)`에 있음 |
-| 4 | `muse dash test/Patches/Diagnostics/PatchHealthCheck.cs` | 시작 시 Harmony 패치 대상 생존 여부 점검 |
-| 5 | `muse dash test/Patches/Hwa/HwaResourceManager.cs` | `hwa/` 곡 폴더 탐색, manifest/BMS 캐시, 커스텀 UID 판정 |
-| 6 | `muse dash test/Patches/Hwa/HwaManifestLoader.cs` | `info.txt` 파싱 |
-| 7 | `muse dash test/Patches/UI/Custom/Tags/CustomTagRegistry.cs` | 커스텀 태그/가상 앨범/가상 곡 주입 진입점 |
+| 4 | `muse dash test/Patches/Infrastructure/PatchHealthCheck.cs` | 시작 시 Harmony 패치 대상 생존 여부 점검 |
+| 5 | `muse dash test/Patches/Media/HwaResourceManager.cs` | `hwa/` 곡 폴더 탐색, manifest/BMS 캐시, 커스텀 UID 판정 |
+| 6 | `muse dash test/Patches/Media/HwaManifestLoader.cs` | `info.txt` 파싱 |
+| 7 | `muse dash test/Patches/Menu/Tags/CustomTagRegistry.cs` | 커스텀 태그/가상 앨범/가상 곡 주입 진입점 |
 | 8 | `muse dash test/Core/CustomPlaySession.cs` | 현재 선택 곡, 실험 모드 여부, 커스텀 차트 적용 여부 저장 |
-| 9 | `muse dash test/Patches/Database/Stage/DBStageInfoPatch.cs` | 게임의 런타임 차트 생성 시점을 잡는 핵심 Harmony 패치 |
-| 10 | `muse dash test/Patches/Database/Stage/DBStageInfoExperimentChart.cs` | 실제 노트 복제, 이동, 타입 적용, BMS 주입 실행 |
+| 9 | `muse dash test/Patches/Chart/DBStageInfoPatch.cs` | 게임의 런타임 차트 생성 시점을 잡는 핵심 Harmony 패치 |
+| 10 | `muse dash test/Patches/Chart/DBStageInfoExperimentChart.cs` | 실제 노트 복제, 이동, 타입 적용, BMS 주입 실행 |
 
 ---
 
@@ -66,7 +66,7 @@ flowchart TD
 
 `PatchHealthCheck`는 게임 업데이트 후 Harmony 대상 메서드가 사라졌는지 확인합니다. 패치가 갑자기 동작하지 않으면 먼저 이 로그를 봅니다. 대상 타입이 사라진 클래스가 있어도 그 클래스만 따로 보고하고 나머지 점검은 계속합니다.
 
-`PatchInstaller`는 MelonLoader 대신 패치를 겁니다(`[assembly: HarmonyDontPatchAll]`). `DeviceDetector.Detect`·`ModConfig.Load`가 그보다 먼저 돌므로(2026-11-23), 시작 때 정해지고 실행 중 바뀌지 않는 설정(`MelonPreferences.cfg` 토글, 로그 레벨)에 묶인 패치는 `static bool Prepare()`에서 false를 돌려 아예 걸지 않을 수 있습니다(예: `Patch_SkinNameProbe`). `config.txt`처럼 실행 중 바뀌는 설정에는 쓰지 마십시오. 걸기 전에 패치 메서드를 미리 JIT 해 보고, 현재 게임 빌드에서 컴파일되지 않는 클래스(본문이 쓰던 게임 멤버가 사라진 경우)는 걸지 않습니다. 그런 패치가 걸린 채로 두면 호출마다 `During invoking native->managed trampoline` 에러가 나고, Prefix였다면 게임 원본 메서드까지 실행되지 않습니다. 패치 본문 안의 try/catch로는 이 예외를 잡을 수 없습니다. 컴파일·대상 해석은 통과했는데 Harmony가 거는 단계에서 던지면(원본 파라미터 이름이 바뀌어 인자를 못 묶는 경우 등), 그 클래스가 이미 건 일부를 걷어낸 뒤 메서드별로 다시 걸어 실패한 메서드만 뺍니다(`TryRecoverFailedClass`, 2026-11-23).
+`PatchInstaller`는 MelonLoader 대신 패치를 겁니다(`[assembly: HarmonyDontPatchAll]`). `DeviceDetector.Detect`·`ModConfig.Load`가 그보다 먼저 돌므로(2026-11-23), 시작 때 정해지고 실행 중 바뀌지 않는 설정(`MelonPreferences.cfg` 토글, 로그 레벨)에 묶인 패치는 `static bool Prepare()`에서 false를 돌려 아예 걸지 않을 수 있습니다(예: `SpineActionController_Awake_SkinNameProbe_Patch`). `config.txt`처럼 실행 중 바뀌는 설정에는 쓰지 마십시오. 걸기 전에 패치 메서드를 미리 JIT 해 보고, 현재 게임 빌드에서 컴파일되지 않는 클래스(본문이 쓰던 게임 멤버가 사라진 경우)는 걸지 않습니다. 그런 패치가 걸린 채로 두면 호출마다 `During invoking native->managed trampoline` 에러가 나고, Prefix였다면 게임 원본 메서드까지 실행되지 않습니다. 패치 본문 안의 try/catch로는 이 예외를 잡을 수 없습니다. 컴파일·대상 해석은 통과했는데 Harmony가 거는 단계에서 던지면(원본 파라미터 이름이 바뀌어 인자를 못 묶는 경우 등), 그 클래스가 이미 건 일부를 걷어낸 뒤 메서드별로 다시 걸어 실패한 메서드만 뺍니다(`TryRecoverFailedClass`, 2026-11-23).
 
 게임 멤버를 만지는 코드에 폴백을 붙일 때는 멤버 접근을 **별도 메서드로 분리**해야 폴백이 실제로 돕니다. 같은 메서드에 두면 멤버가 사라졌을 때 메서드 전체가 JIT에 실패해 폴백까지 같이 죽습니다(`GameBgmSource` 참고).
 
@@ -84,7 +84,7 @@ flowchart TD
 
 `CustomTagRegistry`와 `CustomTagRegistrySupport`는 게임의 음악/앨범 DB에 커스텀 태그, 가상 앨범, 가상 곡을 넣습니다.
 
-이 부분은 순정 DB 객체를 얇게 복제해서 사용하므로, 원본 곡/앨범의 구매 정보나 세이브 데이터를 오염시키지 않는 것이 중요합니다. 관련 보호 로직은 `SaveDataManagerPatch`, `CustomRecordStore`, `CustomContentIds`와 함께 봅니다.
+이 부분은 순정 DB 객체를 얇게 복제해서 사용하므로, 원본 곡/앨범의 구매 정보나 세이브 데이터를 오염시키지 않는 것이 중요합니다. 관련 보호 로직은 `DataManager_Save_Patch`, `CustomRecordStore`, `CustomContentIds`와 함께 봅니다.
 
 ### 곡 선택 상태 추적
 
@@ -118,10 +118,10 @@ flowchart TD
 | 오디오/BGA | `HwaBattleMediaController*`, `HwaSyncManager` | 커스텀 BGM/BGA 재생, 정지, 싱크 |
 | 메뉴 BGM | `HwaMenuBgmController` | 곡 선택/준비 화면에서 곡 폴더 OGG 핫스왑(배틀과 같은 선택 규칙, `SongAudioFiles`) |
 | 보스 | `BossPatch`, `BmsBossSwapPlanner` | BMS 이벤트 기반 보스 교체/액션 |
-| 정확도/결과 | `APModPatch`, `CustomRecordStore` | 커스텀 차트 정확도, AP 배너, 기록 저장 |
-| 모바일 터치/입력 | `MouseTouchBridgePatch`, `PnlInputMobilePatch`, `TouchInput` | 모바일 터치 설정 복원, 마우스/터치 배틀 입력 변환 및 키 충돌 방지. 터치 접점은 새 Input System으로 판독 (레거시 `UnityEngine.Input`은 Windows에서 동작하지 않음) |
+| 정확도/결과 | `AllPerfectJudgePatch`, `VictoryBannerPatch`, `CustomRecordStore` | 커스텀 차트 정확도, AP 배너, 기록 저장 |
+| 모바일 터치/입력 | `MouseTouchBridgePatches`, `PnlInputMobilePatch`, `TouchInput` | 모바일 터치 설정 복원, 마우스/터치 배틀 입력 변환 및 키 충돌 방지. 터치 접점은 새 Input System으로 판독 (레거시 `UnityEngine.Input`은 Windows에서 동작하지 않음) |
 | UI 보조 | InputOverlay, JudgmentBar, ProgressBarPatch | 입력 표시, 판정바, 진행바 동기화(커스텀 BGM/채보 길이 기준 진행바 슬라이더 동적 제어) |
-| 씬/렌더 보정 | `GameMusicSceneInitPatch`(`IsIgnoreCurrentNoteChecking`), `SceneFlowPatch` | 씬 전환, 배경만 바꾸고 노트는 그대로 두는 보호 |
+| 씬/렌더 보정 | `NoteIdentityGuardPatch`(`IsIgnoreCurrentNoteChecking`), `SceneFlowPatch` | 씬 전환, 배경만 바꾸고 노트는 그대로 두는 보호 |
 
 ---
 

@@ -68,7 +68,7 @@ Muse Dash/
   };
   ```
   > ⚠️ **이 배열은 곡 폴더에 BMS가 없을 때만 쓰입니다.** BMS가 있으면 BMS에서 만든 노트가 이 배열을 대신합니다(`UseBmsInjection`). 위 기본값 두 줄은 저장소에 들어 있는 실제 기본값(보스 등장/퇴장 신호)입니다. 테스트한다면 BMS 없는 곡 슬롯을 고르세요. 노트를 어떻게 적는지는 [NOTE_EXPERIMENTS.md](../experiments/NOTE_EXPERIMENTS.md)에 있습니다.
-* **곡 메타데이터**: 곡 제목·아티스트·레벨 디자이너는 곡 폴더의 `info.txt`에서 읽습니다([CUSTOM_CHART_GUIDE.md](../guides/CUSTOM_CHART_GUIDE.md)). `Patches/UI/Music/PnlMusicOverride.cs` 상단 상수는 `info.txt`도 원본 곡 조회도 실패했을 때 쓰는 **폴백 표시 문구**입니다.
+* **곡 메타데이터**: 곡 제목·아티스트·레벨 디자이너는 곡 폴더의 `info.txt`에서 읽습니다([CUSTOM_CHART_GUIDE.md](../guides/CUSTOM_CHART_GUIDE.md)). `Patches/Menu/Music/PnlMusicOverride.cs` 상단 상수는 `info.txt`도 원본 곡 조회도 실패했을 때 쓰는 **폴백 표시 문구**입니다.
   ```csharp
   private const bool EnableSongTitleExperiment = true;     // 항상 true. 끄는 용도가 아닙니다
   private const string ExperimentTitle = "Custom Chart";
@@ -76,7 +76,7 @@ Muse Dash/
   private const string ExperimentLevelDesignerLabel = "레벨 디자이너";
   private const string ExperimentLevelDesignerName = "Custom Designer";
   ```
-* **보스 프리팹 규칙**: 커스텀 차트(`ShouldApplyExperimentChart`)에서는 [BossPatch.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/BossPatch.cs)의 `Boss_InitBossObject_Patch`가 **BMS 차트의 첫 번째 `in` 노트**(`BmsBossSwapPlanner.ResolveWavInfo`)에서 보스 이름·씬 번호를 읽어 `InitBossObject`에 주입하며, 배틀 도중 교체(`swap:보스이름:씬번호`)는 [BossPatch.DynamicSwap.cs](../../muse%20dash%20test/Patches/Battle/Mechanics/BossPatch.DynamicSwap.cs)가 처리합니다. (예전의 정적 `BossRewriteRules`/`BossRule` 폴백 배열은 제거되었고, `Boss_SceneBossChange_Patch`는 커스텀 차트 중 배경 씬 전환 노트로 인한 보스 소실·교체를 막습니다.)
+* **보스 프리팹 규칙**: 커스텀 차트(`ShouldApplyExperimentChart`)에서는 [BossPatch.cs](../../muse%20dash%20test/Patches/Battle/Scene/BossPatch.cs)의 `Boss_InitBossObject_Patch`가 **BMS 차트의 첫 번째 `in` 노트**(`BmsBossSwapPlanner.ResolveWavInfo`)에서 보스 이름·씬 번호를 읽어 `InitBossObject`에 주입하며, 배틀 도중 교체(`swap:보스이름:씬번호`)는 [BossPatch.DynamicSwap.cs](../../muse%20dash%20test/Patches/Battle/Scene/BossPatch.DynamicSwap.cs)가 처리합니다. (예전의 정적 `BossRewriteRules`/`BossRule` 폴백 배열은 제거되었고, `Boss_SceneBossChange_Patch`는 커스텀 차트 중 배경 씬 전환 노트로 인한 보스 소실·교체를 막습니다.)
 
 ---
 
