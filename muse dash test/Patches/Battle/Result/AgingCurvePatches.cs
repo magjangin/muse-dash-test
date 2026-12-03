@@ -32,28 +32,12 @@ namespace muse_dash_test
         {
             try
             {
-                if (!AgingCurveSession.IsRecordingEnabled || !AgingCurveSession.IsCurrentSongEligible())
-                {
-                    AgingCurveSession.DiscardSamples();
-                    return;
-                }
+                if (!AgingCurveSession.ShouldCollectInCurrentBattle()) return;
 
                 bool autoPlayActive = InputOverlay.forceAutoPlay || AgingCurveSession.TryReadGameAutoPlay();
-                if (autoPlayActive)
-                {
-                    AgingCurveSession.MarkAutoPlayUsed();
-                }
+                if (autoPlayActive) AgingCurveSession.MarkAutoPlayUsed();
 
-                if (tno == null) return;
-                if (resultCode != (byte)TaskResult.Prefect
-                    && resultCode != (byte)TaskResult.Great
-                    && resultCode != (byte)TaskResult.Cool)
-                {
-                    return;
-                }
-
-                if (tno.isLongPressing || tno.isLongPressEnd || tno.isMuling) return;
-                if (isSkill || isElfinSkill) return;
+                if (!IsScorableHit(resultCode, tno, isSkill, isElfinSkill)) return;
 
                 var music = GameGlobal.gGameMusic;
                 if (music == null) return;
@@ -104,21 +88,23 @@ namespace muse_dash_test
 
         [HarmonyPatch(typeof(PnlVictory), nameof(PnlVictory.OnContinueClicked), new Type[0])]
         [HarmonyPostfix]
-        public static void PnlVictory_OnContinueClicked_Postfix()
-        {
-            try
-            {
-                AgingCurveSession.ResetSession();
-            }
-            catch (Exception ex)
-            {
-                ModLogger.Verbose($"[AgingCurve.Hook] OnContinueClicked 정리 예외: {ex.Message}");
-            }
-        }
+        public static void PnlVictory_OnContinueClicked_Postfix() => SafeReset(nameof(PnlVictory.OnContinueClicked));
 
         [HarmonyPatch(typeof(PnlVictory), nameof(PnlVictory.OnResetClicked), new Type[0])]
         [HarmonyPostfix]
-        public static void PnlVictory_OnResetClicked_Postfix()
+        public static void PnlVictory_OnResetClicked_Postfix() => SafeReset(nameof(PnlVictory.OnResetClicked));
+
+        private static bool IsScorableHit(byte resultCode, TimeNodeOrder tno, bool isSkill, bool isElfinSkill)
+        {
+            if (tno == null || isSkill || isElfinSkill) return false;
+            if (tno.isLongPressing || tno.isLongPressEnd || tno.isMuling) return false;
+
+            return resultCode == (byte)TaskResult.Prefect
+                || resultCode == (byte)TaskResult.Great
+                || resultCode == (byte)TaskResult.Cool;
+        }
+
+        private static void SafeReset(string source)
         {
             try
             {
@@ -126,7 +112,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Verbose($"[AgingCurve.Hook] OnResetClicked 정리 예외: {ex.Message}");
+                ModLogger.Verbose($"[AgingCurve.Hook] {source} 정리 예외: {ex.Message}");
             }
         }
     }
