@@ -13,7 +13,7 @@ namespace muse_dash_test
     // "skin test/character" 폴더의 {baseName}.png/.atlas/.json 세트로부터
     // 커스텀 SkeletonDataAsset을 만들어서 baseName별로 캐싱한다.
     // (원래 spine skin 모드에서 이식: 진단용 코드는 제외하고 주입 기능만 가져옴)
-    public static class CustomSkinInjector
+    public static partial class CustomSkinInjector
     {
         // 커스텀 스킨 원본 파일을 두는 루트 폴더. 게임 루트의 "skin test".
         // 종류별로 나눠 둔다: skin test/character/{baseName}/, skin test/note/{baseName}/ (규칙은 SkinFolderRules)
@@ -84,15 +84,15 @@ namespace muse_dash_test
         /// <summary>원본 <see cref="SkeletonDataAsset"/>의 기본 아틀라스 머티리얼을 세트·역할별로 기억합니다.</summary>
         public static void RememberOriginalPrimary(string baseName, string role, Material primary)
         {
-            if (string.IsNullOrEmpty(baseName) || string.IsNullOrEmpty(role) || primary == null) return;
+            if (string.IsNullOrEmpty(baseName) || string.IsNullOrEmpty(role) || !HasHealthyShader(primary)) return;
             OriginalPrimaryMaterials[baseName + "|" + role] = primary;
         }
 
-        /// <summary>기억해 둔 원본 <see cref="SkeletonDataAsset"/>의 기본 아틀라스 머티리얼을 반환합니다(파괴됐으면 null).</summary>
+        /// <summary>기억해 둔 원본 <see cref="SkeletonDataAsset"/>의 기본 아틀라스 머티리얼을 반환합니다(파괴·셰이더 손상 시 null).</summary>
         public static Material GetRememberedOriginalPrimary(string baseName, string role)
         {
             if (string.IsNullOrEmpty(baseName) || string.IsNullOrEmpty(role)) return null;
-            return OriginalPrimaryMaterials.TryGetValue(baseName + "|" + role, out var mat) && mat != null ? mat : null;
+            return OriginalPrimaryMaterials.TryGetValue(baseName + "|" + role, out var mat) && HasHealthyShader(mat) ? mat : null;
         }
 
         /// <summary>
@@ -104,18 +104,30 @@ namespace muse_dash_test
         public static SkeletonDataAsset GetOrBuild(string baseName, string role, Material materialSource, string materialVariant = null)
         {
             string key = SkinFolderRules.CharacterCacheKey(baseName, role, materialVariant);
+            if (!HasHealthyShader(materialSource)) materialSource = null;
             if (materialSource != null) SourceMaterials[key] = materialSource;
 
             // Unity Object의 == 오버로드 때문에, 네이티브 오브젝트가 파괴되면(씬 전환 중 회수 등)
-            // 캐시에 값이 있어도 "죽은" 상태일 수 있다. 그런 경우 다시 만든다.
+            // 캐시에 값이 있어도 "죽은" 상태일 수 있다. 또한 씬 전환 후 번들 셰이더가 언로드되어
+            // 머티리얼이 Hidden/InternalErrorShader로 깨질 수 있으므로 함께 검사한다.
             if (Cache.TryGetValue(key, out var existing) && existing != null)
-                return existing;
+            {
+                if (HasHealthyMaterials(existing))
+                {
+                    return existing;
+                }
+
+                string label = SkinFolderRules.CharacterBuildLabel(baseName, role, materialVariant);
+                ModLogger.Msg($"[CustomSkinInjector] {label}: 씬 전환으로 캐시 머티리얼 셰이더 손상 감지({DescribeMaterial(PrimaryMaterialOf(existing))}) → 재빌드합니다.");
+                Cache.Remove(key);
+                DestroyRuntimeAsset(existing);
+            }
 
             float now = Time.realtimeSinceStartup;
             if (MissingCheckedAt.TryGetValue(key, out float checkedAt) && now - checkedAt < MissingRevalidateSeconds)
                 return null;
 
-            if (materialSource == null && SourceMaterials.TryGetValue(key, out var remembered) && remembered != null)
+            if (materialSource == null && SourceMaterials.TryGetValue(key, out var remembered) && HasHealthyShader(remembered))
                 materialSource = remembered;
 
             var dir = GetSetDirectory(SkinKind.Character, baseName);
@@ -387,6 +399,73 @@ namespace muse_dash_test
         }
 
         /// <summary>
+        /// 머티리얼이 파괴되지 않았고 유효한 셰이더(<c>Hidden/InternalErrorShader</c> 아님)를 들고 있는지 확인합니다.
+        /// </summary>
+        public static bool HasHealthyShader(Material material)
+        {
+            if (material == null) return false;
+            try
+            {
+                var shader = material.shader;
+                return shader != null && !SkinFolderRules.IsBrokenShaderName(shader.name);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 캐시된 <see cref="SkeletonDataAsset"/>의 모든 아틀라스 머티리얼이 유효한 셰이더를 유지하는지 확인합니다.
+        /// 씬 전환 시 번들 셰이더가 언로드되면 <c>Hidden/InternalErrorShader</c>로 변해 캐릭터가 사라지므로 재빌드가 필요합니다.
+        /// </summary>
+        public static bool HasHealthyMaterials(SkeletonDataAsset asset)
+        {
+            if (asset == null) return false;
+            try
+            {
+                return HasHealthyMaterialsCore(asset);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool HasHealthyMaterialsCore(SkeletonDataAsset asset)
+        {
+            var atlases = asset?.atlasAssets;
+            if (atlases == null || atlases.Length == 0) return false;
+
+            int checkedMaterials = 0;
+            for (int i = 0; i < atlases.Length; i++)
+            {
+                var atlas = atlases[i];
+                if (atlas == null) continue;
+
+                var spineAtlas = atlas.TryCast<SpineAtlasAsset>();
+                var materials = spineAtlas != null ? spineAtlas.materials : null;
+                if (materials != null && materials.Length > 0)
+                {
+                    for (int m = 0; m < materials.Length; m++)
+                    {
+                        var mat = materials[m];
+                        if (!HasHealthyShader(mat)) return false;
+                        checkedMaterials++;
+                    }
+                    continue;
+                }
+
+                var primary = atlas.PrimaryMaterial;
+                if (!HasHealthyShader(primary)) return false;
+                checkedMaterials++;
+            }
+
+            return checkedMaterials > 0;
+        }
+
+        /// <summary>
         /// 런타임 아틀라스를 만듭니다. 원본 머티리얼이 있으면 그것을 복사하고(셰이더·속성 유지), 실패하면 셰이더 방식으로 물러납니다.
         /// <paramref name="materialLabel"/>은 로그용으로 무엇으로 만들었는지 적습니다.
         /// </summary>
@@ -395,25 +474,32 @@ namespace muse_dash_test
             if (materialPropertySource != null)
             {
                 string sourceName = DescribeMaterial(materialPropertySource);
-                try
+                if (!HasHealthyShader(materialPropertySource))
                 {
-                    var fromSource = SpineAtlasAsset.CreateRuntimeInstance(atlasTextAsset, new Texture2D[] { texture }, materialPropertySource, true);
-                    if (fromSource != null)
-                    {
-                        materialLabel = "material=" + sourceName;
-                        return fromSource;
-                    }
-                    ModLogger.Warning($"[CustomSkinInjector] {label}: 원본 머티리얼({sourceName})로 아틀라스를 만들지 못해 기본 셰이더로 만듭니다.");
+                    ModLogger.Warning($"[CustomSkinInjector] {label}: 원본 머티리얼({sourceName}) 셰이더가 손상되어 기본 셰이더로 만듭니다.");
                 }
-                catch (Exception ex)
+                else
                 {
-                    ModLogger.Warning($"[CustomSkinInjector] {label}: 원본 머티리얼({sourceName}) 복사 예외, 기본 셰이더로 만듭니다: {ex.GetType().Name}: {ex.Message}");
+                    try
+                    {
+                        var fromSource = SpineAtlasAsset.CreateRuntimeInstance(atlasTextAsset, new Texture2D[] { texture }, materialPropertySource, true);
+                        if (fromSource != null)
+                        {
+                            materialLabel = "material=" + sourceName;
+                            return fromSource;
+                        }
+                        ModLogger.Warning($"[CustomSkinInjector] {label}: 원본 머티리얼({sourceName})로 아틀라스를 만들지 못해 기본 셰이더로 만듭니다.");
+                    }
+                    catch (Exception ex)
+                    {
+                        ModLogger.Warning($"[CustomSkinInjector] {label}: 원본 머티리얼({sourceName}) 복사 예외, 기본 셰이더로 만듭니다: {ex.GetType().Name}: {ex.Message}");
+                    }
                 }
             }
 
             var shader = Shader.Find("Spine/Skeleton");
-            if (shader == null) shader = Shader.Find("Sprites/Default");
-            if (shader == null)
+            if (shader == null || SkinFolderRules.IsBrokenShaderName(shader.name)) shader = Shader.Find("Sprites/Default");
+            if (shader == null || SkinFolderRules.IsBrokenShaderName(shader.name))
             {
                 ModLogger.Warning($"[CustomSkinInjector] {label}: 폴백 셰이더(Spine/Skeleton, Sprites/Default)를 찾지 못해 아틀라스 생성을 건너뜁니다.");
                 materialLabel = "shader=(null)";
@@ -435,133 +521,6 @@ namespace muse_dash_test
             catch (Exception ex)
             {
                 return "(material 조회 예외: " + ex.GetType().Name + ")";
-            }
-        }
-
-        /// <summary>
-        /// 런타임에 생성한 커스텀 <see cref="SkeletonDataAsset"/>과 하위 <c>DontUnloadUnusedAsset</c> 리소스
-        /// (<see cref="Material"/>, <see cref="Texture2D"/>, <see cref="SpineAtlasAsset"/>, <see cref="TextAsset"/>)를
-        /// 누수 없이 함께 파괴합니다.
-        /// </summary>
-        public static void DestroyRuntimeAsset(SkeletonDataAsset asset)
-        {
-            if (asset == null) return;
-            try
-            {
-                var destroyed = new HashSet<IntPtr>();
-                var atlases = asset.atlasAssets;
-                if (atlases != null)
-                {
-                    for (int i = 0; i < atlases.Length; i++)
-                    {
-                        var atlasBase = atlases[i];
-                        if (atlasBase == null) continue;
-                        var spineAtlas = atlasBase.TryCast<SpineAtlasAsset>();
-                        if (spineAtlas != null)
-                        {
-                            DestroyAtlasResources(spineAtlas, destroyed);
-                        }
-                        else if (destroyed.Add(atlasBase.Pointer))
-                        {
-                            UnityEngine.Object.Destroy(atlasBase);
-                        }
-                    }
-                }
-
-                var skelJson = asset.skeletonJSON;
-                if (skelJson != null && destroyed.Add(skelJson.Pointer))
-                {
-                    UnityEngine.Object.Destroy(skelJson);
-                }
-
-                if (destroyed.Add(asset.Pointer))
-                {
-                    UnityEngine.Object.Destroy(asset);
-                }
-            }
-            catch (Exception ex)
-            {
-                ModLogger.Warning($"[CustomSkinInjector] 런타임 에셋 해제 중 예외: {ex.Message}");
-            }
-        }
-
-        private static void DestroyAtlasResources(SpineAtlasAsset spineAtlas, HashSet<IntPtr> destroyed)
-        {
-            if (spineAtlas == null) return;
-            var materials = spineAtlas.materials;
-            if (materials != null)
-            {
-                for (int i = 0; i < materials.Length; i++)
-                {
-                    var mat = materials[i];
-                    if (mat == null) continue;
-                    var tex = mat.mainTexture;
-                    if (tex != null && destroyed.Add(tex.Pointer))
-                    {
-                        UnityEngine.Object.Destroy(tex);
-                    }
-                    if (destroyed.Add(mat.Pointer))
-                    {
-                        UnityEngine.Object.Destroy(mat);
-                    }
-                }
-            }
-
-            var atlasFile = spineAtlas.atlasFile;
-            if (atlasFile != null && destroyed.Add(atlasFile.Pointer))
-            {
-                UnityEngine.Object.Destroy(atlasFile);
-            }
-
-            if (destroyed.Add(spineAtlas.Pointer))
-            {
-                UnityEngine.Object.Destroy(spineAtlas);
-            }
-        }
-
-        private static void DestroyPartialResources(
-            Texture2D texture,
-            TextAsset atlasTextAsset,
-            SpineAtlasAsset atlasAsset,
-            TextAsset skeletonTextAsset,
-            SkeletonDataAsset skeletonDataAsset)
-        {
-            try
-            {
-                var destroyed = new HashSet<IntPtr>();
-                if (atlasAsset != null) DestroyAtlasResources(atlasAsset, destroyed);
-                if (texture != null && destroyed.Add(texture.Pointer)) UnityEngine.Object.Destroy(texture);
-                if (atlasTextAsset != null && destroyed.Add(atlasTextAsset.Pointer)) UnityEngine.Object.Destroy(atlasTextAsset);
-                if (skeletonTextAsset != null && destroyed.Add(skeletonTextAsset.Pointer)) UnityEngine.Object.Destroy(skeletonTextAsset);
-                if (skeletonDataAsset != null && destroyed.Add(skeletonDataAsset.Pointer)) UnityEngine.Object.Destroy(skeletonDataAsset);
-            }
-            catch (Exception ex)
-            {
-                ModLogger.Verbose($"[CustomSkinInjector] 부분 리소스 정리 예외: {ex.Message}");
-            }
-        }
-
-        /// <summary>
-        /// 캐시된 모든 Spine SkeletonDataAsset 및 관련 네이티브 리소스를 파괴하고 캐시를 초기화합니다.
-        /// </summary>
-        public static void ClearCache()
-        {
-            try
-            {
-                foreach (var kvp in Cache)
-                {
-                    DestroyRuntimeAsset(kvp.Value);
-                }
-                Cache.Clear();
-                SourceMaterials.Clear();
-                OriginalPrimaryMaterials.Clear();
-                MissingCheckedAt.Clear();
-                LoggedMissingSets.Clear();
-                ModLogger.Verbose("[CustomSkinInjector] Spine 스킨 캐시 및 네이티브 에셋을 전면 초기화했습니다.");
-            }
-            catch (Exception ex)
-            {
-                ModLogger.Warning($"[CustomSkinInjector] 스킨 캐시 초기화 중 예외: {ex.Message}");
             }
         }
     }
