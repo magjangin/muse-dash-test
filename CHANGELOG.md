@@ -3,6 +3,22 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.11] - 패치 구조 정리 · 에이징 커브 진단 재미 모드 · 커스텀 스킨 셰이더 손상 복구
+
+패치 폴더·이름 규칙을 통일하고, **에이징 커브 진단 재미 모드**와 **씬 전환 후 커스텀 스킨 셰이더 손상 복구**를 추가했습니다.
+
+- **패치 배치·클래스명·네임스페이스 통일 (`refactor/patch-layout-cleanup`)**:
+  - `Patches/` 아래 기능별 폴더(`Battle/Hud|Judge|Notes|Result|Scene`, `Chart`, `Media`, `Menu/*`, `Save`, `Sandbox`, `Skin`, `Diagnostics`)로 패치 파일을 재배치하고, 관찰·로그 전용 패치를 `Diagnostics/`로 모았습니다.
+  - 네임스페이스(`muse_dash_test`), `[HarmonyPatch]` 속성 표기, 패치 클래스 이름(`대상타입_메서드[_역할]_Patch` / `기능Patches`)을 통일하고 `CODE_REFERENCE.md` 및 관련 문서를 동기화했습니다.
+- **에이징 커브 진단 재미 모드 (`AgingCurveAnalyzer` · `AgingCurveSession` · `AgingCurveOverlay` · `AgingCurvePatches`)**:
+  - 플레이 중 타격 오차(ms) 편향·분산(UR)·후반 지구력 저하·고밀도 연타 처리력을 분석해 6성 이하 곡 클리어 시 `PnlVictory` 결과 화면 우측 상단에 병원 진단서 컨셉의 **게임 피지컬 나이(14~85세)·등급·진단명·소견 카드**를 표시합니다(6성 이하 실기 확인 완료, 7성 이상 배틀당 1줄 안내 로그 후 건너뜀).
+  - `save custom key/config.txt` v9 `[9] 재미 모드`에 `에이징커브진단=true`(기본 켜짐) 토글을 추가했습니다.
+  - 오토플레이 사용 시 `0세 (AI)` / `오토플레이 도핑 적발!`, 강제퍼펙트 사용 시 실제 손 타이밍 기준 나이 + `[강제퍼펙트 도핑]`을 표시합니다.
+- **커스텀 스킨 캐시 셰이더 손상 복구 (`CustomSkinInjector` · `NoteSkinInjector` · `SkinFolderRules.IsBrokenShaderName`)**:
+  - 곡 선택창(`UISystem_PC`) 복귀 후 배틀 재진입 시 게임 번들 셰이더 언로드로 캐시된 커스텀 스킨 머티리얼이 `Hidden/InternalErrorShader`로 바뀌어 캐릭터가 투명해지던 문제를 감지해, 손상된 캐시를 파괴하고 원본 머티리얼로부터 자동 재빌드하도록 수정했습니다.
+  - `CustomSkinInjector`의 리소스 해제/캐시 정리를 `CustomSkinInjector.Lifecycle.cs`로 분리했습니다.
+- **로직 테스트**: 에이징 커브 분석 10종 및 손상 셰이더 판별 1종을 추가해 총 271개 테스트가 통과합니다.
+
 ## [0.17.10] - 동방 블랙(Bad Apple!!) 커스텀 캐릭터·분신 스킨 머티리얼 오버라이드 지원
 
 `Bad Apple!!`(`scene_touhou_black`)에서 커스텀 캐릭터 스킨과 동시치기 분신(`*_ghost`)이 일반 컬러/하늘색으로 남던 문제를 수정했습니다(`Bad Apple!!` 실기 확인 완료).
