@@ -67,7 +67,7 @@ namespace muse_dash_test.Patches
                 ModLogger.Error($"[CustomRecordStore] 기록 저장 진입 예외: {ex}");
             }
 
-            if (!ModConfig.EnableAPMod && !ModConfig.EnableAllGreatBanner) return;
+            if (!ModConfig.EnableAPMod) return;
             try
             {
                 TryUpdateVictoryBanner(__instance);
@@ -76,17 +76,6 @@ namespace muse_dash_test.Patches
             {
                 ModLogger.Error($"[APMod] OnShowVictory Postfix 예외 발생: {ex}");
             }
-        }
-
-        private const string CustomApObjectName = "CustomAPText";
-        private const string CustomAgObjectName = "CustomAGText";
-        private static readonly Color AllPerfectBannerColor = new Color(1f, 0.85f, 0f, 1f);
-        private static readonly Color AllGreatBannerColor = new Color(0.25f, 0.92f, 0.35f, 1f);
-
-        private static bool IsCustomBannerObject(string name)
-        {
-            return string.Equals(name, CustomApObjectName, StringComparison.Ordinal)
-                || string.Equals(name, CustomAgObjectName, StringComparison.Ordinal);
         }
 
         // 배너 UI 필드(m_CurVictoryComp/fullCombo)가 게임 업데이트로 바뀌더라도 상위 OnShowVictory Postfix가
@@ -117,19 +106,14 @@ namespace muse_dash_test.Patches
                 return;
             }
 
-            if (ModConfig.EnableAPMod && IsAllPerfect())
+            if (IsAllPerfect())
             {
                 ModLogger.Msg("[APMod] ★ALL PERFECT 달성!★ 승리 배너 수정 프로세스 개시.");
-                ShowCustomBanner(fcGo.transform, CustomApObjectName, "ALL PERFECT !", AllPerfectBannerColor);
-            }
-            else if (ModConfig.EnableAllGreatBanner && IsAllGreat())
-            {
-                ModLogger.Msg("[AGMod] ★ALL GREAT 달성!★ 초록색 승리 배너 표시.");
-                ShowCustomBanner(fcGo.transform, CustomAgObjectName, "ALL GREAT !", AllGreatBannerColor);
+                ShowAllPerfectBanner(fcGo.transform);
             }
             else
             {
-                ModLogger.Msg("[APMod] 일반 풀콤보 또는 조건 미달성. 기존 FULL COMBO 문자 복원 활성화.");
+                ModLogger.Msg("[APMod] 일반 풀콤보 또는 퍼펙트 미달성. 기존 FULL COMBO 문자 복원 활성화.");
                 RestoreFullComboBanner(fcGo.transform);
             }
         }
@@ -202,23 +186,8 @@ namespace muse_dash_test.Patches
             return isAllPerfect;
         }
 
-        // 풀콤보이면서 Perfect 0, Great 1 이상, Miss 0, Cool 0이면 ALL GREAT로 판정합니다.
-        private static bool IsAllGreat()
-        {
-            var target = VictoryDataCache.ActiveTarget;
-            if (target == null) return false;
-
-            bool isAllGreat = VictoryDataCache.IsAllGreat(target, out bool isFullCombo, out int perfectCount, out int greatCount, out int missCount);
-            if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
-            {
-                ModLogger.Verbose($"[AGMod.Debug.Victory] 판정 결과 확인 - FC={isFullCombo}, Perfect={perfectCount}, Great={greatCount}, Miss={missCount}");
-            }
-
-            return isAllGreat;
-        }
-
-        // 기존 "FULL COMBO!" 문자들과 다른 커스텀 배너를 숨기고 지정한 커스텀 배너를 표시합니다.
-        private static void ShowCustomBanner(Transform fcTransform, string targetObjectName, string bannerText, Color textColor)
+        // 기존 "FULL COMBO!" 문자들을 숨기고 커스텀 "ALL PERFECT!" 배너를 표시합니다.
+        private static void ShowAllPerfectBanner(Transform fcTransform)
         {
             int hiddenCount = 0;
             for (int i = 0; i < fcTransform.childCount; i++)
@@ -227,57 +196,58 @@ namespace muse_dash_test.Patches
                 if (child == null) continue;
 
                 ModLogger.Verbose($"[APMod.Debug.Victory] 발견된 자식 오브젝트: index={i}, name='{child.name}', active={child.gameObject.activeSelf}");
-                if (!string.Equals(child.name, targetObjectName, StringComparison.Ordinal))
+                if (!string.Equals(child.name, "CustomAPText", StringComparison.Ordinal))
                 {
                     child.gameObject.SetActive(false);
                     hiddenCount++;
                 }
             }
-            ModLogger.Verbose($"[APMod.Debug.Victory] 기존 배너 관련 오브젝트 총 {hiddenCount}개 숨김 처리 완료.");
+            ModLogger.Verbose($"[APMod.Debug.Victory] 기존 FULL COMBO 관련 오브젝트 총 {hiddenCount}개 숨김 처리 완료.");
 
-            var existingTransform = fcTransform.Find(targetObjectName);
-            if (existingTransform != null)
+            var customApTransform = fcTransform.Find("CustomAPText");
+            if (customApTransform != null)
             {
-                existingTransform.gameObject.SetActive(true);
-                ModLogger.Msg($"[VictoryBanner] 커스텀 '{bannerText}' 배너 텍스트 활성화 완료.");
+                customApTransform.gameObject.SetActive(true);
+                ModLogger.Msg("[APMod] 커스텀 ALL PERFECT 배너 텍스트 활성화 완료.");
                 return;
             }
 
-            CreateCustomBanner(fcTransform, targetObjectName, bannerText, textColor);
+            CreateAllPerfectBanner(fcTransform);
         }
 
-        // 커스텀 승리 배너 텍스트 오브젝트를 신규 생성하고 스타일을 적용합니다.
-        private static void CreateCustomBanner(Transform fcTransform, string objectName, string bannerText, Color textColor)
+        // 커스텀 "ALL PERFECT!" 텍스트 오브젝트를 신규 생성하고 스타일을 적용합니다.
+        private static void CreateAllPerfectBanner(Transform fcTransform)
         {
-            ModLogger.Msg($"[VictoryBanner] {objectName} 게임 오브젝트 신규 생성 프로세스 시작...");
-            var bannerGo = new GameObject(objectName);
-            bannerGo.transform.SetParent(fcTransform, false);
+            ModLogger.Msg("[APMod] CustomAPText 게임 오브젝트 신규 생성 프로세스 시작...");
+            var apGo = new GameObject("CustomAPText");
+            apGo.transform.SetParent(fcTransform, false);
 
-            var customTextComp = bannerGo.AddComponent<Text>();
+            var customTextComp = apGo.AddComponent<Text>();
             customTextComp.font = ResolveBannerFont();
-            customTextComp.text = bannerText;
+            customTextComp.text = "ALL PERFECT !";
             customTextComp.fontSize = 110;
             customTextComp.alignment = TextAnchor.MiddleCenter;
-            customTextComp.color = textColor;
+            // 게임 원래 분위기에 맞춘 선명한 금색/노란색 스타일을 적용합니다.
+            customTextComp.color = new Color(1f, 0.85f, 0f, 1f);
 
             // 3D 입체감을 위한 그림자
-            var shadow = bannerGo.AddComponent<Shadow>();
+            var shadow = apGo.AddComponent<Shadow>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.8f);
             shadow.effectDistance = new Vector2(6f, -6f);
 
             // Muse Dash UI 스타일에 맞춰 두꺼운 검은 외곽선을 더합니다.
-            var outline = bannerGo.AddComponent<Outline>();
+            var outline = apGo.AddComponent<Outline>();
             outline.effectColor = new Color(0f, 0f, 0f, 1f);
             outline.effectDistance = new Vector2(4f, -4f);
 
-            var rect = bannerGo.GetComponent<RectTransform>();
+            var rect = apGo.GetComponent<RectTransform>();
             if (rect != null)
             {
                 rect.anchoredPosition = Vector2.zero;
                 rect.sizeDelta = new Vector2(1000f, 200f);
             }
 
-            ModLogger.Msg($"[VictoryBanner] 커스텀 '{bannerText}' 배너 텍스트 생성 성공.");
+            ModLogger.Msg("[APMod] 커스텀 ALL PERFECT 배너 텍스트 생성 성공.");
         }
 
         // 게임플레이 중 캐싱한 프리미엄 폰트 → PnlVictory accuracyTxt → 씬 내 임의 Text → Arial 순으로 폰트를 해석합니다.
@@ -319,14 +289,22 @@ namespace muse_dash_test.Patches
             return Resources.GetBuiltinResource<Font>("Arial.ttf");
         }
 
-        // 일반 풀콤보/조건 미달성 시 기존 "FULL COMBO!" 문자를 복원하고 커스텀 배너들을 숨깁니다.
+        // 일반 풀콤보/퍼펙트 미달성 시 기존 "FULL COMBO!" 문자를 복원하고 커스텀 배너를 숨깁니다.
         private static void RestoreFullComboBanner(Transform fcTransform)
         {
             for (int i = 0; i < fcTransform.childCount; i++)
             {
                 var child = fcTransform.GetChild(i);
-                if (child == null) continue;
-                child.gameObject.SetActive(!IsCustomBannerObject(child.name));
+                if (child != null && !string.Equals(child.name, "CustomAPText", StringComparison.Ordinal))
+                {
+                    child.gameObject.SetActive(true);
+                }
+            }
+
+            var customApTransform = fcTransform.Find("CustomAPText");
+            if (customApTransform != null)
+            {
+                customApTransform.gameObject.SetActive(false);
             }
         }
 
