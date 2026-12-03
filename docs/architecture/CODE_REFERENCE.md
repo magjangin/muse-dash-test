@@ -397,7 +397,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `TextFileDecoder.cs` | BMS·`info.txt`를 BOM → 엄격 UTF-8 → CP949 → Shift-JIS 순으로 가려 읽음(메모장 ANSI 저장 대비) |
 | `EmbeddedResource.cs` | 어셈블리에 박은 리소스(태그 아이콘)를 게임 폴더로 꺼냄(짧은 읽기 방지) |
 | `SafeAccess.cs` | 진단·방어적 조회의 예외 삼킴 + Verbose 원인 기록 |
-| `AccuracyMath.cs` | 커스텀 곡 정확도 수식과 ALL PERFECT 판정(`IsAllPerfect`: FC+Great0+Miss0+Cool0+100%, `UnreadableJudgeCount` = -1)(게임 비의존) |
+| `AccuracyMath.cs` | 커스텀 곡 정확도 수식과 ALL PERFECT(`IsAllPerfect`)·ALL GREAT(`IsAllGreat`) 판정(`UnreadableJudgeCount` = -1)(게임 비의존) |
 | `AgingCurveAnalyzer.cs` | 플레이 중 타격 오차·분산(UR)·후반 지구력·고밀도 처리력을 분석해 피지컬 나이와 진단서를 산출하는 재미 모드 엔진(게임 비의존) |
 | `ForcePerfectRules.cs` | 강제 퍼펙트 승격 대상 판정(`Cool`/`Great`)과 `m_TimeNodeOrders` 원본 백업·복원 상태(`TimeNodeOrderBackup`, 게임 비의존) |
 | `JudgmentBarRules.cs` | 판정바 입력 시각 결정 규칙(`ResolveInputTimeSeconds`: 스킬/엘핀 자동 타격 제외 및 0.25s 폴백, 게임 비의존) |
@@ -460,7 +460,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | `Judge/AccuracyCalculator.cs` | 정확도 계산 진입점(`AccuracyMath` 호출) |
 | `Notes/NoteAnimationSyncPatch.cs` | 늦게 스폰된 Spine 노트의 비행 애니메이션 시각 보정(`PlayByKey("in")`) |
 | `Hud/InputOverlay.Colors.cs` · `InputOverlay.ConfigFile.cs` · `InputOverlay.Config.cs` · `InputOverlay.Patches.cs` · `InputOverlay.Render.cs` | 키 오버레이 색 텍스처, `config.txt` 쓰기·표준화, 읽기·핫리로드, 입력 훅, 그리기 |
-| `Result/VictoryBannerPatch.cs` | 결과 화면 ALL PERFECT 골드 배너 주입(`PnlVictory2dManager.OnShowVictory`)과 결과 화면 흐름 가드 |
+| `Result/VictoryBannerPatch.cs` | 결과 화면 ALL PERFECT 골드 / ALL GREAT 그린 배너 주입(`PnlVictory2dManager.OnShowVictory`)과 결과 화면 흐름 가드 |
 | `Result/AgingCurveSession.cs` · `AgingCurveOverlay.cs` · `AgingCurvePatches.cs` | 에이징 커브 진단 재미 모드 타격 표본 수집, 결과 화면 진단서 카드 렌더링, `TouchResult`/`PnlVictory` 훅 |
 
 ### `Patches/Media/`

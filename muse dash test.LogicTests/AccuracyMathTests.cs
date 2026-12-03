@@ -83,5 +83,33 @@ namespace muse_dash_test.LogicTests
             Assert.Equal(0, AccuracyMath.CountForRecord(0));
             Assert.Equal(17, AccuracyMath.CountForRecord(17));
         }
+
+        public static void IsAllGreat_RequiresFullComboZeroPerfectPositiveGreatZeroMissAndCool()
+        {
+            Assert.True(AccuracyMath.IsAllGreat(true, 0, 50, 0, 0), "FC + Perfect 0 + Great>0 + Miss/Cool 0 must be All Great");
+            Assert.False(AccuracyMath.IsAllGreat(false, 0, 50, 0, 0), "not FC must not be All Great");
+            Assert.False(AccuracyMath.IsAllGreat(true, 1, 49, 0, 0), "Perfect 1 must not be All Great");
+            Assert.False(AccuracyMath.IsAllGreat(true, 0, 0, 0, 0), "Great 0 must not be All Great");
+            Assert.False(AccuracyMath.IsAllGreat(true, 0, 50, 1, 0), "Miss 1 must not be All Great");
+            Assert.False(AccuracyMath.IsAllGreat(true, 0, 50, 0, 1), "Cool 1 must not be All Great");
+        }
+
+        public static void IsAllGreat_UnreadableCountsAreNotAllGreat()
+        {
+            int unreadable = AccuracyMath.UnreadableJudgeCount;
+            Assert.False(AccuracyMath.IsAllGreat(true, unreadable, 50, 0, 0), "unreadable Perfect must not be All Great");
+            Assert.False(AccuracyMath.IsAllGreat(true, 0, unreadable, 0, 0), "unreadable Great must not be All Great");
+            Assert.False(AccuracyMath.IsAllGreat(true, 0, 50, unreadable, 0), "unreadable Miss must not be All Great");
+            Assert.False(AccuracyMath.IsAllGreat(true, 0, 50, 0, unreadable), "unreadable Cool must not be All Great");
+        }
+
+        public static void IsAllPerfect_And_IsAllGreat_AreMutuallyExclusive()
+        {
+            Assert.True(AccuracyMath.IsAllPerfect(true, 0, 0, 0, 1.0f));
+            Assert.False(AccuracyMath.IsAllGreat(true, 0, 0, 0, 0));
+
+            Assert.True(AccuracyMath.IsAllGreat(true, 0, 12, 0, 0));
+            Assert.False(AccuracyMath.IsAllPerfect(true, 12, 0, 0, 0.9f));
+        }
     }
 }
