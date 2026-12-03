@@ -17,6 +17,7 @@ namespace muse_dash_test
         private static readonly Dictionary<string, HwaManifest> cachedManifests = new Dictionary<string, HwaManifest>(StringComparer.Ordinal);
         private static readonly Dictionary<string, BmsChartSet> cachedBmsCharts = new Dictionary<string, BmsChartSet>(StringComparer.Ordinal);
         private static readonly Dictionary<string, int[]> hostMapsByUid = new Dictionary<string, int[]>(StringComparer.Ordinal);
+        private static readonly Dictionary<string, string> hostUidByVirtualUid = new Dictionary<string, string>(StringComparer.Ordinal);
         private static readonly List<string> virtualUids = new List<string>();
 
         // 커스텀으로 "주장된" 모든 uid 집합. 가상 uid(1999-N)와, 매니페스트가 숙주로 지정한
@@ -66,6 +67,10 @@ namespace muse_dash_test
             lock (hostMapsByUid)
             {
                 hostMapsByUid.Clear();
+            }
+            lock (hostUidByVirtualUid)
+            {
+                hostUidByVirtualUid.Clear();
             }
             lock (virtualUids)
             {

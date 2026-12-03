@@ -124,6 +124,9 @@ namespace muse_dash_test
         public static bool IsItemNoteType(int noteType)
             => noteType == NoteTypes.Blue || noteType == NoteTypes.Heart;
 
+        public static bool IsOfficialRowNoteType(int noteType)
+            => IsItemNoteType(noteType) || NoteTypes.IsOfficialGimmick(noteType);
+
         /// <summary>
         /// 게임 공식 노트 표(NoteDataMananger)에서 uid 행을 찾아 복제합니다. 못 찾으면 false.
         /// uid별 첫 1회는 복제 원본(일반 노트)과 다른 판정 필드를 남깁니다.
@@ -142,7 +145,7 @@ namespace muse_dash_test
                 official = CloneNoteConfigData(row);
                 if (LoggedOfficialNoteDiffs.Add(uid))
                 {
-                    ModLogger.Msg($"[ExperimentChart] 아이템 노트 uid={uid}를 공식 노트 표 기준으로 생성합니다. " +
+                    ModLogger.Msg($"[ExperimentChart] 공식 노트 uid={uid}를 공식 노트 표 기준으로 생성합니다. " +
                                   $"복제 원본과 다른 필드: {DescribeNoteConfigDiff(sourceNoteData, row)}");
                 }
                 return official != null;

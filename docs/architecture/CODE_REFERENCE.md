@@ -382,6 +382,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `BmsModels.cs` | 파서 결과 모델(노트·BPM 변경·마디 길이)과 같은 틱의 변경 적용 순서 |
 | `BmsWavParser.cs` | `#WAV` 정의에서 uid·dt를 읽음. 폴더 접두를 `\`·`/` 둘 다 직접 자름(CHECKLIST 1절), 보스 발사체 속도 2·3 uid → 속도 1 매핑 |
 | `BmsDtTable.cs` | 노트 계열별 dt 권장표·허용 범위(5번 씬 발사체 전용 값 포함, HANDOVER_NOTES 1절) |
+| `BmsGimmickNotes.cs` | 공식 기믹·퀴즈 노트(`0005xx`~`0011xx`) 45종 레지스트리 및 접두사 판별(게임 비의존) |
 | `BmsFileNames.cs` | BMS 파일 이름 판정(임시 파일 제외, 난이도 접미 등) |
 | `BmsHostMaps.cs` | 숙주 곡에 없는 난이도일 때 대신 불러올 차트 에셋 난이도 결정(`0-4`·`0-0` Master NRE 방지) |
 | `BmsChartSet.cs` · `BmsNoteMatcher.cs` · `BmsBossSwapPlanner.cs` | 난이도별 채보 묶음·재로드 병합, 노트 uid 매칭, 보스 스왑 계획 |
@@ -411,6 +412,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `UnlockAllMasterGuard.cs` | 표시용으로 강제한 `IsUnlockAllMaster` 원래 값을 캡처해 저장 때 원복 |
 | `HealthBarFinder.cs` | 배틀 체력바 오브젝트 탐색(이름 후보 + 캐시) |
 | `CustomContentIds.cs` · `CustomPlaySession.cs` · `SongAudioFiles.cs` · `GameBgmSource.cs` | 가상 uid 규칙, 현재 곡 세션, 곡 폴더 음원 선택, 게임 BGM 소스 참조(이름으로 찾지 않음) |
+| `CustomQuizQuestionParser.cs` | 2025 만우절 퀴즈 배틀(`84-0` 숙주) 활성화 판정 및 커스텀 문항 파일(`questions.txt`/`quiz.txt`) 파서(게임 비의존) |
 
 ### `Patches/` 폴더·이름 규칙
 Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 남기는(게임 동작을 바꾸지 않는) 패치는 기능 폴더가 아니라 `Diagnostics/`에 모읍니다.
@@ -450,6 +452,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | 파일 | 역할 |
 | --- | --- |
 | `Scene/BossPatch.DynamicSwap.cs` | 보스 동적 스왑과 꺼진 보스 오브젝트 재활성화 |
+| `Scene/FoolQuizPatch.cs` | `FoolQaActManager.IsSelectFoolQaActSong` 확장(가상 `84-0` 숙주) 및 `BattleQuestionData.InitData` 커스텀 문항 주입 |
 | `Scene/ChristmasFestivalPatch.cs` | 크리스마스 연출 강제(곡 `info.txt`·`ForceChristmas`) |
 | `Scene/NoteIdentityGuardPatch.cs` | 씬 배경 스왑 중 노트 무변형 보호(`StageBattleComponent`·`GameMusicScene`의 `IsIgnoreCurrentNoteChecking`) |
 | `Scene/GameMusicSceneInitPatch.cs` | 커스텀 곡 `InitTimer` 총 시간 확장과 `InitSceneEvents` 진단 |
@@ -511,6 +514,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | `PnlVictoryLoggingPatch.cs` | 결과 화면 수명 주기 관찰 로그 |
 | `PnlMenuDebugPatch.cs` | 메인 메뉴 진입 시 BGM 상태 추적(Verbose일 때만 훅) |
 | `PnlRankLoggingPatch.cs` | 랭킹 패널 호출 관찰(Verbose일 때만 훅) |
+| `QuizDiagnosticsPatches.cs` | 84-0 퀴즈·물음표 배틀(`FoolQaActManager` · `BattleQuestion` · `FoolHandler`) 메서드 호출 진단 로그(`EnableQuizDiagnostics`, 기본 false) |
 
 ### `Patches/Skin/` · 기타
 | 파일 | 역할 |
