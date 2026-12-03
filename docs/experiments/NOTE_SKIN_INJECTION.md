@@ -9,7 +9,7 @@
 
 **된다고 봅니다.** 게임이 이미 같은 일을 합니다. `SpineActionController.Init` 안에서 특정 조건이면
 노트의 `SkeletonDataAsset`을 다른 것으로 바꿉니다(`DoctorSkInit`의 `0613_road_rd_SkeletonData`,
-곡 `66-8`의 `1000_hp_SkeletonData`). 캐릭터 스킨 주입(`Spine/Patch_Inject_BlackGirlBattle.cs`)도
+곡 `66-8`의 `1000_hp_SkeletonData`). 캐릭터 스킨 주입(`Patches/Skin/SkinInjectPatches.cs`)도
 같은 `Init` Postfix에서 돕니다. 다만 지금 주입기를 그대로 노트에 쓰면 아래 4가지가 틀립니다.
 
 | # | 지금 캐릭터 주입기 | 노트에 필요한 것 | 근거 |
@@ -108,7 +108,7 @@
 - 주입은 `Init` Postfix에서만 합니다. `OnControllerStart`에서 `Initialize(true)`를 부르면 재생 중 상태가 지워집니다.
 - 캐릭터·보스도 `Init`을 지나므로, 같은 규칙으로 그 스켈레톤 이름의 세트를 두면 바뀝니다(계약 검사는 똑같이 적용).
 
-코드: `Spine/NoteSkinInjector.cs`(주입), `Spine/NoteSkinRules.cs`(이름·계약 규칙, `NoteSkinRulesTests`),
+코드: `Patches/Skin/NoteSkinInjector.cs`(주입), `Patches/Skin/NoteSkinRules.cs`(이름·계약 규칙, `NoteSkinRulesTests`),
 `CustomSkinInjector.BuildAsset`(캐릭터 주입기와 공유하는 세트 빌더, scale 인자). 아래는 처음 스케치입니다.
 
 ### 처음 스케치

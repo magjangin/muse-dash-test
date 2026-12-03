@@ -2,7 +2,7 @@
 
 > [!WARNING]
 > **추측 문서입니다.** `[추측된 메서드 바디]`는 실측이 아닌 의사코드이고, 아래 `AudioMaster`, `ObjectPoolManager`, `SceneFlowController` 같은 호출 대상은 지어낸 이름일 수 있습니다([안내](README.md)).
-> **정정**: `showTick`은 이 모드의 코드와 [노트 실험 문서](../experiments/NOTE_EXPERIMENTS.md) 기준으로 **`showTick = tick - dt`** 입니다(`dt`는 화면 표시 선행 시간, 초 단위). 아래 `LoadMusicData()`의 `dt * (BPM / 240.0)` 식은 근거가 없습니다. 이 클래스에서 실제로 확인된 것은 모드가 훅을 거는 지점(`Load`/`InitData`/`Pause`/`Resume`/`End`/`Exit`/`Release`/`GameRestart`)뿐이며, 각 훅에서 하는 일은 [StageBattleComponentPatch.cs](../../muse%20dash%20test/Patches/Battle/UI/StageBattleComponentPatch.cs)가 정답입니다.
+> **정정**: `showTick`은 이 모드의 코드와 [노트 실험 문서](../experiments/NOTE_EXPERIMENTS.md) 기준으로 **`showTick = tick - dt`** 입니다(`dt`는 화면 표시 선행 시간, 초 단위). 아래 `LoadMusicData()`의 `dt * (BPM / 240.0)` 식은 근거가 없습니다. 이 클래스에서 실제로 확인된 것은 모드가 훅을 거는 지점(`Load`/`InitData`/`Pause`/`Resume`/`End`/`Exit`/`Release`/`GameRestart`)뿐이며, 각 훅에서 하는 일은 [StageBattleComponentPatch.cs](../../muse%20dash%20test/Patches/Battle/StageBattleComponentPatch.cs)가 정답입니다.
 
 `Il2CppFormulaBase.StageBattleComponent` 클래스는 Muse Dash 인게임 배틀 세션의 상태 제어, 차트 데이터(`MusicData`) 로드 및 라이프사이클 이벤트(시작, 일시정지, 종료, 재시작, 리소스 해제)를 관장하는 핵심 인게임 관리자입니다.
 
@@ -33,7 +33,7 @@ namespace Il2CppFormulaBase
 ## 🔍 핵심 메서드 바디 복원 (Reconstructed Method Bodies)
 
 ### 1. `LoadMusicData()`
-**연관 패치**: [StageBattleComponent_LoadMusicData_Patch](../../muse%20dash%20test/Patches/Battle/UI/StageBattleComponentPatch.cs#L14-L34)
+**연관 패치**: [StageBattleComponent_LoadMusicData_Patch](../../muse%20dash%20test/Patches/Battle/StageBattleComponentPatch.cs#L14-L34)
 **역추적 설명**: `DBStageInfo`에서 구성된 `MusicData` 리스트를 전달받아 인게임 틱(Tick) 및 시간 단위로 정렬하고, 각 노트 오브젝트(`noteData`, `configData`)의 프리팹 프리로드 큐를 구축합니다.
 
 ```csharp
@@ -70,7 +70,7 @@ public void LoadMusicData()
 ---
 
 ### 2. `InitData()`
-**연관 패치**: [StageBattleComponent_InitData_Patch](../../muse%20dash%20test/Patches/Battle/UI/StageBattleComponentPatch.cs#L79-L97)
+**연관 패치**: [StageBattleComponent_InitData_Patch](../../muse%20dash%20test/Patches/Battle/StageBattleComponentPatch.cs#L79-L97)
 **역추적 설명**: 곡 UID 정보를 받아 스테이지 초기 세션 변수(점수, 판정 카운트, 피버 게이지, 체력)를 초기화합니다.
 
 ```csharp
@@ -92,7 +92,7 @@ public void InitData()
 ---
 
 ### 3. `Load()`
-**연관 패치**: [StageBattleComponent_Load_Patch](../../muse%20dash%20test/Patches/Battle/UI/StageBattleComponentPatch.cs#L98-L130)
+**연관 패치**: [StageBattleComponent_Load_Patch](../../muse%20dash%20test/Patches/Battle/StageBattleComponentPatch.cs#L98-L130)
 **역추적 설명**: 리소스 적재 완료 후 배틀 미디어 상태 리셋, 사운드트랙, 인게임 판정 라인 UI 컴포넌트를 준비시키는 메서드입니다(실제 커스텀 BGM/BGA 주입은 레디·고 직후 `BattleStartSyncPatch`에서 시작됩니다).
 
 ```csharp
@@ -110,7 +110,7 @@ public void Load()
 ---
 
 ### 4. `Pause(bool pauseCoroutine)` & `Resume(bool isExit)`
-**연관 패치**: [StageBattleComponent_Pause_Patch](../../muse%20dash%20test/Patches/Battle/UI/StageBattleComponentPatch.cs#L131-L169)
+**연관 패치**: [StageBattleComponent_Pause_Patch](../../muse%20dash%20test/Patches/Battle/StageBattleComponentPatch.cs#L131-L169)
 **역추적 설명**: 인게임 시계열 코루틴 및 오디오 트랙 재생 상태를 일시정지하거나 복구합니다.
 
 ```csharp
@@ -145,7 +145,7 @@ public void Resume(bool isExit)
 ---
 
 ### 5. `End()`, `Exit()`, `Release()`, `GameRestart()`
-**연관 패치**: [StageBattleComponent Exit/Release Patches](../../muse%20dash%20test/Patches/Battle/UI/StageBattleComponentPatch.cs#L170-L278)
+**연관 패치**: [StageBattleComponent Exit/Release Patches](../../muse%20dash%20test/Patches/Battle/StageBattleComponentPatch.cs#L170-L278)
 **역추적 설명**: 스테이지 클리어/사망/강제 종료 시 호출되며 세션 정리, 미디어 정지, 결과 창 전환 및 승리 흐름 가드(`VictoryFlowGuard.MarkCompleted()`)를 실행시킵니다.
 
 ```csharp

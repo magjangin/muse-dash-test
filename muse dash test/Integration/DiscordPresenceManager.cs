@@ -18,7 +18,7 @@ namespace muse_dash_test
 
         /// <summary>
         /// 모드가 직접 <c>SetUpdateActivity</c>를 호출하는 동안 켜지는 재진입 플래그입니다.
-        /// <see cref="DiscordManagerDebugPatch"/>가 모드가 직접 보낸 결과 리포트(<c>SetResults</c>)나
+        /// <see cref="DiscordManagerDebugPatches"/>가 모드가 직접 보낸 결과 리포트(<c>SetResults</c>)나
         /// 상태 문구를 홈 메뉴 복귀(<c>"In Menu"</c>)로 다시 덮어쓰지 않도록 보호합니다.
         /// </summary>
         internal static bool IsSendingModPresence { get; private set; }

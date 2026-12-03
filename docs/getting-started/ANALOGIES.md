@@ -78,7 +78,7 @@
 
 **실제 의미**: 플레이 중에는 판정 레코드(`TaskStageTarget.AddScore`)를 가로채 `TaskStageTarget`과 게임 폰트(`LuckiestGuy-Regular`)를 캐싱해 둡니다. 결과 화면이 뜨는 순간(`OnShowVictory`) Great 0·Miss 0·Cool 0·풀콤보·실제 정확도 100%인지 판정하고, 조건이 맞으면 기본 `FULL COMBO` 이미지들을 비활성화한 뒤 골드 단색에 외곽선·그림자를 적용한 `ALL PERFECT !` 배너를 표시합니다. 조건 미달이면 순정 배너를 그대로 둡니다.
 
-→ `APModPatch.cs` ([CODE_REFERENCE](../architecture/CODE_REFERENCE.md))
+→ `AllPerfectJudgePatch.cs` ([CODE_REFERENCE](../architecture/CODE_REFERENCE.md))
 
 ### 4.2 커스텀 BGA ➡️ "카메라 렌즈 앞에 고정한 스크린" 📽️
 > **비유**: 카메라 렌즈 바로 앞에 스크린(`VideoBackgroundQuad`)을 붙여 고정해 둔 것과 같습니다. 카메라가 움직여도 화면을 꽉 채운 비디오가 늘 스크린에 비치고, 노트들은 그 스크린 앞을 지나갑니다.
@@ -100,5 +100,5 @@
 | 잘 되는 것 복사 + 이름표 교체 | `MemberwiseClone()` + 메타데이터 덮어쓰기 |
 | 복사된 가격표 떼기 | `CleanPurchaseProperties` |
 | 점검 센서 | `PatchHealthCheck` |
-| 간판 교체 | `APModPatch` 올 퍼펙트 배너 |
+| 간판 교체 | `VictoryBannerPatch` 올 퍼펙트 배너 |
 | 렌즈 앞 스크린 | `HwaBattleMediaController` 커스텀 BGA |
