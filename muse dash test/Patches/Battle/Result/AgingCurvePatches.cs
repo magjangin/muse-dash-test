@@ -32,7 +32,7 @@ namespace muse_dash_test
         {
             try
             {
-                if (!AgingCurveSession.IsRecordingEnabled)
+                if (!AgingCurveSession.IsRecordingEnabled || !AgingCurveSession.IsCurrentSongEligible())
                 {
                     AgingCurveSession.DiscardSamples();
                     return;
