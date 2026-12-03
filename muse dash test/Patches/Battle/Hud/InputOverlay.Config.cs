@@ -78,6 +78,9 @@ namespace muse_dash_test
         // 배틀 중에는 이 파일을 다시 읽지 않으므로 다음 판부터 반영됩니다.
         public static bool enableCharacterSkin = true;
 
+        // 재미 모드: 플레이 중 타격 오차를 분석해 결과 화면에 '에이징 커브 진단서' 카드를 표시합니다(기본 꺼짐).
+        public static bool enableAgingCurve = false;
+
         /// <summary>
         /// 설정 파일이 변경되었거나 아직 로드되지 않았다면 실시간으로 다시 읽어옵니다. (1초 주기 스캔)
         /// </summary>
@@ -382,6 +385,18 @@ namespace muse_dash_test
                         case CharacterSkinKey:
                             enableCharacterSkin = ParseBool(val, key, enableCharacterSkin);
                             break;
+                        case AgingCurveKey:
+                        case "에이징커브":
+                        case "agingcurve":
+                        {
+                            bool previous = enableAgingCurve;
+                            enableAgingCurve = ParseBool(val, key, enableAgingCurve);
+                            if (previous && !enableAgingCurve)
+                            {
+                                AgingCurveSession.ResetSession();
+                            }
+                            break;
+                        }
                     }
                 }
 
@@ -396,7 +411,7 @@ namespace muse_dash_test
                 barFontSize = Math.Clamp(barFontSize, 8f, 200f);
                 tickDuration = Math.Max(0.05f, tickDuration);
 
-                ModLogger.Msg($"[InputOverlay] 설정을 성공적으로 적용했습니다. (키크기={keyWidth}x{keyHeight}, 하단여백={offsetFromBottom}, 판정바={showBar}, 오토플레이={forceAutoPlay}, 피버충전금지={blockFever}, 시네마={enableCinema}, 강제퍼펙트={forcePerfect}, 고스트노트={showGhostNotes}, 공식곡크리스마스={christmasOnOfficialSongs}, 모바일터치={enableMobileTouch}, 히든해금표시={showHiddenGuide}, 캐릭터커스텀스킨={enableCharacterSkin})");
+                ModLogger.Msg($"[InputOverlay] 설정을 성공적으로 적용했습니다. (키크기={keyWidth}x{keyHeight}, 하단여백={offsetFromBottom}, 판정바={showBar}, 오토플레이={forceAutoPlay}, 피버충전금지={blockFever}, 시네마={enableCinema}, 강제퍼펙트={forcePerfect}, 고스트노트={showGhostNotes}, 공식곡크리스마스={christmasOnOfficialSongs}, 모바일터치={enableMobileTouch}, 히든해금표시={showHiddenGuide}, 캐릭터커스텀스킨={enableCharacterSkin}, 에이징커브진단={enableAgingCurve})");
                 UpdateTextures();
                 return true;
             }

@@ -179,6 +179,7 @@ namespace muse_dash_test
 
             FeatureGuard.Run("Scene.ResetInputOverlay", InputOverlay.ResetCache);
             FeatureGuard.Run("Scene.ResetJudgmentBar", JudgmentBar.ResetCache);
+            FeatureGuard.Run("Scene.ResetAgingCurve", AgingCurveSession.ResetSession);
             FeatureGuard.Run("Scene.ResetHitPoint", ExperimentHitPointInstaller.Reset);
             FeatureGuard.Run("Scene.ResetVictoryCache", Patches.VictoryDataCache.ResetSession);
             FeatureGuard.Run("Scene.ResetMenuBgmCache", HwaMenuBgmController.ResetSceneCache);
@@ -213,6 +214,7 @@ namespace muse_dash_test
             FeatureGuard.Run("ExperimentStage", HandleExperimentStageUpdate);
             FeatureGuard.Run("ExperimentHitPoint", UpdateExperimentHitPoint);
             FeatureGuard.Run("KeysoundProbe.F8", KeysoundProbe.PollMarkKey); // 진단: 키음이 안 들린 순간 F8로 표시
+            FeatureGuard.Run("AgingCurve.Hotkey", AgingCurveOverlay.PollHotkey);
         }
 
         private static void UpdateStageCheck()
@@ -232,6 +234,13 @@ namespace muse_dash_test
 
         public override void OnGUI()
         {
+            // 결과 화면 에이징 커브 진단서는 IsInStage가 꺼진 상태(결과 패널)에서 표시되며,
+            // 접기/닫기 GUI.Button 클릭을 받기 위해 Repaint 전용 게이트 바깥에서 그립니다.
+            if (AgingCurveSession.IsCardVisible)
+            {
+                FeatureGuard.Run("AgingCurve.Draw", AgingCurveOverlay.DrawResultCard);
+            }
+
             // 인게임 오버레이 및 판정바 그리기(GUI). 각 그리기를 FeatureGuard로 격리하여
             // 예외 발생 시 로그 폭발/프레임 드랍을 방지합니다.
             if (hywStageManager == null || !hywStageManager.IsInStage) return;
