@@ -122,6 +122,17 @@ namespace muse_dash_test
                 ModLogger.Verbose($"[ExperimentChart.Bms.SceneToggle] uid={spec.Uid}, ibms_id={spec.IbmsId ?? "(none)"}, prefab={spec.PrefabName}, tick={note.Tick}, time={note.Time:0.###}");
             }
 
+            // 공식 기믹·퀴즈 노트(0005xx~0011xx, type >= 10): ibms_id·프리팹·pathway=0을 공식 notedata 규격으로 고정.
+            if (NoteTypes.IsOfficialGimmick(spec.NoteType)
+                && muse_dash_test.BmsGimmickNotes.TryLookup(spec.Uid, out muse_dash_test.OfficialGimmickNoteInfo gimmick))
+            {
+                spec.IbmsId = gimmick.IbmsId;
+                if (string.IsNullOrEmpty(spec.PrefabName)) spec.PrefabName = gimmick.DefaultPrefabName;
+                if (string.IsNullOrEmpty(spec.KeyAudio)) spec.KeyAudio = "0";
+                spec.Pathway = 0;
+                ModLogger.Verbose($"[ExperimentChart.Bms.Gimmick] uid={spec.Uid}, type={spec.NoteType}, ibms_id={spec.IbmsId}, prefab={spec.PrefabName}, tick={note.Tick}, time={note.Time:0.###}, dt={spec.Dt}");
+            }
+
             // 고스트 노트(xx=17, type 4)는 렌더러 페이드를 동반하는 유일한 계열이라 주입 시점 상태를 남깁니다.
             // 원본 프리팹 규칙은 {uid}_{road/air}_{up/down}_1이며, yy가 그 변형(07/10/13/16)을 정합니다.
             // PrefabName이 비어 있으면 이후 자동 생성 규칙을 타므로, 여기서 무엇이 확정됐는지가 중요합니다.
@@ -168,6 +179,11 @@ namespace muse_dash_test
             }
 
             if (!string.IsNullOrWhiteSpace(wavInfo.BossAction) && wavInfo.NoteType == NoteTypes.Boss)
+            {
+                return true;
+            }
+
+            if (NoteTypes.IsOfficialGimmick(wavInfo.NoteType) && !string.IsNullOrWhiteSpace(wavInfo.PrefabName))
             {
                 return true;
             }

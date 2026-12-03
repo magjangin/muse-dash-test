@@ -78,8 +78,8 @@ namespace muse_dash_test
         // 배틀 중에는 이 파일을 다시 읽지 않으므로 다음 판부터 반영됩니다.
         public static bool enableCharacterSkin = true;
 
-        // 재미 모드: 플레이 중 타격 오차를 분석해 결과 화면에 '에이징 커브 진단서' 카드를 표시합니다(기본 켜짐).
-        public static bool enableAgingCurve = true;
+        // 재미 모드: 플레이 중 타격 오차를 분석해 결과 화면에 '에이징 커브 진단서' 카드를 표시합니다(기본 꺼짐).
+        public static bool enableAgingCurve = false;
 
         /// <summary>
         /// 설정 파일이 변경되었거나 아직 로드되지 않았다면 실시간으로 다시 읽어옵니다. (1초 주기 스캔)
