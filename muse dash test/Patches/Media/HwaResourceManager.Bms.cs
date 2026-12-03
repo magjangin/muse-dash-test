@@ -53,6 +53,27 @@ namespace muse_dash_test
             }
         }
 
+        /// <summary>가상 곡(<c>1999-N</c>)을 만들 때 실제로 복제한 숙주 곡 UID(예: <c>84-0</c>)를 기억해 둡니다.</summary>
+        public static void RememberHostUid(string virtualUid, string hostUid)
+        {
+            if (string.IsNullOrEmpty(virtualUid) || string.IsNullOrEmpty(hostUid)) return;
+            lock (hostUidByVirtualUid)
+            {
+                hostUidByVirtualUid[virtualUid] = hostUid;
+            }
+        }
+
+        /// <summary>가상 곡(<c>1999-N</c>)에 연결된 실제 복제 숙주 UID를 조회합니다.</summary>
+        public static bool TryGetHostUid(string virtualUid, out string hostUid)
+        {
+            hostUid = null;
+            if (string.IsNullOrEmpty(virtualUid)) return false;
+            lock (hostUidByVirtualUid)
+            {
+                return hostUidByVirtualUid.TryGetValue(virtualUid, out hostUid);
+            }
+        }
+
         /// <summary>이 곡의 이 난이도에서 숙주 곡의 어느 난이도 차트 에셋을 불러올지 돌려줍니다(<see cref="BmsHostMaps.PickMap"/>).</summary>
         public static int ResolveHostMap(string uid, int difficulty)
         {

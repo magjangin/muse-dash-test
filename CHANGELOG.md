@@ -3,6 +3,19 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.12] - 에이징 커브 기본 꺼짐 · 84-0 퀴즈·공식 기믹 노트 지원 · 퀴즈/물음표 진단 로그 모드
+
+에이징 커브 진단 재미 모드의 기본값을 꺼짐으로 변경하고, **2025 만우절 퀴즈 배틀(`84-0`)·공식 기믹 노트 45종 지원**과 **퀴즈/물음표 메서드 진단 로그 모드**를 추가했습니다.
+
+- **에이징 커브 진단 기본값 변경 (`InputOverlay.Config` · `InputOverlay.ConfigFile`)**:
+  - `save custom key/config.txt`의 `에이징커브진단` 기본값을 `true`에서 `false`(기본 꺼짐)로 변경했습니다. (기존 사용자의 `config.txt` 설정값은 그대로 유지됩니다.)
+- **2025 만우절 퀴즈 배틀(`84-0`) 및 공식 기믹 노트 45종 지원 (`BmsGimmickNotes` · `CustomQuizQuestionParser` · `FoolQuizPatch` · `DBStageInfoExperimentChart`)**:
+  - 공식 기믹·퀴즈 노트(`0005xx`~`0011xx`, type 10~51) 45종을 BMS `#WAV` 파싱·`BmsDtTable`·`DBStageInfoExperimentChart`에 통합해 보스 발사체 충돌과 레인·속도 오판을 방지하고 공식 노트 표(`NoteDataMananger`) 규칙을 적용했습니다.
+  - `84-0`을 숙주로 복제한 가상 곡(`1999-N`)에서도 `FoolQaActManager.IsSelectFoolQaActSong`이 활성화되도록 확장하고, 곡 폴더의 `questions.txt` / `quiz.txt`(`질문 | 정답 | 오답`)로 커스텀 문항을 주입할 수 있습니다.
+- **퀴즈/물음표 메서드 진단 로그 모드 (`ModConfig.EnableQuizDiagnostics` · `QuizDiagnosticsPatches`)**:
+  - `UserData/MelonPreferences.cfg`의 `EnableQuizDiagnostics`(기본 `false`)를 켜면 `StageBattleComponent.FoolHandler`, `FoolQaActManager`, `BattleQuestionData`, `BattleQuestionContext`, `BattleQuestionCoreController`, `FoolLegendBattleQuestionView.Start`의 비-가상 메서드 호출 흐름과 퀴즈/물음표 노트(`001101`/`001102`) 상태를 `[QuizDiag]` Info 로그로 출력합니다. (기본값 `false`에서는 훅을 설치하지 않습니다.)
+- **로직 테스트**: 공식 기믹·퀴즈 파서 테스트 7종을 추가해 총 278개 테스트가 통과합니다.
+
 ## [0.17.11] - 패치 구조 정리 · 에이징 커브 진단 재미 모드 · 커스텀 스킨 셰이더 손상 복구
 
 패치 폴더·이름 규칙을 통일하고, **에이징 커브 진단 재미 모드**와 **씬 전환 후 커스텀 스킨 셰이더 손상 복구**를 추가했습니다.

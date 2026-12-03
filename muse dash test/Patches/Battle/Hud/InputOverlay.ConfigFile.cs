@@ -335,7 +335,7 @@ namespace muse_dash_test
                 sb.AppendLine(Rule);
                 sb.AppendLine($"#  {AgingCurveKeyText} : 곡을 클리어하면 플레이 중 타격 오차·후반 지구력·연타 처리력을 분석해");
                 sb.AppendLine("#                   결과 화면(PnlVictory)에 병원 진단서 컨셉의 '게임 피지컬 나이' 카드를 띄웁니다.");
-                sb.AppendLine("#                   (현재 6성 이하 난이도에서만 동작, 카드의 [접기] / [×] 버튼으로 접거나 닫기)");
+                sb.AppendLine("#                   (기본 꺼짐, 현재 6성 이하 난이도에서만 동작, 카드의 [접기] / [×] 버튼으로 접거나 닫기)");
                 sb.AppendLine($"#  값 형식      : {onOff}");
                 sb.AppendLine(ThinRule);
                 sb.AppendLine($"{AgingCurveKeyText}={enableAgingCurve.ToString().ToLowerInvariant()}");
