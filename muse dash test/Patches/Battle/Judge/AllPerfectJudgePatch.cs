@@ -47,30 +47,6 @@ namespace muse_dash_test.Patches
             return AccuracyMath.IsAllPerfect(isFullCombo, great, miss, cool, trueAccuracy);
         }
 
-        /// <summary>
-        /// 이번 결과가 ALL GREAT(풀콤보 + Perfect 0 + Great 1 이상 + Miss 0 + Cool 0)인지 판정합니다.
-        /// </summary>
-        internal static bool IsAllGreat(
-            Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget target,
-            out bool isFullCombo,
-            out int perfect,
-            out int great,
-            out int miss)
-        {
-            isFullCombo = false;
-            perfect = AccuracyMath.UnreadableJudgeCount;
-            great = AccuracyMath.UnreadableJudgeCount;
-            miss = AccuracyMath.UnreadableJudgeCount;
-            if (target is null) return false;
-
-            isFullCombo = TryReadIsFullCombo(target);
-            perfect = ReadJudgeCount(target, "PerfectResult");
-            great = ReadJudgeCount(target, "GreatResult");
-            miss = ReadJudgeCount(target, "MissResult");
-            int cool = ReadJudgeCount(target, "CoolResult");
-            return AccuracyMath.IsAllGreat(isFullCombo, perfect, great, miss, cool);
-        }
-
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static bool TryReadIsFullCombo(Il2CppAssets.Scripts.GameCore.HostComponent.TaskStageTarget target)
         {
