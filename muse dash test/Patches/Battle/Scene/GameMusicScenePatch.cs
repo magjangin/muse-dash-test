@@ -20,19 +20,19 @@ namespace muse_dash_test
                 if (!CustomPlaySession.Current.ShouldApplyExperimentChart)
                 {
                     ExperimentHitPointInstaller.Reset();
-                    ModLogger.Msg($"[GameMusicScene.LoadScene] 스킵: 커스텀 씬 리다이렉션 비활성, scene={sceneName}, {CustomPlaySession.Current.DescribeApplyDecision()}");
+                    ModLogger.Verbose($"[GameMusicScene.LoadScene] 스킵: 커스텀 씬 리다이렉션 비활성, scene={sceneName}, {CustomPlaySession.Current.DescribeApplyDecision()}");
                     return;
                 }
 
                 string uid = CustomPlaySession.Current.LastKnownMusicUid;
 
                 bool hasCachedScene = muse_dash_test.HwaResourceManager.TryGetCachedHwaScene(uid, out int scene);
-                ModLogger.Msg($"[GameMusicScene.LoadScene] uid={uid ?? "(null)"}, sceneName={sceneName}, hasCachedScene={hasCachedScene}, resolvedScene={scene}");
+                ModLogger.Verbose($"[GameMusicScene.LoadScene] uid={uid ?? "(null)"}, sceneName={sceneName}, hasCachedScene={hasCachedScene}, resolvedScene={scene}");
 
                 if (!hasCachedScene)
                 {
                     ExperimentHitPointInstaller.RememberLoadSceneRedirect(sceneName, sceneName);
-                    ModLogger.Msg($"[GameMusicScene.LoadScene] manifest scene이 없어 리다이렉션을 건너뜁니다: current={sceneName}");
+                    ModLogger.Verbose($"[GameMusicScene.LoadScene] manifest scene이 없어 리다이렉션을 건너뜁니다: current={sceneName}");
                     return;
                 }
 

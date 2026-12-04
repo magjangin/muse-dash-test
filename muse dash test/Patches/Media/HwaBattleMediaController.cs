@@ -72,9 +72,9 @@ namespace muse_dash_test
 
         public static void ResetState()
         {
-            bool logInfo = ModLogger.IsLevelEnabled(ModLogLevel.Info);
-            long currentMem = logInfo ? GC.GetTotalMemory(false) : 0L;
-            string clipDesc = logInfo ? DescribeAudioClip(injectedClip) : null;
+            bool logVerbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+            long currentMem = logVerbose ? GC.GetTotalMemory(false) : 0L;
+            string clipDesc = logVerbose ? DescribeAudioClip(injectedClip) : null;
             battleMediaInjectionStarted = false;
             gameMusicStarted = false;
             videoStartedAtMusic = false;
@@ -94,9 +94,9 @@ namespace muse_dash_test
             KeysoundProbe.Reset();
             HwaSyncManager.ResetCache();
             HwaSyncManager.SetBattleActive(true);
-            if (logInfo)
+            if (logVerbose)
             {
-                ModLogger.Msg($"[HwaBattleMediaController.Memory] ResetState 상태 초기화 완료 (추적 클립={clipDesc}, 은퇴 대기={retiredClips.Count}개, ManagedHeap={currentMem / 1048576f:F2}MB)");
+                ModLogger.Verbose($"[HwaBattleMediaController.Memory] ResetState 상태 초기화 완료 (추적 클립={clipDesc}, 은퇴 대기={retiredClips.Count}개, ManagedHeap={currentMem / 1048576f:F2}MB)");
             }
         }
 
@@ -252,7 +252,7 @@ namespace muse_dash_test
                 }
                 else
                 {
-                    ModLogger.Msg("[HwaBattleMediaController] 시네마(BGA)가 설정에서 비활성화되어 있어 비디오 재생을 건너뜁니다.");
+                    ModLogger.Verbose("[HwaBattleMediaController] 시네마(BGA)가 설정에서 비활성화되어 있어 비디오 재생을 건너뜁니다.");
                 }
             }
             else
@@ -264,12 +264,15 @@ namespace muse_dash_test
             string oggPath = SongAudioFiles.ResolveBgmOggPath(songDir, includeSubdirectories: !isRootFallback);
             if (string.IsNullOrWhiteSpace(oggPath))
             {
-                ModLogger.Msg($"[HwaBattleMediaController] ogg 파일을 찾지 못했습니다: folder={songDir}");
+                ModLogger.Verbose($"[HwaBattleMediaController] ogg 파일을 찾지 못했습니다: folder={songDir}");
                 return;
             }
 
-            FileInfo oggInfo = new FileInfo(oggPath);
-            ModLogger.Msg($"[HwaBattleMediaController] ogg 주입 대상 발견: path={oggPath}, fileName={oggInfo.Name}, size={oggInfo.Length}, lastWrite={oggInfo.LastWriteTime:yyyy-MM-dd HH:mm:ss}");
+            if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+            {
+                FileInfo oggInfo = new FileInfo(oggPath);
+                ModLogger.Verbose($"[HwaBattleMediaController] ogg 주입 대상 발견: path={oggPath}, fileName={oggInfo.Name}, size={oggInfo.Length}, lastWrite={oggInfo.LastWriteTime:yyyy-MM-dd HH:mm:ss}");
+            }
 
             AudioSource targetSource = FindBattleAudioSource();
             if (targetSource == null)
@@ -279,7 +282,7 @@ namespace muse_dash_test
 
             if (targetSource == null)
             {
-                ModLogger.Msg("[HwaBattleMediaController] 배틀 AudioSource를 찾거나 생성하지 못했습니다.");
+                ModLogger.Warning("[HwaBattleMediaController] 배틀 AudioSource를 찾거나 생성하지 못했습니다.");
                 return;
             }
 
@@ -399,10 +402,15 @@ namespace muse_dash_test
                 DestroyUnreferencedRetiredClips("new battle BGM applied");
                 ProgressBarPatch.OnCustomAudioClipLoaded(clip.length);
 
-                if (ModLogger.IsLevelEnabled(ModLogLevel.Info))
+                string songLabel = HwaResourceManager.DescribeSongForLog(uid);
+                string dur = LogFormatRules.FormatDuration(clip.length);
+                string durSuffix = string.IsNullOrEmpty(dur) ? string.Empty : $" ({dur})";
+                ModLogger.Msg($"[Media] 배틀 BGM 주입 ▶ {songLabel} | 파일: {clip.name}{durSuffix}");
+
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
                     long heapMem = GC.GetTotalMemory(false);
-                    ModLogger.Msg($"[HwaBattleMediaController.Memory] 배틀 BGM 주입 완료 (ManagedHeap={heapMem / 1048576f:F2}MB): loadedClip={DescribeAudioClip(clip)}");
+                    ModLogger.Verbose($"[HwaBattleMediaController.Memory] 배틀 BGM 주입 완료 (ManagedHeap={heapMem / 1048576f:F2}MB): loadedClip={DescribeAudioClip(clip)}");
                 }
             }
             finally

@@ -33,6 +33,7 @@ namespace muse_dash_test
         // OnControllerStart는 실시간 배틀 도중 각 노트가 출발할 때마다 호출되므로, 여기서 포인터로 바로 걸러내어
         // 매 노트 스폰마다 gameObject 래퍼 + go.name 문자열 마샬링이 일어나는 것을 막습니다. 씬 전환 시 비웁니다.
         private static readonly HashSet<IntPtr> NonCharacterControllers = new HashSet<IntPtr>();
+        private static readonly HashSet<string> LoggedInjections = new HashSet<string>(StringComparer.Ordinal);
 
         public static void ResetSceneCache()
         {
@@ -110,7 +111,15 @@ namespace muse_dash_test
             ska.skeletonDataAsset = customAsset;
             ska.Initialize(true);
             string roleTag = string.IsNullOrEmpty(materialVariant) ? role : role + "/" + materialVariant;
-            ModLogger.Msg($"[Inject] {objName}에 {baseName} 스킨 주입 완료 ({roleTag}, {CustomSkinInjector.DescribeMaterial(CustomSkinInjector.PrimaryMaterialOf(customAsset))})");
+            string logKey = $"{objName}|{baseName}|{roleTag}";
+            if (LoggedInjections.Add(logKey))
+            {
+                ModLogger.Msg($"[Inject] {objName}에 {baseName} 스킨 주입 완료 ({roleTag}, {CustomSkinInjector.DescribeMaterial(CustomSkinInjector.PrimaryMaterialOf(customAsset))})");
+            }
+            else
+            {
+                ModLogger.Verbose($"[Inject] {objName}에 {baseName} 스킨 주입 완료 ({roleTag}, {CustomSkinInjector.DescribeMaterial(CustomSkinInjector.PrimaryMaterialOf(customAsset))})");
+            }
         }
     }
 

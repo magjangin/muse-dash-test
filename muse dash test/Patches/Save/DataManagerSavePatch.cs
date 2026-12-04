@@ -73,7 +73,7 @@ namespace muse_dash_test
 
                 if (keysToRemove.Count == 0) continue;
 
-                ModLogger.Msg($"[DataManager_Save_Patch] -> '{k}' 컬렉션에서 가상 필드 {keysToRemove.Count}개 제거 중: {string.Join(", ", keysToRemove)}");
+                ModLogger.Verbose($"[DataManager_Save_Patch] -> '{k}' 컬렉션에서 가상 필드 {keysToRemove.Count}개 제거 중: {string.Join(", ", keysToRemove)}");
                 foreach (var key in keysToRemove)
                 {
                     fields.Remove(key);
@@ -129,7 +129,7 @@ namespace muse_dash_test
                 int removed = CleanStringList(strList);
                 if (removed > 0)
                 {
-                    ModLogger.Msg($"[DataManager_Save_Patch] -> Account.{sk} 리스트에서 가상 항목 {removed}개 클렌징 완료.");
+                    ModLogger.Verbose($"[DataManager_Save_Patch] -> Account.{sk} 리스트에서 가상 항목 {removed}개 클렌징 완료.");
                 }
             }
 
@@ -161,7 +161,7 @@ namespace muse_dash_test
             int removed = CleanIDataList(dataList);
             if (removed > 0)
             {
-                ModLogger.Msg($"[DataManager_Save_Patch] -> {sectionName}.{fieldKey} 리스트에서 {logLabel} {removed}개 클렌징 완료.");
+                ModLogger.Verbose($"[DataManager_Save_Patch] -> {sectionName}.{fieldKey} 리스트에서 {logLabel} {removed}개 클렌징 완료.");
             }
         }
 
@@ -179,7 +179,7 @@ namespace muse_dash_test
                 int passRemoved = CleanStringList(passList);
                 if (passRemoved > 0)
                 {
-                    ModLogger.Msg($"[DataManager_Save_Patch] -> Achievement.{pk} 리스트에서 가상 클리어 {passRemoved}개 클렌징 완료.");
+                    ModLogger.Verbose($"[DataManager_Save_Patch] -> Achievement.{pk} 리스트에서 가상 클리어 {passRemoved}개 클렌징 완료.");
                 }
             }
         }

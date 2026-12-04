@@ -79,14 +79,14 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.InitData), new Type[0])]
     public class StageBattleComponent_InitData_Patch
     {
-        public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Info);
+        public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 
         public static void Postfix(StageBattleComponent __instance)
         {
             try
             {
                 string uid = CustomPlaySession.Current.LastKnownMusicUid;
-                ModLogger.Msg($"StageBattleComponent.InitData 호출됨: {__instance}, 곡 UID={uid}");
+                ModLogger.Verbose($"StageBattleComponent.InitData 호출됨: {__instance}, 곡 UID={uid}");
             }
             catch (Exception ex)
             {
@@ -175,7 +175,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.End 호출됨");
+                ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.End 호출됨");
                 muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
                 ForcePerfectState.SetActiveStageBattle(null);
             }
@@ -216,7 +216,7 @@ namespace muse_dash_test
             var pnl = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
             var sld = pnl != null && pnl.CurrentBattleUIComp != null ? pnl.CurrentBattleUIComp.sldProgress : null;
             ProgressBarPatch.FillOnBattleEnd(sld);
-            ModLogger.Msg($"[ProgressBarPatch] 배틀 종료, 진행바를 끝까지 채웁니다 (종료 직전 {progressBeforeEnd}, slider={(sld != null ? "ok" : "(null)")})");
+            ModLogger.Verbose($"[ProgressBarPatch] 배틀 종료, 진행바를 끝까지 채웁니다 (종료 직전 {progressBeforeEnd}, slider={(sld != null ? "ok" : "(null)")})");
         }
     }
 
@@ -228,7 +228,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.Exit 호출됨");
+                ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.Exit 호출됨");
                 muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
                 ForcePerfectState.SetActiveStageBattle(null);
                 AgingCurveSession.ResetSession();
@@ -249,7 +249,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.Release 호출됨");
+                ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.Release 호출됨");
                 muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
                 ForcePerfectState.SetActiveStageBattle(null);
                 AgingCurveSession.ResetSession();
@@ -269,7 +269,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg("[StageBattleComponentPatch] StageBattleComponent.GameRestart 호출됨");
+                ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.GameRestart 호출됨");
                 muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
                 ForcePerfectState.SetActiveStageBattle(null);
                 AgingCurveSession.ResetSession();

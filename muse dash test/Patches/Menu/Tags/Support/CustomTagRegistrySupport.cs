@@ -33,7 +33,7 @@ namespace muse_dash_test
             try
             {
                 var vUids = HwaResourceManager.GetVirtualUids();
-                ModLogger.Msg($"[CustomTagRegistry] 가상 곡 생성 시작: count={vUids.Count}");
+                ModLogger.Verbose($"[CustomTagRegistry] 가상 곡 생성 시작: count={vUids.Count}");
 
                 foreach (var uid in vUids)
                 {
@@ -93,7 +93,7 @@ namespace muse_dash_test
                     }
                 }
 
-                ModLogger.Msg($"[CustomTagRegistry] 가상 곡 생성 완료: count={musicList.Count}");
+                ModLogger.Verbose($"[CustomTagRegistry] 가상 곡 생성 완료: count={musicList.Count}");
             }
             catch (Exception ex)
             {
@@ -167,7 +167,7 @@ namespace muse_dash_test
                                 else
                                 {
                                     items.Add(clonedAlbum);
-                                    ModLogger.Msg($"[CustomTagRegistry] [성공] 얇은 복제 방식으로 DBConfigAlbums.m_Items에 가상 앨범({CustomTagRegistry.AlbumUidString}) 주입 완료!");
+                                    ModLogger.Msg($"[CustomTag] 가상 앨범({CustomTagRegistry.AlbumUidString}) 등록 완료 ({HwaResourceManager.GetVirtualUids().Count}곡)");
                                 }
                             }
                         }
@@ -355,7 +355,7 @@ namespace muse_dash_test
             else
             {
                 allMusicDict[uid] = clonedInfo;
-                ModLogger.Msg($"[CustomTagRegistry] [알림] m_AllMusicInfo에 '{uid}'이 이미 존재하여 덮어썼습니다.");
+                ModLogger.Verbose($"[CustomTagRegistry] [알림] m_AllMusicInfo에 '{uid}'이 이미 존재하여 덮어썼습니다.");
             }
 
             var checkInfo = GlobalDataBase.dbMusicTag.GetMusicInfoFromAll(uid);

@@ -255,9 +255,13 @@ namespace muse_dash_test
             sac.InitSkField(ska);
 
             injectedCount++;
-            if (injectedCount == 1 || injectedCount % 200 == 0)
+            if (injectedCount == 1)
             {
                 ModLogger.Msg($"[NoteSkin] 노트 스킨 주입 {injectedCount}개째 ({baseName}, {StripObjId(sac.gameObject.name)})");
+            }
+            else if (injectedCount % 200 == 0)
+            {
+                ModLogger.Verbose($"[NoteSkin] 노트 스킨 주입 {injectedCount}개째 ({baseName}, {StripObjId(sac.gameObject.name)})");
             }
         }
 
@@ -290,7 +294,14 @@ namespace muse_dash_test
             if (log != lastGateLog)
             {
                 lastGateLog = log;
-                ModLogger.Msg(log);
+                if (christmasGate)
+                {
+                    ModLogger.Msg(log);
+                }
+                else
+                {
+                    ModLogger.Verbose(log);
+                }
             }
 
             return christmasGate;
@@ -326,7 +337,7 @@ namespace muse_dash_test
             }
             if (entry?.Asset != null && !healthyExisting)
             {
-                ModLogger.Msg($"[NoteSkin] {baseName}: 씬 전환으로 캐시 머티리얼 셰이더 손상 감지({CustomSkinInjector.DescribeMaterial(CustomSkinInjector.PrimaryMaterialOf(entry.Asset))}) → 재빌드합니다.");
+                ModLogger.Verbose($"[NoteSkin] {baseName}: 씬 전환으로 캐시 머티리얼 셰이더 손상 감지({CustomSkinInjector.DescribeMaterial(CustomSkinInjector.PrimaryMaterialOf(entry.Asset))}) → 재빌드합니다.");
             }
 
             // 스킨 파일이 애초에 없는 노트 스켈레톤을 처음 확인한 경우(entry == null && stamp == 0)에는

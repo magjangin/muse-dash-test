@@ -88,7 +88,7 @@ namespace muse_dash_test
                 }
             }
 
-            ModLogger.Msg($"[ExperimentChart.Bms] 공식 방식 showTick 정렬 완료: notes={runtimeNotes.Count}, bossOffset={BossEventTickOffset}");
+            ModLogger.Verbose($"[ExperimentChart.Bms] 공식 방식 showTick 정렬 완료: notes={runtimeNotes.Count}, bossOffset={BossEventTickOffset}");
             DumpSortedBmsBossContext(musicList, startIndex);
         }
 
@@ -250,7 +250,7 @@ namespace muse_dash_test
                 }
             }
 
-            ModLogger.Msg($"[ExperimentChart.Bms] 더블 상태 적용 완료: pairs={doubleGroupCount}, notes={musicList.Count - startIndex}");
+            ModLogger.Verbose($"[ExperimentChart.Bms] 더블 상태 적용 완료: pairs={doubleGroupCount}, notes={musicList.Count - startIndex}");
         }
     }
 }

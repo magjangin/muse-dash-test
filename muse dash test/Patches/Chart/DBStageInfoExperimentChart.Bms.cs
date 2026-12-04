@@ -72,7 +72,7 @@ namespace muse_dash_test
                 return string.Compare(left.Label, right.Label, System.StringComparison.OrdinalIgnoreCase);
             });
 
-            ModLogger.Msg($"[ExperimentChart.Bms] BMS 변환 완료: notes={chart.Notes.Count}, specs={specs.Count}, matchedPairs={matchedPairs.Count}");
+            ModLogger.Verbose($"[ExperimentChart.Bms] BMS 변환 완료: notes={chart.Notes.Count}, specs={specs.Count}, matchedPairs={matchedPairs.Count}");
             return specs;
         }
 
@@ -266,7 +266,7 @@ namespace muse_dash_test
                     string swapAction = BuildBossSwapAction(spec);
                     if (!string.IsNullOrWhiteSpace(swapAction))
                     {
-                        ModLogger.Msg($"[BossAutoSwap] out 이후 in 감지: label={spec.Label}, tick={spec.StartTick}, action={swapAction}");
+                        ModLogger.Verbose($"[BossAutoSwap] out 이후 in 감지: label={spec.Label}, tick={spec.StartTick}, action={swapAction}");
                         spec.BossAction = swapAction;
                         spec.NoteType = NoteTypes.Boss;
                         spec.PrefabName = "empty_000";

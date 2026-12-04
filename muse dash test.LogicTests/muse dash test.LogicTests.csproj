@@ -47,6 +47,7 @@
     <Compile Include="..\muse dash test\Core\OfflineSandboxRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Core\ModLogger.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Core\ModLogMessageHandler.cs" Link="UnderTest\%(Filename)%(Extension)" />
+    <Compile Include="..\muse dash test\Core\LogFormatRules.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Patches\Chart\DBStageInfoExperimentChart.Schema.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Patches\Battle\Scene\ScenePatchHelpers.cs" Link="UnderTest\%(Filename)%(Extension)" />
     <Compile Include="..\muse dash test\Patches\Skin\NoteSkinRules.cs" Link="UnderTest\%(Filename)%(Extension)" />

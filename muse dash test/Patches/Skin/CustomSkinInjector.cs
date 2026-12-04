@@ -118,7 +118,7 @@ namespace muse_dash_test
                 }
 
                 string label = SkinFolderRules.CharacterBuildLabel(baseName, role, materialVariant);
-                ModLogger.Msg($"[CustomSkinInjector] {label}: 씬 전환으로 캐시 머티리얼 셰이더 손상 감지({DescribeMaterial(PrimaryMaterialOf(existing))}) → 재빌드합니다.");
+                ModLogger.Verbose($"[CustomSkinInjector] {label}: 씬 전환으로 캐시 머티리얼 셰이더 손상 감지({DescribeMaterial(PrimaryMaterialOf(existing))}) → 재빌드합니다.");
                 Cache.Remove(key);
                 DestroyRuntimeAsset(existing);
             }
@@ -312,7 +312,7 @@ namespace muse_dash_test
             {
                 if (!File.Exists(pngPath) || !File.Exists(atlasPath) || !File.Exists(jsonPath))
                 {
-                    ModLogger.Msg($"[CustomSkinInjector] {label} 파일이 없습니다: {Path.GetDirectoryName(jsonPath)}");
+                    ModLogger.Verbose($"[CustomSkinInjector] {label} 파일이 없습니다: {Path.GetDirectoryName(jsonPath)}");
                     return null;
                 }
 
