@@ -87,7 +87,7 @@ namespace muse_dash_test
 
             ConfigureLogLevel();
             RegisterFeatureMapping();
-            ModLogger.Msg("[ModConfig] 개별 기능 토글 설정 로드 완료.");
+            ModLogger.Verbose("[ModConfig] 개별 기능 토글 설정 로드 완료.");
         }
 
         private static void ConfigureLogLevel()

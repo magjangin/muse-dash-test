@@ -411,7 +411,21 @@ namespace muse_dash_test
                 barFontSize = Math.Clamp(barFontSize, 8f, 200f);
                 tickDuration = Math.Max(0.05f, tickDuration);
 
-                ModLogger.Msg($"[InputOverlay] 설정을 성공적으로 적용했습니다. (키크기={keyWidth}x{keyHeight}, 하단여백={offsetFromBottom}, 판정바={showBar}, 오토플레이={forceAutoPlay}, 피버충전금지={blockFever}, 시네마={enableCinema}, 강제퍼펙트={forcePerfect}, 고스트노트={showGhostNotes}, 공식곡크리스마스={christmasOnOfficialSongs}, 모바일터치={enableMobileTouch}, 히든해금표시={showHiddenGuide}, 캐릭터커스텀스킨={enableCharacterSkin}, 에이징커브진단={enableAgingCurve})");
+                string active = LogFormatRules.FormatActiveOptions(
+                    ("오버레이", showOverlay),
+                    ("판정바", showBar),
+                    ("오토플레이", forceAutoPlay),
+                    ("피버금지", blockFever),
+                    ("시네마", enableCinema),
+                    ("강제퍼펙트", forcePerfect),
+                    ("고스트노트", showGhostNotes),
+                    ("공식크리스마스", christmasOnOfficialSongs),
+                    ("모바일터치", enableMobileTouch),
+                    ("히든해금", showHiddenGuide),
+                    ("캐릭터스킨", enableCharacterSkin),
+                    ("에이징커브", enableAgingCurve));
+                ModLogger.Msg($"[Config] 설정 적용 | 활성 옵션: {active}");
+                ModLogger.Verbose($"[InputOverlay] 세부 설정 값 (키크기={keyWidth}x{keyHeight}, 하단여백={offsetFromBottom}, 판정바={showBar}, 오토플레이={forceAutoPlay}, 피버충전금지={blockFever}, 시네마={enableCinema}, 강제퍼펙트={forcePerfect}, 고스트노트={showGhostNotes}, 공식곡크리스마스={christmasOnOfficialSongs}, 모바일터치={enableMobileTouch}, 히든해금표시={showHiddenGuide}, 캐릭터커스텀스킨={enableCharacterSkin}, 에이징커브진단={enableAgingCurve})");
                 UpdateTextures();
                 return true;
             }

@@ -21,7 +21,8 @@ namespace muse_dash_test
             try
             {
                 if (!CustomPlaySession.Current.ShouldApplyExperimentChart) return;
-                ModLogger.Msg("[HwaBattleMediaController] 레디·고 감지, 커스텀 미디어 주입을 시작합니다.");
+                string songLabel = HwaResourceManager.DescribeSongForLog(CustomPlaySession.Current.LastKnownMusicUid);
+                ModLogger.Msg($"[Media] 레디·고 감지, 커스텀 미디어 주입을 시작합니다 ▶ {songLabel}");
                 HwaBattleMediaController.StartBattleMediaInjection();
             }
             catch (System.Exception ex)
@@ -50,7 +51,8 @@ namespace muse_dash_test
                 if (HwaBattleMediaController.IsBattleMediaInjectionStarted) return;
                 if (!CustomPlaySession.Current.ShouldApplyExperimentChart) return;
 
-                ModLogger.Msg("[HwaBattleMediaController] 스테이지 시작 감지(레디·고 생략), 커스텀 미디어 주입을 시작합니다.");
+                string songLabel = HwaResourceManager.DescribeSongForLog(CustomPlaySession.Current.LastKnownMusicUid);
+                ModLogger.Msg($"[Media] 스테이지 시작 감지(레디·고 생략), 커스텀 미디어 주입을 시작합니다 ▶ {songLabel}");
                 HwaBattleMediaController.StartBattleMediaInjection();
             }
             catch (System.Exception ex)

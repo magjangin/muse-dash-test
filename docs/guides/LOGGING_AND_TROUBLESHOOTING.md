@@ -10,10 +10,12 @@
 [PatchInstaller] 패치 클래스 N개를 적용했습니다.
 [PatchHealth] 패치 대상 N개 전부 정상 해석되었습니다.
 모드가 로드되었습니다.
-[HwaResourceManager] 커스텀 곡 폴더 N개 로드 완료 (채보 등록 M곡).
-[ExperimentChart] 적용 시작: uid=..., reason=...
-[ExperimentChart.Bms] BMS 변환 완료: notes=..., specs=..., matchedPairs=...
-실험 차트 적용 완료: N개 노트 ...
+[Config] 설정 적용 | 활성 옵션: 판정바, 시네마, ...
+[CustomSong] 커스텀 곡 N곡 로드 완료 (채보 M곡)
+[Chart] 커스텀 곡 주입 ▶ 「제목」 (uid, 폴더: 폴더명) | Master | 채보: chart.bms (N노트)
+[Media] 레디·고 감지, 커스텀 미디어 주입을 시작합니다 ▶ 「제목」 (uid, 폴더: 폴더명)
+[Media] 배틀 BGM 주입 ▶ 「제목」 (uid, 폴더: 폴더명) | 파일: bgm.ogg (m:ss)
+[Media] 배틀 BGA 준비 ▶ 「제목」 (uid, 폴더: 폴더명) | 파일: bga.mp4
 Il2Cpp.Boss.InitBossObject: ... 적용 -> name=..., scene=...   (보스가 있는 차트일 때)
 ```
 
@@ -28,13 +30,13 @@ Il2Cpp.Boss.InitBossObject: ... 적용 -> name=..., scene=...   (보스가 있�
 | `[Sync.BGA] 음악 시작에 맞춰 BGA 재생 시작` / `오차가 커서 시크` | Info | BGA 영상이 BGM 위치에서 시작됐다는 곡당 한 줄 / 0.5초 넘게 어긋나 시크했다는 이상 징후입니다. 30초마다 나오는 `최근 30초 BGA-BGM 오차` 요약은 **Verbose**입니다(2026-11-23부터). |
 | `[GameVersion] 게임 6.7.0 (검증 버전과 같음)` | Info | 실행 중인 게임 버전과 MelonLoader 버전(0.7.3)이 모드를 실기 검증한 환경과 일치합니다. 게임 버전, `GameAssembly.dll` 크기, 또는 MelonLoader 버전이 다르면 Warning으로 바뀌며 [CHECKLIST.md](CHECKLIST.md) 5절을 확인해야 합니다. |
 | `모드가 로드되었습니다.` | Info | MelonLoader가 DLL을 정상 로드했습니다. |
-| `[HwaResourceManager] 커스텀 곡 폴더 N개 로드 완료` | Info | 시작 시 `hwa/` 스캔 요약 1줄입니다. 곡별 `[uid] 채보 등록:` 줄은 **Verbose**입니다. |
+| `[CustomSong] 커스텀 곡 N곡 로드 완료 (채보 M곡)` | Info | 시작 시 `hwa/` 스캔 요약 1줄입니다. 곡별 `[uid] 채보 등록:` 줄은 **Verbose**입니다. |
 | `씬이 로드되었습니다` | **Verbose** | Unity 씬 전환이 감지됐습니다. |
-| `DBStageInfo.SetRuntimeMusicData 호출됨` | **Verbose** | 게임이 런타임 차트 데이터를 만들었습니다(공식곡도 찍히며, 기본 수준에서는 커스텀 곡일 때만 아래 `[ExperimentChart] 적용 시작` 줄이 나옵니다). |
-| `[ExperimentChart] 적용 시작` / `적용 건너뜀` | Info / **Verbose** | 커스텀 차트를 적용하는 판(`적용 시작`)은 Info, 공식곡 등 순정 판(`적용 건너뜀`)은 **Verbose**입니다. |
+| `DBStageInfo.SetRuntimeMusicData 호출됨` | **Verbose** | 게임이 런타임 차트 데이터를 만들었습니다(공식곡도 찍히며, 기본 수준에서는 커스텀 곡일 때만 아래 `[Chart] 커스텀 곡 주입` 줄이 나옵니다). |
+| `[Chart] 커스텀 곡 주입 ▶ …` / `[ExperimentChart] 적용 시작`·`건너뜀` | Info / **Verbose** | 배틀에 들어간 커스텀 곡 제목·UID·폴더·난이도·BMS 파일·노트 수 요약 1줄이 Info, 내부 판정 이유·원본 인덱스 세부 정보 및 순정 곡 스킵은 **Verbose**입니다. |
 | `[ExperimentChart.Dt] 'dt를 권장 표로 고치기' 활성화/비활성화` | Info / Warning | `info.txt` 설정에 따라 노트 `_dt`를 권장표로 덮어쓴 개수, `비활성화` 명시 시의 보정 대상 미리보기, 또는 허용 범위 밖 `_dt` 경고를 출력합니다([DT_RECOMMENDED_TABLE.md](DT_RECOMMENDED_TABLE.md)). |
 | `실험 노트 추가` | **Verbose** | 노트 하나가 실제 `MusicData`로 들어갔습니다(노트마다 한 줄이라 Verbose에만 남깁니다). |
-| `실험 차트 적용 완료` | Info | 원본 리스트를 실험 리스트로 재구성했습니다. |
+| `[Media] 배틀 BGM 주입 ▶ …` / `배틀 BGA 준비 ▶ …` | Info | 배틀에 주입된 곡 표기와 실제 로드된 `.ogg`(길이) / `.mp4` 파일명을 1줄씩 출력합니다. |
 | `PnlPreparation.OnEnable: 곡 이름=…` 등 (`LogCompact`) | **Verbose** | 준비 화면에서 읽은 곡 정보입니다. 예전 문서의 `PnlStage.ChangeFinalMusic` 로그는 지금 없습니다. |
 | `Boss.InitBossObject 호출` | **Verbose** | 실제 보스 오브젝트 초기화가 시작됐습니다(배틀 중 보스 교체마다 찍혀 Verbose로 내렸습니다). |
 | `Boss.InitBossObject: … 동적 보스 매핑 적용` | Info | BMS의 첫 `in` 노트로 보스 이름/씬이 정해졌습니다. |

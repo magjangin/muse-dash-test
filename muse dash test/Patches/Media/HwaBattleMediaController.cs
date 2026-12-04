@@ -402,10 +402,15 @@ namespace muse_dash_test
                 DestroyUnreferencedRetiredClips("new battle BGM applied");
                 ProgressBarPatch.OnCustomAudioClipLoaded(clip.length);
 
-                if (ModLogger.IsLevelEnabled(ModLogLevel.Info))
+                string songLabel = HwaResourceManager.DescribeSongForLog(uid);
+                string dur = LogFormatRules.FormatDuration(clip.length);
+                string durSuffix = string.IsNullOrEmpty(dur) ? string.Empty : $" ({dur})";
+                ModLogger.Msg($"[Media] 배틀 BGM 주입 ▶ {songLabel} | 파일: {clip.name}{durSuffix}");
+
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
                     long heapMem = GC.GetTotalMemory(false);
-                    ModLogger.Msg($"[HwaBattleMediaController.Memory] 배틀 BGM 주입 완료 (ManagedHeap={heapMem / 1048576f:F2}MB): loadedClip={DescribeAudioClip(clip)}");
+                    ModLogger.Verbose($"[HwaBattleMediaController.Memory] 배틀 BGM 주입 완료 (ManagedHeap={heapMem / 1048576f:F2}MB): loadedClip={DescribeAudioClip(clip)}");
                 }
             }
             finally

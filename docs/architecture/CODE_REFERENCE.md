@@ -392,6 +392,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | --- | --- |
 | `ModInfo.cs` | 모드 버전의 단일 출처(`MelonInfo`·어셈블리 버전이 읽음, `CHANGELOG.md`와 함께 올림) |
 | `ModLogMessageHandler.cs` | 보간 문자열 로그 핸들러. 레벨이 꺼져 있으면 문자열을 만들지 않음 |
+| `LogFormatRules.cs` | 곡 표기(`「제목」 (uid, 폴더)`), 난이도·길이·활성 옵션 등 Info 로그 가독성 포매터(게임 비의존) |
 | `GameVersionCheck.cs` | 검증 버전(6.7.0)·`GameAssembly.dll` 크기 지문·MelonLoader 버전(0.7.3)과 비교해 업데이트 경고 한 줄 |
 | `AtomicFile.cs` | 임시 파일에 쓰고 이름 바꾸기로 덮어쓰는 안전 저장(기록·설정·플래그) |
 | `RecordArchive.cs` | 채보가 바뀐 슬롯의 옛 기록을 `record/archive/{파일}.{지문}.json`으로 보관하는 규칙(되돌리면 복원) |
