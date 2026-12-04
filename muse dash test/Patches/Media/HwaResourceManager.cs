@@ -34,12 +34,16 @@ namespace muse_dash_test
                 List<string> songDirs = DiscoverSongDirectories();
                 if (songDirs.Count > 0)
                 {
-                    ModLogger.Msg($"[HwaResourceManager] 총 {songDirs.Count}개의 하위 폴더/곡 폴더를 발견했습니다.");
+                    int registeredBmsCount = 0;
                     for (int i = 0; i < songDirs.Count; i++)
                     {
                         string uid = CustomContentIds.CreateVirtualSongUid(i);
-                        RegisterSongDirectory(uid, songDirs[i]);
+                        if (RegisterSongDirectory(uid, songDirs[i]))
+                        {
+                            registeredBmsCount++;
+                        }
                     }
+                    ModLogger.Msg($"[CustomSong] 커스텀 곡 {songDirs.Count}곡 로드 완료 (채보 {registeredBmsCount}곡)");
                 }
                 else
                 {
@@ -125,7 +129,7 @@ namespace muse_dash_test
         /// <summary>
         /// 단일 곡 폴더의 manifest(없으면 폴백)와 BMS 차트를 로드해 캐시에 등록합니다.
         /// </summary>
-        private static void RegisterSongDirectory(string uid, string dir)
+        private static bool RegisterSongDirectory(string uid, string dir)
         {
             ModLogger.Verbose($"[HwaResourceManager] [{uid}] 매핑 시도: folder={dir}");
 
@@ -142,13 +146,14 @@ namespace muse_dash_test
             {
                 cachedManifests[uid] = manifest;
             }
-            if (bmsCharts != null)
+            bool registeredBms = bmsCharts != null;
+            if (registeredBms)
             {
                 lock (cachedBmsCharts)
                 {
                     cachedBmsCharts[uid] = bmsCharts;
                 }
-                ModLogger.Msg($"[HwaResourceManager] [{uid}] 채보 등록: {bmsCharts.Describe()}");
+                ModLogger.Verbose($"[HwaResourceManager] [{uid}] 채보 등록: {bmsCharts.Describe()}");
             }
             else
             {
@@ -176,6 +181,7 @@ namespace muse_dash_test
             }
 
             ModLogger.Verbose($"[HwaResourceManager] [{uid}] 등록 완료: {HwaManifestLoader.DescribeManifest(manifest)}");
+            return registeredBms;
         }
 
         private static HwaManifest CreateFallbackManifest(string uid, string dir)
@@ -390,6 +396,22 @@ namespace muse_dash_test
             {
                 return new List<string>(virtualUids);
             }
+        }
+
+        /// <summary>로그 출력용 커스텀 곡 표기(제목 · UID · 폴더명)를 만듭니다.</summary>
+        public static string DescribeSongForLog(string uid)
+        {
+            if (string.IsNullOrWhiteSpace(uid)) return "(알 수 없음)";
+
+            HwaManifest manifest = GetManifest(uid);
+            string title = !string.IsNullOrWhiteSpace(manifest?.CustomTitle) ? manifest.CustomTitle : manifest?.Title;
+            string dir = manifest?.SongRootDirectory;
+            if (string.IsNullOrWhiteSpace(dir))
+            {
+                TryGetSongDirectory(uid, out dir);
+            }
+
+            return LogFormatRules.FormatSongLabel(uid, title, dir);
         }
     }
 }

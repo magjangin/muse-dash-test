@@ -43,7 +43,7 @@ namespace muse_dash_test
 
             ModLogger.Msg("모드가 로드되었습니다.");
             try { EnableMultiTouch(); } catch (Exception ex) { ModLogger.Verbose($"[MainMod.Init] 무시된 예외: {ex.Message}"); }
-            ModLogger.Msg("HywHpTextMod - 체력바 텍스트 모드가 성공적으로 연동 활성화되었습니다!");
+            ModLogger.Verbose("HywHpTextMod - 체력바 텍스트 모드가 성공적으로 연동 활성화되었습니다!");
 
             // hwa 작업 폴더 생성 및 이전 실행의 진단 덤프 정리는 PatchHealthCheck보다 먼저 수행합니다.
             // 역순이면 PatchHealthCheck가 게임 업데이트로 생성한 tag_manager_dump.txt를 CleanupStaleDumpFiles가 즉시 지웁니다.
@@ -51,7 +51,7 @@ namespace muse_dash_test
             {
                 string hwaPath = HwaResourceManager.HwaFolderPath;
                 Directory.CreateDirectory(hwaPath);
-                ModLogger.Msg($"hwa 폴더를 확인/생성했습니다: {hwaPath}");
+                ModLogger.Verbose($"hwa 폴더를 확인/생성했습니다: {hwaPath}");
                 CleanupStaleDumpFiles(hwaPath);
             }, maxConsecutiveFailures: 0);
 
@@ -77,7 +77,7 @@ namespace muse_dash_test
             {
                 string hwaTagImageFolderPath = Path.Combine(MelonLoader.Utils.MelonEnvironment.GameRootDirectory, "hwa tag image");
                 Directory.CreateDirectory(hwaTagImageFolderPath);
-                ModLogger.Msg($"hwa tag image 폴더를 확인/생성했습니다: {hwaTagImageFolderPath}");
+                ModLogger.Verbose($"hwa tag image 폴더를 확인/생성했습니다: {hwaTagImageFolderPath}");
                 EmbeddedResource.EnsureTagIcon(hwaTagImageFolderPath);
             }, maxConsecutiveFailures: 0);
 
@@ -87,7 +87,7 @@ namespace muse_dash_test
             FeatureGuard.Run("Init.SpineSkinFolder", () =>
             {
                 CustomSkinInjector.EnsureSetFolders();
-                ModLogger.Msg($"skin test 폴더를 확인/생성했습니다: {CustomSkinInjector.SkinTestDirectory}");
+                ModLogger.Verbose($"skin test 폴더를 확인/생성했습니다: {CustomSkinInjector.SkinTestDirectory}");
                 foreach (var baseName in CustomSkinInjector.KnownBaseNames)
                 {
                     ModLogger.Verbose($"  - 캐릭터 세트 폴더: {CustomSkinInjector.GetSetDirectory(SkinKind.Character, baseName)}");
@@ -171,7 +171,7 @@ namespace muse_dash_test
 
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
-            ModLogger.Msg($"씬이 로드되었습니다: {sceneName} (빌드 인덱스: {buildIndex})");
+            ModLogger.Verbose($"씬이 로드되었습니다: {sceneName} (빌드 인덱스: {buildIndex})");
 
             // 씬 전환은 게임 상태가 크게 바뀌는 지점이므로, 특정 씬에서만 일시적으로 실패해
             // 자동 비활성화된 기능들에게 1회 재시도 기회를 부여합니다.

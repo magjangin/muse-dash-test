@@ -44,6 +44,7 @@ namespace muse_dash_test
             // 노트 목록은 스펙 계산(BMS 변환 포함)이 끝난 뒤에 비웁니다. 변환 중 예외가 나도 원본 목록이 남습니다.
             System.Collections.Generic.List<ExperimentNoteSpec> runtimeSpecs = null;
             bool usedBmsSpecs = false;
+            string bmsFileName = null;
             if (UseBmsInjection && muse_dash_test.HwaResourceManager.TryGetCachedHwaBmsChart(activeUid, difficulty, out var bmsChart, out string bmsDescription))
             {
                 var bmsSpecs = BuildBmsExperimentNotes(bmsChart, activeUid);
@@ -51,7 +52,8 @@ namespace muse_dash_test
                 {
                     runtimeSpecs = BuildRuntimeExperimentNotes(bmsSpecs);
                     usedBmsSpecs = true;
-                    ModLogger.Msg($"[ExperimentChart.Bms] BMS 차트 주입 사용: difficulty={difficulty}, specs={runtimeSpecs.Count}, {bmsDescription}");
+                    bmsFileName = LogFormatRules.GetLastPathSegment(bmsChart?.SourcePath);
+                    ModLogger.Verbose($"[ExperimentChart.Bms] BMS 차트 주입 사용: difficulty={difficulty}, specs={runtimeSpecs.Count}, {bmsDescription}");
                 }
                 else
                 {
@@ -115,7 +117,11 @@ namespace muse_dash_test
             // 인게임 정확도 오버라이드를 위해 노트 타입별 개수를 집계해 세션에 저장합니다.
             RecountNoteTypes(musicList);
 
-            ModLogger.Msg($"실험 차트 적용 완료: {musicList.Count}개 노트 ([0] 원본 유지, 원본 index {SourceNoteIndex} 복사 후 지정 노트로 변형)");
+            string songLabel = HwaResourceManager.DescribeSongForLog(activeUid);
+            string diffName = LogFormatRules.FormatDifficultyName(difficulty);
+            string chartLabel = usedBmsSpecs && !string.IsNullOrEmpty(bmsFileName) ? bmsFileName : "기본 테스트 채보";
+            ModLogger.Msg($"[Chart] 커스텀 곡 주입 ▶ {songLabel} | {diffName} | 채보: {chartLabel} ({musicList.Count}노트)");
+            ModLogger.Verbose($"실험 차트 적용 완료: {musicList.Count}개 노트 ([0] 원본 유지, 원본 index {SourceNoteIndex} 복사 후 지정 노트로 변형)");
         }
 
         private static void RestoreOriginalNotes(Il2CppSystem.Collections.Generic.List<MusicData> musicList, System.Collections.Generic.List<MusicData> originalNotes)
@@ -218,7 +224,7 @@ namespace muse_dash_test
             CustomPlaySession.Current.TotalHearts = totalHearts;
             CustomPlaySession.Current.TotalBlueNotes = totalBlueNotes;
 
-            ModLogger.Msg($"[APMod.Accuracy] Custom chart note counts: Standard={totalStandard}, Gears={totalGears}, Hearts={totalHearts}, BlueNotes={totalBlueNotes}");
+            ModLogger.Verbose($"[APMod.Accuracy] Custom chart note counts: Standard={totalStandard}, Gears={totalGears}, Hearts={totalHearts}, BlueNotes={totalBlueNotes}");
             ModLogger.Verbose($"[APMod.Accuracy.LongDiag] Long 노트 진단: type==Long 총 {longCount}개 (머리={longHeadCount}, 몸통={longBodyCount}, 꼬리={longTailCount}) -> 분모 인정 {longDenominatorCount}개 (머리 및 꼬리만 분모로 인정)");
             ModLogger.Verbose($"[APMod.Accuracy.Diag] 추가 집계 진단: Heart(유형/UID)={heartCount}개, BlueNote(유형/UID)={blueNoteCount}개");
         }

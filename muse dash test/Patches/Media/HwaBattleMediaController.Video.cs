@@ -27,14 +27,17 @@ namespace muse_dash_test
                 string[] mp4Files = Directory.GetFiles(folderPath, "*.mp4", searchOption);
                 if (mp4Files == null || mp4Files.Length == 0)
                 {
-                    ModLogger.Msg($"[HwaBattleMediaController.Video] {folderPath} 폴더에 mp4 파일이 없습니다.");
+                    ModLogger.Verbose($"[HwaBattleMediaController.Video] {folderPath} 폴더에 mp4 파일이 없습니다.");
                     return;
                 }
 
                 Array.Sort(mp4Files, StringComparer.OrdinalIgnoreCase);
                 string mp4Path = mp4Files[0];
-                FileInfo mp4Info = new FileInfo(mp4Path);
-                ModLogger.Msg($"[HwaBattleMediaController.Video] mp4 비디오 주입 대상 발견: path={mp4Path}, fileName={mp4Info.Name}, size={mp4Info.Length}");
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                {
+                    FileInfo mp4Info = new FileInfo(mp4Path);
+                    ModLogger.Verbose($"[HwaBattleMediaController.Video] mp4 비디오 주입 대상 발견: path={mp4Path}, fileName={mp4Info.Name}, size={mp4Info.Length}");
+                }
 
                 DestroyActiveVideoQuad(mainCam);
 
@@ -85,7 +88,9 @@ namespace muse_dash_test
                 activeVideoPlayer = videoPlayer;
                 HwaSyncManager.SetBgaPlayer(videoPlayer);
                 videoPlayer.Prepare();
-                ModLogger.Msg("[HwaBattleMediaController.Video] BGA 비디오 준비를 시작했습니다(음악 시작 때 BGM 위치에서 재생, 영상 오디오 켬).");
+                string songLabel = HwaResourceManager.DescribeSongForLog(CustomPlaySession.Current.LastKnownMusicUid);
+                ModLogger.Msg($"[Media] 배틀 BGA 준비 ▶ {songLabel} | 파일: {Path.GetFileName(mp4Path)}");
+                ModLogger.Verbose($"[HwaBattleMediaController.Video] BGA 비디오 세부 설정: path={mp4Path}, 음악 시작 때 BGM 위치에서 재생, 영상 오디오 켬");
 
                 if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
@@ -170,7 +175,7 @@ namespace muse_dash_test
                 name = "HwaSharedVideoMaterial",
                 hideFlags = HideFlags.DontUnloadUnusedAsset
             };
-            ModLogger.Msg($"[HwaBattleMediaController.Video] '{shader.name}' 셰이더 기반 공유 비디오 머티리얼을 생성했습니다.");
+            ModLogger.Verbose($"[HwaBattleMediaController.Video] '{shader.name}' 셰이더 기반 공유 비디오 머티리얼을 생성했습니다.");
             return sharedVideoMaterial;
         }
 

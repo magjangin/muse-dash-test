@@ -288,7 +288,7 @@ namespace muse_dash_test
             var animation = data.FindAnimation(animationName);
             if (animation == null)
             {
-                ModLogger.Msg($"[GhostNote.AlphaTimeline] 애니메이션을 찾지 못했습니다: {animationName}");
+                ModLogger.Verbose($"[GhostNote.AlphaTimeline] 애니메이션을 찾지 못했습니다: {animationName}");
                 return;
             }
 
@@ -335,9 +335,12 @@ namespace muse_dash_test
             if (opaque) currentlyOpaqueKeys.Add(cacheKey);
             else currentlyOpaqueKeys.Remove(cacheKey);
 
-            string skelDesc = $"{SkeletonNameOf(controller, data)}|0x{data.Pointer:X}|{animationName}";
-            ModLogger.Msg($"[GhostNote.AlphaTimeline] {ObjectNameOf(controller)} '{skelDesc}' {(opaque ? "고정" : "복원")} 완료: 타임라인 {count}개 중 컬러 {colorTimelines}개, " +
-                            $"알파 키 {alphaKeys}개를 {(opaque ? "1로 고정" : "원본으로 되돌림")} (이동/스케일 타임라인은 그대로)");
+            if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+            {
+                string skelDesc = $"{SkeletonNameOf(controller, data)}|0x{data.Pointer:X}|{animationName}";
+                ModLogger.Verbose($"[GhostNote.AlphaTimeline] {ObjectNameOf(controller)} '{skelDesc}' {(opaque ? "고정" : "복원")} 완료: 타임라인 {count}개 중 컬러 {colorTimelines}개, " +
+                                  $"알파 키 {alphaKeys}개를 {(opaque ? "1로 고정" : "원본으로 되돌림")} (이동/스케일 타임라인은 그대로)");
+            }
         }
 
 

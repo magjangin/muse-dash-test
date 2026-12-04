@@ -230,7 +230,7 @@ namespace muse_dash_test.Patches.UI.Welcome
                 if (instance.m_NewVersionTip != null && instance.m_NewVersionTip.activeSelf)
                 {
                     instance.m_NewVersionTip.SetActive(false);
-                    ModLogger.Msg("[UI.UpdateNotice] 타이틀 화면의 '업데이트 요청!' 배지를 자동으로 비활성화했습니다.");
+                    ModLogger.Verbose("[UI.UpdateNotice] 타이틀 화면의 '업데이트 요청!' 배지를 자동으로 비활성화했습니다.");
                 }
             }
             catch (Exception ex)
@@ -248,7 +248,7 @@ namespace muse_dash_test.Patches.UI.Welcome
                 if (controller.gameObject.activeSelf)
                 {
                     controller.gameObject.SetActive(false);
-                    ModLogger.Msg("[UI.UpdateNotice] 설정 화면 등의 전역 '업데이트 요청!' 컨트롤러(RecommendVersionController)를 비활성화했습니다.");
+                    ModLogger.Verbose("[UI.UpdateNotice] 설정 화면 등의 전역 '업데이트 요청!' 컨트롤러(RecommendVersionController)를 비활성화했습니다.");
                 }
             }
             catch (Exception ex)

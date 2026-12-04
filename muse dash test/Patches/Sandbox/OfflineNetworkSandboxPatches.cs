@@ -47,7 +47,7 @@ namespace muse_dash_test
                 string url = instance?.url;
                 if (!string.IsNullOrEmpty(url) && (url.IndexOf("peropero.net", StringComparison.OrdinalIgnoreCase) >= 0 || url.IndexOf("thinkingdata", StringComparison.OrdinalIgnoreCase) >= 0))
                 {
-                    ModLogger.Msg($"[OfflineSandbox.Network] 🛡️ 외부 서버 요청 원천 차단 (오프라인 격리/{hookName}): {url}");
+                    ModLogger.Verbose($"[OfflineSandbox.Network] 🛡️ 외부 서버 요청 원천 차단 (오프라인 격리/{hookName}): {url}");
                     try
                     {
                         // FailCallback은 m_RetryCount < m_MaxRetryCount이면 Private_SendRequest()로 즉시 재시도하므로

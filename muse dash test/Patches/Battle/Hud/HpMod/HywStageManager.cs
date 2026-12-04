@@ -73,7 +73,7 @@ namespace muse_dash_test
             IsInStageStatic = false;
             targetTextComponent = null;
             attemptedHealthBarId = 0;
-            ModLogger.Msg(logMessage);
+            ModLogger.Verbose(logMessage);
         }
 
         public void CheckForStageAndModify()
@@ -126,7 +126,7 @@ namespace muse_dash_test
                     // OnGUI 게이트가 함께 쓰므로 이 설정과 무관하게 항상 돌아야 합니다.
                     if (HywHpText.ShouldApply)
                     {
-                        ModLogger.Msg("[HywHpTextMod] 스테이지 진입 감지: UI 덮어쓰기를 실행합니다.");
+                        ModLogger.Verbose("[HywHpTextMod] 스테이지 진입 감지: UI 덮어쓰기를 실행합니다.");
                         ModifyHealthBar();
                     }
                 }
@@ -134,7 +134,7 @@ namespace muse_dash_test
                 {
                     // 재시작 감지 (새 체력바 오브젝트가 생겼는데 아직 워터마크가 붙지 않은 경우)
                     attemptedHealthBarId = barId;
-                    ModLogger.Msg("[HywHpTextMod] 스테이지 재시작 감지: UI를 다시 덮어씁니다.");
+                    ModLogger.Verbose("[HywHpTextMod] 스테이지 재시작 감지: UI를 다시 덮어씁니다.");
                     ModifyHealthBar();
                 }
             }
@@ -204,11 +204,11 @@ namespace muse_dash_test
                 
                 // 텍스트 스타일 적용
                 HywTextStyler.ApplyMadeByHywStyle(textComponent);
-                ModLogger.Msg("체력바 텍스트가 성공적으로 변경되었습니다!");
+                ModLogger.Verbose("체력바 텍스트가 성공적으로 변경되었습니다!");
             }
             catch (System.Exception ex)
             {
-                ModLogger.Msg($"체력바 수정 중 오류 발생: {ex.Message}");
+                ModLogger.Warning($"체력바 수정 중 오류 발생: {ex.Message}");
             }
         }
     }

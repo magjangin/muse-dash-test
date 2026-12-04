@@ -30,7 +30,7 @@ namespace muse_dash_test.Patches
             yield return new UnityEngine.WaitForSeconds(6.0f);
             if (generation == guardGeneration && !isEndReached)
             {
-                ModLogger.Msg("ℹ️ [APMod.Guard] 승리 연출 후 결과 화면 진입이 스킵되었거나 이탈(재시작/퇴장)되었습니다.");
+                ModLogger.Verbose("ℹ️ [APMod.Guard] 승리 연출 후 결과 화면 진입이 스킵되었거나 이탈(재시작/퇴장)되었습니다.");
             }
         }
     }
@@ -88,21 +88,21 @@ namespace muse_dash_test.Patches
 
             if (instance == null)
             {
-                ModLogger.Msg("[APMod] __instance가 null입니다!");
+                ModLogger.Verbose("[APMod] __instance가 null입니다!");
                 return;
             }
 
             var comp = instance.m_CurVictoryComp;
             if (comp == null)
             {
-                ModLogger.Msg("[APMod] m_CurVictoryComp가 null입니다!");
+                ModLogger.Verbose("[APMod] m_CurVictoryComp가 null입니다!");
                 return;
             }
 
             var fcGo = comp.fullCombo; // PnlFullComboText GameObject
             if (fcGo == null)
             {
-                ModLogger.Msg("[APMod] comp.fullCombo가 null입니다.");
+                ModLogger.Verbose("[APMod] comp.fullCombo가 null입니다.");
                 return;
             }
 
@@ -113,7 +113,7 @@ namespace muse_dash_test.Patches
             }
             else
             {
-                ModLogger.Msg("[APMod] 일반 풀콤보 또는 퍼펙트 미달성. 기존 FULL COMBO 문자 복원 활성화.");
+                ModLogger.Verbose("[APMod] 일반 풀콤보 또는 퍼펙트 미달성. 기존 FULL COMBO 문자 복원 활성화.");
                 RestoreFullComboBanner(fcGo.transform);
             }
         }
@@ -208,7 +208,7 @@ namespace muse_dash_test.Patches
             if (customApTransform != null)
             {
                 customApTransform.gameObject.SetActive(true);
-                ModLogger.Msg("[APMod] 커스텀 ALL PERFECT 배너 텍스트 활성화 완료.");
+                ModLogger.Verbose("[APMod] 커스텀 ALL PERFECT 배너 텍스트 활성화 완료.");
                 return;
             }
 
@@ -218,7 +218,7 @@ namespace muse_dash_test.Patches
         // 커스텀 "ALL PERFECT!" 텍스트 오브젝트를 신규 생성하고 스타일을 적용합니다.
         private static void CreateAllPerfectBanner(Transform fcTransform)
         {
-            ModLogger.Msg("[APMod] CustomAPText 게임 오브젝트 신규 생성 프로세스 시작...");
+            ModLogger.Verbose("[APMod] CustomAPText 게임 오브젝트 신규 생성 프로세스 시작...");
             var apGo = new GameObject("CustomAPText");
             apGo.transform.SetParent(fcTransform, false);
 
@@ -247,7 +247,7 @@ namespace muse_dash_test.Patches
                 rect.sizeDelta = new Vector2(1000f, 200f);
             }
 
-            ModLogger.Msg("[APMod] 커스텀 ALL PERFECT 배너 텍스트 생성 성공.");
+            ModLogger.Verbose("[APMod] 커스텀 ALL PERFECT 배너 텍스트 생성 성공.");
         }
 
         // 게임플레이 중 캐싱한 프리미엄 폰트 → PnlVictory accuracyTxt → 씬 내 임의 Text → Arial 순으로 폰트를 해석합니다.
@@ -281,11 +281,11 @@ namespace muse_dash_test.Patches
             {
                 targetFont = anyText.font;
                 VictoryDataCache.PremiumFont = targetFont; // 다음 호출 시 FindObjectOfType 회피용 캐싱
-                ModLogger.Msg("[APMod] 활성화된 씬 내 Text 컴포넌트에서 폰트 획득 및 캐싱 완료.");
+                ModLogger.Verbose("[APMod] 활성화된 씬 내 Text 컴포넌트에서 폰트 획득 및 캐싱 완료.");
                 return targetFont;
             }
 
-            ModLogger.Msg("[APMod] 폴백 빌트인 Arial 폰트 적용.");
+            ModLogger.Verbose("[APMod] 폴백 빌트인 Arial 폰트 적용.");
             return Resources.GetBuiltinResource<Font>("Arial.ttf");
         }
 

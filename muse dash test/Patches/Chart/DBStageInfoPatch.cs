@@ -107,12 +107,12 @@ namespace muse_dash_test
 
                 if (!CustomPlaySession.Current.ShouldApplyExperimentChart)
                 {
-                    ModLogger.Msg($"[ExperimentChart] 적용 건너뜀: {CustomPlaySession.Current.LastApplyDecisionDescription} (현재 UID: {uid ?? "(null)"}, apply={CustomPlaySession.Current.ShouldApplyExperimentChart}, reason={CustomPlaySession.Current.LastApplyDecisionReasonCode}, isExperimentModeActive={CustomPlaySession.Current.IsExperimentModeActive}, selectedUid={CustomPlaySession.Current.SelectedMusicUid}, lastClickedUid={CustomPlaySession.Current.LastClickedMusicUid})");
+                    ModLogger.Verbose($"[ExperimentChart] 적용 건너뜀: {CustomPlaySession.Current.LastApplyDecisionDescription} (현재 UID: {uid ?? "(null)"}, apply={CustomPlaySession.Current.ShouldApplyExperimentChart}, reason={CustomPlaySession.Current.LastApplyDecisionReasonCode}, isExperimentModeActive={CustomPlaySession.Current.IsExperimentModeActive}, selectedUid={CustomPlaySession.Current.SelectedMusicUid}, lastClickedUid={CustomPlaySession.Current.LastClickedMusicUid})");
                     DumpMusicList(__instance);
                     return;
                 }
 
-                ModLogger.Msg($"[ExperimentChart] 적용 시작: uid={uid ?? "(null)"}, reason={CustomPlaySession.Current.LastApplyDecisionReasonCode}, detail={CustomPlaySession.Current.LastApplyDecisionDescription}, isExperimentModeActive={CustomPlaySession.Current.IsExperimentModeActive}, selectedUid={CustomPlaySession.Current.SelectedMusicUid}, lastClickedUid={CustomPlaySession.Current.LastClickedMusicUid}");
+                ModLogger.Verbose($"[ExperimentChart] 적용 시작: uid={uid ?? "(null)"}, reason={CustomPlaySession.Current.LastApplyDecisionReasonCode}, detail={CustomPlaySession.Current.LastApplyDecisionDescription}, isExperimentModeActive={CustomPlaySession.Current.IsExperimentModeActive}, selectedUid={CustomPlaySession.Current.SelectedMusicUid}, lastClickedUid={CustomPlaySession.Current.LastClickedMusicUid}");
                 // 이 배틀에서 쓸 채보의 지문을 지금 고정합니다. 결과 저장은 이 값을 써서, 플레이 중 파일이 바뀌어도 기록이 섞이지 않습니다.
                 int difficulty = CustomRecordStore.ResolveBattleDifficulty();
                 CustomPlaySession.Current.RememberBattleChart(uid, difficulty, muse_dash_test.ChartFingerprint.ForUid(uid, difficulty));

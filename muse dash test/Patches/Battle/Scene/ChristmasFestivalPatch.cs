@@ -129,7 +129,7 @@ namespace muse_dash_test
                 if (!ChristmasFestival.ShouldForceForCurrentSong(out string reason)) return;
 
                 __result = ChristmasFestival.Scene05Christmas;
-                ModLogger.Msg($"[ChristmasFestival] 씬 {ChristmasFestival.Scene05} -> {__result} ({reason})");
+                ModLogger.Verbose($"[ChristmasFestival] 씬 {ChristmasFestival.Scene05} -> {__result} ({reason})");
             }
             catch (Exception ex)
             {
@@ -150,7 +150,7 @@ namespace muse_dash_test
                 if (!ChristmasFestival.ShouldForceForCurrentSong(out string reason)) return;
 
                 __result = ChristmasFestival.Boss05Christmas;
-                ModLogger.Msg($"[ChristmasFestival] 보스 {ChristmasFestival.Boss05} -> {__result} ({reason})");
+                ModLogger.Verbose($"[ChristmasFestival] 보스 {ChristmasFestival.Boss05} -> {__result} ({reason})");
             }
             catch (Exception ex)
             {

@@ -89,7 +89,7 @@ namespace muse_dash_test
             if (clipLength > 1f)
             {
                 customAudioDuration = clipLength;
-                ModLogger.Msg($"[ProgressBarPatch] 커스텀 BGM 길이 반영: audio={clipLength:F2}s, chart={cachedChartDuration:F2}s, effective={GetEffectiveDuration():F2}s");
+                ModLogger.Verbose($"[ProgressBarPatch] 커스텀 BGM 길이 반영: audio={clipLength:F2}s, chart={cachedChartDuration:F2}s, effective={GetEffectiveDuration():F2}s");
             }
         }
 
@@ -228,7 +228,7 @@ namespace muse_dash_test
                 if (CustomPlaySession.Current.ShouldApplyExperimentChart)
                 {
                     float effective = ProgressBarPatch.GetEffectiveDuration();
-                    ModLogger.Msg($"[ProgressBarPatch] 커스텀 채보 기준 초기 유효 길이: {effective:F2}s");
+                    ModLogger.Verbose($"[ProgressBarPatch] 커스텀 채보 기준 초기 유효 길이: {effective:F2}s");
                 }
 
                 if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))

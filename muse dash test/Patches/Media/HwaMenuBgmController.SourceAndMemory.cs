@@ -164,7 +164,7 @@ namespace muse_dash_test
                 }
 
                 // 핀포인트 검색 실패 시에만 예외적으로 씬 내 전체 스캔 진행 (폴백)
-                ModLogger.Msg("[MenuBGM] 핀포인트 검색 실패, 씬 내 모든 AudioSource 스캔 폴백 진행");
+                ModLogger.Verbose("[MenuBGM] 핀포인트 검색 실패, 씬 내 모든 AudioSource 스캔 폴백 진행");
                 AudioSource[] sources = UnityEngine.Object.FindObjectsOfType<AudioSource>();
                 if (sources == null || sources.Length == 0)
                 {

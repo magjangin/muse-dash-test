@@ -13,7 +13,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[PnlBattle.GameStart] 호출됨: {__instance}");
+                ModLogger.Verbose($"[PnlBattle.GameStart] 호출됨: {__instance}");
                 string uid = muse_dash_test.CustomPlaySession.Current.LastKnownMusicUid;
                 muse_dash_test.DiscordPresenceManager.UpdateForPlaying(uid);
                 muse_dash_test.HwaSyncManager.SetBattleActive(true);

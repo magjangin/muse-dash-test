@@ -98,7 +98,7 @@ namespace muse_dash_test
                                         {
                                             if (boss.m_BossObjects == null || !boss.m_BossObjects.ContainsKey(sceneId))
                                             {
-                                                ModLogger.Msg($"[DynamicSwap] BMS 보스 사전 로드(Pre-warm): name={bossName}, scene={sceneId}");
+                                                ModLogger.Verbose($"[DynamicSwap] BMS 보스 사전 로드(Pre-warm): name={bossName}, scene={sceneId}");
                                                 boss.InitBossObject(bossName, sceneId, false);
                                                 if (boss.m_CurBossObject != null)
                                                 {
@@ -202,7 +202,7 @@ namespace muse_dash_test
             {
                 if (CustomPlaySession.Current.ShouldApplyExperimentChart && !CustomPlaySession.Current.IsDynamicBossSwap)
                 {
-                    ModLogger.Msg($"Il2Cpp.Boss.InitBossObject 완료: name={name}, scene={scene}, isLast={isLast}");
+                    ModLogger.Verbose($"Il2Cpp.Boss.InitBossObject 완료: name={name}, scene={scene}, isLast={isLast}");
                 }
                 else
                 {
