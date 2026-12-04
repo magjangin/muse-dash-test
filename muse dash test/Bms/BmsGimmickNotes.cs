@@ -49,8 +49,6 @@ namespace muse_dash_test
             return Registry.TryGetValue(uid, out info);
         }
 
-        public static bool IsOfficialGimmickUid(string uid) => TryLookup(uid, out _);
-
         public static bool IsTriggerUid(string uid) => TryLookup(uid, out var info) && !info.IsFlyingNote;
 
         /// <summary>
