@@ -145,7 +145,7 @@ namespace muse_dash_test
                         __instance.offset = customOffset;
                         
                         if (ShouldLogFor(ref lastFixedOffsetUid, uid, "FixedOffset:"))
-                            ModLogger.Msg($"[OffsetInject] FixedOffset 오버라이드 완료. 곡={uid}, 기존={originalOffset}초 -> 주입={customOffset}초");
+                            ModLogger.Verbose($"[OffsetInject] FixedOffset 오버라이드 완료. 곡={uid}, 기존={originalOffset}초 -> 주입={customOffset}초");
                     }
                 }
             }
@@ -181,7 +181,7 @@ namespace muse_dash_test
                         if (ShouldLogFor(ref lastFixedMusicOffsetUid, uid, "FixedMusicOffset:"))
                         {
                             string bgmName = bgm != null ? bgm.name : "(null)";
-                            ModLogger.Msg($"[OffsetInject] FixedMusicOffset 오버라이드 완료. BGM={bgmName}, 곡={uid}, 기존={originalOffset}초 -> 주입={customOffset}초");
+                            ModLogger.Verbose($"[OffsetInject] FixedMusicOffset 오버라이드 완료. BGM={bgmName}, 곡={uid}, 기존={originalOffset}초 -> 주입={customOffset}초");
                         }
                     }
                 }
@@ -211,7 +211,7 @@ namespace muse_dash_test
                     if (manifest != null && manifest.Delay.HasValue)
                     {
                         double customDelay = manifest.Delay.Value;
-                        bool shouldLogDelay = ShouldLogFor(ref lastDelayUid, uid, "delay:");
+                        bool shouldLogDelay = ModLogger.IsLevelEnabled(ModLogLevel.Verbose) && ShouldLogFor(ref lastDelayUid, uid, "delay:");
                         string originalStr = shouldLogDelay ? __result.ToString() : null;
 
                         // (Il2CppSystem.Decimal)double 변환은 매 호출 il2cpp_runtime_invoke(op_Explicit) 박싱을 일으키므로,
@@ -230,7 +230,7 @@ namespace muse_dash_test
                         __result = delayDecimal;
 
                         if (shouldLogDelay)
-                            ModLogger.Msg($"[OffsetInject] DBStageInfo.delay Getter 오버라이드 완료. 곡={uid}, 기존={originalStr} -> 주입={customDelay}");
+                            ModLogger.Verbose($"[OffsetInject] DBStageInfo.delay Getter 오버라이드 완료. 곡={uid}, 기존={originalStr} -> 주입={customDelay}");
                     }
                 }
             }

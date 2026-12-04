@@ -10,14 +10,14 @@
 [PatchInstaller] 패치 클래스 N개를 적용했습니다.
 [PatchHealth] 패치 대상 N개 전부 정상 해석되었습니다.
 모드가 로드되었습니다.
-씬이 로드되었습니다: ...
+[HwaResourceManager] 커스텀 곡 폴더 N개 로드 완료 (채보 등록 M곡).
 [ExperimentChart] 적용 시작: uid=..., reason=...
 [ExperimentChart.Bms] BMS 변환 완료: notes=..., specs=..., matchedPairs=...
 실험 차트 적용 완료: N개 노트 ...
 Il2Cpp.Boss.InitBossObject: ... 적용 -> name=..., scene=...   (보스가 있는 차트일 때)
 ```
 
-이 로그들이 모두 보이면 모드는 정상적으로 로드되고, 차트/보스 후킹도 대부분 작동 중이라고 볼 수 있습니다. 위 줄은 모두 기본 로그 수준(Info)에서 나옵니다. **`실험 노트 추가:`와 `PnlPreparation.GameStart: 곡 이름=…` 같은 줄은 `LogLevel = "Verbose"`일 때만** 나오므로(아래 "로그가 너무 많을 때" 참고), 안 보인다고 실패로 단정하지 마세요. UMPC로 감지된 기기에서는 `LogLevel = "Auto"`가 `Error`라 위 줄이 거의 안 보입니다.
+이 로그들이 모두 보이면 모드는 정상적으로 로드되고, 차트/보스 후킹도 대부분 작동 중이라고 볼 수 있습니다. 위 줄은 모두 기본 로그 수준(Info)에서 나옵니다. **`씬이 로드되었습니다`, `[ExperimentChart] 적용 건너뜀`, `실험 노트 추가:`, `PnlPreparation.OnEnable: 곡 이름=…` 같은 줄은 `LogLevel = "Verbose"`일 때만** 나오므로(아래 "로그가 너무 많을 때" 참고), 안 보인다고 실패로 단정하지 마세요. UMPC로 감지된 기기에서는 `LogLevel = "Auto"`가 `Error`라 위 줄이 거의 안 보입니다.
 
 ## 로그별 의미
 
@@ -28,9 +28,10 @@ Il2Cpp.Boss.InitBossObject: ... 적용 -> name=..., scene=...   (보스가 있�
 | `[Sync.BGA] 음악 시작에 맞춰 BGA 재생 시작` / `오차가 커서 시크` | Info | BGA 영상이 BGM 위치에서 시작됐다는 곡당 한 줄 / 0.5초 넘게 어긋나 시크했다는 이상 징후입니다. 30초마다 나오는 `최근 30초 BGA-BGM 오차` 요약은 **Verbose**입니다(2026-11-23부터). |
 | `[GameVersion] 게임 6.7.0 (검증 버전과 같음)` | Info | 실행 중인 게임 버전과 MelonLoader 버전(0.7.3)이 모드를 실기 검증한 환경과 일치합니다. 게임 버전, `GameAssembly.dll` 크기, 또는 MelonLoader 버전이 다르면 Warning으로 바뀌며 [CHECKLIST.md](CHECKLIST.md) 5절을 확인해야 합니다. |
 | `모드가 로드되었습니다.` | Info | MelonLoader가 DLL을 정상 로드했습니다. |
-| `씬이 로드되었습니다` | Info | Unity 씬 전환이 감지됐습니다. |
-| `DBStageInfo.SetRuntimeMusicData 호출됨` | **Verbose** | 게임이 런타임 차트 데이터를 만들었습니다(공식곡도 찍히며, 기본 수준에서는 아래 `[ExperimentChart]` 줄이 나옵니다). |
-| `[ExperimentChart] 적용 시작` / `적용 건너뜀` | Info | 커스텀 차트를 적용하는 판인지, 순정 판인지 결정된 결과와 사유입니다. |
+| `[HwaResourceManager] 커스텀 곡 폴더 N개 로드 완료` | Info | 시작 시 `hwa/` 스캔 요약 1줄입니다. 곡별 `[uid] 채보 등록:` 줄은 **Verbose**입니다. |
+| `씬이 로드되었습니다` | **Verbose** | Unity 씬 전환이 감지됐습니다. |
+| `DBStageInfo.SetRuntimeMusicData 호출됨` | **Verbose** | 게임이 런타임 차트 데이터를 만들었습니다(공식곡도 찍히며, 기본 수준에서는 커스텀 곡일 때만 아래 `[ExperimentChart] 적용 시작` 줄이 나옵니다). |
+| `[ExperimentChart] 적용 시작` / `적용 건너뜀` | Info / **Verbose** | 커스텀 차트를 적용하는 판(`적용 시작`)은 Info, 공식곡 등 순정 판(`적용 건너뜀`)은 **Verbose**입니다. |
 | `[ExperimentChart.Dt] 'dt를 권장 표로 고치기' 활성화/비활성화` | Info / Warning | `info.txt` 설정에 따라 노트 `_dt`를 권장표로 덮어쓴 개수, `비활성화` 명시 시의 보정 대상 미리보기, 또는 허용 범위 밖 `_dt` 경고를 출력합니다([DT_RECOMMENDED_TABLE.md](DT_RECOMMENDED_TABLE.md)). |
 | `실험 노트 추가` | **Verbose** | 노트 하나가 실제 `MusicData`로 들어갔습니다(노트마다 한 줄이라 Verbose에만 남깁니다). |
 | `실험 차트 적용 완료` | Info | 원본 리스트를 실험 리스트로 재구성했습니다. |
@@ -38,7 +39,7 @@ Il2Cpp.Boss.InitBossObject: ... 적용 -> name=..., scene=...   (보스가 있�
 | `Boss.InitBossObject 호출` | **Verbose** | 실제 보스 오브젝트 초기화가 시작됐습니다(배틀 중 보스 교체마다 찍혀 Verbose로 내렸습니다). |
 | `Boss.InitBossObject: … 동적 보스 매핑 적용` | Info | BMS의 첫 `in` 노트로 보스 이름/씬이 정해졌습니다. |
 | `Boss.InitBossObject: 변경 건너뜀` | **Verbose** | 커스텀 차트를 적용하지 않는 판(공식곡 등)이라 손대지 않았습니다. |
-| `Boss.InitBossObject 완료` | Info | 보스 이름/씬 결정이 끝났습니다(적용 경로에서만 찍니다). |
+| `Boss.InitBossObject 완료` | **Verbose** | 보스 이름/씬 결정이 끝났습니다. |
 
 ## 노트가 안 보일 때
 
@@ -187,7 +188,7 @@ Il2Cpp.Boss.InitBossObject: BMS 첫 'in' 노트를 통한 동적 보스 매핑 �
 확인할 점:
 
 - `LogLevel = "Verbose"`에서 `[SongTitleOverride] 화면 텍스트 적용(WRITE)` 로그가 찍히는지
-- `info.txt`가 읽혔는지(Info에서는 곡마다 `[HwaResourceManager] [uid] 채보 등록:` 한 줄과 알 수 없는 키 경고, 읽은 값 전체는 `LogLevel = "Verbose"`의 `manifest 파싱 완료` 줄)
+- `info.txt`가 읽혔는지(Info에서는 시작 시 `[HwaResourceManager] 커스텀 곡 폴더 N개 로드 완료` 요약 1줄과 알 수 없는 키 경고, 곡별 `[uid] 채보 등록:`과 읽은 값 전체는 `LogLevel = "Verbose"`의 `manifest 파싱 완료` 줄)
 - 텍스트가 다른 자식 오브젝트명으로 숨어 있는지
 
 곡 선택 화면과 준비 화면은 서로 다른 UI 구조를 쓸 수 있습니다. 한 화면에서는 바뀌고 다른 화면에서는 안 바뀌면 그 화면의 텍스트 오브젝트 후보 이름을 추가해야 할 수 있습니다.
@@ -232,7 +233,7 @@ LevelDesignerNameTextObjectNames
 ```
 * **확인할 점**:
   * `m_GreatResult`, `m_MissResult`, `m_CoolResult`가 모두 0이고 실제 정확도(`GetTrueAccuracyNew()`)가 100%여야 All Perfect 조건이 만족됩니다(게임 업데이트 등으로 리플렉션 조회에 실패하면 `AccuracyMath.UnreadableJudgeCount`인 `-1`이 되어 AP로 오판되지 않으며, 기록 파일 저장 시에만 `0`으로 정규화됩니다).
-  * 커스텀 차트의 실제 노트 종류별 집계가 올바르게 작동했는지 `[APMod.Accuracy] Custom chart note counts: Standard=..., Gears=..., Hearts=..., BlueNotes=...` 로그를 통해 교차 검증합니다.
+  * 커스텀 차트의 실제 노트 종류별 집계가 올바르게 작동했는지 `LogLevel = "Verbose"`에서 `[APMod.Accuracy] Custom chart note counts: Standard=..., Gears=..., Hearts=..., BlueNotes=...` 로그를 통해 교차 검증합니다.
 
 ### 2. HUD 폰트 캐싱 상태 점검
 올 퍼펙트 달성 시 골드 배너를 그리기 위해 인게임 메인 점수 폰트(`LuckiestGuy-Regular_150_115`)를 동적으로 캐싱해야 합니다.

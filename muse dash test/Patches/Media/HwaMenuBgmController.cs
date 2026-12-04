@@ -171,7 +171,7 @@ namespace muse_dash_test
             isCustomMenuBgmActive = false;
             monitorGeneration++;
             StopActiveMenuCoroutine();
-            ModLogger.Msg($"[MenuBGM.Monitor] 메뉴 BGM 모니터링 중지 요청: {reason}");
+            ModLogger.Verbose($"[MenuBGM.Monitor] 메뉴 BGM 모니터링 중지 요청: {reason}");
         }
 
         /// <summary>씬이 새로 로드될 때(예: 배틀 종료 후 UISystem_PC 재진입) 파괴된 이전 패널 참조 캐시를 비웁니다.</summary>
@@ -208,7 +208,7 @@ namespace muse_dash_test
                     {
                         isStoppingMenuBgm = false;
                     }
-                    ModLogger.Msg($"[MenuBGM] 커스텀 메뉴 BGM 정지 ({reason}): 우리가 주입한 클립 재생 중단");
+                    ModLogger.Verbose($"[MenuBGM] 커스텀 메뉴 BGM 정지 ({reason}): 우리가 주입한 클립 재생 중단");
                 }
 
                 if (injectedMenuClip != null)
@@ -352,7 +352,7 @@ namespace muse_dash_test
                             // 이전 배틀에서 은퇴한 배틀 BGM 클립이 있다면 menuSource.clip 교체 직후 안전하게 정리합니다.
                             HwaBattleMediaController.DestroyUnreferencedRetiredClips("custom menu BGM applied");
 
-                            ModLogger.Msg($"[MenuBGM] 커스텀 곡 BGM 주입 완료! uid={uid}, clip={customClip.name}, length={customClip.length}s, loadState={customClip.loadState}, loadType={customClip.loadType}, load={loadTimer.ElapsedMilliseconds}ms, getContent={getContentTimer.ElapsedMilliseconds}ms");
+                            ModLogger.Verbose($"[MenuBGM] 커스텀 곡 BGM 주입 완료! uid={uid}, clip={customClip.name}, length={customClip.length}s, loadState={customClip.loadState}, loadType={customClip.loadType}, load={loadTimer.ElapsedMilliseconds}ms, getContent={getContentTimer.ElapsedMilliseconds}ms");
                             ModLogger.Verbose($"[MenuBGM] 주입 후 AudioSource 상태: isPlaying={menuSource.isPlaying}, volume={menuSource.volume} (이전: {prevVolume}), mute={menuSource.mute} (이전: {prevMute}), spatialBlend={menuSource.spatialBlend}");
 
                             // 후속 볼륨 페이드아웃이나 변경 현상 감시를 위해 실시간 모니터러 작동(Verbose 전용 진단 코루틴)

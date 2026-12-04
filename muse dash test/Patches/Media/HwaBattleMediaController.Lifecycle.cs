@@ -37,7 +37,7 @@ namespace muse_dash_test
                 if (!target.isPlaying)
                 {
                     target.Play();
-                    ModLogger.Msg($"[HwaBattleMediaController] 게임 음악 시작 시점에 커스텀 BGM 재생 시작: bgm.time={target.time:F3}");
+                    ModLogger.Verbose($"[HwaBattleMediaController] 게임 음악 시작 시점에 커스텀 BGM 재생 시작: bgm.time={target.time:F3}");
                 }
             }
             catch (Exception ex)
@@ -68,7 +68,7 @@ namespace muse_dash_test
                 if (bgm != null && bgm.isPlaying)
                 {
                     bgm.Pause();
-                    ModLogger.Msg("[HwaBattleMediaController] 커스텀 BGM 오디오 재생을 일시정지했습니다.");
+                    ModLogger.Verbose("[HwaBattleMediaController] 커스텀 BGM 오디오 재생을 일시정지했습니다.");
                 }
             }
             catch (Exception ex)
@@ -98,20 +98,20 @@ namespace muse_dash_test
                     // NotifyResume() 0.5초 쿨다운 동안 변속 상태가 유지되며 자가 드리프트가 생기는 문제를 막습니다.
                     vp.playbackSpeed = 1f;
                     vp.Play();
-                    ModLogger.Msg($"[HwaBattleMediaController] 배경 비디오 재생을 재개했습니다. (이전 상태: isPlaying={wasPlaying}, isPrepared={wasPrepared})");
+                    ModLogger.Verbose($"[HwaBattleMediaController] 배경 비디오 재생을 재개했습니다. (이전 상태: isPlaying={wasPlaying}, isPrepared={wasPrepared})");
                 }
 
                 if (injectedAudioSource != null && !injectedAudioSource.isPlaying)
                 {
                     injectedAudioSource.UnPause();
-                    ModLogger.Msg("[HwaBattleMediaController] 주입된 BGM 오디오 재생을 재개했습니다.");
+                    ModLogger.Verbose("[HwaBattleMediaController] 주입된 BGM 오디오 재생을 재개했습니다.");
                 }
 
                 AudioSource bgm = GetFallbackBgmSource();
                 if (bgm != null && !bgm.isPlaying)
                 {
                     bgm.UnPause();
-                    ModLogger.Msg("[HwaBattleMediaController] 커스텀 BGM 오디오 재생을 재개했습니다.");
+                    ModLogger.Verbose("[HwaBattleMediaController] 커스텀 BGM 오디오 재생을 재개했습니다.");
                 }
 
                 HwaSyncManager.NotifyResume();
@@ -133,16 +133,16 @@ namespace muse_dash_test
             HwaSyncManager.ResetCache();
             try
             {
-                if (ModLogger.IsLevelEnabled(ModLogLevel.Info))
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
                     long heapMem = GC.GetTotalMemory(false);
-                    ModLogger.Msg($"[HwaBattleMediaController.Memory] StopMedia 호출됨 - 비디오 및 BGM 정지 시작 (ManagedHeap={heapMem / 1048576f:F2}MB)");
+                    ModLogger.Verbose($"[HwaBattleMediaController.Memory] StopMedia 호출됨 - 비디오 및 BGM 정지 시작 (ManagedHeap={heapMem / 1048576f:F2}MB)");
                 }
                 
                 Camera mainCam = Camera.main;
                 if (DestroyActiveVideoQuad(mainCam))
                 {
-                    ModLogger.Msg("[HwaBattleMediaController] 배경 비디오 쿼드 오브젝트를 정상 파괴하고 리소스를 반환했습니다.");
+                    ModLogger.Verbose("[HwaBattleMediaController] 배경 비디오 쿼드 오브젝트를 정상 파괴하고 리소스를 반환했습니다.");
                 }
                 else if (mainCam != null)
                 {
@@ -150,7 +150,7 @@ namespace muse_dash_test
                     if (vp != null)
                     {
                         vp.Stop();
-                        ModLogger.Msg("[HwaBattleMediaController] 배경 비디오 재생을 완전히 멈췄습니다.");
+                        ModLogger.Verbose("[HwaBattleMediaController] 배경 비디오 재생을 완전히 멈췄습니다.");
                     }
                 }
 
@@ -162,7 +162,7 @@ namespace muse_dash_test
                         if (injectedAudioSource.gameObject != null)
                         {
                             injectedAudioSource.Stop();
-                            ModLogger.Msg($"[HwaBattleMediaController] 캐싱된 주입 BGM 소스 정지 완료: go={injectedAudioSource.gameObject.name}, playing={injectedAudioSource.isPlaying}");
+                            ModLogger.Verbose($"[HwaBattleMediaController] 캐싱된 주입 BGM 소스 정지 완료: go={injectedAudioSource.gameObject.name}, playing={injectedAudioSource.isPlaying}");
                         }
                     }
                     catch (Exception ex)
@@ -188,7 +188,7 @@ namespace muse_dash_test
                 if (bgm != null)
                 {
                     bgm.Stop();
-                    ModLogger.Msg("[HwaBattleMediaController] HwaBattleBgmSource 재생을 완전히 멈췄습니다.");
+                    ModLogger.Verbose("[HwaBattleMediaController] HwaBattleBgmSource 재생을 완전히 멈췄습니다.");
                 }
 
                 // 진단용: Verbose가 켜져 있을 때만 씬의 AudioSource 전체를 스캔합니다.

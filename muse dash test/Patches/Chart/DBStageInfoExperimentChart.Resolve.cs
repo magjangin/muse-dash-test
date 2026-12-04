@@ -145,8 +145,8 @@ namespace muse_dash_test
                 official = CloneNoteConfigData(row);
                 if (LoggedOfficialNoteDiffs.Add(uid))
                 {
-                    ModLogger.Msg($"[ExperimentChart] 공식 노트 uid={uid}를 공식 노트 표 기준으로 생성합니다. " +
-                                  $"복제 원본과 다른 필드: {DescribeNoteConfigDiff(sourceNoteData, row)}");
+                    ModLogger.Verbose($"[ExperimentChart] 공식 노트 uid={uid}를 공식 노트 표 기준으로 생성합니다. " +
+                                      $"복제 원본과 다른 필드: {DescribeNoteConfigDiff(sourceNoteData, row)}");
                 }
                 return official != null;
             }

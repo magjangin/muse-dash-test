@@ -156,7 +156,7 @@ namespace muse_dash_test
 
                 if (loggedDLCs.Add(appID.m_AppId))
                 {
-                    ModLogger.Msg($"[OfflineSandbox] DLC {appID.m_AppId} → 오프라인 샌드박스 허용");
+                    ModLogger.Verbose($"[OfflineSandbox] DLC {appID.m_AppId} → 오프라인 샌드박스 허용");
                 }
 
                 __result = true;

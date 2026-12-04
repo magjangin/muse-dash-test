@@ -134,7 +134,7 @@ namespace muse_dash_test
                     {
                         CleanupStaleChildHitPoints(sceneObjectController.transform, existingInstance);
                         installed = true;
-                        ModLogger.Msg($"[ExperimentHitPoint] 기존 인스턴스 확인: {GetPath(existingInstance.transform)}, source={candidate.Source}");
+                        ModLogger.Verbose($"[ExperimentHitPoint] 기존 인스턴스 확인: {GetPath(existingInstance.transform)}, source={candidate.Source}");
                         return;
                     }
 
@@ -148,7 +148,7 @@ namespace muse_dash_test
 
                         CleanupStaleChildHitPoints(sceneObjectController.transform, existingInstance);
                         installed = true;
-                        ModLogger.Msg($"[ExperimentHitPoint] 기존 전역 인스턴스 확인/연결: {GetPath(existingInstance.transform)}, source={candidate.Source}");
+                        ModLogger.Verbose($"[ExperimentHitPoint] 기존 전역 인스턴스 확인/연결: {GetPath(existingInstance.transform)}, source={candidate.Source}");
                         return;
                     }
                 }
@@ -171,7 +171,7 @@ namespace muse_dash_test
 
                     CleanupStaleChildHitPoints(sceneObjectController.transform, instance);
                     installed = true;
-                    ModLogger.Msg(
+                    ModLogger.Verbose(
                         $"[ExperimentHitPoint] 게임 원본 HitPoint 설치 완료: path={GetPath(instance.transform)}, " +
                         $"source={candidate.Source}, candidates={DescribeCandidates(candidates)}, scene={instance.scene.name}, " +
                         $"activeHierarchy={instance.activeInHierarchy}, localPos={instance.transform.localPosition}");
@@ -186,7 +186,7 @@ namespace muse_dash_test
                 if (!string.Equals(lastStatusLog, statusMsg, StringComparison.Ordinal))
                 {
                     lastStatusLog = statusMsg;
-                    ModLogger.Msg($"{statusMsg}, loaded={DescribeLoadedHitPoints()}");
+                    ModLogger.Verbose($"{statusMsg}, loaded={DescribeLoadedHitPoints()}");
                 }
             }
             catch (Exception ex)
@@ -226,7 +226,7 @@ namespace muse_dash_test
             }
 
             lastStatusLog = message;
-            ModLogger.Msg(message);
+            ModLogger.Verbose(message);
         }
 
         private static GameObject FindActiveGameObject(string name)

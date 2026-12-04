@@ -21,7 +21,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[DiscordHook.InitDiscord] ⚓ DiscordManager.InitDiscord() 호출됨! Instance={__instance?.Pointer ?? IntPtr.Zero}");
+                ModLogger.Verbose($"[DiscordHook.InitDiscord] ⚓ DiscordManager.InitDiscord() 호출됨! Instance={__instance?.Pointer ?? IntPtr.Zero}");
             }
             catch (Exception ex)
             {
@@ -122,7 +122,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg("[DiscordHook.Destroy] 🛑 DiscordManager.Destroy() 호출됨");
+                ModLogger.Verbose("[DiscordHook.Destroy] 🛑 DiscordManager.Destroy() 호출됨");
             }
             catch (Exception ex)
             {

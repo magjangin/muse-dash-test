@@ -33,7 +33,7 @@ namespace muse_dash_test
             try
             {
                 var vUids = HwaResourceManager.GetVirtualUids();
-                ModLogger.Msg($"[CustomTagRegistry] 가상 곡 생성 시작: count={vUids.Count}");
+                ModLogger.Verbose($"[CustomTagRegistry] 가상 곡 생성 시작: count={vUids.Count}");
 
                 foreach (var uid in vUids)
                 {
@@ -355,7 +355,7 @@ namespace muse_dash_test
             else
             {
                 allMusicDict[uid] = clonedInfo;
-                ModLogger.Msg($"[CustomTagRegistry] [알림] m_AllMusicInfo에 '{uid}'이 이미 존재하여 덮어썼습니다.");
+                ModLogger.Verbose($"[CustomTagRegistry] [알림] m_AllMusicInfo에 '{uid}'이 이미 존재하여 덮어썼습니다.");
             }
 
             var checkInfo = GlobalDataBase.dbMusicTag.GetMusicInfoFromAll(uid);
