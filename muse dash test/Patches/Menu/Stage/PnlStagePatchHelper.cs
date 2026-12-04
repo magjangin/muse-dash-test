@@ -25,14 +25,6 @@ namespace muse_dash_test
             }
         }
 
-
-
-        public static bool ShouldApplyHwayoungwang()
-        {
-            string uid = CustomPlaySession.Current.LastKnownMusicUid;
-            return CustomContentIds.IsVirtualSong(uid);
-        }
-
         public static void ApplyTagTitle(string source, PnlStage stage)
         {
             try
