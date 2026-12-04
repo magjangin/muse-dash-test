@@ -43,7 +43,7 @@ namespace muse_dash_test
                             registeredBmsCount++;
                         }
                     }
-                    ModLogger.Msg($"[HwaResourceManager] 커스텀 곡 폴더 {songDirs.Count}개 로드 완료 (채보 등록 {registeredBmsCount}곡).");
+                    ModLogger.Msg($"[CustomSong] 커스텀 곡 {songDirs.Count}곡 로드 완료 (채보 {registeredBmsCount}곡)");
                 }
                 else
                 {
@@ -396,6 +396,22 @@ namespace muse_dash_test
             {
                 return new List<string>(virtualUids);
             }
+        }
+
+        /// <summary>로그 출력용 커스텀 곡 표기(제목 · UID · 폴더명)를 만듭니다.</summary>
+        public static string DescribeSongForLog(string uid)
+        {
+            if (string.IsNullOrWhiteSpace(uid)) return "(알 수 없음)";
+
+            HwaManifest manifest = GetManifest(uid);
+            string title = !string.IsNullOrWhiteSpace(manifest?.CustomTitle) ? manifest.CustomTitle : manifest?.Title;
+            string dir = manifest?.SongRootDirectory;
+            if (string.IsNullOrWhiteSpace(dir))
+            {
+                TryGetSongDirectory(uid, out dir);
+            }
+
+            return LogFormatRules.FormatSongLabel(uid, title, dir);
         }
     }
 }

@@ -72,7 +72,7 @@ namespace muse_dash_test
                 return string.Compare(left.Label, right.Label, System.StringComparison.OrdinalIgnoreCase);
             });
 
-            ModLogger.Msg($"[ExperimentChart.Bms] BMS 변환 완료: notes={chart.Notes.Count}, specs={specs.Count}, matchedPairs={matchedPairs.Count}");
+            ModLogger.Verbose($"[ExperimentChart.Bms] BMS 변환 완료: notes={chart.Notes.Count}, specs={specs.Count}, matchedPairs={matchedPairs.Count}");
             return specs;
         }
 

@@ -93,7 +93,7 @@ namespace muse_dash_test
                     }
                 }
 
-                ModLogger.Msg($"[CustomTagRegistry] 가상 곡 생성 완료: count={musicList.Count}");
+                ModLogger.Verbose($"[CustomTagRegistry] 가상 곡 생성 완료: count={musicList.Count}");
             }
             catch (Exception ex)
             {
@@ -167,7 +167,7 @@ namespace muse_dash_test
                                 else
                                 {
                                     items.Add(clonedAlbum);
-                                    ModLogger.Msg($"[CustomTagRegistry] [성공] 얇은 복제 방식으로 DBConfigAlbums.m_Items에 가상 앨범({CustomTagRegistry.AlbumUidString}) 주입 완료!");
+                                    ModLogger.Msg($"[CustomTag] 가상 앨범({CustomTagRegistry.AlbumUidString}) 등록 완료 ({HwaResourceManager.GetVirtualUids().Count}곡)");
                                 }
                             }
                         }

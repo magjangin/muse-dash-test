@@ -88,7 +88,9 @@ namespace muse_dash_test
                 activeVideoPlayer = videoPlayer;
                 HwaSyncManager.SetBgaPlayer(videoPlayer);
                 videoPlayer.Prepare();
-                ModLogger.Msg($"[HwaBattleMediaController.Video] BGA 비디오 준비를 시작했습니다({Path.GetFileName(mp4Path)}, 음악 시작 때 BGM 위치에서 재생, 영상 오디오 켬).");
+                string songLabel = HwaResourceManager.DescribeSongForLog(CustomPlaySession.Current.LastKnownMusicUid);
+                ModLogger.Msg($"[Media] 배틀 BGA 준비 ▶ {songLabel} | 파일: {Path.GetFileName(mp4Path)}");
+                ModLogger.Verbose($"[HwaBattleMediaController.Video] BGA 비디오 세부 설정: path={mp4Path}, 음악 시작 때 BGM 위치에서 재생, 영상 오디오 켬");
 
                 if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
