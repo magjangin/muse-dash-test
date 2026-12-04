@@ -266,7 +266,7 @@ namespace muse_dash_test
                     string swapAction = BuildBossSwapAction(spec);
                     if (!string.IsNullOrWhiteSpace(swapAction))
                     {
-                        ModLogger.Msg($"[BossAutoSwap] out 이후 in 감지: label={spec.Label}, tick={spec.StartTick}, action={swapAction}");
+                        ModLogger.Verbose($"[BossAutoSwap] out 이후 in 감지: label={spec.Label}, tick={spec.StartTick}, action={swapAction}");
                         spec.BossAction = swapAction;
                         spec.NoteType = NoteTypes.Boss;
                         spec.PrefabName = "empty_000";

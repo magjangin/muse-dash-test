@@ -381,7 +381,7 @@ namespace muse_dash_test
                 // 파일을 실제로 읽었을 때만 남깁니다. 패널 갱신마다 찍으면 이 로그 자체가 콘솔·디스크 I/O가 됩니다.
                 if (readFromDisk)
                 {
-                    ModLogger.Msg($"[CustomRecordStore] 기록 로드 성공 → {filePath} (playCount={record?.playCount}, score={record?.score}, acc={record?.accuracy:0.0000}, FC={record?.isFullCombo})");
+                    ModLogger.Verbose($"[CustomRecordStore] 기록 로드 성공 → {filePath} (playCount={record?.playCount}, score={record?.score}, acc={record?.accuracy:0.0000}, FC={record?.isFullCombo})");
                 }
                 return record;
             }
@@ -419,7 +419,7 @@ namespace muse_dash_test
 
             if (readFromDisk)
             {
-                ModLogger.Msg($"[CustomRecordStore] 지금 채보의 보관 기록을 불러왔습니다 → {archivePath} (playCount={archived.playCount}, score={archived.score})");
+                ModLogger.Verbose($"[CustomRecordStore] 지금 채보의 보관 기록을 불러왔습니다 → {archivePath} (playCount={archived.playCount}, score={archived.score})");
             }
             return archived;
         }

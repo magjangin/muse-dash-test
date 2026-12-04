@@ -87,7 +87,7 @@ namespace muse_dash_test
             if (!announced)
             {
                 announced = true;
-                ModLogger.Msg($"[ForcePerfect] 판정 강제 첫 적용: {source} idx={idx}, {Describe(original)} -> Prefect");
+                ModLogger.Verbose($"[ForcePerfect] 판정 강제 첫 적용: {source} idx={idx}, {Describe(original)} -> Prefect");
             }
 
             if ((DateTime.UtcNow - lastSummaryTime).TotalSeconds >= SummaryIntervalSeconds)
@@ -169,7 +169,7 @@ namespace muse_dash_test
                 promotedStageBattlePtr = ptr;
                 if (promoted > 0 || total > 0)
                 {
-                    ModLogger.Msg($"[ForcePerfect] 사전 판정 테이블(m_TimeNodeOrders) 조작 완료: 승격={promoted} / 전체={total}");
+                    ModLogger.Verbose($"[ForcePerfect] 사전 판정 테이블(m_TimeNodeOrders) 조작 완료: 승격={promoted} / 전체={total}");
                 }
 
                 return promoted;
@@ -219,7 +219,7 @@ namespace muse_dash_test
 
                 tableBackup.Clear();
                 promotedStageBattlePtr = IntPtr.Zero;
-                ModLogger.Msg($"[ForcePerfect] 사전 판정 테이블(m_TimeNodeOrders) 원본 복원 완료: 복원={restored}개");
+                ModLogger.Verbose($"[ForcePerfect] 사전 판정 테이블(m_TimeNodeOrders) 원본 복원 완료: 복원={restored}개");
                 return restored;
             }
             catch (Exception ex)

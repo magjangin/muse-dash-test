@@ -25,7 +25,7 @@ namespace muse_dash_test
                 enable = InputOverlay.forceAutoPlay;
                 if (original != enable)
                 {
-                    ModLogger.Msg($"[AutoPlayPatch] DBSkill.SetAutoPlay 인자 덮어씀: {original} -> {enable}");
+                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 인자 덮어씀: {original} -> {enable}");
                 }
                 else
                 {

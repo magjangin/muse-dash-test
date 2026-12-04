@@ -74,7 +74,7 @@ namespace muse_dash_test
 
                 if (dynamicTargets.Count > 0)
                 {
-                    ModLogger.Msg($"[PatchHealth] 동적 대상 패치(TargetMethod/TargetMethods) 정상 확인: {string.Join(", ", dynamicTargets)}");
+                    ModLogger.Verbose($"[PatchHealth] 동적 대상 패치(TargetMethod/TargetMethods) 정상 확인: {string.Join(", ", dynamicTargets)}");
                 }
 
                 // 추가: MusicTagManager.InitAlbumTagInfo 패치가 깨졌는지 여부 감지 및 Init 메서드 덤프 로직
