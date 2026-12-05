@@ -22,6 +22,7 @@
 | [CODE_REFERENCE.md](architecture/CODE_REFERENCE.md) | C# 파일별 역할·클래스·흐름 레퍼런스 |
 | [HANDOVER_NOTES.md](architecture/HANDOVER_NOTES.md) | 상세 설계 의도·실측 기록·막다른 길(Dead Ends) 모음 |
 | [CAST_AND_CUSTOM_TAG_GUIDE.md](architecture/CAST_AND_CUSTOM_TAG_GUIDE.md) | 유니버설 래퍼 패턴 및 커스텀 태그 동적 주입 구조 |
+| [SPINE_STRUCTURE.md](architecture/SPINE_STRUCTURE.md) | 게임 전체 Spine 에셋·스켈레톤 구조 지도(909개 전수), 액션 계약, PMA·½ 좌표 실측, 2편 시사점, `tools/spine/` 사용법 |
 | [AUDIT_2026-11-14.md](architecture/AUDIT_2026-11-14.md) | 안정화·전수 감사(1~25차) 누적 기록 |
 
 ## 📦 archive/ — 과거 검토 스냅샷 (보존용)
