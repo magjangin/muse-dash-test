@@ -13,6 +13,7 @@ namespace muse_dash_test
     public static class DiscordPresenceManager
     {
         private static bool isInitialized;
+        private static bool invocationUnavailable;
         private static string lastSentLevelInfo;
         private static bool? lastSentIsPlaying;
 
@@ -151,7 +152,7 @@ namespace muse_dash_test
             if (!ModConfig.EnableDiscordRPC) return;
             string statusText = isAllPerfect ? "ALL PERFECT!" : (isFullCombo ? "FULL COMBO!" : "CLEAR!");
             float safeAccuracy = float.IsFinite(accuracy) ? accuracy : 0f;
-            float displayAcc = safeAccuracy <= 1.0f ? safeAccuracy * 100f : safeAccuracy;
+            float displayAcc = Math.Clamp(safeAccuracy <= 1.001f ? safeAccuracy * 100f : safeAccuracy, 0f, 100f);
             string accStr = displayAcc.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
             string stateText = $"{title} [{statusText} | Acc: {accStr}%]";
             SendPresence(isPlaying: true, levelInfo: stateText);
@@ -180,7 +181,7 @@ namespace muse_dash_test
 
         private static void SendPresence(bool isPlaying, string levelInfo)
         {
-            if (!ModConfig.EnableDiscordRPC) return;
+            if (!ModConfig.EnableDiscordRPC || invocationUnavailable) return;
 
             // 동일한 내용 중복 호출 방지
             if (lastSentIsPlaying == isPlaying && lastSentLevelInfo == levelInfo)
@@ -201,6 +202,11 @@ namespace muse_dash_test
                 {
                     IsSendingModPresence = false;
                 }
+            }
+            catch (Exception ex) when (ex is MissingMemberException || ex is TypeLoadException)
+            {
+                invocationUnavailable = true;
+                ModLogger.Warning($"[DiscordRPC] DiscordManager.SetUpdateActivity 시그니처 변경/누락으로 이번 세션 연동을 비활성화합니다: {ex.Message}");
             }
             catch (Exception ex)
             {

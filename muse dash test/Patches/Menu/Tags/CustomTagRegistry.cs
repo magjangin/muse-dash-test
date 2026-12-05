@@ -42,8 +42,14 @@ namespace muse_dash_test
                     iconName = "IconCustomAlbums"
                 };
 
-                // 2. 가상 곡 생성 및 주입
+                // 2. 가상 곡 생성 및 주입 (등록할 곡이 없으면 빈 태그·앨범을 만들지 않습니다)
                 var musicList = CustomTagRegistrySupport.BuildAndInjectVirtualSongs();
+                if (musicList.Count == 0)
+                {
+                    ModLogger.Verbose("[CustomTagRegistry] 등록된 커스텀 곡이 0곡이므로 '실험 모드' 태그·가상 앨범 등록을 건너뜁니다.");
+                    return;
+                }
+
                 var customInfoMusicList = CustomTagRegistrySupport.ToIl2CppStringList(musicList);
 
                 // 3. CustomTagInfo 설정
@@ -61,7 +67,7 @@ namespace muse_dash_test
                 info.SetTagUids(displayMusicList);
 
                 // 4. 가상 앨범 생성 및 주입
-                var albumInfo = CustomTagRegistrySupport.CreateAndInjectAlbumInfo();
+                var albumInfo = CustomTagRegistrySupport.CreateAndInjectAlbumInfo(musicList.Count);
 
                 // 5. 앨범 정보 맵에 바인딩
                 var albumInfos = new Il2CppSystem.Collections.Generic.List<DBConfigAlbums.AlbumsInfo>(1);
@@ -113,17 +119,23 @@ namespace muse_dash_test
                 int tagLimitTheoretical = int.MaxValue;
                 int tagLimitRecommended = 999;
                 string tagStatus = (TagUid <= tagLimitRecommended) ? "SAFE" : (TagUid <= 2000 ? "WARN (UI lag might occur)" : "DANGER (High risk of crash)");
-                ModLogger.Verbose($"[UidAnalysis] - 태그 UID (tagIndex): 이론상 최대 {tagLimitTheoretical:N0} | 실질적 권장 최대 {tagLimitRecommended} (현재 설정값: {TagUid} -> {tagStatus})");
+                ModLogger.Verbose(string.Format(
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    "[UidAnalysis] - 태그 UID (tagIndex): 이론상 최대 {0:N0} | 실질적 권장 최대 {1} (현재 설정값: {2} -> {3})",
+                    tagLimitTheoretical, tagLimitRecommended, TagUid, tagStatus));
 
                 // (2) 앨범 UID 한계
                 int albumLimitTheoretical = int.MaxValue;
                 int albumLimitRecommended = 999;
                 int currentAlbumIdx = TagUid; // 앨범 UID의 인덱스로 TagUid를 씀
                 string albumStatus = (currentAlbumIdx <= albumLimitRecommended) ? "SAFE" : "WARN (UI performance hit)";
-                ModLogger.Verbose($"[UidAnalysis] - 앨범 UID (albumIndex): 이론상 최대 {albumLimitTheoretical:N0} | 실질적 권장 최대 {albumLimitRecommended} (현재 설정값: {currentAlbumIdx} -> {albumStatus})");
+                ModLogger.Verbose(string.Format(
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    "[UidAnalysis] - 앨범 UID (albumIndex): 이론상 최대 {0:N0} | 실질적 권장 최대 {1} (현재 설정값: {2} -> {3})",
+                    albumLimitTheoretical, albumLimitRecommended, currentAlbumIdx, albumStatus));
 
                 // (3) 곡 UID 한계
-                int currentSongAlbumPart = 1999;
+                int currentSongAlbumPart = TagUid;
                 string songStatus = (currentSongAlbumPart >= 999 && currentSongAlbumPart <= 9999) ? "SAFE" : "WARN (Extremely high index)";
                 ModLogger.Verbose($"[UidAnalysis] - 곡 UID (songUid): 이론상 최대 2147483647-2147483647 | 실질적 권장 최대 9999-99 (현재 설정 패턴: {currentSongAlbumPart}-* -> {songStatus})");
                 

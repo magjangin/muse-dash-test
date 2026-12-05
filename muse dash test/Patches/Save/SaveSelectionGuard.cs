@@ -145,10 +145,18 @@ namespace muse_dash_test
         /// <summary>키의 형식(태그 인덱스 = int, 나머지 = 문자열)에 맞춰 값을 씁니다.</summary>
         private static void Write(string key, IVariable variable, string text)
         {
-            Il2CppSystem.Object value = key == SaveSelectionRules.TagIndexKey
-                ? BoxInt(int.Parse(text, System.Globalization.CultureInfo.InvariantCulture))
-                : (Il2CppSystem.Object)text;
-            VariableUtils.SetResult(variable, value);
+            if (key == SaveSelectionRules.TagIndexKey)
+            {
+                if (!int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int parsed))
+                {
+                    ModLogger.Verbose($"[SaveSelectionGuard] 정수 변환 실패로 쓰기를 건너뜁니다: {key}={text ?? "(null)"}");
+                    return;
+                }
+                VariableUtils.SetResult(variable, BoxInt(parsed));
+                return;
+            }
+
+            VariableUtils.SetResult(variable, (Il2CppSystem.Object)text);
         }
 
         private static Il2CppSystem.Object BoxInt(int value)

@@ -41,6 +41,16 @@ namespace muse_dash_test
                 Type targetType = typeof(T);
                 Type underlying = Nullable.GetUnderlyingType(targetType) ?? targetType;
                 if (underlying.IsInstanceOfType(val)) return (T)val;
+                if (underlying.IsEnum)
+                {
+                    if (val is string enumText)
+                    {
+                        return (T)Enum.Parse(underlying, enumText, ignoreCase: true);
+                    }
+                    Type enumUnderlying = Enum.GetUnderlyingType(underlying);
+                    object rawEnumVal = Convert.ChangeType(val, enumUnderlying, System.Globalization.CultureInfo.InvariantCulture);
+                    return (T)Enum.ToObject(underlying, rawEnumVal);
+                }
                 return (T)Convert.ChangeType(val, underlying, System.Globalization.CultureInfo.InvariantCulture);
             }
             catch (Exception ex)

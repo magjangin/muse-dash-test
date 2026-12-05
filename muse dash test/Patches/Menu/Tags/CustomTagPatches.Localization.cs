@@ -44,11 +44,13 @@ namespace muse_dash_test
                 {
                     if (HwaResourceManager.TryGetHwaPrimarySong(__instance.uid, out string title, out string artist, out _, out _, out _, out _, out _, out _))
                     {
+                        string resolvedTitle = !string.IsNullOrWhiteSpace(title) ? title : (__instance.name ?? string.Empty);
+                        string resolvedArtist = !string.IsNullOrWhiteSpace(artist) ? artist : (__instance.author ?? string.Empty);
                         var localInfo = new LocalALBUMInfo();
-                        localInfo.name = title;
-                        localInfo.author = artist;
+                        localInfo.name = resolvedTitle;
+                        localInfo.author = resolvedArtist;
                         __result = localInfo;
-                        ModLogger.Verbose($"[MusicInfo.GetLocal Patch] 가상 곡 로컬 라이브러리 가로채기 성공: uid={__instance.uid}, title={title}, artist={artist}");
+                        ModLogger.Verbose($"[MusicInfo.GetLocal Patch] 가상 곡 로컬 라이브러리 가로채기 성공: uid={__instance.uid}, title={resolvedTitle}, artist={resolvedArtist}");
                         return false;
                     }
                 }
@@ -131,11 +133,16 @@ namespace muse_dash_test
 
                 if (HwaResourceManager.TryGetHwaPrimarySong(currentUid, out string title, out string artist, out _, out _, out _, out _, out _, out _))
                 {
+                    var fallbackInfo = string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(artist)
+                        ? GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(currentUid)
+                        : null;
+                    string resolvedTitle = !string.IsNullOrWhiteSpace(title) ? title : (fallbackInfo?.name ?? string.Empty);
+                    string resolvedArtist = !string.IsNullOrWhiteSpace(artist) ? artist : (fallbackInfo?.author ?? string.Empty);
                     var localInfo = new LocalALBUMInfo();
-                    localInfo.name = title;
-                    localInfo.author = artist;
+                    localInfo.name = resolvedTitle;
+                    localInfo.author = resolvedArtist;
                     __result = localInfo;
-                    ModLogger.Verbose($"[DBConfigLocalALBUM Patch] Index={index} 쿼리를 가상 곡 로컬 정보로 응답: uid={currentUid}, title={title}, artist={artist}");
+                    ModLogger.Verbose($"[DBConfigLocalALBUM Patch] Index={index} 쿼리를 가상 곡 로컬 정보로 응답: uid={currentUid}, title={resolvedTitle}, artist={resolvedArtist}");
                     return false;
                 }
 

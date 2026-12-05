@@ -152,7 +152,7 @@ namespace muse_dash_test
                     note.doubleIdx = newDoubleIndex;
                 }
 
-                if (IsSceneToggleNote(noteData))
+                if (IsSceneToggleNote(noteData) || (noteData != null && NoteTypes.IsOfficialGimmick((int)noteData.type)))
                 {
                     note.doubleIdx = -1;
                 }

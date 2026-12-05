@@ -34,8 +34,12 @@ namespace muse_dash_test
             {
                 if (!AgingCurveSession.ShouldCollectInCurrentBattle()) return;
 
-                bool autoPlayActive = InputOverlay.forceAutoPlay || AgingCurveSession.TryReadGameAutoPlay();
-                if (autoPlayActive) AgingCurveSession.MarkAutoPlayUsed();
+                bool autoPlayActive = AgingCurveSession.HasAutoPlayUsed;
+                if (!autoPlayActive)
+                {
+                    autoPlayActive = InputOverlay.forceAutoPlay || AgingCurveSession.TryReadGameAutoPlay();
+                    if (autoPlayActive) AgingCurveSession.MarkAutoPlayUsed();
+                }
 
                 if (!IsScorableHit(resultCode, tno, isSkill, isElfinSkill)) return;
 
@@ -55,7 +59,7 @@ namespace muse_dash_test
                 float offsetMs = (inputTimeSec - tickVal) * 1000f;
                 bool forcePerfectActive = ModConfig.EnableForcePerfect && ForcePerfectState.Enabled;
 
-                AgingCurveSession.RecordHit(tickVal, offsetMs, resultCode, forcePerfectActive, autoPlayActive);
+                AgingCurveSession.RecordHit(tickVal, offsetMs, resultCode, forcePerfectActive, autoPlayActive, skipEligibilityCheck: true);
             }
             catch (Exception ex)
             {

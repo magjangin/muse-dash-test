@@ -189,6 +189,7 @@ namespace muse_dash_test
             IntPtr origPtr = original.Pointer;
             if (OwnAssets.Contains(origPtr)) return;
             if (CustomSkinInjector.IsCachedAsset(original)) return;
+            if (InjectHelper.IsKnownCharacterObject(sac, original.name)) return;
 
             float now = Time.realtimeSinceStartup;
             SkeletonDataAsset custom;
@@ -317,7 +318,8 @@ namespace muse_dash_test
             if (Sets.TryGetValue(key, out var entry))
             {
                 bool fresh = now - entry.CheckedAt < RevalidateSeconds;
-                if (fresh && (entry.Asset == null || CustomSkinInjector.HasHealthyMaterials(entry.Asset)))
+                bool isKnownMissingOrFailed = entry.Stamp == 0 || entry.Failed;
+                if (fresh && (isKnownMissingOrFailed || (entry.Asset != null && CustomSkinInjector.HasHealthyMaterials(entry.Asset))))
                 {
                     return entry.Asset != null ? entry.Asset : null;
                 }

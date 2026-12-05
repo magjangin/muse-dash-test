@@ -284,5 +284,84 @@ namespace muse_dash_test.LogicTests
                 FeatureGuard.RearmAll();
             }
         }
+
+        public static void CustomContentIds_ChecksBarePrefixAndWhitespace()
+        {
+            Assert.False(CustomContentIds.IsVirtualSong("1999-"));
+            Assert.False(CustomContentIds.IsVirtualSong(" 1999-1"));
+            Assert.False(CustomContentIds.IsVirtualSong(string.Empty));
+            Assert.True(CustomContentIds.IsVirtualSong("1999-00"));
+            Assert.True(CustomContentIds.IsVirtualContent("1999-"));
+        }
+
+        public static void OfflineSandboxRules_UrlMatchers_BlockHostsAndRelativeStandardUrls()
+        {
+            Assert.False(OfflineSandboxRules.ShouldBlockHostUrl(null));
+            Assert.False(OfflineSandboxRules.ShouldBlockHostUrl("   "));
+            Assert.True(OfflineSandboxRules.ShouldBlockHostUrl("https://prpr-muse-dash.peropero.net/musedash/v1/approved_version"));
+            Assert.True(OfflineSandboxRules.ShouldBlockHostUrl("https://global-te.thinkingdata.cn/sync"));
+            Assert.False(OfflineSandboxRules.ShouldBlockHostUrl("https://localhost:8080/local"));
+
+            Assert.False(OfflineSandboxRules.ShouldBlockStandardRequestUrl(null));
+            Assert.True(OfflineSandboxRules.ShouldBlockStandardRequestUrl("musedash/v1/approved_version"));
+            Assert.True(OfflineSandboxRules.ShouldBlockStandardRequestUrl(" https://account.peropero.net/api/login"));
+            Assert.False(OfflineSandboxRules.ShouldBlockStandardRequestUrl("http://127.0.0.1:9000/ping"));
+        }
+
+        public static void ModInfo_And_ChartFingerprint_ForUid_AreConsistent()
+        {
+            Assert.True(GameVersionCheck.TryParseNumericVersion(ModInfo.Version, out _));
+            Assert.Equal($"{ModInfo.Version}.0", ModInfo.AssemblyVersion);
+
+            string tempDir = Path.Combine(Path.GetTempPath(), "md_fp_uid_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            var prevChart = HwaResourceManager.StubChart;
+            try
+            {
+                ChartFingerprint.ClearCache();
+                Assert.Null(ChartFingerprint.ForUid(null, 3));
+                Assert.Null(ChartFingerprint.ForUid("", 3));
+
+                HwaResourceManager.StubChart = null;
+                Assert.Equal(ChartFingerprint.NoChart, ChartFingerprint.ForUid("1999-1", 3));
+
+                string bmsPath = Path.Combine(tempDir, "map.bms");
+                File.WriteAllText(bmsPath, "#TITLE A\n#00111:01\n");
+                var chart = new BmsChart(bmsPath);
+                HwaResourceManager.StubChart = chart;
+                string uidFp = ChartFingerprint.ForUid("1999-1", 3);
+                Assert.Equal(ChartFingerprint.ForFile(bmsPath), uidFp);
+            }
+            finally
+            {
+                HwaResourceManager.StubChart = prevChart;
+                ChartFingerprint.ClearCache();
+                try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true); }
+                catch (IOException) { }
+            }
+        }
+
+        public static void OfflineSandboxRules_ShouldBlockHostUrl_CoversAllBlockedDomains()
+        {
+            Assert.True(OfflineSandboxRules.ShouldBlockHostUrl("https://api.peropero.net/status"));
+            Assert.True(OfflineSandboxRules.ShouldBlockHostUrl("http://SUB.PEROPERO.NET/v2"));
+            Assert.True(OfflineSandboxRules.ShouldBlockHostUrl("https://ta-collect.thinkingdata.cn/track"));
+            Assert.False(OfflineSandboxRules.ShouldBlockHostUrl("https://github.com/magjangin/muse-dash-test"));
+        }
+
+        public static void CustomContentIds_VirtualContent_AcceptsAlbumAndSongs()
+        {
+            Assert.True(CustomContentIds.IsVirtualContent("1999-0"));
+            Assert.True(CustomContentIds.IsVirtualContent("1999-1"));
+            Assert.False(CustomContentIds.IsVirtualContent("0-0"));
+            Assert.False(CustomContentIds.IsVirtualContent(null));
+        }
+
+        public static void TagRefreshRules_DoesNotSkipCustomAlbumOutsideCustomTag()
+        {
+            Assert.False(TagRefreshRules.ShouldSkipOriginal(0, null));
+            Assert.False(TagRefreshRules.ShouldSkipOriginal(5, 1999));
+            Assert.True(TagRefreshRules.ShouldSkipOriginal(CustomContentIds.TagIndex, 1999));
+        }
     }
 }

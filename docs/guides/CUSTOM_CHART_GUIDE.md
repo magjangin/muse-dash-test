@@ -53,7 +53,7 @@ Muse Dash/
 커스텀아티스트: 화영왕        // UI에 최종 노출될 작곡가명
 레벨디자이너: 화영왕          // UI에 노출될 채보 제작자 이름
 
-// 난이도 설정 (1: Easy, 2: Hard, 3: Master, 4: Another, 5: Hidden)
+// 난이도 설정 (1: Easy, 2: Hard, 3: Master, 4: Hidden, 5: Special)
 난이도1: 4
 난이도2: 7
 난이도3: 11
@@ -296,6 +296,6 @@ BMS 내의 `#WAVxx` 리소스 선언 규칙과 노트 타입 매핑의 핵심 �
 - **`Nyan Cat`** - daniwell
 - **`Cubibibibism（きゅびびびびずむ / 큐비비비비즘）`** - 초절정 귀요미 천사 (Needy Streamer Overload)
 
-### 🚀 반영 및 확장 로드맵
-1. **신규 NoteType (>17) 및 비표준 UID 수집**: 공식 곡 플레이 시 자동으로 덤프되는 로그를 통해 노트 시간 정지(Note Freeze, Type 30/31), RGB Split 글리치, CRT TV, 픽셀화(Pixelate), Wave 파형 일렁임, 퀴즈(Question) 팝업 등의 시그니처 UID를 분석합니다.
-2. **BMS WAV 매핑 테이블 이식**: 추출된 특수 노트 UID와 NoteType을 BMS 파서의 `#WAVxx` 매핑 테이블 및 딜레이/시간 계산 로직에 반영하여, 커스텀 BMS 차트 제작 시 해당 WAV 코드를 배치하는 것만으로 인게임 특수 연출 노트가 즉시 작동하도록 확장할 예정입니다.
+### 🚀 반영 현황 (`BmsGimmickNotes` · `84-0` 커스텀 퀴즈, v0.17.12+)
+1. **공식 기믹·퀴즈 노트 45종 통합 완료 (`BmsGimmickNotes`)**: `0005xx`~`0011xx`(type 10~51: 오토플레이/노트 숨김/보스 숨김/씬 숨김/판정 효과/퀴즈 질문·답변 `001101`·`001102` 등) 45종을 `#WAV` 파싱·`BmsDtTable`·`DBStageInfoExperimentChart`에 정식 반영해 별도 변환 없이 BMS에서 바로 배치할 수 있으며, 미등록 경고에서도 제외됩니다.
+2. **2025 만우절 퀴즈 배틀(`84-0`) 커스텀 문항 지원 (`FoolQuizPatch` · `CustomQuizQuestionParser`)**: 숙주로 `84-0`을 지정한 가상 곡(`1999-N`) 폴더에 `questions.txt` 또는 `quiz.txt`(`질문 | 정답 | 오답` 형식)를 두면 커스텀 퀴즈 문항으로 교체 출제됩니다. (`MelonPreferences.cfg`의 `EnableQuizDiagnostics=true`로 메서드 흐름 진단 가능)

@@ -60,6 +60,10 @@ namespace muse_dash_test.LogicTests
             Assert.Equal(
                 "없음",
                 LogFormatRules.FormatActiveOptions(("오버레이", false), ("판정바", false)));
+            Assert.Equal("없음", LogFormatRules.FormatActiveOptions(null));
+            Assert.Equal("없음", LogFormatRules.FormatActiveOptions(("  ", true)));
+            Assert.Equal("1:00", LogFormatRules.FormatDuration(60f));
+            Assert.Equal(string.Empty, LogFormatRules.FormatDuration(0.4f));
         }
     }
 }

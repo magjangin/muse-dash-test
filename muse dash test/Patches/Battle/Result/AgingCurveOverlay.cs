@@ -10,6 +10,7 @@ namespace muse_dash_test
     {
         private static Texture2D whiteTex;
         private static float cachedScale = -1f;
+        private static bool loggedDrawError;
 
         private static GUIStyle titleStyle;
         private static GUIStyle ageStyle;
@@ -25,6 +26,7 @@ namespace muse_dash_test
         public static void ResetStyleCache()
         {
             cachedScale = -1f;
+            loggedDrawError = false;
             titleStyle = null;
             ageStyle = null;
             diagnosisStyle = null;
@@ -65,7 +67,11 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[AgingCurve] OnGUI 카드 그리기 예외: {ex.Message}");
+                if (!loggedDrawError)
+                {
+                    loggedDrawError = true;
+                    ModLogger.Error($"[AgingCurve] OnGUI 카드 그리기 예외 (이후 생략): {ex.Message}");
+                }
             }
             finally
             {

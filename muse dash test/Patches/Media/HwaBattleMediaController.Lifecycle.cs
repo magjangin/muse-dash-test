@@ -184,6 +184,13 @@ namespace muse_dash_test
                 // 메뉴 BGM이 AudioManager.bgm.clip을 실제로 교체한 직후에만 DestroyUnreferencedRetiredClips로
                 // 참조가 완전히 끊긴 은퇴 클립을 파괴하여 장시간(3시간+) 플레이 시 FMOD/오디오 스트림 누수를 막습니다.
 
+                if (injectedClip != null)
+                {
+                    // StopMedia 시점에 은퇴 목록으로 옮겨 3초 유예 + 비참조 조건이 충족되는 대로 해제합니다.
+                    RetireClip(injectedClip);
+                    injectedClip = null;
+                }
+
                 AudioSource bgm = GetFallbackBgmSource();
                 if (bgm != null)
                 {

@@ -66,6 +66,7 @@ namespace muse_dash_test
 
                 if (!Directory.Exists(songDir))
                 {
+                    lock (ResolveCache) ResolveCache.Remove(cacheKey);
                     return null;
                 }
 

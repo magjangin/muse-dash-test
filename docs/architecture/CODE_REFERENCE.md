@@ -351,7 +351,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 * `ShouldApplyExperimentChart`: 현재 곡이 커스텀 곡인지 여부를 판단하는 단일 관문 역할을 수행합니다.
 
 ### 📂 [Core/ModConfig.cs](../../muse%20dash%20test/Core/ModConfig.cs)
-`UserData/MelonPreferences.cfg`와 연동하여 14가지 `Enable*` 기능 토글, `EnableVerboseLog`·`ForceChristmas`, 진단 로그 레벨(`LogLevel`)을 관리합니다.
+`UserData/MelonPreferences.cfg`와 연동하여 16가지 `Enable*` 기능 토글(`EnableAgingCurve`·`EnableQuizDiagnostics` 포함), `EnableVerboseLog`·`ForceChristmas`, 진단 로그 레벨(`LogLevel`)을 관리합니다.
 
 ---
 
@@ -366,7 +366,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
   * 진행바 세터 메서드 동적 폴백 및 타임라인 동기화 (`ProgressBarPatch.cs`)
   * 다중 난이도 BMS 채보 및 리소스 수명 주기 관리 (`HwaResourceManager.cs`)
   * 전역 세션 및 기능 토글 모듈 (`CustomPlaySession.cs`, `ModConfig.cs`)
-* **별도 하위 프로젝트**: 게임 비의존 순수 로직 단위 테스트는 `muse dash test.LogicTests/`에, 오프라인 정적 시그니처 덤퍼는 `SignatureDumper/SignatureDumper.cs`에 분리되어 있습니다.
+* **별도 하위 프로젝트**: 게임 비의존 순수 로직 단위 테스트는 `muse dash test.LogicTests/`에, 오프라인 정적 시그니처 덤퍼는 `SignatureDumper/SignatureDumper.cs` + `SignatureFormatter.cs`에 분리되어 있습니다.
 * **전체 파일 목록은 아래 12절이 기준입니다.** 위 2~10절은 주요 파일만 자세히 다루고, 나머지 파일은 12절에 한 줄씩 있습니다. 새 `.cs` 파일을 만들면 12절에 한 줄을 추가하십시오. CI(`Logic Tests`)가 `tools/check-code-reference.ps1`로 모든 소스 파일 이름(`.cs` 단위)이 이 문서나 `ARCHITECTURE.md`에 있는지 확인하고 `README.md`·`AGENTS.md`·`CHANGELOG.md`·`docs/**/*.md`의 상대 마크다운 링크 무결성도 함께 검사해, 빠지거나 깨지면 실패합니다(2026-11-25 감사 9차: 소스 161개 중 73개가 이 문서에 없었습니다).
 
 ---
@@ -400,7 +400,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `EmbeddedResource.cs` | 어셈블리에 박은 리소스(태그 아이콘)를 게임 폴더로 꺼냄(짧은 읽기 방지) |
 | `SafeAccess.cs` | 진단·방어적 조회의 예외 삼킴 + Verbose 원인 기록 |
 | `AccuracyMath.cs` | 커스텀 곡 정확도 수식과 ALL PERFECT 판정(`IsAllPerfect`: FC+Great0+Miss0+Cool0+100%, `UnreadableJudgeCount` = -1)(게임 비의존) |
-| `AgingCurveAnalyzer.cs` | 플레이 중 타격 오차·분산(UR)·후반 지구력·고밀도 처리력을 분석해 피지컬 나이와 진단서를 산출하는 재미 모드 엔진(게임 비의존) |
+| `AgingCurveAnalyzer.cs` · `AgingCurveModels.cs` | 플레이 중 타격 오차·분산(UR)·후반 지구력·고밀도 처리력을 분석해 피지컬 나이와 진단서를 산출하는 재미 모드 엔진과 스냅샷/리포트 모델(게임 비의존) |
 | `ForcePerfectRules.cs` | 강제 퍼펙트 승격 대상 판정(`Cool`/`Great`)과 `m_TimeNodeOrders` 원본 백업·복원 상태(`TimeNodeOrderBackup`, 게임 비의존) |
 | `JudgmentBarRules.cs` | 판정바 입력 시각 결정 규칙(`ResolveInputTimeSeconds`: 스킬/엘핀 자동 타격 제외 및 0.25s 폴백, 게임 비의존) |
 | `PlayRecordMerge.cs` | 이전 기록과 새 판을 합치는 규칙(최고 기록과 달성 배지 분리) |
@@ -434,7 +434,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 * **대상 하나를 거는 클래스**(클래스에 `[HarmonyPatch(typeof(T), nameof(T.M))]`): `T_M_Patch`. 같은 메서드를 다른 클래스도 걸거나 역할이 이름에서 안 드러나면 `T_M_역할_Patch`(예: `GameTouchPlay_TouchResult_JudgmentBar_Patch`, `PnlStage_RefreshDiffUI_HiddenGuide_Patch`).
 * **여러 대상을 메서드마다 거는 기능 묶음**(메서드에 `[HarmonyPatch]`): `기능Patches`(예: `MouseTouchBridgePatches`, `OfflineNetworkSandboxPatches`, `CustomTagPatches`).
 
-기능 로직을 담은 클래스(예: `KeysoundProbe`, `HiddenUnlockGuide`)에는 패치 어트리뷰트를 직접 달지 않고, 위 규칙의 패치 클래스가 그 메서드를 부릅니다. 속성은 `HarmonyLib.` 접두 없이 `[HarmonyPatch]`로 쓰고, 모든 파일은 `namespace muse_dash_test` 안에 둡니다.
+기능 로직을 담은 클래스(예: `KeysoundProbe`, `HiddenUnlockGuide`)에는 패치 어트리뷰트를 직접 달지 않고, 위 규칙의 패치 클래스가 그 메서드를 부릅니다. 속성은 `HarmonyLib.` 접두 없이 `[HarmonyPatch]`로 쓰고, 모든 파일은 `namespace muse_dash_test` 안에 둡니다. (단, 기존 `Diagnostics/`·일부 레거시 패치 파일의 하위 호환 예외로 `OffsetHookPatches.cs`, `DiscordManagerDebugPatches.cs`, `PnlVictoryLoggingPatch.cs`, `PnlRankLoggingPatch.cs`, `PnlMenuDebugPatch.cs`, `MouseTouchBridgePatches.cs`, `PnlInputMobilePatch.cs` 등은 기존 네임스페이스·역할 배치를 현행대로 유지합니다.)
 
 ### `Patches/Infrastructure/` · `Patches/Common/`
 | 파일 | 역할 |
@@ -501,7 +501,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | --- | --- |
 | `Save/SaveSelectionGuard.cs` | `DataManager.Save` 전후로 세이브 '마지막 선택'을 바닐라 값으로 바꿨다 되돌림 |
 | `Sandbox/OfflineCustomSandbox.cs` | `OFFLINE_SANDBOX.txt`로 오프라인 샌드박스(DLC 허용·구매시각·검증 우회) 켜고 끄기 |
-| `Sandbox/OfflineNetworkSandboxPatches.cs` | 샌드박스 중 외부 서버 요청(`SendRequest`·`Private_SendRequest` + `m_RetryCount` 차단)·로컬 랭킹 |
+| `Sandbox/OfflineNetworkSandboxPatches.cs` | 샌드박스 중 외부 서버 요청(`Private_SendRequest` · `WebUtils.SendToUrl` · `ThinkingDataAnalyticsManager.InitSDK` · `GameAccountSystem.StartWebSocket` 차단)·로컬 랭킹 (Steam 초기화는 Goldberg Emulator 전제) |
 
 ### `Patches/Diagnostics/` — 관찰·로그 전용
 | 파일 | 역할 |
@@ -515,14 +515,14 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | `PnlVictoryLoggingPatch.cs` | 결과 화면 수명 주기 관찰 로그 |
 | `PnlMenuDebugPatch.cs` | 메인 메뉴 진입 시 BGM 상태 추적(Verbose일 때만 훅) |
 | `PnlRankLoggingPatch.cs` | 랭킹 패널 호출 관찰(Verbose일 때만 훅) |
-| `QuizDiagnosticsPatches.cs` | 84-0 퀴즈·물음표 배틀(`FoolQaActManager` · `BattleQuestion` · `FoolHandler`) 메서드 호출 진단 로그(`EnableQuizDiagnostics`, 기본 false) |
+| `QuizDiagnosticsPatches.cs` · `QuizDiagnosticsPatches.Formatting.cs` | 84-0 퀴즈·물음표 배틀(`FoolQaActManager` · `BattleQuestion` · `FoolHandler`) 메서드 호출 진단 로그와 포매팅 헬퍼(`EnableQuizDiagnostics`, 기본 false) |
 
 ### `Patches/Skin/` · 기타
 | 파일 | 역할 |
 | --- | --- |
 | `CustomSkinInjector.cs` · `CustomSkinInjector.Lifecycle.cs` | 스킨 세트 폴더 해석, 원본 머티리얼을 복사한 런타임 아틀라스·`SkeletonDataAsset` 생성·캐시(셰이더 손상 시 자동 재빌드) 및 리소스 해제 |
 | `NoteSkinInjector.cs` · `NoteSkinRules.cs` | 크리스마스 곡 노트 스킨 주입과 그 규칙(배율·이름). 파일이 바뀌어 교체된 옛 에셋은 풀링 노트가 쓰는 중일 수 있어 씬 전환(`ResetSceneCache`) 때 해제 |
-| `SkinFolderRules.cs` | 스킨 종류별 폴더 규칙·캐릭터 역할(`main`/`ghost`) |
+| `SkinFolderRules.cs` | 스킨 종류별 폴더 규칙·캐릭터 역할(`main`/`ghost`)·캐시 키·손상 셰이더 판별(`IsBrokenShaderName`) |
 | `SkinInjectPatches.cs` | `SpineActionController.Init`/`OnControllerStart` Postfix 캐릭터·노트 스킨 주입(`InjectHelper`) |
 | `SpineActionContract.cs` · `SkinNameProbePatch.cs` | 프리팹 액션 계약서 덤프, 스킨 이름 진단(Verbose) |
 | `Properties/AssemblyInfo.cs` | 어셈블리 버전(`ModInfo.AssemblyVersion`) |

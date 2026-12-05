@@ -18,6 +18,8 @@ namespace muse_dash_test
         {
             try
             {
+                if (__instance == null) return true;
+
                 string uid = CustomPlaySession.Current.LastKnownMusicUid;
 
                 if (!CustomContentIds.IsVirtualSong(uid))
@@ -29,12 +31,12 @@ namespace muse_dash_test
                 int difficulty = CustomRecordStore.ResolveSelectedDifficulty();
                 ModLogger.Verbose($"[PnlReportCard.RefreshBestRecord] 가상 곡 기록 적용 시작: uid={uid}, diff={difficulty}");
 
-                // 모듈화된 영역별 텍스트 및 비주얼 주입 실행
-                InjectTitleAndArtist(__instance, uid);
-                InjectCoverImage(__instance, uid);
-                InjectDifficultyStars(__instance, uid, difficulty);
-                InjectRecordData(__instance, uid, difficulty);
-                InjectEvaluationRank(__instance);
+                // 모듈화된 영역별 텍스트 및 비주얼 주입 실행 (한 필드가 게임 업데이트로 깨져도 나머지 카드 표시를 유지)
+                RunSection("TitleAndArtist", () => InjectTitleAndArtist(__instance, uid));
+                RunSection("CoverImage", () => InjectCoverImage(__instance, uid));
+                RunSection("DifficultyStars", () => InjectDifficultyStars(__instance, uid, difficulty));
+                RunSection("RecordData", () => InjectRecordData(__instance, uid, difficulty));
+                RunSection("EvaluationRank", () => InjectEvaluationRank(__instance));
 
                 // 오리지널 메서드 실행을 차단하여 가상 곡 데이터 누락으로 인한 NullReferenceException 방지
                 return false;
@@ -43,6 +45,18 @@ namespace muse_dash_test
             {
                 ModLogger.Error($"[PnlReportCard.RefreshBestRecord] Prefix 예외 발생 (오리지널 로직으로 복구): {ex}");
                 return true;
+            }
+        }
+
+        private static void RunSection(string sectionName, Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning($"[PnlReportCard.RefreshBestRecord] {sectionName} 섹션 주입 실패 (나머지 영역 계속): {ex.GetType().Name}: {ex.Message}");
             }
         }
 
@@ -81,8 +95,8 @@ namespace muse_dash_test
                     var musicInfo = GlobalDataBase.dbMusicTag.GetMusicInfoFromAll(uid);
                     if (musicInfo != null)
                     {
-                        title = musicInfo.name;
-                        artist = musicInfo.author;
+                        if (!string.IsNullOrWhiteSpace(musicInfo.name)) title = musicInfo.name;
+                        if (!string.IsNullOrWhiteSpace(musicInfo.author)) artist = musicInfo.author;
                         ModLogger.Verbose($"[PnlReportCard.RefreshBestRecord.Debug] dbMusicTag에서 MusicInfo 획득 성공: name='{title}', author='{artist}'");
                     }
                     else
@@ -254,8 +268,10 @@ namespace muse_dash_test
             if (record != null)
             {
                 ModLogger.Verbose($"[PnlReportCard.RefreshBestRecord.Debug] 가상 곡 기록 로드 성공: uid={uid}, diff={difficulty}");
-                if (instance.txtScrore != null) instance.txtScrore.text = CustomRecordUiPatchHelper.FormatScore(record);
-                else ModLogger.Warning("[PnlReportCard.RefreshBestRecord.Debug] txtScrore가 null입니다.");
+                if (!TrySetScoreText(instance, CustomRecordUiPatchHelper.FormatScore(record)))
+                {
+                    ModLogger.Warning("[PnlReportCard.RefreshBestRecord.Debug] txtScrore가 null이거나 접근할 수 없습니다.");
+                }
 
                 if (instance.txtAccuracy != null) instance.txtAccuracy.text = CustomRecordUiPatchHelper.FormatAccuracy(record);
                 else ModLogger.Warning("[PnlReportCard.RefreshBestRecord.Debug] txtAccuracy가 null입니다.");
@@ -273,12 +289,20 @@ namespace muse_dash_test
             else
             {
                 ModLogger.Verbose($"[PnlReportCard.RefreshBestRecord.Debug] 가상 곡 플레이 이력 없음. 대시(-) 처리 진행: uid={uid}, diff={difficulty}");
-                if (instance.txtScrore != null) instance.txtScrore.text = "-";
+                TrySetScoreText(instance, "-");
                 if (instance.txtAccuracy != null) instance.txtAccuracy.text = "-";
                 if (instance.txtCombo != null) instance.txtCombo.text = "-";
                 if (instance.txtTotalPassCountValue != null) instance.txtTotalPassCountValue.text = "-";
                 if (instance.imgFc != null) instance.imgFc.gameObject.SetActive(false);
             }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static bool TrySetScoreText(PnlReportCard instance, string text)
+        {
+            if (instance.txtScrore == null) return false;
+            instance.txtScrore.text = text;
+            return true;
         }
 
         /// <summary>

@@ -330,11 +330,25 @@ namespace muse_dash_test
                 return IsFinite(masterTime) && masterTime >= 0f;
             }
 
-            var stage = Il2CppFormulaBase.StageBattleComponent.instance;
-            if (stage != null && stage.isInGame)
+            return TryReadStagePlaybackTime(out masterTime);
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static bool TryReadStagePlaybackTime(out float masterTime)
+        {
+            masterTime = 0f;
+            try
             {
-                masterTime = stage.timeFromMusicStart;
-                return IsFinite(masterTime) && masterTime >= 0f;
+                var stage = Il2CppFormulaBase.StageBattleComponent.instance;
+                if (stage != null && stage.isInGame)
+                {
+                    masterTime = stage.timeFromMusicStart;
+                    return IsFinite(masterTime) && masterTime >= 0f;
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[HwaSyncManager] StageBattleComponent 재생 시각 조회 실패 (무시): {ex.Message}");
             }
 
             return false;

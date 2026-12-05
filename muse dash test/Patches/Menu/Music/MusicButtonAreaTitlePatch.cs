@@ -9,7 +9,7 @@ namespace muse_dash_test
     {
         public static bool Prepare() => ModConfig.EnableCustomTag;
 
-        public static void Prefix(Il2Cpp.MusicButtonAreaTitle __instance, ref string title, ref bool isSpecialFont)
+        public static void Prefix(Il2Cpp.MusicButtonAreaTitle __instance, string title, bool isSpecialFont)
         {
             try
             {

@@ -2,6 +2,7 @@ using HarmonyLib;
 using MelonLoader;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -246,7 +247,7 @@ namespace muse_dash_test
                 var classAttrs = patchClass.GetCustomAttributes(typeof(HarmonyPatch), true);
                 classTarget = PatchHealthCheck.Merge(default, classAttrs);
             }
-            catch (TypeLoadException)
+            catch (Exception ex) when (ex is TypeLoadException || ex is FileNotFoundException || ex is FileLoadException)
             {
                 // 클래스 레벨 typeof(사라진타입)인 경우 메서드 레벨에 독립 타입 지정이 있을 수 있으므로 계속 진행합니다.
             }
@@ -346,7 +347,7 @@ namespace muse_dash_test
                 {
                     classHm = HarmonyMethodExtensions.GetMergedFromType(method.DeclaringType);
                 }
-                catch (TypeLoadException)
+                catch (Exception ex) when (ex is TypeLoadException || ex is FileNotFoundException || ex is FileLoadException)
                 {
                     classHm = null;
                 }

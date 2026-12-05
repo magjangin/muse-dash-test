@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace muse_dash_test
@@ -59,14 +60,11 @@ namespace muse_dash_test
 
             try
             {
-                string model = SystemInfo.deviceModel ?? string.Empty;
+                ReadHardwareInfo(out string model, out string gpu, out bool hasBattery);
                 string modelLower = model.ToLowerInvariant();
-
-                string gpu = SystemInfo.graphicsDeviceName ?? string.Empty;
                 string gpuLower = gpu.ToLowerInvariant();
 
                 _gpuName = string.IsNullOrEmpty(gpu) ? "Unknown GPU" : gpu;
-                bool hasBattery = SystemInfo.batteryStatus != BatteryStatus.Unknown || SystemInfo.batteryLevel > 0f;
 
                 // 1. 대표적인 UMPC 기기 모델명 식별
                 if (modelLower.Contains("steamdeck") || modelLower.Contains("jupiter") || modelLower.Contains("galileo"))
@@ -147,6 +145,14 @@ namespace muse_dash_test
                 _isUmpc = false;
                 _detectedModel = "Standard PC";
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ReadHardwareInfo(out string model, out string gpu, out bool hasBattery)
+        {
+            model = SystemInfo.deviceModel ?? string.Empty;
+            gpu = SystemInfo.graphicsDeviceName ?? string.Empty;
+            hasBattery = SystemInfo.batteryStatus != BatteryStatus.Unknown || SystemInfo.batteryLevel > 0f;
         }
     }
 }

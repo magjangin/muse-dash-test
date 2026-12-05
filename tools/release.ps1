@@ -82,14 +82,14 @@ try {
 
 # ---------------------------------------------------------------- 1. 버전
 Step '버전 확인'
-$modInfo = Get-Content (Join-Path $root 'muse dash test\Core\ModInfo.cs') -Raw -Encoding UTF8
+$modInfo = Get-Content -LiteralPath (Join-Path $root 'muse dash test\Core\ModInfo.cs') -Raw -Encoding UTF8
 if ($modInfo -notmatch 'const\s+string\s+Version\s*=\s*"(?<v>[^"]+)"') { throw 'ModInfo.cs 에서 Version 을 찾지 못했습니다.' }
 $version = $Matches['v'].Trim()
 if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "버전 형식이 x.y.z 가 아닙니다: $version" }
 $tag = "v$version"
 
 $changelogPath = Join-Path $root 'CHANGELOG.md'
-$changelog = if (Test-Path $changelogPath) { Get-Content $changelogPath -Raw -Encoding UTF8 } else { '' }
+$changelog = if (Test-Path -LiteralPath $changelogPath -PathType Leaf) { Get-Content -LiteralPath $changelogPath -Raw -Encoding UTF8 } else { '' }
 $entryPattern = "(?ms)^## \[$([regex]::Escape($version))\][^\r\n]*\r?\n(?<body>.*?)(?=^## \[|\z)"
 $changelogBody = if ($changelog -match $entryPattern) { $Matches['body'].Trim() } else { $null }
 if (-not $changelogBody) {
@@ -100,7 +100,14 @@ Write-Host "버전 $version (태그 $tag)"
 
 # ---------------------------------------------------------------- 2. git·CI 상태 (게시할 때만 강제)
 Step 'git 상태 확인'
-Invoke-Native 'git fetch' git @('fetch', 'origin', '--tags', '--quiet')
+& {
+    $ErrorActionPreference = 'Continue'
+    git fetch origin --tags --quiet 2>$null
+}
+if ($LASTEXITCODE -ne 0) {
+    if ($Publish) { throw "git fetch 실패 (종료 코드 $LASTEXITCODE)" }
+    Write-Warning "오프라인 또는 원격 연결 실패로 'git fetch origin'을 건너뛰고 로컬 참조로 계속합니다 (-Publish 때는 중단됩니다)."
+}
 $dirty = Invoke-GitRead @('status', '--porcelain')
 $branch = ((Invoke-GitRead @('rev-parse', '--abbrev-ref', 'HEAD')) -join '').Trim()
 $head = ((Invoke-GitRead @('rev-parse', 'HEAD')) -join '').Trim()
@@ -177,13 +184,13 @@ Get-ChildItem -LiteralPath $dist -Filter 'notes-v*.md' -File -ErrorAction Silent
     Where-Object { $_.Name -ne "notes-$tag.md" } |
     Remove-Item -Force -ErrorAction SilentlyContinue
 $distDll = Join-Path $dist $dllName
-Copy-Item $dll.FullName $distDll -Force
-$dllHash = (Get-FileHash $distDll -Algorithm SHA256).Hash.ToLowerInvariant()
+Copy-Item -LiteralPath $dll.FullName -Destination $distDll -Force
+$dllHash = (Get-FileHash -LiteralPath $distDll -Algorithm SHA256).Hash.ToLowerInvariant()
 Write-Host "생성: $distDll"
 Write-Host "SHA256 $dllHash"
 
 $gvcPath = Join-Path $root 'muse dash test\Core\GameVersionCheck.cs'
-$gvcText = if (Test-Path $gvcPath) { Get-Content $gvcPath -Raw -Encoding UTF8 } else { '' }
+$gvcText = if (Test-Path -LiteralPath $gvcPath -PathType Leaf) { Get-Content -LiteralPath $gvcPath -Raw -Encoding UTF8 } else { '' }
 $targetGameVer = if ($gvcText -match 'VerifiedGameVersion\s*=\s*"(?<gv>[^"]+)"') { $Matches['gv'] } else { '6.7.0' }
 $targetLoaderVer = if ($gvcText -match 'VerifiedLoaderVersion\s*=\s*"(?<lv>[^"]+)"') { $Matches['lv'] } else { '0.7.3' }
 

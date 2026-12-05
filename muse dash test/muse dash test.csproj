@@ -44,6 +44,12 @@
     <EmbeddedResource Include="Resources\tag_icon.png" />
   </ItemGroup>
 
+  <!-- 빌드 전에 게임의 MelonLoader/Il2CppAssemblies 존재 여부를 명확히 안내 -->
+  <Target Name="VerifyGameAssemblies" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(GamePath)\MelonLoader\Il2CppAssemblies')"
+           Text="[Build] 게임 Il2CppAssemblies 폴더를 찾을 수 없습니다: '$(GamePath)\MelonLoader\Il2CppAssemblies'. -p:GamePath=&quot;...&quot; 로 게임 경로를 지정하세요." />
+  </Target>
+
   <!-- 빌드 후 산출 DLL을 게임 Mods 폴더로 자동 배포. -p:SkipDeploy=true면 건너뜁니다(tools/release.ps1이 씁니다). -->
   <Target Name="DeployToMods" AfterTargets="Build" Condition="'$(SkipDeploy)' != 'true'">
     <MakeDir Directories="$(ModsDir)" Condition="!Exists('$(ModsDir)')" />

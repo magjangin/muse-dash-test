@@ -79,19 +79,22 @@ namespace muse_dash_test
     {
         private static bool Prepare() => ModConfig.EnableCustomTag;
 
-        private static void Prefix()
+        private static void Prefix(out bool __state)
         {
-            try { SelectedSongLocalizationScope.Enter(); }
+            __state = false;
+            try { __state = SelectedSongLocalizationScope.Enter(); }
             catch (Exception ex) { ModLogger.Verbose($"[SetSelectedMusicNameTxt.Awake] Prefix 예외: {ex.Message}"); }
         }
 
         private static void Postfix(Il2Cpp.SetSelectedMusicNameTxt __instance)
         {
-            SetSelectedMusicNameTxtPatchHelper.Apply(__instance, "Awake");
+            try { SetSelectedMusicNameTxtPatchHelper.Apply(__instance, "Awake"); }
+            catch (Exception ex) { ModLogger.Verbose($"[SetSelectedMusicNameTxt.Awake] Postfix 예외: {ex.Message}"); }
         }
 
-        private static void Finalizer()
+        private static void Finalizer(bool __state)
         {
+            if (!__state) return;
             try { SelectedSongLocalizationScope.Exit(); }
             catch (Exception ex) { ModLogger.Verbose($"[SetSelectedMusicNameTxt.Awake] Finalizer 예외: {ex.Message}"); }
         }
@@ -102,19 +105,22 @@ namespace muse_dash_test
     {
         private static bool Prepare() => ModConfig.EnableCustomTag;
 
-        private static void Prefix()
+        private static void Prefix(out bool __state)
         {
-            try { SelectedSongLocalizationScope.Enter(); }
+            __state = false;
+            try { __state = SelectedSongLocalizationScope.Enter(); }
             catch (Exception ex) { ModLogger.Verbose($"[SetSelectedMusicNameTxt.OnEnable] Prefix 예외: {ex.Message}"); }
         }
 
         private static void Postfix(Il2Cpp.SetSelectedMusicNameTxt __instance)
         {
-            SetSelectedMusicNameTxtPatchHelper.Apply(__instance, "OnEnable");
+            try { SetSelectedMusicNameTxtPatchHelper.Apply(__instance, "OnEnable"); }
+            catch (Exception ex) { ModLogger.Verbose($"[SetSelectedMusicNameTxt.OnEnable] Postfix 예외: {ex.Message}"); }
         }
 
-        private static void Finalizer()
+        private static void Finalizer(bool __state)
         {
+            if (!__state) return;
             try { SelectedSongLocalizationScope.Exit(); }
             catch (Exception ex) { ModLogger.Verbose($"[SetSelectedMusicNameTxt.OnEnable] Finalizer 예외: {ex.Message}"); }
         }

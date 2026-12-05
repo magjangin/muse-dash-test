@@ -1,6 +1,5 @@
 using MelonLoader;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Runtime.CompilerServices;
 using UnityEngine;
@@ -27,7 +26,8 @@ namespace muse_dash_test
             // 기기 감지·기능 토글·오프라인 샌드박스 플래그는 패치 설치보다 먼저 읽습니다.
             // 셋 다 패치에 의존하지 않고, 패치 클래스의 Prepare()가 설정을 보고 비활성 훅을 아예 걸지 않게 하기 위해서입니다.
             // 로그 레벨도 여기서 정해지므로 UMPC에서는 아래 패치 설치 로그부터 억제됩니다.
-            DeviceDetector.Detect();
+            try { DeviceDetector.Detect(); }
+            catch (Exception ex) { MelonLogger.Warning($"[DeviceDetector] 기기 감지 중 예외 (기본 PC로 진행): {ex.Message}"); }
             ModConfig.Load();
             FeatureGuard.Run("Init.OfflineSandbox", OfflineCustomSandbox.Initialize, maxConsecutiveFailures: 0);
 
@@ -218,7 +218,7 @@ namespace muse_dash_test
 
         private static void UpdateStageCheck()
         {
-            hywCheckTimer += Time.deltaTime;
+            hywCheckTimer += Time.unscaledDeltaTime;
             if (hywCheckTimer >= HywCheckInterval)
             {
                 hywCheckTimer = 0f;
