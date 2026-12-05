@@ -69,12 +69,17 @@ if "!GAME_PATH:~-1!"=="/" set "GAME_PATH=!GAME_PATH:~0,-1!" & goto :trim_game_pa
 
 if "!GAME_PATH!"=="" (
     echo [ERROR] GAME_PATH is empty after trimming.
-    pause
+    if not defined NO_PAUSE pause
+    exit /b 1
+)
+if "!GAME_PATH:~1!"==":" (
+    echo [ERROR] GAME_PATH cannot be a bare drive root: !GAME_PATH!
+    if not defined NO_PAUSE pause
     exit /b 1
 )
 if not exist "!GAME_PATH!" (
     echo [ERROR] GAME_PATH does not exist: !GAME_PATH!
-    pause
+    if not defined NO_PAUSE pause
     exit /b 1
 )
 
@@ -186,4 +191,4 @@ echo [INFO]  Target: !TARGET_DLL!
 echo [INFO]  File size: !COPIED_SIZE! bytes
 echo.
 
-pause
+if not defined NO_PAUSE pause

@@ -1,5 +1,4 @@
 using System;
-using System.Reflection;
 using System.Runtime.CompilerServices;
 using Il2CppAssets.Scripts.Database;
 using Il2CppAssets.Scripts.UI.Panels;
@@ -96,19 +95,26 @@ namespace muse_dash_test
         /// </summary>
         public static bool ResolveExperimentModeActive(string fallbackTitle)
         {
+            if (TryReadIsCustomTagSelectedSafe(out bool selected))
+            {
+                return selected;
+            }
+
+            return IsExperimentModeTitle(fallbackTitle);
+        }
+
+        private static bool TryReadIsCustomTagSelectedSafe(out bool isCustomTag)
+        {
             try
             {
-                if (TryReadIsCustomTagSelected(out bool selected))
-                {
-                    return selected;
-                }
+                return TryReadIsCustomTagSelected(out isCustomTag);
             }
             catch (Exception ex)
             {
                 ModLogger.Verbose($"[PnlStage.ExperimentMode] 태그 인덱스 조회 폴백: {ex.GetType().Name}");
+                isCustomTag = false;
+                return false;
             }
-
-            return IsExperimentModeTitle(fallbackTitle);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -169,7 +175,7 @@ namespace muse_dash_test
                 bool logVerbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
                 bool isExp;
                 string text = string.Empty;
-                if (TryReadIsCustomTagSelected(out bool byTagIndex) && !logVerbose)
+                if (TryReadIsCustomTagSelectedSafe(out bool byTagIndex) && !logVerbose)
                 {
                     isExp = byTagIndex;
                 }

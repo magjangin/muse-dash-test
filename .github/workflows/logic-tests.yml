@@ -2,7 +2,7 @@ name: Logic Tests
 
 on:
   push:
-    branches: [ main, "feature/*", "refactor/*", "fix/*" ]
+    branches: [ main, "feature/*", "refactor/*", "fix/*", "audit/*" ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -26,8 +26,15 @@ jobs:
         run: dotnet run --project "muse dash test.LogicTests/muse dash test.LogicTests.csproj" --configuration Release
 
       - name: Check CODE_REFERENCE covers every source file
-        shell: pwsh
+        shell: powershell
         run: ./tools/check-code-reference.ps1
 
-      - name: Build SignatureDumper (net8.0)
-        run: dotnet build "SignatureDumper/SignatureDumper.csproj" -f net8.0 --configuration Release
+      - name: Validate release.ps1 syntax (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path './tools/release.ps1'), [ref]$null, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_ }; exit 1 }
+
+      - name: Build SignatureDumper (net472;net8.0)
+        run: dotnet build "SignatureDumper/SignatureDumper.csproj" --configuration Release

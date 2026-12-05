@@ -41,9 +41,32 @@ namespace muse_dash_test
         private static readonly Dictionary<MemberCacheKey, MemberInfo> MemberCache = new Dictionary<MemberCacheKey, MemberInfo>();
         private static readonly Dictionary<MemberCacheKey, FieldInfo> BackingFieldCache = new Dictionary<MemberCacheKey, FieldInfo>();
 
-        private static readonly MethodInfo Il2CppTryCastMethod = typeof(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase)
-            .GetMethod("TryCast", BindingFlags.Public | BindingFlags.Instance, null, Type.EmptyTypes, null);
+        private static readonly MethodInfo Il2CppTryCastMethod = ResolveIl2CppTryCastMethod();
         private static readonly Dictionary<Type, MethodInfo> TryCastMethodCache = new Dictionary<Type, MethodInfo>();
+
+        private static MethodInfo ResolveIl2CppTryCastMethod()
+        {
+            try
+            {
+                foreach (var method in typeof(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase)
+                    .GetMethods(BindingFlags.Public | BindingFlags.Instance))
+                {
+                    if (string.Equals(method.Name, "TryCast", StringComparison.Ordinal)
+                        && method.IsGenericMethodDefinition
+                        && method.GetGenericArguments().Length == 1
+                        && method.GetParameters().Length == 0)
+                    {
+                        return method;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[ModReflection] TryCast 메서드 해석 실패 (폴백 사용): {ex.Message}");
+            }
+
+            return null;
+        }
 
         /// <summary>
         /// Il2Cpp 객체 래퍼를 지정한 Il2Cpp 대상 타입으로 안전하게 제네릭 <c>TryCast&lt;T&gt;()</c> 변환합니다.
@@ -418,16 +441,20 @@ namespace muse_dash_test
                 prop = SafeGetNonIndexedProperty(type, mPrefixName2, flags);
                 if (prop != null) return prop;
 
-                // 패턴 5: 대소문자 구분 없는 폴백 스캔
-                foreach (var p in type.GetProperties(flags))
+                // 패턴 5: 대소문자 구분 없는 폴백 스캔 (상속 체인 포함해 private 베이스 멤버까지 탐색)
+                BindingFlags declaredFlags = flags | BindingFlags.DeclaredOnly;
+                for (Type cur = type; cur != null; cur = cur.BaseType)
                 {
-                    if (p.GetIndexParameters().Length == 0 && string.Equals(p.Name, memberName, StringComparison.OrdinalIgnoreCase))
-                        return p;
-                }
-                foreach (var f in type.GetFields(flags))
-                {
-                    if (string.Equals(f.Name, memberName, StringComparison.OrdinalIgnoreCase))
-                        return f;
+                    foreach (var p in cur.GetProperties(declaredFlags))
+                    {
+                        if (p.GetIndexParameters().Length == 0 && string.Equals(p.Name, memberName, StringComparison.OrdinalIgnoreCase))
+                            return p;
+                    }
+                    foreach (var f in cur.GetFields(declaredFlags))
+                    {
+                        if (string.Equals(f.Name, memberName, StringComparison.OrdinalIgnoreCase))
+                            return f;
+                    }
                 }
             }
             catch (Exception ex)
@@ -450,11 +477,12 @@ namespace muse_dash_test
             if (value == null) return null;
             Type underlying = Nullable.GetUnderlyingType(targetType) ?? targetType;
             if (underlying.IsInstanceOfType(value)) return value;
-            if (underlying == typeof(string)) return value.ToString();
+            if (underlying == typeof(string)) return Convert.ToString(value, CultureInfo.InvariantCulture);
             if (underlying.IsEnum)
             {
                 if (value is string enumName) return Enum.Parse(underlying, enumName, ignoreCase: true);
-                return Enum.ToObject(underlying, value);
+                object raw = Convert.ChangeType(value, Enum.GetUnderlyingType(underlying), CultureInfo.InvariantCulture);
+                return Enum.ToObject(underlying, raw);
             }
 
             if (value is Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase objBase && typeof(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase).IsAssignableFrom(underlying))

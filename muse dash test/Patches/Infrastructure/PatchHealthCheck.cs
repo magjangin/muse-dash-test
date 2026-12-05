@@ -24,6 +24,7 @@ namespace muse_dash_test
                 var dynamicTargets = new List<string>();
                 var seen = new HashSet<string>(StringComparer.Ordinal);
                 int total = 0;
+                int disabledSkipped = 0;
 
                 // 게임 업데이트로 타입이 사라졌을 때가 이 점검이 가장 필요한 순간인데, 예전에는 그때 통째로 죽었습니다.
                 // [HarmonyPatch(typeof(사라진타입))] 클래스 하나에서 GetCustomAttributes가 TypeLoadException을 던지면
@@ -33,12 +34,22 @@ namespace muse_dash_test
                 {
                     try
                     {
+                        if (!PatchInstaller.ShouldApplyByPrepare(type))
+                        {
+                            disabledSkipped++;
+                            continue;
+                        }
                         CheckPatchClass(type, seen, missing, unresolvable, dynamicTargets, ref total);
                     }
                     catch (Exception ex)
                     {
                         unreadable.Add($"{type.Name}: {ex.GetType().Name}: {ex.Message}");
                     }
+                }
+
+                if (disabledSkipped > 0)
+                {
+                    ModLogger.Verbose($"[PatchHealth] 비활성 패치 클래스 {disabledSkipped}개는 Prepare() 기준으로 점검에서 제외했습니다.");
                 }
 
                 if (missing.Count == 0)

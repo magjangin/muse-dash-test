@@ -86,7 +86,7 @@ public void PreLoadEnemy()
 ---
 
 ### 3. `Run()`
-**연관 패치**: [GameMusicScene_Run_Patch](../../muse%20dash%20test/Patches/Battle/Scene/GameMusicSceneRunPatch.cs#L5-L121)
+**연관 패치**: [GameMusicScene_Run_Patch](../../muse%20dash%20test/Patches/Battle/Scene/GameMusicSceneRunPatch.cs#L8-L135)
 **역추적 설명**: 로딩이 완료된 후 배경 애니메이션 트랙과 스크롤링 루틴을 활성화하는 실제 스테이지 스타트 실행 메서드입니다.
 
 ```csharp

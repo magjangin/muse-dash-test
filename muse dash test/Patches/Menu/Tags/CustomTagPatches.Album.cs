@@ -5,7 +5,6 @@ using Il2CppAssets.Scripts.Database.DataClass;
 using Il2CppAssets.Scripts.PeroTools.Commons;
 using Il2CppAssets.Scripts.PeroTools.Managers;
 using System;
-using System.Collections.Generic;
 
 namespace muse_dash_test
 {
@@ -27,7 +26,24 @@ namespace muse_dash_test
                     var configObject = configMgr != null ? configMgr.GetConfigObject<DBConfigAlbums>() : null;
                     if (configObject != null)
                     {
-                        configObject.m_MaxAlbumUid = configObject.count - 3;
+                        int maxOfficialAlbumUid = -1;
+                        var items = configObject.m_Items;
+                        if (items != null)
+                        {
+                            for (int i = 0; i < items.Count; i++)
+                            {
+                                var item = items[i];
+                                if (item == null || CustomContentIds.IsVirtualContent(item.uid)) continue;
+                                if (item.albumUidIndex > maxOfficialAlbumUid)
+                                {
+                                    maxOfficialAlbumUid = item.albumUidIndex;
+                                }
+                            }
+                        }
+
+                        configObject.m_MaxAlbumUid = maxOfficialAlbumUid >= 0
+                            ? maxOfficialAlbumUid
+                            : Math.Max(0, configObject.count - 3);
                     }
                 }
                 catch (Exception ex)

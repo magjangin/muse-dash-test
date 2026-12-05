@@ -70,7 +70,7 @@ namespace muse_dash_test.Patches.UI.Stage
             }
             catch (Exception ex)
             {
-                ModLogger.Verbose($"[PnlRank.Refresh] 로깅 예외: {ex.GetType().Name}: {ex.Message}");
+                ModLogger.Verbose($"[PnlRankLoggingHelper] m_Ranks.Count 조회 예외: {ex.GetType().Name}: {ex.Message}");
             }
         }
     }
@@ -85,7 +85,7 @@ namespace muse_dash_test.Patches.UI.Stage
             try
             {
                 if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
-                ModLogger.Warning($"⚠️ [PnlRank.NsRefreshFail] 서버 갱신 실패 감지! ErrorType={errorType}, UID='{uid}'");
+                ModLogger.Verbose($"⚠️ [PnlRank.NsRefreshFail] 서버 갱신 실패 감지! ErrorType={errorType}, UID='{uid}'");
             }
             catch (Exception ex)
             {
@@ -110,7 +110,7 @@ namespace muse_dash_test.Patches.UI.Stage
             }
             catch (Exception ex)
             {
-                ModLogger.Verbose($"[PnlRank.Refresh] 로깅 예외: {ex.GetType().Name}: {ex.Message}");
+                ModLogger.Verbose($"[PnlRankLoggingHelper] m_Ranks.Count 조회 예외: {ex.GetType().Name}: {ex.Message}");
             }
             return 0;
         }

@@ -7,6 +7,49 @@ namespace muse_dash_test
 {
     public static partial class CustomSkinInjector
     {
+        private sealed class OwnedAssetResources
+        {
+            public Texture2D Texture;
+            public TextAsset AtlasText;
+            public SpineAtlasAsset AtlasAsset;
+            public Material[] Materials;
+            public TextAsset SkeletonText;
+        }
+
+        // Hidden/InternalErrorShader로 손상된 머티리얼은 mat.mainTexture가 null을 반환하므로,
+        // BuildAsset 시점에 생성한 모든 DontUnloadUnusedAsset 리소스 참조를 별도로 보관해 누수 없이 파괴합니다.
+        private static readonly Dictionary<IntPtr, OwnedAssetResources> OwnedResources = new Dictionary<IntPtr, OwnedAssetResources>();
+
+        private static void RegisterOwnedResources(
+            SkeletonDataAsset skeletonDataAsset,
+            Texture2D texture,
+            TextAsset atlasTextAsset,
+            SpineAtlasAsset atlasAsset,
+            TextAsset skeletonTextAsset)
+        {
+            if (skeletonDataAsset == null) return;
+
+            Material[] materialsCopy = null;
+            var atlasMats = atlasAsset != null ? atlasAsset.materials : null;
+            if (atlasMats != null && atlasMats.Length > 0)
+            {
+                materialsCopy = new Material[atlasMats.Length];
+                for (int i = 0; i < atlasMats.Length; i++)
+                {
+                    materialsCopy[i] = atlasMats[i];
+                }
+            }
+
+            OwnedResources[skeletonDataAsset.Pointer] = new OwnedAssetResources
+            {
+                Texture = texture,
+                AtlasText = atlasTextAsset,
+                AtlasAsset = atlasAsset,
+                Materials = materialsCopy,
+                SkeletonText = skeletonTextAsset
+            };
+        }
+
         /// <summary>
         /// 런타임에 생성한 커스텀 <see cref="SkeletonDataAsset"/>과 하위 <c>DontUnloadUnusedAsset</c> 리소스
         /// (<see cref="Material"/>, <see cref="Texture2D"/>, <see cref="SpineAtlasAsset"/>, <see cref="TextAsset"/>)를
@@ -14,43 +57,69 @@ namespace muse_dash_test
         /// </summary>
         public static void DestroyRuntimeAsset(SkeletonDataAsset asset)
         {
-            if (asset == null) return;
+            if (asset is null) return;
             try
             {
+                IntPtr ptr = asset.Pointer;
+                CachedAssetPointers.Remove(ptr);
                 var destroyed = new HashSet<IntPtr>();
-                var atlases = asset.atlasAssets;
-                if (atlases != null)
+
+                if (OwnedResources.TryGetValue(ptr, out var owned))
                 {
-                    for (int i = 0; i < atlases.Length; i++)
+                    OwnedResources.Remove(ptr);
+                    DestroyIfAlive(owned.Texture, destroyed);
+                    if (owned.Materials != null)
                     {
-                        var atlasBase = atlases[i];
-                        if (atlasBase == null) continue;
-                        var spineAtlas = atlasBase.TryCast<SpineAtlasAsset>();
-                        if (spineAtlas != null)
+                        for (int i = 0; i < owned.Materials.Length; i++)
                         {
-                            DestroyAtlasResources(spineAtlas, destroyed);
-                        }
-                        else if (destroyed.Add(atlasBase.Pointer))
-                        {
-                            UnityEngine.Object.Destroy(atlasBase);
+                            DestroyIfAlive(owned.Materials[i], destroyed);
                         }
                     }
+                    if (owned.AtlasAsset != null)
+                    {
+                        DestroyAtlasResources(owned.AtlasAsset, destroyed);
+                    }
+                    DestroyIfAlive(owned.AtlasText, destroyed);
+                    DestroyIfAlive(owned.SkeletonText, destroyed);
                 }
 
-                var skelJson = asset.skeletonJSON;
-                if (skelJson != null && destroyed.Add(skelJson.Pointer))
+                if (asset != null)
                 {
-                    UnityEngine.Object.Destroy(skelJson);
-                }
+                    var atlases = asset.atlasAssets;
+                    if (atlases != null)
+                    {
+                        for (int i = 0; i < atlases.Length; i++)
+                        {
+                            var atlasBase = atlases[i];
+                            if (atlasBase == null) continue;
+                            var spineAtlas = atlasBase.TryCast<SpineAtlasAsset>();
+                            if (spineAtlas != null)
+                            {
+                                DestroyAtlasResources(spineAtlas, destroyed);
+                            }
+                            else
+                            {
+                                DestroyIfAlive(atlasBase, destroyed);
+                            }
+                        }
+                    }
 
-                if (destroyed.Add(asset.Pointer))
-                {
-                    UnityEngine.Object.Destroy(asset);
+                    DestroyIfAlive(asset.skeletonJSON, destroyed);
+                    DestroyIfAlive(asset, destroyed);
                 }
             }
             catch (Exception ex)
             {
                 ModLogger.Warning($"[CustomSkinInjector] 런타임 에셋 해제 중 예외: {ex.Message}");
+            }
+        }
+
+        private static void DestroyIfAlive(UnityEngine.Object obj, HashSet<IntPtr> destroyed)
+        {
+            if (obj == null) return;
+            if (destroyed.Add(obj.Pointer))
+            {
+                UnityEngine.Object.Destroy(obj);
             }
         }
 
@@ -64,28 +133,17 @@ namespace muse_dash_test
                 {
                     var mat = materials[i];
                     if (mat == null) continue;
-                    var tex = mat.mainTexture;
-                    if (tex != null && destroyed.Add(tex.Pointer))
+                    // Hidden/InternalErrorShader에서는 mat.mainTexture getter가 null+에러를 내므로 셰이더가 유효할 때만 조회합니다.
+                    if (HasHealthyShader(mat))
                     {
-                        UnityEngine.Object.Destroy(tex);
+                        DestroyIfAlive(mat.mainTexture, destroyed);
                     }
-                    if (destroyed.Add(mat.Pointer))
-                    {
-                        UnityEngine.Object.Destroy(mat);
-                    }
+                    DestroyIfAlive(mat, destroyed);
                 }
             }
 
-            var atlasFile = spineAtlas.atlasFile;
-            if (atlasFile != null && destroyed.Add(atlasFile.Pointer))
-            {
-                UnityEngine.Object.Destroy(atlasFile);
-            }
-
-            if (destroyed.Add(spineAtlas.Pointer))
-            {
-                UnityEngine.Object.Destroy(spineAtlas);
-            }
+            DestroyIfAlive(spineAtlas.atlasFile, destroyed);
+            DestroyIfAlive(spineAtlas, destroyed);
         }
 
         private static void DestroyPartialResources(
@@ -99,10 +157,10 @@ namespace muse_dash_test
             {
                 var destroyed = new HashSet<IntPtr>();
                 if (atlasAsset != null) DestroyAtlasResources(atlasAsset, destroyed);
-                if (texture != null && destroyed.Add(texture.Pointer)) UnityEngine.Object.Destroy(texture);
-                if (atlasTextAsset != null && destroyed.Add(atlasTextAsset.Pointer)) UnityEngine.Object.Destroy(atlasTextAsset);
-                if (skeletonTextAsset != null && destroyed.Add(skeletonTextAsset.Pointer)) UnityEngine.Object.Destroy(skeletonTextAsset);
-                if (skeletonDataAsset != null && destroyed.Add(skeletonDataAsset.Pointer)) UnityEngine.Object.Destroy(skeletonDataAsset);
+                DestroyIfAlive(texture, destroyed);
+                DestroyIfAlive(atlasTextAsset, destroyed);
+                DestroyIfAlive(skeletonTextAsset, destroyed);
+                DestroyIfAlive(skeletonDataAsset, destroyed);
             }
             catch (Exception ex)
             {
@@ -122,6 +180,8 @@ namespace muse_dash_test
                     DestroyRuntimeAsset(kvp.Value);
                 }
                 Cache.Clear();
+                CachedAssetPointers.Clear();
+                OwnedResources.Clear();
                 SourceMaterials.Clear();
                 OriginalPrimaryMaterials.Clear();
                 MissingCheckedAt.Clear();

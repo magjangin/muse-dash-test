@@ -113,6 +113,8 @@ namespace muse_dash_test
             return cachedFallbackBgmSource;
         }
 
+        private static bool battleSweepPending;
+
         private static void RetireClip(AudioClip clip)
         {
             if (clip == null) return;
@@ -122,14 +124,28 @@ namespace muse_dash_test
             }
 
             retiredClips.Add(new RetiredClip { Clip = clip, RetiredAt = Time.realtimeSinceStartup });
-            // 다른 곳에서 정리를 부르지 않아도 유예(3초)가 끝나면 안전하게 해제되도록 지연 스윕을 예약합니다.
-            MelonCoroutines.Start(SweepRetiredClipsAfterGrace());
+            // 다른 곳에서 정리를 부르지 않아도 유예(3초)가 끝나면 안전하게 해제되도록 지연 스윕을 1회만 예약합니다.
+            if (!battleSweepPending)
+            {
+                battleSweepPending = true;
+                MelonCoroutines.Start(SweepRetiredClipsAfterGrace());
+            }
         }
 
         private static IEnumerator SweepRetiredClipsAfterGrace()
         {
-            yield return new WaitForSecondsRealtime(RetireGraceSeconds + 0.5f);
-            DestroyUnreferencedRetiredClips("retire grace elapsed");
+            try
+            {
+                while (retiredClips.Count > 0)
+                {
+                    yield return new WaitForSecondsRealtime(RetireGraceSeconds + 0.5f);
+                    DestroyUnreferencedRetiredClips("retire grace elapsed");
+                }
+            }
+            finally
+            {
+                battleSweepPending = false;
+            }
         }
 
         /// <summary>
@@ -370,32 +386,7 @@ namespace muse_dash_test
                     // (delay + timeFromMusicStart - offset)과 동일한 음악 타임라인 위치로 1회 시크한 뒤 재생합니다.
                     // 음수 delay 대기 후 FixedOffset 직후에는 timeFromMusicStart가 이미 |delay|초만큼 흘러 있으므로,
                     // delay·offset을 빼먹고 timeFromMusicStart만 넣으면 곡 앞부분이 잘리고 채보보다 앞서 재생됩니다.
-                    try
-                    {
-                        var stage = Il2CppFormulaBase.StageBattleComponent.instance;
-                        if (stage != null && stage.isInGame)
-                        {
-                            float elapsed = stage.timeFromMusicStart;
-                            var manifest = HwaResourceManager.GetManifest(uid);
-                            var stageInfo = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
-                            float delay = manifest?.Delay.HasValue == true
-                                ? (float)manifest.Delay.Value
-                                : (stageInfo != null ? stageInfo.floatDelay : 0f);
-                            float offset = manifest?.Offset.HasValue == true
-                                ? (float)manifest.Offset.Value
-                                : stage.offset;
-                            float targetTime = delay + elapsed - offset;
-                            if (!float.IsNaN(targetTime) && !float.IsInfinity(targetTime)
-                                && targetTime > 0.005f && clip.length > 0.1f && targetTime < clip.length - 0.05f)
-                            {
-                                targetSource.time = targetTime;
-                            }
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        ModLogger.Verbose($"[HwaBattleMediaController] 지연 로드 시크 보정 생략: {ex.Message}");
-                    }
+                    TrySeekOnDelayedLoad(targetSource, clip, uid);
                     targetSource.Play();
                 }
                 injectedAudioSource = targetSource;
@@ -424,6 +415,36 @@ namespace muse_dash_test
                     activeBattleBgmCoroutine = null;
                 }
                 request.Dispose();
+            }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void TrySeekOnDelayedLoad(AudioSource targetSource, AudioClip clip, string uid)
+        {
+            try
+            {
+                var stage = Il2CppFormulaBase.StageBattleComponent.instance;
+                if (stage == null || !stage.isInGame) return;
+
+                float elapsed = stage.timeFromMusicStart;
+                var manifest = HwaResourceManager.GetManifest(uid);
+                var stageInfo = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
+                float delay = manifest?.Delay.HasValue == true
+                    ? (float)manifest.Delay.Value
+                    : (stageInfo != null ? stageInfo.floatDelay : 0f);
+                float offset = manifest?.Offset.HasValue == true
+                    ? (float)manifest.Offset.Value
+                    : stage.offset;
+                float targetTime = delay + elapsed - offset;
+                if (!float.IsNaN(targetTime) && !float.IsInfinity(targetTime)
+                    && targetTime > 0.005f && clip.length > 0.1f && targetTime < clip.length - 0.05f)
+                {
+                    targetSource.time = targetTime;
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[HwaBattleMediaController] 지연 로드 시크 보정 생략: {ex.Message}");
             }
         }
 

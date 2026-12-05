@@ -32,10 +32,11 @@ namespace muse_dash_test.Patches.UI.Stage
             {
                 if (__instance != null && __instance.gameObject != null)
                 {
-                    // 11위 이하(Top 10 초과) 셀은 세팅 후 즉시 비활성화 처리
-                    if (number > 10 && __instance.gameObject.activeSelf)
+                    // 풀링된 셀이 11위 이하에서 꺼진 뒤 1~10위로 재사용될 수 있으므로 매번 활성 상태를 동기화합니다.
+                    bool shouldBeActive = number <= 10;
+                    if (__instance.gameObject.activeSelf != shouldBeActive)
                     {
-                        __instance.gameObject.SetActive(false);
+                        __instance.gameObject.SetActive(shouldBeActive);
                     }
                 }
             }

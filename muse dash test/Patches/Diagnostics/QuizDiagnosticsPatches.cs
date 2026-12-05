@@ -18,7 +18,7 @@ namespace muse_dash_test
     /// <see cref="ModConfig.EnableQuizDiagnostics"/>(기본 false)가 켜졌을 때만 훅을 설치하고 Info([QuizDiag]) 로그를 남깁니다.
     /// </summary>
     [HarmonyPatch]
-    public static class QuizDiagnosticsPatches
+    public static partial class QuizDiagnosticsPatches
     {
         private const int MaxFoolHandlerSampleNotes = 10;
 
@@ -27,7 +27,7 @@ namespace muse_dash_test
 
         public static bool Prepare() => ModConfig.EnableQuizDiagnostics;
 
-        [HarmonyPatch(typeof(StageBattleComponent), "FoolHandler", new Type[] { typeof(Il2CppSystem.Collections.Generic.List<MusicData>) })]
+        [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.FoolHandler), new Type[] { typeof(Il2CppSystem.Collections.Generic.List<MusicData>) })]
         [HarmonyPrefix]
         public static void StageBattleComponent_FoolHandler_Prefix(Il2CppSystem.Collections.Generic.List<MusicData> musicDatas)
         {
@@ -41,7 +41,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(StageBattleComponent), "FoolHandler", new Type[] { typeof(Il2CppSystem.Collections.Generic.List<MusicData>) })]
+        [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.FoolHandler), new Type[] { typeof(Il2CppSystem.Collections.Generic.List<MusicData>) })]
         [HarmonyPostfix]
         public static void StageBattleComponent_FoolHandler_Postfix(Il2CppSystem.Collections.Generic.List<MusicData> musicDatas)
         {
@@ -121,7 +121,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(FoolQaActManager), "OnAnswerCompleted", new Type[] { typeof(MusicData), typeof(bool) })]
+        [HarmonyPatch(typeof(FoolQaActManager), nameof(FoolQaActManager.OnAnswerCompleted), new Type[] { typeof(MusicData), typeof(bool) })]
         [HarmonyPostfix]
         public static void FoolQaActManager_OnAnswerCompleted_Postfix(FoolQaActManager __instance, MusicData md, bool answerResult)
         {
@@ -135,7 +135,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(FoolQaActManager), "ShowCharacterRepliedEffects", new Type[] { typeof(MusicData), typeof(bool) })]
+        [HarmonyPatch(typeof(FoolQaActManager), nameof(FoolQaActManager.ShowCharacterRepliedEffects), new Type[] { typeof(MusicData), typeof(bool) })]
         [HarmonyPrefix]
         public static void FoolQaActManager_ShowCharacterRepliedEffects_Prefix(MusicData md, bool answerRes)
         {
@@ -149,7 +149,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(FoolQaActManager), "OnBossEnter", new Type[0])]
+        [HarmonyPatch(typeof(FoolQaActManager), nameof(FoolQaActManager.OnBossEnter), new Type[0])]
         [HarmonyPrefix]
         public static void FoolQaActManager_OnBossEnter_Prefix(FoolQaActManager __instance)
         {
@@ -163,7 +163,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(FoolQaActManager), "GameVictory", new Type[0])]
+        [HarmonyPatch(typeof(FoolQaActManager), nameof(FoolQaActManager.GameVictory), new Type[0])]
         [HarmonyPrefix]
         public static void FoolQaActManager_GameVictory_Prefix(FoolQaActManager __instance)
         {
@@ -177,7 +177,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(FoolQaActManager), "GameOnFailed", new Type[0])]
+        [HarmonyPatch(typeof(FoolQaActManager), nameof(FoolQaActManager.GameOnFailed), new Type[0])]
         [HarmonyPrefix]
         public static void FoolQaActManager_GameOnFailed_Prefix(FoolQaActManager __instance)
         {
@@ -191,7 +191,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(FoolQaActManager), "GameEndFailed", new Type[0])]
+        [HarmonyPatch(typeof(FoolQaActManager), nameof(FoolQaActManager.GameEndFailed), new Type[0])]
         [HarmonyPrefix]
         public static void FoolQaActManager_GameEndFailed_Prefix(FoolQaActManager __instance)
         {
@@ -315,7 +315,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(BattleQuestionCoreController), "Awake", new Type[0])]
+        [HarmonyPatch(typeof(BattleQuestionCoreController), nameof(BattleQuestionCoreController.Awake), new Type[0])]
         [HarmonyPostfix]
         public static void BattleQuestionCoreController_Awake_Postfix(BattleQuestionCoreController __instance)
         {
@@ -332,7 +332,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(BattleQuestionCoreController), "OnQuestionShow", new Type[] { typeof(MusicData) })]
+        [HarmonyPatch(typeof(BattleQuestionCoreController), nameof(BattleQuestionCoreController.OnQuestionShow), new Type[] { typeof(MusicData) })]
         [HarmonyPostfix]
         public static void BattleQuestionCoreController_OnQuestionShow_Postfix(MusicData md)
         {
@@ -347,7 +347,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(BattleQuestionCoreController), "OnQuestionAnswered", new Type[] { typeof(MusicData) })]
+        [HarmonyPatch(typeof(BattleQuestionCoreController), nameof(BattleQuestionCoreController.OnQuestionAnswered), new Type[] { typeof(MusicData) })]
         [HarmonyPostfix]
         public static void BattleQuestionCoreController_OnQuestionAnswered_Postfix(MusicData md)
         {
@@ -362,7 +362,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(BattleQuestionCoreController), "OnGameFailed", new Type[0])]
+        [HarmonyPatch(typeof(BattleQuestionCoreController), nameof(BattleQuestionCoreController.OnGameFailed), new Type[0])]
         [HarmonyPrefix]
         public static void BattleQuestionCoreController_OnGameFailed_Prefix()
         {
@@ -376,7 +376,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(BattleQuestionCoreController), "OnAutoPlayStateChanged", new Type[] { typeof(bool) })]
+        [HarmonyPatch(typeof(BattleQuestionCoreController), nameof(BattleQuestionCoreController.OnAutoPlayStateChanged), new Type[] { typeof(bool) })]
         [HarmonyPrefix]
         public static void BattleQuestionCoreController_OnAutoPlayStateChanged_Prefix(bool isAutoPlay)
         {
@@ -390,7 +390,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(BattleQuestionCoreController), "OnDestroy", new Type[0])]
+        [HarmonyPatch(typeof(BattleQuestionCoreController), nameof(BattleQuestionCoreController.OnDestroy), new Type[0])]
         [HarmonyPrefix]
         public static void BattleQuestionCoreController_OnDestroy_Prefix()
         {
@@ -404,7 +404,7 @@ namespace muse_dash_test
             }
         }
 
-        [HarmonyPatch(typeof(FoolLegendBattleQuestionView), "Start", new Type[0])]
+        [HarmonyPatch(typeof(FoolLegendBattleQuestionView), nameof(FoolLegendBattleQuestionView.Start), new Type[0])]
         [HarmonyPostfix]
         public static void FoolLegendBattleQuestionView_Start_Postfix(FoolLegendBattleQuestionView __instance)
         {
@@ -425,154 +425,6 @@ namespace muse_dash_test
             {
                 ModLogger.Warning($"[QuizDiag] FoolLegendBattleQuestionView.Start Postfix 예외: {ex.Message}");
             }
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void LogFoolHandler(string phase, Il2CppSystem.Collections.Generic.List<MusicData> musicDatas)
-        {
-            string curUid = TryGetCurrentUid() ?? "(null)";
-            if (musicDatas == null)
-            {
-                ModLogger.Msg($"[QuizDiag] StageBattleComponent.FoolHandler.{phase}(uid={curUid}, list=null)");
-                return;
-            }
-
-            int total = musicDatas.Count;
-            int quizCount = 0;
-            var samples = new List<string>(MaxFoolHandlerSampleNotes);
-
-            for (int i = 0; i < total; i++)
-            {
-                MusicData md = musicDatas[i];
-                NoteConfigData nd = md.noteData;
-                string uid = nd != null ? (nd.uid ?? string.Empty) : string.Empty;
-                int noteType = nd != null ? (int)nd.type : -1;
-
-                if (uid == "001101" || uid == "001102" || noteType == 50 || noteType == 51)
-                {
-                    quizCount++;
-                    if (samples.Count < MaxFoolHandlerSampleNotes)
-                    {
-                        samples.Add(FormatMusicData(md));
-                    }
-                }
-            }
-
-            ModLogger.Msg($"[QuizDiag] StageBattleComponent.FoolHandler.{phase}(uid={curUid}, total={total}, quizNotes={quizCount})");
-            for (int i = 0; i < samples.Count; i++)
-            {
-                ModLogger.Msg($"[QuizDiag]   FoolHandler.{phase} sample[{i}]: {samples[i]}");
-            }
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static string TryGetCurrentUid()
-        {
-            try
-            {
-                return GlobalDataBase.dbMusicTag?.CurMusicInfo()?.uid;
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static string FormatFoolPoints(FoolQaActManager manager)
-        {
-            if (manager == null)
-            {
-                return "manager=null";
-            }
-
-            try
-            {
-                FoolQaActData data = manager.Data ?? manager.m_ActData;
-                if (data == null)
-                {
-                    return "data=null";
-                }
-
-                return $"rolePt={data.RoleBattlePoint}, bossPt={data.BossBattlePoint}, lost={manager.m_BossHitLostPoint}, bossMul={manager.m_IsBossMul}";
-            }
-            catch (Exception ex)
-            {
-                return $"ptErr={ex.Message}";
-            }
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static string TryFormatCurrentContextState()
-        {
-            try
-            {
-                BattleQuestionContext ctx = BattleQuestionCoreController.Context;
-                return ctx != null ? FormatQuestionState(ctx.CurQuestionInfo) : "ctx=null";
-            }
-            catch (Exception ex)
-            {
-                return $"ctxErr={ex.Message}";
-            }
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static string FormatMusicData(MusicData md)
-        {
-            try
-            {
-                NoteConfigData nd = md.noteData;
-                string uid = nd != null ? (nd.uid ?? "(null)") : "(nd-null)";
-                string typeStr = nd != null ? ((int)nd.type).ToString(CultureInfo.InvariantCulture) : "-1";
-                string prefab = nd != null ? (nd.prefab_name ?? "(null)") : "(null)";
-                string pathway = nd != null ? nd.pathway.ToString(CultureInfo.InvariantCulture) : "-";
-                string tickStr = MusicDecimalText.Parse(md.tick.ToString()).ToString("0.###", CultureInfo.InvariantCulture);
-                string dtStr = MusicDecimalText.Parse(md.dt.ToString()).ToString("0.###", CultureInfo.InvariantCulture);
-                return $"objId={md.objId}, uid={uid}, type={typeStr}, tick={tickStr}, dt={dtStr}, prefab={prefab}, pathway={pathway}";
-            }
-            catch (Exception ex)
-            {
-                return $"mdErr={ex.Message}";
-            }
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static string FormatQuestionState(BattleQuestionState state)
-        {
-            try
-            {
-                DBLocalizedBattleQuestion q = state.question;
-                var sb = new StringBuilder();
-                sb.Append("bindNoteId=").Append(state.bindNoteId);
-                sb.Append(", airIsRight=").Append(state.airIsRight);
-                if (q == null)
-                {
-                    sb.Append(", q=null");
-                }
-                else
-                {
-                    sb.Append(", qId=").Append(q.m_QuestionId ?? "(null)");
-                    sb.Append(", qStr=").Append(Truncate(q.m_QuestionStr, 40));
-                    sb.Append(", right=").Append(Truncate(q.m_RightAnswer, 24));
-                    sb.Append(", wrong=").Append(Truncate(q.m_WrongAnswer, 24));
-                }
-                return sb.ToString();
-            }
-            catch (Exception ex)
-            {
-                return $"qStateErr={ex.Message}";
-            }
-        }
-
-        private static string Truncate(string text, int maxLen)
-        {
-            if (string.IsNullOrEmpty(text))
-            {
-                return "(empty)";
-            }
-
-            string singleLine = text.Replace("\r", " ").Replace("\n", " ");
-            return singleLine.Length <= maxLen ? singleLine : singleLine.Substring(0, maxLen) + "...";
         }
     }
 }

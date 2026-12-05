@@ -39,7 +39,31 @@ if ($missing) {
     exit 1
 }
 
-Write-Host "CODE_REFERENCE 대조 통과: 모든 소스 파일이 문서에 있습니다." -ForegroundColor Green
+# 역방향 검사: §12 전체 파일 지도에 적힌 *.cs 파일명이 실제 디스크('muse dash test' 아래)에 모두 존재하는지 확인
+$actualNames = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+Get-ChildItem -LiteralPath $sourceRoot -Recurse -Filter '*.cs' -File |
+    Where-Object { $_.FullName -notmatch '[\\/](obj|bin)[\\/]' } |
+    ForEach-Object { [void]$actualNames.Add($_.Name) }
+
+$section12Pattern = '(?ms)^##\s*12\.\s*전체 파일 지도.*?(?=^##\s|\z)'
+if ($docText -match $section12Pattern) {
+    $sec12 = $Matches[0]
+    $ghosts = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::Ordinal)
+    foreach ($m in [regex]::Matches($sec12, '`([A-Za-z0-9_.-]+\.cs)`')) {
+        $docFileName = $m.Groups[1].Value
+        if (-not $actualNames.Contains($docFileName)) {
+            [void]$ghosts.Add($docFileName)
+        }
+    }
+    if ($ghosts.Count -gt 0) {
+        Write-Host "CODE_REFERENCE.md §12에 적혀 있으나 디스크에 없는 유령 파일 $($ghosts.Count)개:" -ForegroundColor Red
+        $ghosts | Sort-Object | ForEach-Object { Write-Host "  - $_" }
+        Write-Host "삭제·이름변경된 항목을 docs/architecture/CODE_REFERENCE.md §12에서 정리하십시오."
+        exit 1
+    }
+}
+
+Write-Host "CODE_REFERENCE 대조 통과: 모든 소스 파일이 문서에 있으며 유령 항목도 없습니다." -ForegroundColor Green
 
 # README.md, AGENTS.md, CHANGELOG.md, docs/**/*.md 상대 링크 무결성 검증
 $markdownFiles = @()

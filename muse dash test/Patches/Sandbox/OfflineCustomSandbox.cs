@@ -178,8 +178,8 @@ namespace muse_dash_test
     // Harmony 패치: GetEarliestPurchaseUnixTime
     // ISIL 실측: SteamManager.DLCVerify / CheckMPVerify 는 BIsDlcInstalled(true) 직후
     // GetDlcUnlockTime → SteamApps.GetEarliestPurchaseUnixTime(AppId_t)를 호출합니다.
-    // Steamworks 미초기화(완전 오프라인/에뮬레이터 없음) 상태에서 이 호출이 예외를 던지면
-    // DataManager["IAP"][default_unlock_all] = true 와 Postfix까지 도달하지 못하고 중단됩니다.
+    // Steamworks 에뮬레이터(Goldberg 등) 병행 환경에서 완전 오프라인 해금(만료 콜라보 포함)을 보장합니다.
+    // (주의: Goldberg 없이 Steamworks가 아예 초기화되지 않은 단독 실행에서는 PlatformVerification·SteamAPI.Init 경로로 인해 DLCVerify에 도달하지 않습니다.)
     // ──────────────────────────────────────────────────────────────────────────
     [HarmonyPatch(typeof(SteamApps), nameof(SteamApps.GetEarliestPurchaseUnixTime), new Type[] { typeof(AppId_t) })]
     public class SteamApps_GetEarliestPurchaseUnixTime_Patch

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 namespace muse_dash_test
 {
@@ -8,6 +9,8 @@ namespace muse_dash_test
     /// </summary>
     public static class LogFormatRules
     {
+        private static readonly char[] PathSeparators = { '\\', '/' };
+
         /// <summary>
         /// Windows(<c>\</c>)·POSIX(<c>/</c>) 구분자를 모두 처리해 마지막 폴더·파일 이름을 반환합니다.
         /// </summary>
@@ -15,10 +18,10 @@ namespace muse_dash_test
         {
             if (string.IsNullOrWhiteSpace(path)) return string.Empty;
 
-            string trimmed = path.Trim().TrimEnd('\\', '/');
+            string trimmed = path.Trim().TrimEnd(PathSeparators);
             if (trimmed.Length == 0) return string.Empty;
 
-            int sepIdx = trimmed.LastIndexOfAny(new[] { '\\', '/' });
+            int sepIdx = trimmed.LastIndexOfAny(PathSeparators);
             return sepIdx >= 0 ? trimmed.Substring(sepIdx + 1) : trimmed;
         }
 
@@ -59,7 +62,7 @@ namespace muse_dash_test
                 case 3: return "Master";
                 case 4: return "Hidden";
                 case 5: return "Special";
-                default: return $"Diff {difficulty}";
+                default: return string.Format(CultureInfo.InvariantCulture, "Diff {0}", difficulty);
             }
         }
 
@@ -69,7 +72,7 @@ namespace muse_dash_test
             if (!float.IsFinite(seconds) || seconds <= 0f) return string.Empty;
             int totalSeconds = (int)MathF.Round(seconds);
             if (totalSeconds <= 0) return string.Empty;
-            return $"{totalSeconds / 60}:{totalSeconds % 60:D2}";
+            return string.Format(CultureInfo.InvariantCulture, "{0}:{1:D2}", totalSeconds / 60, totalSeconds % 60);
         }
 
         /// <summary>켜져 있는 옵션 이름만 골라 쉼표로 잇습니다. 활성 옵션이 없으면 <c>"없음"</c>을 반환합니다.</summary>
