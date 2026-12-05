@@ -33,7 +33,7 @@
 
 | 신호 | 의미 | 이 지도에서 해당되는 것 |
 |------|------|------------------------|
-| 🔴 | **가장 많이 바뀜.** UI 계층 + MD2 Live2D 재설계 직격 | `AlbumTagToggle`, `PnlMusicTag` (임무 D) |
+| 🔴 | **가장 많이 바뀜.** UI 계층 + MD2 움직이는 커버(Spine·3D 혼용) 재설계 직격 | `AlbumTagToggle`, `PnlMusicTag` (임무 D) |
 | 🟡 | **이름은 바뀌어도 구조는 비슷.** 데이터 DB 계층 | `GlobalDataBase.dbMusicTag`, `DBConfigAlbums`, `MusicInfo` (임무 B·C) |
 | 🟢 | **거의 그대로 갈 가능성.** 패턴/유틸 | `Singleton<ConfigManager>`, `MemberwiseClone` 방식 |
 
@@ -134,7 +134,7 @@ CustomTagInfo.tag_name = Dictionary<언어코드, 번역된이름>
 |---|---------------|----------|------|----------------|------|--------------------------|
 | B1 | `Singleton<ConfigManager>` | `.instance.GetConfigObject<DBConfigAlbums>()` | 패턴 | 앨범 설정 객체 획득 | 🟢 | |
 | B2 | `DBConfigAlbums` | `.m_Items` (List<AlbumsInfo>) | 필드 | 가상 앨범을 추가할 리스트 | 🟡 | |
-| B3 | `DBConfigAlbums.AlbumsInfo` | `MemberwiseClone()` → `TryCast` | 방식 | **Live2D 꼬임 방지 얇은 복제** | 🟢 | |
+| B3 | `DBConfigAlbums.AlbumsInfo` | `MemberwiseClone()` → `TryCast` | 방식 | **커버(Spine·3D) 참조 꼬임 방지 얇은 복제** | 🟢 | |
 | B4 | `AlbumsInfo` | `uid`, `title`, `tag`, `jsonName`, `prefabsName`, `m_AlbumExInfo` | 필드(래퍼) | 복제본 메타데이터 교체 | 🟡 | |
 | B5 | `MusicInfo` | `MemberwiseClone()` → `TryCast` | 방식 | 순정 곡 얇은 복제 | 🟢 | |
 | B6 | `MusicInfo` | `uid`, `name`, `author`, `levelDesigner`, `difficulty1~5` | 필드(래퍼) | 가상 곡 메타데이터 | 🟡 | |
@@ -182,7 +182,7 @@ CustomTagInfo.tag_name = Dictionary<언어코드, 번역된이름>
 | D4 | `AlbumTagToggle` | `m_IconImg` (RawImage) | 필드 | 실제 텍스처를 박는 대상 | 🔴 | |
 | D5 | `PnlMusicTag` | `RefreshScrollViewItem()` | 후크(Postfix) | 태그 스크롤 항목 표시 | 🔴 | |
 
-> 🔴 이유: D는 전부 **로비 UI 컴포넌트**입니다. MD2 트레일러의 **Live2D 앨범 커버** = 앨범/태그 UI가 거의 확실히 재설계됨. `AlbumTagToggle`이라는 타입 자체가 사라지거나 완전히 새 구조일 수 있어, **여기는 "이름 바꾸기"가 아니라 "메커니즘 다시 분석"이 필요할 가능성**이 높습니다. → MD2 작업 시 **가장 먼저, 가장 많은 시간을 잡을 곳**.
+> 🔴 이유: D는 전부 **로비 UI 컴포넌트**입니다. MD2의 **움직이는 앨범 커버**(2026-12-05 AGF 현장: Live2D 아님, Spine + 3D 혼용) = 앨범/태그 UI가 거의 확실히 재설계됨. `AlbumTagToggle`이라는 타입 자체가 사라지거나 완전히 새 구조일 수 있어, **여기는 "이름 바꾸기"가 아니라 "메커니즘 다시 분석"이 필요할 가능성**이 높습니다. → MD2 작업 시 **가장 먼저, 가장 많은 시간을 잡을 곳**.
 
 ---
 
@@ -190,7 +190,7 @@ CustomTagInfo.tag_name = Dictionary<언어코드, 번역된이름>
 
 1. **[임무 B·C 먼저]** 데이터 계층(🟡)은 구조가 비슷하니 ILSpy에서 `dbMusicTag` / `DBConfigAlbums` / `MusicInfo` 대응 타입을 찾아 위 표의 빈칸을 채운다. → 모드가 **컴파일되는 상태** 회복.
 2. **[임무 A]** `InitAlbumTagInfo` 대응 진입점(`Init...`, `AddAlbumTag...` 키워드)을 찾아 태그 등록 후크를 복원한다.
-3. **[임무 D 마지막]** 🔴 UI 부분은 Live2D 재설계를 감안해 **구조부터 다시 분석**한다. 아이콘 안 떠도 곡은 돌아가므로 우선순위 최하위.
+3. **[임무 D 마지막]** 🔴 UI 부분은 움직이는 커버(Spine·3D) 재설계를 감안해 **구조부터 다시 분석**한다. 아이콘 안 떠도 곡은 돌아가므로 우선순위 최하위.
 4. 각 칸을 채울 때마다 [CustomTagRegistry.cs](../../muse%20dash%20test/Patches/Menu/Tags/CustomTagRegistry.cs)의 디버그 로그(`[성공] m_AllMusicInfo 맵에...`, `[대성공] GetMusicInfoFromAll...`)로 단계별 검증.
 
 > **요약**: 이 지도에서 🟡(데이터)는 "칸 채우기"로 끝나고, 🔴(UI 아이콘)만 진짜 재분석이 필요합니다. 즉 **"태그 전체를 다시 짠다"가 아니라 "아이콘 부분만 다시 분석 + 나머지는 이름 교체"** 가 현실적인 규모입니다.
