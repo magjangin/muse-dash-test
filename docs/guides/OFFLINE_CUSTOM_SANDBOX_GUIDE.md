@@ -26,7 +26,7 @@
 2. **`SteamManager.DLCVerify` 패치 (Prefix + Postfix)**
    - 오프라인 샌드박스 내에서 내부 리소스 충돌이나 검증 루프 지연으로 인해 로컬 빌드 테스트가 중단되는 것을 방지하기 위해 호출 전후로 유효성 플래그(`m_DoSomething1 = true`, `m_DoSomething3 = true`)를 강제 주입합니다.
 3. **공식 서버 요청 차단 (`OfflineNetworkSandboxPatches`)**
-   - 오프라인 샌드박스가 켜져 있는 동안 `StandardNetworkRequest.SendRequest`와 재시도 내부 메서드 `Private_SendRequest`를 모두 차단하고 `m_RetryCount = m_MaxRetryCount`로 맞춘 뒤 `FailCallback`으로 넘겨, 공식 서버(`peropero.net`, `thinkingdata`)로의 HTTP 요청/재시도와 랭킹 요청이 나가지 않도록 로컬에서 격리합니다.
+   - 오프라인 샌드박스가 켜져 있는 동안 `StandardNetworkRequest.Private_SendRequest`, `Il2CppPeroTools2.Commons.WebUtils.SendToUrl(PeroWebRequest)`, `ThinkingDataAnalyticsManager.InitSDK`, `GameAccountSystem.StartWebSocket`을 차단하고 `m_RetryCount = m_MaxRetryCount`로 맞춘 뒤 실패 콜백으로 넘겨, 공식 서버(`peropero.net`, `thinkingdata`)로의 HTTP 요청/재시도·웹소켓·텔레메트리와 랭킹 요청이 나가지 않도록 로컬에서 격리합니다. (Steam API 초기화 자체의 오프라인 에뮬레이션은 Goldberg Emulator 구성을 전제로 합니다.)
 
 > **재시작 필요 안내**: `OFFLINE_SANDBOX.txt`는 게임 시작 시 `Initialize()`에서 `Reload()`를 1회 호출해 읽으며(별도 파일 감시 없음) Harmony `Prepare()` 적용 여부를 결정합니다. 파일을 수정한 뒤에는 게임을 완전히 종료했다가 다시 시작해야 반영됩니다.
 

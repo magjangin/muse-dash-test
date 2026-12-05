@@ -106,9 +106,10 @@ namespace muse_dash_test
 
         // 선택 곡의 제목·아티스트·팩 이름 현지화 조회가 이 안에서 일어납니다
         // (실측: 조회 → PnlStage.RefreshDiffUI → ChangeMusic 반환). 그동안만 인덱스 기반 응답을 허용합니다.
-        public static void Prefix()
+        public static void Prefix(out bool __state)
         {
-            try { SelectedSongLocalizationScope.Enter(); }
+            __state = false;
+            try { __state = SelectedSongLocalizationScope.Enter(); }
             catch (Exception ex) { ModLogger.Verbose($"[PnlStage.ChangeMusic] Prefix 예외: {ex.Message}"); }
         }
 
@@ -125,8 +126,9 @@ namespace muse_dash_test
             catch (Exception ex) { ModLogger.Error($"PnlStage.ChangeMusic Postfix 예외: {ex}"); }
         }
 
-        public static void Finalizer()
+        public static void Finalizer(bool __state)
         {
+            if (!__state) return;
             try { SelectedSongLocalizationScope.Exit(); }
             catch (Exception ex) { ModLogger.Verbose($"[PnlStage.ChangeMusic] Finalizer 예외: {ex.Message}"); }
         }
@@ -326,7 +328,7 @@ namespace muse_dash_test
         {
             try
             {
-                if (ModConfig.EnableCustomChart || ModConfig.EnableCustomTag)
+                if ((ModConfig.EnableCustomChart || ModConfig.EnableCustomTag) && !UnlockAllMasterGuard.IsCaptured)
                 {
                     PnlStageUnlockHelper.TryEnsureUnlockAllMaster("PnlStage.RefreshDiffUI", musicInfo?.uid, logDetailed: true);
                 }
@@ -340,8 +342,8 @@ namespace muse_dash_test
                 // 로그 수준이 Verbose가 아니면 만들지도 않습니다.
                 if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
-                    string musicText = __instance.musicNameTitle != null ? __instance.musicNameTitle.text : "(null)";
-                    string artistText = __instance.artistNameTitle != null ? __instance.artistNameTitle.text : "(null)";
+                    string musicText = __instance != null && __instance.musicNameTitle != null ? __instance.musicNameTitle.text : "(null)";
+                    string artistText = __instance != null && __instance.artistNameTitle != null ? __instance.artistNameTitle.text : "(null)";
 
                     var infoWrap = musicInfo != null ? new MusicInfoWrapper(musicInfo) : null;
                     string argDetails = infoWrap != null ? $"uid={infoWrap.uid}, name='{infoWrap.name}', musicName='{infoWrap.musicName}', author='{infoWrap.author}', diff1='{infoWrap.difficulty1}'" : "(null)";
@@ -368,8 +370,8 @@ namespace muse_dash_test
                     // 다이내믹 주입에 성공했으면 다른 정적 주입은 실행하지 않고 리턴합니다.
                     if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                     {
-                        string mText = __instance.musicNameTitle != null ? __instance.musicNameTitle.text : "(null)";
-                        string aText = __instance.artistNameTitle != null ? __instance.artistNameTitle.text : "(null)";
+                        string mText = __instance != null && __instance.musicNameTitle != null ? __instance.musicNameTitle.text : "(null)";
+                        string aText = __instance != null && __instance.artistNameTitle != null ? __instance.artistNameTitle.text : "(null)";
                         ModConfig.VerboseLog($"PnlStage.RefreshDiffUI Postfix (Direct Applied): musicNameTitle='{mText}', artistNameTitle='{aText}'");
                     }
                     return;
@@ -380,8 +382,8 @@ namespace muse_dash_test
                 if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
                     ModConfig.VerboseLog($"[PnlStage.RefreshDiffUI.Postfix] exit uid={musicInfo?.uid ?? "(null)"}, currentSelectedUid={CustomPlaySession.Current.SelectedMusicUid}, experimentMode={CustomPlaySession.Current.IsExperimentModeActive}, shouldApply={CustomPlaySession.Current.ShouldApplyExperimentChart}");
-                    string musicText = __instance.musicNameTitle != null ? __instance.musicNameTitle.text : "(null)";
-                    string artistText = __instance.artistNameTitle != null ? __instance.artistNameTitle.text : "(null)";
+                    string musicText = __instance != null && __instance.musicNameTitle != null ? __instance.musicNameTitle.text : "(null)";
+                    string artistText = __instance != null && __instance.artistNameTitle != null ? __instance.artistNameTitle.text : "(null)";
                     ModConfig.VerboseLog($"PnlStage.RefreshDiffUI Postfix: musicNameTitle='{musicText}', artistNameTitle='{artistText}'");
                 }
             }

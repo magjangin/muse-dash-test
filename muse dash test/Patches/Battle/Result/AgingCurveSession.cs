@@ -138,6 +138,7 @@ namespace muse_dash_test
         private static bool isCardCollapsed;
 
         internal static bool IsRecordingEnabled => ModConfig.EnableAgingCurve && InputOverlay.enableAgingCurve;
+        internal static bool HasAutoPlayUsed => usedAutoPlay;
         internal static bool IsCardVisible => isCardVisible && currentDisplay != null && IsRecordingEnabled;
         internal static bool IsCardCollapsed => isCardCollapsed;
         internal static AgingCurveDisplayData CurrentDisplay => currentDisplay;
@@ -167,9 +168,10 @@ namespace muse_dash_test
             float offsetMs,
             byte resultCode,
             bool forcePerfectActive,
-            bool autoPlayActive)
+            bool autoPlayActive,
+            bool skipEligibilityCheck = false)
         {
-            if (!ShouldCollectInCurrentBattle()) return;
+            if (!skipEligibilityCheck && !ShouldCollectInCurrentBattle()) return;
 
             if (autoPlayActive) usedAutoPlay = true;
             if (forcePerfectActive) usedForcePerfect = true;

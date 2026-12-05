@@ -28,6 +28,7 @@ namespace muse_dash_test
         private static Texture2D whiteTex;
         private static GUIStyle labelStyle;
         private static int cachedLabelFontSize = -1;
+        private static bool loggedDrawError;
 
         private static string cachedMsText = "";
 
@@ -63,6 +64,7 @@ namespace muse_dash_test
             cachedMsText = "";
             labelStyle = null;
             cachedLabelFontSize = -1;
+            loggedDrawError = false;
         }
 
         /// <summary>
@@ -312,7 +314,11 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[JudgmentBar] OnGUI 드로우 에러: {ex.Message}");
+                if (!loggedDrawError)
+                {
+                    loggedDrawError = true;
+                    ModLogger.Error($"[JudgmentBar] OnGUI 드로우 에러 (이후 생략): {ex.Message}");
+                }
             }
             finally
             {

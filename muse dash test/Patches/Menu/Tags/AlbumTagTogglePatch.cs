@@ -1,4 +1,3 @@
-using MelonLoader;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
@@ -75,6 +74,22 @@ namespace muse_dash_test
                     ModLogger.Error($"[APMod.TagIcon] 로드할 파일 '{pngPath}'가 존재하지 않습니다.");
                 }
             }
+            catch (IOException ex)
+            {
+                if (cachedCustomTexture == null && texture != null)
+                {
+                    UnityEngine.Object.Destroy(texture);
+                }
+                ModLogger.Warning($"[APMod.TagIcon] 일시적 I/O 실패(재시도 허용): {ex.Message}");
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                if (cachedCustomTexture == null && texture != null)
+                {
+                    UnityEngine.Object.Destroy(texture);
+                }
+                ModLogger.Warning($"[APMod.TagIcon] 접근 거부(재시도 허용): {ex.Message}");
+            }
             catch (Exception ex)
             {
                 if (cachedCustomTexture == null && texture != null)
@@ -93,10 +108,9 @@ namespace muse_dash_test
         /// </summary>
         public static void Postfix(Il2Cpp.AlbumTagToggle __instance)
         {
-            if (__instance == null) return;
-
             try
             {
+                if (__instance == null) return;
                 // 1. 해당 탭이 우리의 가상 탭인지 타입 안전(Type-Safe)하게 검증
                 var tagInfo = __instance.tagInfo;
                 if (tagInfo == null || !string.Equals(tagInfo.tagUid, CustomTagRegistry.TagUidString, StringComparison.Ordinal))
@@ -142,9 +156,9 @@ namespace muse_dash_test
         public static bool Prepare() => ModConfig.EnableCustomTag;
         public static bool Prefix(Il2Cpp.AlbumTagToggle __instance, ref Texture2D tex)
         {
-            if (__instance == null) return true;
             try
             {
+                if (__instance == null) return true;
                 var tagInfo = __instance.tagInfo;
                 if (tagInfo != null && string.Equals(tagInfo.tagUid, CustomTagRegistry.TagUidString, StringComparison.Ordinal))
                 {
@@ -173,14 +187,14 @@ namespace muse_dash_test
         public static bool Prepare() => ModConfig.EnableCustomTag;
         public static void Postfix(Il2Cpp.AlbumTagToggle __instance, bool weekFree, bool newAlbum)
         {
-            if (__instance == null) return;
             try
             {
+                if (__instance == null) return;
                 var tagInfo = __instance.tagInfo;
                 if (tagInfo != null && string.Equals(tagInfo.tagUid, CustomTagRegistry.TagUidString, StringComparison.Ordinal))
                 {
                     Texture2D customTexture = AlbumTagToggle_Init_Patch.GetCustomTexture();
-                    if (customTexture != null && __instance.m_IconImg != null)
+                    if (customTexture != null && __instance.m_IconImg != null && __instance.m_IconImg.texture != customTexture)
                     {
                         __instance.m_IconImg.texture = customTexture;
                     }

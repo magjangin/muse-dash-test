@@ -34,7 +34,7 @@ namespace Il2CppAssets.Scripts.PeroTools.Nice.Datas
 ## 🔍 핵심 메서드 바디 복원 (Reconstructed Method Bodies)
 
 ### 1. `Save()`
-**연관 패치**: [DataManager_Save_Patch](../../muse%20dash%20test/Patches/Save/DataManagerSavePatch.cs#L16-L324)
+**연관 패치**: [DataManager_Save_Patch](../../muse%20dash%20test/Patches/Save/DataManagerSavePatch.cs#L16-L330)
 **역추적 설명**: 인메모리의 `datas` 컬렉션(Account, Task, IAP, Achievement)을 순회하며 JSON/AES 디스크 바이트 배열로 직렬화(Serialize)하여 로컬 `.sav` 파일에 기록합니다.
 
 ```csharp

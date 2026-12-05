@@ -1,14 +1,17 @@
 using HarmonyLib;
+using Il2CppAccount;
 using Il2CppAssets.Scripts.Structs.Network;
 using Il2CppAssets.Scripts.UI.Panels;
+using Il2CppPeroPeroGames.DataStatistics;
+using Il2CppPeroTools2.Commons;
 using System;
 using System.Runtime.CompilerServices;
 
 namespace muse_dash_test
 {
     /// <summary>
-    /// 오프라인 샌드박스 활성화 시, 외부 공식 서버(peropero.net, thinkingdata 등)로의 
-    /// 백그라운드 웹 요청을 원천 차단하고 랭킹을 100% 로컬 독립형으로 격리하는 패치입니다.
+    /// 오프라인 샌드박스 활성화 시, 외부 공식 서버(peropero.net, thinkingdata 등)로의
+    /// 백그라운드 웹 요청·텔레메트리·WebSocket 연결을 원천 차단하고 랭킹을 100% 로컬 독립형으로 격리하는 패치입니다.
     /// </summary>
     [HarmonyPatch]
     public static class OfflineNetworkSandboxPatches
@@ -26,26 +29,22 @@ namespace muse_dash_test
         }
 
         // ----------------------------------------------------------------------
-        // 1. StandardNetworkRequest 원천 차단 (버전 체크, 통계 피드백, IAP 검증, 재시도 경로 포함)
+        // 1. StandardNetworkRequest 비가상 진입점 차단 (상대 경로 포함)
+        //    (virtual SendRequest는 IL2CPP 가상 패치 위험을 피해 Private_SendRequest만 후킹)
         // ----------------------------------------------------------------------
-        [HarmonyPatch(typeof(StandardNetworkRequest), nameof(StandardNetworkRequest.SendRequest), new Type[0])]
-        [HarmonyPrefix]
-        public static bool StandardNetworkRequest_SendRequest_Prefix(StandardNetworkRequest __instance)
-            => !ShouldBlockRequest(__instance, "SendRequest");
-
         [HarmonyPatch(typeof(StandardNetworkRequest), nameof(StandardNetworkRequest.Private_SendRequest), new Type[0])]
         [HarmonyPrefix]
         public static bool StandardNetworkRequest_PrivateSendRequest_Prefix(StandardNetworkRequest __instance)
-            => !ShouldBlockRequest(__instance, "Private_SendRequest");
+            => !ShouldBlockStandardRequest(__instance, "Private_SendRequest");
 
-        private static bool ShouldBlockRequest(StandardNetworkRequest instance, string hookName)
+        private static bool ShouldBlockStandardRequest(StandardNetworkRequest instance, string hookName)
         {
             if (!OfflineCustomSandbox.IsEnabled) return false;
 
             try
             {
                 string url = instance?.url;
-                if (!string.IsNullOrEmpty(url) && (url.IndexOf("peropero.net", StringComparison.OrdinalIgnoreCase) >= 0 || url.IndexOf("thinkingdata", StringComparison.OrdinalIgnoreCase) >= 0))
+                if (OfflineSandboxRules.ShouldBlockStandardRequestUrl(url))
                 {
                     ModLogger.Verbose($"[OfflineSandbox.Network] 🛡️ 외부 서버 요청 원천 차단 (오프라인 격리/{hookName}): {url}");
                     try
@@ -68,7 +67,100 @@ namespace muse_dash_test
         }
 
         // ----------------------------------------------------------------------
-        // 2. PnlRank 랭킹 조회 차단 및 로컬 독립 UI 전환
+        // 2. 하위 공용 HTTP 전송(PeroTools2.Commons.WebUtils.SendToUrl) 차단
+        //    직접 WebUtils/GameAccountSystem.SendToUrl을 호출하는 17개+ 경로의 풀 URL을 일괄 차단합니다.
+        // ----------------------------------------------------------------------
+        [HarmonyPatch(typeof(WebUtils), nameof(WebUtils.SendToUrl), new Type[] { typeof(WebUtils.PeroWebRequest) })]
+        [HarmonyPrefix]
+        public static bool WebUtils_SendToUrl_Prefix(WebUtils.PeroWebRequest webRequest, ref WebUtils.PeroWebRequest __result)
+        {
+            if (!OfflineCustomSandbox.IsEnabled) return true;
+
+            try
+            {
+                if (TryBlockPeroWebRequest(webRequest))
+                {
+                    __result = webRequest;
+                    return false;
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning($"[OfflineSandbox.Network] WebUtils.SendToUrl Prefix 예외: {ex.Message}");
+            }
+
+            return true;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool TryBlockPeroWebRequest(WebUtils.PeroWebRequest webRequest)
+        {
+            if (webRequest == null) return false;
+
+            string url = webRequest.url;
+            if (!OfflineSandboxRules.ShouldBlockHostUrl(url)) return false;
+
+            ModLogger.Verbose($"[OfflineSandbox.Network] 🛡️ WebUtils HTTP 요청 원천 차단: {url}");
+            try
+            {
+                webRequest.faillCallback?.Invoke(-1L, "Offline Sandbox Blocked");
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[OfflineSandbox.WebUtils] faillCallback 무시된 예외: {ex.Message}");
+            }
+
+            try
+            {
+                webRequest.completeCallback?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[OfflineSandbox.WebUtils] completeCallback 무시된 예외: {ex.Message}");
+            }
+
+            return true;
+        }
+
+        // ----------------------------------------------------------------------
+        // 3. ThinkingData 텔레메트리 SDK 초기화 및 WebSocket 연결 차단
+        // ----------------------------------------------------------------------
+        [HarmonyPatch(typeof(ThinkingDataAnalyticsManager), nameof(ThinkingDataAnalyticsManager.InitSDK), new Type[0])]
+        [HarmonyPrefix]
+        public static bool ThinkingDataAnalyticsManager_InitSDK_Prefix()
+        {
+            if (!OfflineCustomSandbox.IsEnabled) return true;
+            try
+            {
+                ModLogger.Verbose("[OfflineSandbox.Telemetry] 🛡️ ThinkingDataAnalyticsManager.InitSDK 차단");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning($"[OfflineSandbox.Telemetry] InitSDK Prefix 예외: {ex.Message}");
+                return true;
+            }
+        }
+
+        [HarmonyPatch(typeof(GameAccountSystem), nameof(GameAccountSystem.StartWebSocket), new Type[0])]
+        [HarmonyPrefix]
+        public static bool GameAccountSystem_StartWebSocket_Prefix()
+        {
+            if (!OfflineCustomSandbox.IsEnabled) return true;
+            try
+            {
+                ModLogger.Verbose("[OfflineSandbox.Network] 🛡️ GameAccountSystem.StartWebSocket 차단");
+                return false;
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning($"[OfflineSandbox.Network] StartWebSocket Prefix 예외: {ex.Message}");
+                return true;
+            }
+        }
+
+        // ----------------------------------------------------------------------
+        // 4. PnlRank 랭킹 조회 차단 및 로컬 독립 UI 전환
         // ----------------------------------------------------------------------
         [HarmonyPatch(typeof(PnlRank), nameof(PnlRank.RefreshGeneral), new Type[] { typeof(string) })]
         [HarmonyPrefix]

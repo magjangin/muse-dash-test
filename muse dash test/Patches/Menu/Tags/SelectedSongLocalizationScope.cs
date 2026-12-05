@@ -35,7 +35,15 @@ namespace muse_dash_test
         private static string _drawingUid;
 
         /// <summary>지금 선택 곡 한 곡을 그리는 중이라 인덱스 기반 조회에 답해도 되는지 여부입니다.</summary>
-        public static bool IsActive => _depth > 0 && TryGetFrameCount() == _frame;
+        public static bool IsActive
+        {
+            get
+            {
+                if (_depth <= 0 || _frame < 0) return false;
+                int now = TryGetFrameCount();
+                return now >= 0 && now == _frame;
+            }
+        }
 
         /// <summary>
         /// 스코프 안에서 지금 그리는 곡의 uid. 모르면 null(호출자는 세션의 선택 곡으로 대신합니다).
@@ -51,20 +59,24 @@ namespace muse_dash_test
             if (IsActive) _drawingUid = uid;
         }
 
-        public static void Enter()
+        public static bool Enter()
         {
             int now = TryGetFrameCount();
+            if (now < 0) return false;
+
             // 프레임이 넘어갔다면 짝이 맞지 않은 채 남은 깊이이므로 버립니다(스코프 고착 방지).
             if (_depth > 0 && now != _frame) _depth = 0;
             if (_depth == 0) _drawingUid = null;
 
             _frame = now;
             _depth++;
+            return true;
         }
 
         public static void Exit()
         {
             if (_depth > 0) _depth--;
+            if (_depth == 0) _drawingUid = null;
         }
 
         private static int TryGetFrameCount()

@@ -2,6 +2,7 @@ using HarmonyLib;
 using Il2Cpp;
 using Il2CppAssets.Scripts.Database;
 using System;
+using System.Runtime.CompilerServices;
 
 namespace muse_dash_test
 {
@@ -14,15 +15,12 @@ namespace muse_dash_test
         /// 런타임에 게임 데이터베이스에 우리의 "실험 모드" 커스텀 태그 카테고리를 동적으로 주입합니다.
         /// </summary>
         [HarmonyPatch(typeof(MusicTagManager), nameof(MusicTagManager.InitAlbumTagInfo), new System.Type[0])]
-        internal partial class MusicTagManager_InitAlbumTagInfo_Patch
+        internal class MusicTagManager_InitAlbumTagInfo_Patch
         {
             private static bool Prepare() => ModConfig.EnableCustomTag;
 
             private static void Postfix(MusicTagManager __instance)
             {
-                // 스위치(EnableCustomTag)가 꺼져 있으면 태그·앨범·가상 곡을 아예 만들지 않아 곡 선택창이 바닐라와 같아집니다.
-                if (!ModConfig.EnableCustomTag) return;
-
                 try
                 {
                     // 가상 곡 주입 및 가상 앨범/태그 생성 비즈니스 로직을 모듈러 레지스트리로 이송하여 단 1줄로 초슬림 처리합니다.
@@ -46,7 +44,7 @@ namespace muse_dash_test
     {
         private static bool loggedError;
 
-        public static bool Prefix(MusicTagManager __instance, int tagIndex)
+        public static bool Prefix(MusicTagManager __instance, ref int tagIndex)
         {
             try
             {
@@ -55,11 +53,19 @@ namespace muse_dash_test
                 int? currentTag = null;
                 if (tagIndex == TagRefreshRules.CurrentTag)
                 {
-                    var db = __instance?.m_DbMusicTag;
-                    if (db != null) currentTag = db.m_CurSelectedTagIndex;
+                    currentTag = TryGetCurrentTagIndex(__instance);
                 }
                 if (TagRefreshRules.ShouldSkipOriginal(tagIndex, currentTag))
                 {
+                    // EnableCustomTag가 꺼져 있으면 1999 태그 자체가 등록되지 않으므로 0(ALL)으로 정리하고 원본 갱신을 실행합니다.
+                    if (!ModConfig.EnableCustomTag)
+                    {
+                        ModLogger.Verbose($"[RefreshStageDisplayMusics Patch] CustomTag 비활성 상태라 태그 {tagIndex}를 0(ALL)으로 정리해 갱신합니다.");
+                        tagIndex = 0;
+                        TryResetCurrentTagIndex(__instance);
+                        return true;
+                    }
+
                     ModLogger.Verbose($"[RefreshStageDisplayMusics Patch] Bypassing: tagIndex={tagIndex}");
                     return false; // 원래 메서드 실행 차단
                 }
@@ -73,6 +79,23 @@ namespace muse_dash_test
                     ModLogger.Warning($"[RefreshStageDisplayMusics Patch] 예외 (원본으로 복귀): {ex.Message}");
                 }
                 return true;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static int? TryGetCurrentTagIndex(MusicTagManager instance)
+        {
+            var db = instance?.m_DbMusicTag;
+            return db != null ? db.m_CurSelectedTagIndex : (int?)null;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void TryResetCurrentTagIndex(MusicTagManager instance)
+        {
+            var db = instance?.m_DbMusicTag;
+            if (db != null && db.m_CurSelectedTagIndex == CustomContentIds.TagIndex)
+            {
+                db.m_CurSelectedTagIndex = 0;
             }
         }
     }

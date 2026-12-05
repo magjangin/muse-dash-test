@@ -33,7 +33,7 @@
   * 인게임 HUD 스코어 컴포넌트(`ChangeScoreValue`)로부터 뮤즈 대시 메인 서체인 `LuckiestGuy-Regular` 등의 **프리미엄 시그니처 폰트를 실시간 추출/캐싱**하여 결과창에 완벽히 연동시켰으며, 입체적인 3D 섀도우 및 검은색 아웃라인(`Outline`) 효과까지 그대로 재현해 인게임 정체성을 지켰습니다.
 
 * **ModConfig Feature Toggle System (개별 기능 온/오프 제어 시스템) [v0.9.3]** ✅
-  * `UserData/MelonPreferences.cfg` 파일의 `[muse-dash-custom-chart-features]` 카테고리를 통해 14가지 개별 기능(커스텀 차트, 커스텀 태그, 히든 해금 표시, 입력 오버레이, 판정바, 디스코드 RPC, 체력바, AP 패치, AP 효과음, 오토플레이, 강제 올퍼펙트, 배틀 미디어, Spine 스킨, 모바일 터치)을 자유롭게 활성화/비활성화할 수 있고, `EnableVerboseLog`/`ForceChristmas`/`LogLevel`도 정할 수 있습니다.
+  * `UserData/MelonPreferences.cfg` 파일의 `[muse-dash-custom-chart-features]` 카테고리를 통해 16가지 개별 기능(커스텀 차트, 커스텀 태그, 히든 해금 표시, 입력 오버레이, 판정바, 디스코드 RPC, 체력바, AP 패치, AP 효과음, 오토플레이, 강제 올퍼펙트, 배틀 미디어, Spine 스킨, 모바일 터치, 에이징 커브 진단, 퀴즈 진단 로그)을 자유롭게 활성화/비활성화할 수 있고, `EnableVerboseLog`/`ForceChristmas`/`LogLevel`도 정할 수 있습니다.
 
 * ~~**Real-Time FavGirl Swapper (인게임/준비화면 실시간 캐릭터 & 스킨 스왑)**~~ 🗑️ **제거됨**
   * 스킬 캐릭터와 외형 캐릭터를 따로 고르는 이 기능이 **2026년 9월 25일 업데이트로 바닐라(게임 본편)에 정식으로 들어가서, 모드로 할 필요가 없어졌습니다.**
@@ -91,7 +91,7 @@
 * **커스텀 태그 끄기 (`EnableCustomTag`) [v0.16.0]** ✅
   * `MelonPreferences.cfg`의 `EnableCustomTag=false`면 곡 선택창의 '실험 모드' 태그·가상 앨범·곡을 만들지 않습니다(게임을 새로 켜야 반영).
 
-* **감사 6~24차 및 ALL 태그 목록 수정·판정/AP/강제퍼펙트·일본어 Shift-JIS 디코딩·싱크 정밀화·네이티브 리소스·업데이트 내성·도구/문서 동기화 [v0.16.1 ~ v0.17.9]** ✅
+* **감사 6~25차 및 ALL 태그 목록 수정·판정/AP/강제퍼펙트·84-0 퀴즈·기믹 45종·에이징 커브·업데이트 내성·도구/문서 동기화 [v0.16.1 ~ v0.17.13]** ✅
   * `HwaSyncManager`·`BossPatch`·`GameMusicScenePreLoadEnemyPatch` `NoInlining` 격리 확대, `OffsetHookPatches`·`NoteAnimationSyncPatch`·`PnlMusicOverride` null 가드, `PnlStagePatch` 기능 게이트 정렬, `DiscordPresenceManager`·`MouseTouchBridgePatches`·진단 패치 Verbose/조기 반환 최적화 및 `release.ps1`·`check-code-reference.ps1`·`build.bat`·`scripts/*` 견고화·전 문서 정합성 동기화를 마쳤습니다.
   * ALL PERFECT 판정에 `Cool 0` 및 실제 정확도 100% 검증을 추가하고 `NoInlining`으로 격리했으며, `ForcePerfect` 중도 해제 시 사전 판정 테이블(`m_TimeNodeOrders`) 원본 복원, `JudgmentBar` 스킬/엘핀 자동 타격 제외 및 키 입력 시각(`gTouch.tickTime`) 반영, `MouseTouchBridgePatches` 단타 레인 판정·메뉴 BGM 배틀 진입 시 즉시 은퇴·`DLCVerify` Postfix·진행바 미탐색 0.5초 쿨다운을 적용했습니다.
   * 일본어 Shift-JIS BMS·`info.txt`가 CP949 확장 한글로 깨지던 인코딩 충돌을 문자군 점수로 해결하고(`TextFileDecoder`), 레디·고 연출 생략 설정에서도 `PnlReadyToggle.OnStageStart` 보조 훅과 정밀 지연 시크로 커스텀 BGM/BGA 싱크를 보장합니다. UMPC 멀티터치 슬롯 컨트롤 캐싱(초당 ~2,600회 IL2CPP 래퍼 할당 제거)과 승리 화면 체력바 탐색 차단으로 프레임 드랍 요인을 제거했습니다.
@@ -190,7 +190,7 @@
 │   │   ├── GameBgmSource.cs  # 배틀·메뉴 공용 게임 BGM AudioSource 단일 조회
 │   │   ├── GameVersionCheck.cs # 시작 시 게임 버전·GameAssembly.dll 크기 검증 경고
 │   │   ├── ModLogger.cs      # 모드 로그의 단일 창구 & 레벨 동적 제어
-│   │   ├── ModConfig.cs      # MelonPreferences 기반 14개 개별 기능 및 LogLevel 제어
+│   │   ├── ModConfig.cs      # MelonPreferences 기반 16개 개별 기능 및 LogLevel 제어
 │   │   ├── SafeAccess.cs     # 진단/방어적 프로퍼티 조회 공통 예외 래퍼
 │   │   ├── TextNormalizer.cs # 영문 축약형 공백 분리 자동 정규화
 │   │   └── ...
@@ -271,7 +271,8 @@
 │   │       ├── GlobalOffsetDiagnostics.cs / HwaChartDiagnostics.cs
 │   │       ├── KeysoundProbe*.cs
 │   │       ├── OffsetHookPatches.cs
-│   │       └── PnlMenuDebugPatch.cs / PnlRankLoggingPatch.cs / PnlVictoryLoggingPatch.cs
+│   │       ├── PnlMenuDebugPatch.cs / PnlRankLoggingPatch.cs / PnlVictoryLoggingPatch.cs
+│   │       └── QuizDiagnosticsPatches*.cs
 │   ├── Properties/           # AssemblyInfo (어셈블리 메타데이터·버전; MelonInfo/MelonGame은 MainMod.cs)
 │   ├── Resources/            # DLL 내장 리소스 (tag_icon.png)
 │   ├── MainMod.cs            # MelonLoader 진입점 (MelonMod)
@@ -345,6 +346,8 @@
 | `EnableBattleMedia` | `true` | 배틀 커스텀 BGA 비디오/미디어 재생기 활성화 |
 | `EnableSpineSkin` | `true` | Spine 커스텀 스킨 텍스처/아틀라스 런타임 주입 활성화 |
 | `EnableMobileTouch` | `true` | 모바일 터치 조작 모드 및 마우스-터치 브릿지 기능 활성화. 실제로 동작하려면 `config.txt`의 `모바일터치조작=true`도 필요합니다(기본 `false`, 둘 다 켜져 있어야 함) |
+| `EnableAgingCurve` | `true` | 에이징 커브 진단 재미 모드 훅 활성화. 실제로 결과 카드까지 표시하려면 `config.txt`의 `에이징커브진단=true`도 필요합니다(v0.17.12부터 기본 `false`) |
+| `EnableQuizDiagnostics` | `false` | `84-0` 퀴즈 및 물음표 노트(`001101`/`001102`) 메서드 호출 흐름 진단 로그 출력(기본 `false`에서는 훅 미설치) |
 | `EnableVerboseLog` | `false` | 진단 로그 상세 출력(`LogLevel`이 `Auto`일 때 Verbose로 올림). UMPC로 감지되면 `Auto`는 이 값과 무관하게 `Error`가 됩니다 |
 | `ForceChristmas` | `false` | 공식 곡과 전역 `BattleHelper.isChristmas` 항목에 크리스마스 테마 배경·보스·노트 스킨 조건을 강제 적용 (커스텀 곡은 각 곡의 `info.txt` 설정이 우선) |
 | `LogLevel` | `Auto` | `Auto`, `Silent`, `Error`, `Warning`, `Info`, `Verbose` 중 하나. 자세한 동작은 [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md) |
@@ -394,7 +397,7 @@ dotnet build "muse dash test\muse dash test.csproj" --configuration Debug -p:Gam
 ## 🧪 로직 테스트
 
 모드 본체는 IL2CPP 어셈블리(`Il2CppAssemblies`)를 참조하므로 게임 밖에서 로드할 수 없습니다.
-대신 게임에 의존하지 않는 순수 로직(`Bms/` 전체, `HwaManifestLoader`, 오프셋 판정, `DBStageInfoExperimentChart.Schema`, `ScenePatchHelpers`, `Core/`의 `AccuracyMath`·`ForcePerfectRules`·`JudgmentBarRules`·`OfflineSandboxRules`·`CustomRecordStore.Serialization`·`PlayRecordMerge`·`RecordArchive`·`ChartFingerprint`·`GameVersionCheck`·`TextFileDecoder`·`TextNormalizer`·`MusicDecimalText`·`SongAudioFiles`·`HiddenUnlockText`·`FileStampCache`·`AtomicFile`·`EmbeddedResource`·`FeatureGuard`·`CustomContentIds`·`SaveSelectionRules`·`TagRefreshRules`·`SafeAccess`·`UnlockAllMasterGuard`·`ModLogger`·`ModLogMessageHandler`, `Spine/`의 `NoteSkinRules`·`SkinFolderRules`)만 별도 테스트 프로젝트에 **소스 링크**해서 게임 없이 검증합니다. (현재 257개, 자체 러너라 `dotnet test`가 아니라 아래 명령으로 실행하며, GitHub Actions CI [`.github/workflows/logic-tests.yml`](.github/workflows/logic-tests.yml)에서 푸시/PR마다 실행됩니다.)
+대신 게임에 의존하지 않는 순수 로직(`Bms/` 전체, `HwaManifestLoader`, 오프셋 판정, `DBStageInfoExperimentChart.Schema`, `ScenePatchHelpers`, `Core/`의 `AccuracyMath`·`AgingCurveAnalyzer`·`AgingCurveModels`·`ForcePerfectRules`·`JudgmentBarRules`·`OfflineSandboxRules`·`CustomRecordStore.Serialization`·`PlayRecordMerge`·`RecordArchive`·`ChartFingerprint`·`CustomQuizQuestionParser`·`GameVersionCheck`·`LogFormatRules`·`TextFileDecoder`·`TextNormalizer`·`MusicDecimalText`·`SongAudioFiles`·`HiddenUnlockText`·`FileStampCache`·`AtomicFile`·`EmbeddedResource`·`FeatureGuard`·`CustomContentIds`·`SaveSelectionRules`·`TagRefreshRules`·`SafeAccess`·`UnlockAllMasterGuard`·`ModInfo`·`ModLogger`·`ModLogMessageHandler`, `Spine/`의 `NoteSkinRules`·`SkinFolderRules`)만 별도 테스트 프로젝트에 **소스 링크**해서 게임 없이 검증합니다. (현재 302개, 자체 러너라 `dotnet test`가 아니라 아래 명령으로 실행하며, GitHub Actions CI [`.github/workflows/logic-tests.yml`](.github/workflows/logic-tests.yml)에서 푸시/PR마다 실행됩니다.)
 
 ```powershell
 .\run-logic-tests.bat

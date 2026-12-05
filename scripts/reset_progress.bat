@@ -1,6 +1,7 @@
 @echo off
 setlocal enabledelayedexpansion
 chcp 65001 >nul
+set "HAS_ERR="
 
 echo.
 echo ========================================

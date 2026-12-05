@@ -39,6 +39,20 @@ namespace muse_dash_test
             return CustomQuizQuestionParser.ShouldEnableFoolQaActForHost(activeUid, resolvedHostUid, manifestHostUid);
         }
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        internal static bool IsTutorialBattle()
+        {
+            try
+            {
+                var stage = GlobalDataBase.s_DbBattleStage;
+                return stage != null && stage.isTutorial;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         internal static void LogActivatedOnce(string activeUid)
         {
             if (string.Equals(lastLoggedActiveUid, activeUid, StringComparison.Ordinal))
@@ -65,7 +79,7 @@ namespace muse_dash_test
         {
             try
             {
-                if (__result)
+                if (__result || FoolQuizHelper.IsTutorialBattle())
                 {
                     return;
                 }
@@ -96,7 +110,7 @@ namespace muse_dash_test
     {
         static bool Prepare() => ModConfig.EnableCustomChart;
 
-        static void Postfix(BattleQuestionData __instance)
+        static void Postfix(BattleQuestionData __instance, ref BattleQuestionData __result)
         {
             try
             {
@@ -112,11 +126,22 @@ namespace muse_dash_test
                 }
 
                 string songDir = HwaResourceManager.GetManifest(curUid)?.SongRootDirectory;
-                if (CustomQuizQuestionParser.TryLoadFromSongDirectory(songDir, out List<CustomQuizQuestion> customQuestions, out string loadedPath))
+                if (CustomQuizQuestionParser.TryLoadFromSongDirectory(songDir, out List<CustomQuizQuestion> customQuestions, out string loadedPath, out int skippedLines))
                 {
                     ReplaceQuestions(__instance, customQuestions);
-                    ModLogger.Msg($"[FoolQuiz] [{curUid}] 커스텀 퀴즈 {customQuestions.Count}문항을 주입했습니다: {Path.GetFileName(loadedPath)}");
+                    __instance.m_DataInited = true;
+                    if (__result == null)
+                    {
+                        __result = __instance;
+                    }
+                    string skippedNote = skippedLines > 0 ? $" (형식 오류로 건너뛴 줄 {skippedLines}개)" : string.Empty;
+                    ModLogger.Msg($"[FoolQuiz] [{curUid}] 커스텀 퀴즈 {customQuestions.Count}문항을 주입했습니다: {Path.GetFileName(loadedPath)}{skippedNote}");
                     return;
+                }
+
+                if (!string.IsNullOrEmpty(loadedPath))
+                {
+                    ModLogger.Warning($"[FoolQuiz] [{curUid}] 커스텀 퀴즈 파일({Path.GetFileName(loadedPath)})에 유효한 문항이 없어 공식 퀴즈를 유지합니다.");
                 }
 
                 int officialCount = CountOfficialQuestions(__instance);

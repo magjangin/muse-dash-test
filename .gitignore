@@ -21,6 +21,7 @@ Thumbs.db
 
 # Temporary scratch files
 scratch/
+_scene_survey.json
 
 # Decompiled sources (전부 로컬 전용 참조 자료입니다 - 필요하면 각자 덤프해서 봅니다)
 Decompiled/

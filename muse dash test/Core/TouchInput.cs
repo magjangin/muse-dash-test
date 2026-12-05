@@ -233,7 +233,7 @@ namespace muse_dash_test
             catch (Exception ex)
             {
                 _legacyFailures++;
-                bool fatal = ex is MissingMemberException || ex is TypeLoadException || _legacyFailures >= MaxConsecutiveBackendFailures;
+                bool fatal = ex is MissingMemberException || ex is TypeLoadException || ex is System.IO.FileNotFoundException || _legacyFailures >= MaxConsecutiveBackendFailures;
                 if (fatal) _legacyDisabled = true;
                 if (!_legacyErrorLogged)
                 {

@@ -33,10 +33,16 @@ namespace muse_dash_test
     /// </summary>
     public static class ModLogger
     {
+        private static volatile ModLogLevel currentLogLevel = ModLogLevel.Info;
+
         /// <summary>
         /// 현재 적용된 로그 레벨입니다.
         /// </summary>
-        public static ModLogLevel CurrentLogLevel { get; set; } = ModLogLevel.Info;
+        public static ModLogLevel CurrentLogLevel
+        {
+            get => currentLogLevel;
+            set => currentLogLevel = value;
+        }
 
         /// <summary>
         /// 특정 로그 레벨이 활성화되어 있는지 여부를 확인합니다.
@@ -97,6 +103,15 @@ namespace muse_dash_test
             if (CurrentLogLevel >= ModLogLevel.Error)
             {
                 MelonLogger.Error(msg);
+            }
+        }
+
+        /// <summary><c>$"..."</c> 전용 오버로드입니다. Error가 꺼져 있으면(Silent) 문자열을 만들지 않습니다.</summary>
+        public static void Error(ref ModLogMessageHandler<ErrorLogLevel> msg)
+        {
+            if (msg.IsEnabled)
+            {
+                MelonLogger.Error(msg.ToStringAndClear());
             }
         }
 

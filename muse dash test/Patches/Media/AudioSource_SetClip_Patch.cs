@@ -22,6 +22,7 @@ namespace muse_dash_test
         // 게임 BGM 소스의 네이티브 포인터. 프레임당 한 번만 다시 얻습니다(IsGameBgmSource 참고).
         private static IntPtr gameBgmPointer = IntPtr.Zero;
         private static int gameBgmPointerFrame = -1;
+        private static int lastBgmScanFrame = -1;
 
         /// <summary>
         /// 이 소스가 게임이 원곡을 트는 BGM 소스인지 확인합니다.
@@ -43,8 +44,9 @@ namespace muse_dash_test
             {
                 gameBgmPointerFrame = frame;
                 AudioSource gameBgm = GameBgmSource.TryGet(out _);
-                if (gameBgm == null && frame % ScanIntervalFrames == 0)
+                if (gameBgm == null && (lastBgmScanFrame < 0 || frame - lastBgmScanFrame >= ScanIntervalFrames))
                 {
+                    lastBgmScanFrame = frame;
                     gameBgm = GameBgmSource.FindNamedBgmObject();
                 }
                 gameBgmPointer = gameBgm != null ? gameBgm.Pointer : IntPtr.Zero;
@@ -66,21 +68,26 @@ namespace muse_dash_test
                 if (IsGameBgmSource(__instance))
                 {
                     string selectedUid = CustomPlaySession.Current.LastKnownMusicUid;
-                    // 로그에만 쓰는 이름입니다. 읽을 때마다 IL2CPP 문자열이 복사되므로 Verbose일 때만 읽습니다.
-                    string clipNameForLog = ModLogger.IsLevelEnabled(ModLogLevel.Verbose)
-                        ? (value != null ? value.name : "(null)")
-                        : null;
+                    bool isCustomMenuActive = HwaMenuBgmController.IsCustomMenuBgmActive;
+                    bool isVirtualLoading = !string.IsNullOrEmpty(HwaMenuBgmController.CurrentLoadingUid)
+                        && CustomContentIds.IsVirtualSong(HwaMenuBgmController.CurrentLoadingUid);
+                    bool shouldProtect = HwaMenuBgmController.ShouldProtectCustomMenuBgm(selectedUid);
+                    bool needContextScan = isCustomMenuActive || shouldProtect || ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
 
                     // MD는 단일 씬(UISystem_PC) 구조라 씬 이름으로는 "곡 선택/준비 화면을 벗어났는지"를 구분할 수 없다.
-                    // 대신 곡 선택(PnlStage)/준비(PnlPreparation) 패널이 실제로 활성 상태인지를 직접 확인한다.
-                    bool inStageSelectionContext = IsStageSelectionContextActive();
-                    ModLogger.Verbose($"[MenuBGM.Patch.Debug] set_clip 호출: selectedUid={selectedUid ?? "(null)"}, requestedClip={clipNameForLog}, inStageSelectionContext={inStageSelectionContext}");
+                    // 대신 곡 선택(PnlStage)/준비(PnlPreparation) 패널이 실제로 활성 상태인지를 필요 시점에만 확인한다.
+                    bool inStageSelectionContext = needContextScan && IsStageSelectionContextActive();
+                    if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                    {
+                        string clipNameForLog = value != null ? value.name : "(null)";
+                        ModLogger.Verbose($"[MenuBGM.Patch.Debug] set_clip 호출: selectedUid={selectedUid ?? "(null)"}, requestedClip={clipNameForLog}, inStageSelectionContext={inStageSelectionContext}");
+                    }
 
-                    if (!inStageSelectionContext)
+                    if (needContextScan && !inStageSelectionContext)
                     {
                         // 곡 선택/준비 화면을 벗어나면 활성 상태인 커스텀 메뉴 BGM 재생만 정지하고 모니터링을 종료하여 게임이 자기 BGM을 회복하도록 합니다.
                         // 단, 가상 곡 로딩이 방금 시작된 도중(CurrentLoadingUid 활성)에는 패널 활성화 전환 지연일 수 있으므로 취소하지 않습니다.
-                        if (HwaMenuBgmController.IsCustomMenuBgmActive && string.IsNullOrEmpty(HwaMenuBgmController.CurrentLoadingUid))
+                        if (isCustomMenuActive && string.IsNullOrEmpty(HwaMenuBgmController.CurrentLoadingUid))
                         {
                             ModLogger.Verbose($"[MenuBGM.Patch] 곡 선택 화면을 벗어남을 감지, 커스텀 BGM 정지 및 모니터링 종료: selectedUid={selectedUid ?? "(null)"}");
                             HwaMenuBgmController.StopCustomMenuBgm("곡 선택/준비 화면 이탈 감지");
@@ -89,8 +96,7 @@ namespace muse_dash_test
                     }
 
                     // 클립 대입 차단은 곡 선택/준비 화면 안이거나 가상 곡 로딩 중이고 실제 대체 커스텀 BGM이 있을 때만 적용합니다.
-                    bool isVirtualLoading = !string.IsNullOrEmpty(HwaMenuBgmController.CurrentLoadingUid) && CustomContentIds.IsVirtualSong(HwaMenuBgmController.CurrentLoadingUid);
-                    if ((inStageSelectionContext || isVirtualLoading) && HwaMenuBgmController.ShouldProtectCustomMenuBgm(selectedUid))
+                    if ((inStageSelectionContext || isVirtualLoading) && shouldProtect)
                     {
                         bool isCustomClip = IsCustomOggClip(value);
                         if (!isCustomClip)
@@ -99,8 +105,12 @@ namespace muse_dash_test
                             // __instance는 현재 커스텀 BGM이 돌고 있는 AudioSource이므로, Stop()을 부르면
                             // 재생 중이던 커스텀 BGM이 꺼져버립니다. 클립 대입만 차단(return false)하고
                             // 현재 커스텀 클립이 계속 재생되도록 보장합니다.
-                            ModLogger.Verbose($"[MenuBGM.Patch] 가상 곡 활성화 중 허용되지 않은 클립 대입 차단! (selectedUid={selectedUid}, 요청 클립: {clipNameForLog})");
-                            if (__instance != null && __instance.clip != null && !__instance.isPlaying)
+                            if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                            {
+                                string clipNameForLog = value != null ? value.name : "(null)";
+                                ModLogger.Verbose($"[MenuBGM.Patch] 가상 곡 활성화 중 허용되지 않은 클립 대입 차단! (selectedUid={selectedUid}, 요청 클립: {clipNameForLog})");
+                            }
+                            if (__instance != null && __instance.clip != null && !__instance.isPlaying && IsCustomOggClip(__instance.clip))
                             {
                                 __instance.Play();
                             }

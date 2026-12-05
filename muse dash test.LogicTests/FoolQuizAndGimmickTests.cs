@@ -180,10 +180,91 @@ namespace muse_dash_test.LogicTests
             }
             finally
             {
-                if (Directory.Exists(tempDir))
+                try
                 {
-                    Directory.Delete(tempDir, recursive: true);
+                    if (Directory.Exists(tempDir))
+                    {
+                        Directory.Delete(tempDir, recursive: true);
+                    }
                 }
+                catch (IOException)
+                {
+                }
+            }
+        }
+
+        public static void BmsGimmickNotes_TryLookup_HandlesNullBlankAndValidatesAllEntries()
+        {
+            Assert.False(BmsGimmickNotes.TryLookup(null, out _));
+            Assert.False(BmsGimmickNotes.TryLookup("   ", out _));
+            Assert.False(BmsGimmickNotes.TryLookup("999999", out _));
+
+            Assert.True(BmsGimmickNotes.TryLookup("000501", out var autoEnable));
+            Assert.Equal("2Y", autoEnable.IbmsId);
+
+            foreach (var kv in BmsGimmickNotes.All)
+            {
+                var entry = kv.Value;
+                Assert.Equal(kv.Key, entry.Uid);
+                Assert.False(string.IsNullOrWhiteSpace(entry.Uid));
+                Assert.True(entry.NoteType > 0, $"기믹 노트 '{entry.Uid}' NoteType invalid");
+                Assert.False(string.IsNullOrWhiteSpace(entry.DefaultPrefabName));
+            }
+        }
+
+        public static void BmsGimmickNotes_AllEntriesHavePositiveTypeAndUniqueIbmsId()
+        {
+            var seenIbms = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in BmsGimmickNotes.All)
+            {
+                Assert.True(seenIbms.Add(kv.Value.IbmsId), $"중복 IbmsId: {kv.Value.IbmsId}");
+            }
+            Assert.Equal(45, seenIbms.Count);
+        }
+
+        public static void CustomQuizQuestionParser_HostMatchingRejectsInvalidOrMissingHost()
+        {
+            Assert.False(CustomQuizQuestionParser.ShouldEnableFoolQaActForHost(null, "84-0", "84-0"));
+            Assert.False(CustomQuizQuestionParser.ShouldEnableFoolQaActForHost("1999-1", "", ""));
+            Assert.False(CustomQuizQuestionParser.ShouldEnableFoolQaActForHost("1999-1", "83-0", "85-0"));
+            Assert.True(CustomQuizQuestionParser.ShouldEnableFoolQaActForHost("1999-5", "84-0", "0-0"));
+        }
+
+        public static void CustomQuizQuestionParser_ParseLines_HandlesNullAndCommentOnlyInputs()
+        {
+            Assert.Equal(0, CustomQuizQuestionParser.ParseLines(null, out int nullSkipped).Count);
+            Assert.Equal(0, nullSkipped);
+
+            Assert.Equal(0, CustomQuizQuestionParser.ParseLines("# 주석\n// C-style\n   \n", out int commentSkipped).Count);
+            Assert.Equal(0, commentSkipped);
+        }
+
+        public static void CustomQuizQuestionParser_ParseLines_CountsSkippedAndFallsBackOnEmptyQuestionsFile()
+        {
+            string mixed = "# comment\n\n질문1 | 답1 | 오답1\n파이프없음줄\n빈칸 | | 오답\n질문2 | 답2 | 오답2 | 추가설명\n";
+            List<CustomQuizQuestion> parsed = CustomQuizQuestionParser.ParseLines(mixed, out int skipped);
+            Assert.Equal(1, parsed.Count);
+            Assert.Equal(3, skipped);
+            Assert.Equal("질문1", parsed[0].Question);
+
+            string tempDir = Path.Combine(Path.GetTempPath(), "md_quiz_fallback_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(tempDir);
+            try
+            {
+                // questions.txt에 유효 문항이 없으면 quiz.txt로 폴백해야 합니다.
+                File.WriteAllText(Path.Combine(tempDir, "questions.txt"), "# 주석만 있고 유효 문항 없음\n잘못된형식\n");
+                string quizPath = Path.Combine(tempDir, "quiz.txt");
+                File.WriteAllText(quizPath, "폴백 질문 | 맞음 | 틀림\n");
+
+                Assert.True(CustomQuizQuestionParser.TryLoadFromSongDirectory(tempDir, out var loaded, out string foundPath));
+                Assert.Equal(quizPath, foundPath);
+                Assert.Equal(1, loaded.Count);
+                Assert.Equal("폴백 질문", loaded[0].Question);
+            }
+            finally
+            {
+                try { if (Directory.Exists(tempDir)) Directory.Delete(tempDir, recursive: true); }
+                catch (IOException) { }
             }
         }
     }

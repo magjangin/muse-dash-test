@@ -73,18 +73,13 @@ namespace muse_dash_test
                 var list = __instance.list;
                 if (list == null)
                 {
-                    ModLogger.Msg("[CollabEndTime] DBConfigDlcUIExtension.list가 null입니다.");
+                    ModLogger.Verbose("[CollabEndTime] DBConfigDlcUIExtension.list가 null입니다.");
                     return;
                 }
 
-                if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
-                {
-                    ModLogger.Msg($"[CollabEndTime] DlcUIExtensionInfo {list.Count}건 로드됨");
-                    return;
-                }
-
+                // Prepare()가 Verbose일 때만 훅을 걸지만, virtual Deserialize 훅이 걸린 상태에서 런타임 로그 레벨이 내려갈 수도 있으므로 Verbose로 기록합니다.
                 var nameMap = BuildJsonIndexNameMap();
-                ModLogger.Msg($"[CollabEndTime] DlcUIExtensionInfo {list.Count}건 로드됨 (AlbumJsonIndexDefine {nameMap.Count}건)");
+                ModLogger.Verbose($"[CollabEndTime] DlcUIExtensionInfo {list.Count}건 로드됨 (AlbumJsonIndexDefine {nameMap.Count}건)");
 
                 for (int i = 0; i < list.Count; i++)
                 {

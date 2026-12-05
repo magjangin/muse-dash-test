@@ -49,7 +49,7 @@ namespace muse_dash_test.Patches.UI.Welcome
             {
                 try
                 {
-                    VersionHelper.s_NeedUpdateValue = false;
+                    SetNeedUpdateFalse();
                     ModLogger.Verbose("[UI.UpdateNotice] 🛡️ VersionHelper.CheckVersion() 호출 감지 ➔ 네트워크 서버 요청 차단 및 s_NeedUpdateValue=false 갱신!");
                     callback?.Invoke(false);
                 }
@@ -58,6 +58,12 @@ namespace muse_dash_test.Patches.UI.Welcome
                     ModLogger.Warning($"[UI.UpdateNotice] VersionHelper.CheckVersion 콜백 처리 중 경고: {ex.Message}");
                 }
                 return false; // 원본 네트워크 요청 생략
+            }
+
+            [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+            private static void SetNeedUpdateFalse()
+            {
+                VersionHelper.s_NeedUpdateValue = false;
             }
         }
 
@@ -146,7 +152,8 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static void Postfix(WelcomeSelect __instance)
             {
-                DisableUpdateNoticeHelper.DisableUpdateTip(__instance);
+                try { DisableUpdateNoticeHelper.DisableUpdateTip(__instance); }
+                catch (Exception ex) { ModLogger.Verbose($"[UI.UpdateNotice] WelcomeSelect.OnEnable 예외: {ex.Message}"); }
             }
         }
 
@@ -155,7 +162,8 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static void Postfix(WelcomeSelect __instance)
             {
-                DisableUpdateNoticeHelper.DisableUpdateTip(__instance);
+                try { DisableUpdateNoticeHelper.DisableUpdateTip(__instance); }
+                catch (Exception ex) { ModLogger.Verbose($"[UI.UpdateNotice] WelcomeSelect.Start 예외: {ex.Message}"); }
             }
         }
 
@@ -164,7 +172,8 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static void Postfix(WelcomeSelect __instance)
             {
-                DisableUpdateNoticeHelper.DisableUpdateTip(__instance);
+                try { DisableUpdateNoticeHelper.DisableUpdateTip(__instance); }
+                catch (Exception ex) { ModLogger.Verbose($"[UI.UpdateNotice] WelcomeSelect.AdjustWelcomeUI 예외: {ex.Message}"); }
             }
         }
 
@@ -196,7 +205,8 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static void Postfix(RecommendVersionController __instance)
             {
-                DisableUpdateNoticeHelper.DisableRecommendVersionController(__instance);
+                try { DisableUpdateNoticeHelper.DisableRecommendVersionController(__instance); }
+                catch (Exception ex) { ModLogger.Verbose($"[UI.UpdateNotice] RecommendVersionController.OnEnable 예외: {ex.Message}"); }
             }
         }
 
@@ -205,7 +215,8 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static void Postfix(RecommendVersionController __instance)
             {
-                DisableUpdateNoticeHelper.DisableRecommendVersionController(__instance);
+                try { DisableUpdateNoticeHelper.DisableRecommendVersionController(__instance); }
+                catch (Exception ex) { ModLogger.Verbose($"[UI.UpdateNotice] RecommendVersionController.Awake 예외: {ex.Message}"); }
             }
         }
 
@@ -214,7 +225,8 @@ namespace muse_dash_test.Patches.UI.Welcome
         {
             public static void Postfix(RecommendVersionController __instance)
             {
-                DisableUpdateNoticeHelper.DisableRecommendVersionController(__instance);
+                try { DisableUpdateNoticeHelper.DisableRecommendVersionController(__instance); }
+                catch (Exception ex) { ModLogger.Verbose($"[UI.UpdateNotice] RecommendVersionController.Init 예외: {ex.Message}"); }
             }
         }
     }

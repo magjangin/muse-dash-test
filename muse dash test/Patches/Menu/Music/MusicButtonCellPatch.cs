@@ -2,8 +2,6 @@ using HarmonyLib;
 using Il2CppAssets.Scripts.UI.Panels.PnlMusicTag;
 using Il2CppAssets.Scripts.Database;
 using System;
-using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -105,10 +103,11 @@ namespace muse_dash_test
             if (go == null) return;
 
             var texts = go.GetComponentsInChildren<Text>(true);
+            if (texts == null) return;
             for (int i = 0; i < texts.Length; i++)
             {
                 var text = texts[i];
-                if (text == null) continue;
+                if (text == null || text.gameObject == null) continue;
 
                 string objectName = text.gameObject.name;
                 bool isTitle = objectName.IndexOf("SongTitle", StringComparison.OrdinalIgnoreCase) >= 0 ||
@@ -163,6 +162,7 @@ namespace muse_dash_test
             if (cellGo == null) return;
 
             var images = cellGo.GetComponentsInChildren<Image>(true);
+            if (images == null) return;
             foreach (var img in images)
             {
                 if (img == null || img.gameObject == null) continue;

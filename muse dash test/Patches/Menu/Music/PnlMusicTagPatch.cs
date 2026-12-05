@@ -10,7 +10,12 @@ namespace muse_dash_test
         {
             try
             {
-                var viewItems = panel?.viewItems;
+                if (panel == null)
+                {
+                    return;
+                }
+
+                var viewItems = panel.viewItems;
                 if (viewItems == null)
                 {
                     return;
@@ -18,13 +23,19 @@ namespace muse_dash_test
 
                 for (int i = 0; i < viewItems.Count; i++)
                 {
-                    var cell = viewItems[i]?.m_Cell;
-                    var musicInfo = cell?.musicInfo;
+                    var item = viewItems[i];
+                    if (item == null)
+                    {
+                        continue;
+                    }
+
+                    var cell = item.m_Cell;
                     if (cell == null)
                     {
                         continue;
                     }
 
+                    var musicInfo = cell.musicInfo;
                     if (musicInfo == null)
                     {
                         continue;

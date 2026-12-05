@@ -121,9 +121,17 @@ namespace muse_dash_test.Patches
     {
         public static bool Prefix(AudioClip clip)
         {
-            bool allowed = AllPerfectSound.ShouldPlayOneShot(clip, "PlayOneShot");
-            KeysoundProbe.OnUnityPlayOneShot(clip, allowed); // 진단: 키음 호출 안일 때만 기록
-            return allowed;
+            try
+            {
+                bool allowed = AllPerfectSound.ShouldPlayOneShot(clip, "PlayOneShot");
+                KeysoundProbe.OnUnityPlayOneShot(clip, allowed); // 진단: 키음 호출 안일 때만 기록
+                return allowed;
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[AllPerfectSound] PlayOneShot Prefix 예외 (원본 재생 허용): {ex.Message}");
+                return true;
+            }
         }
     }
 
@@ -133,9 +141,17 @@ namespace muse_dash_test.Patches
     {
         public static bool Prefix(AudioClip clip)
         {
-            bool allowed = AllPerfectSound.ShouldPlayOneShot(clip, "PlayOneShot(novol)");
-            KeysoundProbe.OnUnityPlayOneShot(clip, allowed); // 진단: 키음 호출 안일 때만 기록
-            return allowed;
+            try
+            {
+                bool allowed = AllPerfectSound.ShouldPlayOneShot(clip, "PlayOneShot(novol)");
+                KeysoundProbe.OnUnityPlayOneShot(clip, allowed); // 진단: 키음 호출 안일 때만 기록
+                return allowed;
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[AllPerfectSound] PlayOneShot(novol) Prefix 예외 (원본 재생 허용): {ex.Message}");
+                return true;
+            }
         }
     }
 }

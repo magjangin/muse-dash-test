@@ -148,6 +148,7 @@ namespace muse_dash_test
                 if (info == null) continue;
                 if (info.declaringType != null) result.DeclaringType = info.declaringType;
                 if (!string.IsNullOrEmpty(info.methodName)) result.MethodName = info.methodName;
+                // 참고: HarmonyPatch 생성자가 내부적으로 ParseSpecialArguments를 호출해 Ref/Out/Pointer를 argumentTypes에 이미 반영합니다.
                 if (info.argumentTypes != null) result.ArgumentTypes = info.argumentTypes;
                 if (info.methodType.HasValue) result.MethodType = info.methodType.Value;
             }
