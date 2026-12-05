@@ -60,11 +60,12 @@ namespace muse_dash_test
                 string uid = noteData.uid ?? string.Empty;
                 uint noteTypeVal = (uint)noteData.type;
 
-                // 표준 NoteType (0:None ~ 17:SceneHideOff) 범위 및 모드 표준 UID 패턴(01~12번 씬 포함)인지 검사
-                bool isStandardType = noteTypeVal <= 17;
+                // 표준 NoteType (0:None ~ 17:SceneHideOff) + 공식 기믹 노트(10~51) 및 모드 표준 UID 패턴(01~12번 씬 포함)인지 검사
+                bool isStandardType = noteTypeVal <= 17 || NoteTypes.IsOfficialGimmick((int)noteTypeVal);
                 bool isKnownUidPrefix = isStandardType && (
                     uid.StartsWith("0001", StringComparison.Ordinal) || uid.StartsWith("0002", StringComparison.Ordinal) || uid.StartsWith("0003", StringComparison.Ordinal) ||
                     uid.StartsWith("0004", StringComparison.Ordinal) || uid.StartsWith("0017", StringComparison.Ordinal) ||
+                    BmsGimmickNotes.TryLookup(uid, out _) ||
                     IsStandardScenePrefix(uid)
                 );
 

@@ -41,7 +41,14 @@ namespace muse_dash_test
         /// 빈 줄과 <c>#</c> 또는 <c>//</c>로 시작하는 주석 줄은 무시합니다.
         /// </summary>
         public static List<CustomQuizQuestion> ParseLines(string content)
+            => ParseLines(content, out _);
+
+        /// <summary>
+        /// <c>질문 | 정답 | 오답</c> 형식의 텍스트를 파싱하고 형식 오류로 건너뛴 줄 수를 함께 보고합니다.
+        /// </summary>
+        public static List<CustomQuizQuestion> ParseLines(string content, out int skippedLineCount)
         {
+            skippedLineCount = 0;
             var result = new List<CustomQuizQuestion>();
             if (string.IsNullOrWhiteSpace(content))
             {
@@ -68,6 +75,7 @@ namespace muse_dash_test
                 string[] parts = trimmed.Split('|');
                 if (parts.Length != 3)
                 {
+                    skippedLineCount++;
                     continue;
                 }
 
@@ -76,6 +84,7 @@ namespace muse_dash_test
                 string wrongAnswer = parts[2].Trim();
                 if (question.Length == 0 || rightAnswer.Length == 0 || wrongAnswer.Length == 0)
                 {
+                    skippedLineCount++;
                     continue;
                 }
 
@@ -93,9 +102,17 @@ namespace muse_dash_test
         }
 
         public static bool TryLoadFromSongDirectory(string songRootDirectory, out List<CustomQuizQuestion> questions, out string loadedPath)
+            => TryLoadFromSongDirectory(songRootDirectory, out questions, out loadedPath, out _);
+
+        public static bool TryLoadFromSongDirectory(
+            string songRootDirectory,
+            out List<CustomQuizQuestion> questions,
+            out string loadedPath,
+            out int skippedLineCount)
         {
             questions = null;
             loadedPath = null;
+            skippedLineCount = 0;
 
             if (string.IsNullOrWhiteSpace(songRootDirectory) || !Directory.Exists(songRootDirectory))
             {
@@ -110,13 +127,30 @@ namespace muse_dash_test
                     continue;
                 }
 
-                string text = TextFileDecoder.ReadAllText(candidate, out _);
-                var parsed = ParseLines(text);
+                string text;
+                try
+                {
+                    text = TextFileDecoder.ReadAllText(candidate, out _);
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Warning($"[FoolQuiz] 커스텀 퀴즈 파일 읽기 실패({Path.GetFileName(candidate)}): {ex.Message}");
+                    continue;
+                }
+
+                var parsed = ParseLines(text, out int skipped);
                 if (parsed.Count > 0)
                 {
                     questions = parsed;
                     loadedPath = candidate;
+                    skippedLineCount = skipped;
                     return true;
+                }
+
+                if (loadedPath == null)
+                {
+                    loadedPath = candidate;
+                    skippedLineCount = skipped;
                 }
             }
 

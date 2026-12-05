@@ -41,7 +41,7 @@ namespace muse_dash_test
 
                 foreach (var entry in allMusicInfo)
                 {
-                    if (entry.Value == null)
+                    if (entry.Value == null || CustomContentIds.IsVirtualContent(entry.Key))
                     {
                         continue;
                     }

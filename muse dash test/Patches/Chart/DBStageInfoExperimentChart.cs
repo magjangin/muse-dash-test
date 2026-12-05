@@ -285,7 +285,7 @@ namespace muse_dash_test
             int longPressCount = (int)rawCount;
             int middleCount = System.Math.Max(0, longPressCount - 1);
             long endIndexLong = (long)startIndex + middleCount + 1;
-            if (endIndexLong > short.MaxValue)
+            if (endIndexLong >= short.MaxValue)
             {
                 ModLogger.Error($"[ExperimentChart] 롱노트 전개 결과 노트 수({endIndexLong})가 objId 상한 {short.MaxValue}을 초과해 원본 채보를 유지합니다.");
                 return false;
@@ -380,6 +380,10 @@ namespace muse_dash_test
             if (!string.IsNullOrEmpty(spec.IbmsId))
             {
                 noteData.ibms_id = spec.IbmsId;
+                if (TryParseBase36Int(spec.IbmsId, out int parsedBmsUid))
+                {
+                    noteData.m_BmsUid = (Il2CppPeroPeroGames.GlobalDefines.BmsNodeUid)parsedBmsUid;
+                }
             }
             noteData.type = (uint)noteType;
             noteData.pathway = pathway;
@@ -524,6 +528,30 @@ namespace muse_dash_test
                     note.doubleIdx = -1;
                 }
             }
+        }
+
+        private static bool TryParseBase36Int(string raw, out int result)
+        {
+            result = 0;
+            if (string.IsNullOrWhiteSpace(raw)) return false;
+
+            long value = 0;
+            string trimmed = raw.Trim();
+            for (int i = 0; i < trimmed.Length; i++)
+            {
+                char ch = trimmed[i];
+                int digit;
+                if (ch >= '0' && ch <= '9') digit = ch - '0';
+                else if (ch >= 'A' && ch <= 'Z') digit = ch - 'A' + 10;
+                else if (ch >= 'a' && ch <= 'z') digit = ch - 'a' + 10;
+                else return false;
+
+                value = (value * 36L) + digit;
+                if (value > int.MaxValue) return false;
+            }
+
+            result = (int)value;
+            return true;
         }
     }
 }

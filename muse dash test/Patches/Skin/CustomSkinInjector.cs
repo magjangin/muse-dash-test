@@ -56,17 +56,13 @@ namespace muse_dash_test
         }
 
         private static readonly Dictionary<string, SkeletonDataAsset> Cache = new Dictionary<string, SkeletonDataAsset>(StringComparer.Ordinal);
+        private static readonly HashSet<IntPtr> CachedAssetPointers = new HashSet<IntPtr>();
 
         /// <summary>이 주입기가 만들어 캐릭터에 씌운 에셋인지. 노트 스킨 주입기가 같은 오브젝트를 다시 바꾸지 않게 합니다.</summary>
         public static bool IsCachedAsset(SkeletonDataAsset asset)
         {
-            if (asset is null || Cache.Count == 0) return false;
-            IntPtr ptr = asset.Pointer;
-            foreach (var cached in Cache.Values)
-            {
-                if (cached is not null && cached.Pointer == ptr && cached != null) return true;
-            }
-            return false;
+            if (asset is null || CachedAssetPointers.Count == 0) return false;
+            return CachedAssetPointers.Contains(asset.Pointer) && asset != null;
         }
 
         // 캐시 키(세트|역할|변형)별로 처음 본 원본 머티리얼. 캐시가 비워진 뒤 다시 만들 때, 오브젝트가 이미 우리 에셋을 들고 있어
@@ -105,21 +101,41 @@ namespace muse_dash_test
         {
             string key = SkinFolderRules.CharacterCacheKey(baseName, role, materialVariant);
             if (!HasHealthyShader(materialSource)) materialSource = null;
+            if (materialSource == null && SourceMaterials.TryGetValue(key, out var rememberedSrc) && HasHealthyShader(rememberedSrc))
+                materialSource = rememberedSrc;
+
+            // 오버라이드 변형(예: 동방 블랙)인데 유효한 머티리얼 소스가 없으면 기본 캐시 키로 떨어뜨려
+            // 변형 캐시 키가 일반 셰이더로 영구 오염되거나 미캐시 에셋이 누수되는 것을 방지합니다.
+            if (!string.IsNullOrEmpty(materialVariant) && materialSource == null)
+            {
+                materialVariant = null;
+                key = SkinFolderRules.CharacterCacheKey(baseName, role, null);
+                if (SourceMaterials.TryGetValue(key, out var defaultRemembered) && HasHealthyShader(defaultRemembered))
+                    materialSource = defaultRemembered;
+            }
+
             if (materialSource != null) SourceMaterials[key] = materialSource;
 
             // Unity Object의 == 오버로드 때문에, 네이티브 오브젝트가 파괴되면(씬 전환 중 회수 등)
             // 캐시에 값이 있어도 "죽은" 상태일 수 있다. 또한 씬 전환 후 번들 셰이더가 언로드되어
             // 머티리얼이 Hidden/InternalErrorShader로 깨질 수 있으므로 함께 검사한다.
-            if (Cache.TryGetValue(key, out var existing) && existing != null)
+            if (Cache.TryGetValue(key, out var existing))
             {
-                if (HasHealthyMaterials(existing))
+                if (existing != null && HasHealthyMaterials(existing))
                 {
                     return existing;
                 }
 
-                string label = SkinFolderRules.CharacterBuildLabel(baseName, role, materialVariant);
-                ModLogger.Verbose($"[CustomSkinInjector] {label}: 씬 전환으로 캐시 머티리얼 셰이더 손상 감지({DescribeMaterial(PrimaryMaterialOf(existing))}) → 재빌드합니다.");
+                if (existing != null)
+                {
+                    string label = SkinFolderRules.CharacterBuildLabel(baseName, role, materialVariant);
+                    ModLogger.Verbose($"[CustomSkinInjector] {label}: 씬 전환으로 캐시 머티리얼 셰이더 손상 감지({DescribeMaterial(PrimaryMaterialOf(existing))}) → 재빌드합니다.");
+                }
                 Cache.Remove(key);
+                if (existing is not null)
+                {
+                    CachedAssetPointers.Remove(existing.Pointer);
+                }
                 DestroyRuntimeAsset(existing);
             }
 
@@ -153,7 +169,11 @@ namespace muse_dash_test
                 jsonPath,
                 0.01f, // 원본 캐릭터 0.005의 2배. 스킨 파일 좌표가 원본의 절반이라는 관행(NoteSkinRules.HalfImportFactor)과 짝입니다.
                 materialSource);
-            if (skeletonDataAsset != null) Cache[key] = skeletonDataAsset;
+            if (skeletonDataAsset != null)
+            {
+                Cache[key] = skeletonDataAsset;
+                CachedAssetPointers.Add(skeletonDataAsset.Pointer);
+            }
             else MissingCheckedAt[key] = now;
             return skeletonDataAsset;
         }
@@ -233,7 +253,7 @@ namespace muse_dash_test
                 var overrides = ska.CustomMaterialOverride;
                 if (overrides != null && overrides.Count > 0)
                 {
-                    if (originalPrimary != null && overrides.TryGetValue(originalPrimary, out var matched) && matched != null)
+                    if (originalPrimary != null && overrides.TryGetValue(originalPrimary, out var matched) && HasHealthyShader(matched))
                     {
                         overrideVariant = SafeMaterialVariantName(matched);
                         return matched;
@@ -243,7 +263,7 @@ namespace muse_dash_test
                     while (enumerator.MoveNext())
                     {
                         var candidate = enumerator.Current.Value;
-                        if (candidate != null)
+                        if (HasHealthyShader(candidate))
                         {
                             overrideVariant = SafeMaterialVariantName(candidate);
                             return candidate;
@@ -263,7 +283,7 @@ namespace muse_dash_test
                         var ov = list[i];
                         if (ov == null || ov.overrideDisabled) continue;
                         var rep = ov.replacementMaterial;
-                        if (rep == null) continue;
+                        if (!HasHealthyShader(rep)) continue;
                         if (originalPrimary != null && ov.originalMaterial != null && ov.originalMaterial.Pointer == originalPrimary.Pointer)
                         {
                             overrideVariant = SafeMaterialVariantName(rep);
@@ -387,6 +407,7 @@ namespace muse_dash_test
                 }
 
                 skeletonDataAsset.hideFlags = HideFlags.DontUnloadUnusedAsset;
+                RegisterOwnedResources(skeletonDataAsset, texture, atlasTextAsset, atlasAsset, skeletonTextAsset);
                 ModLogger.Verbose($"[CustomSkinInjector] {label} 커스텀 SkeletonDataAsset 생성 완료 (scale {scale}, {materialLabel})");
                 return skeletonDataAsset;
             }

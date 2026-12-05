@@ -1,5 +1,3 @@
-using System;
-
 namespace muse_dash_test
 {
     /// <summary>

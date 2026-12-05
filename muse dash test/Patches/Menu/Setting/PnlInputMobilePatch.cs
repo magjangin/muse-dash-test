@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 using UnityEngine.Events;
 using HarmonyLib;
 using Il2Cpp;
@@ -38,21 +37,7 @@ namespace muse_dash_test.Patches.UI.Setting
                             }
 
                             ModLogger.Verbose("📱 [MobileSetting] 입력 설정 버튼 클릭됨! -> PnlInputMobile 강제 표시 시도");
-
-                            if (__instance.m_PnlInputSettingStandlone != null)
-                            {
-                                __instance.m_PnlInputSettingStandlone.SetActive(false);
-                            }
-
-                            if (__instance.m_PnlInputSettingMobile != null)
-                            {
-                                __instance.m_PnlInputSettingMobile.SetActive(true);
-                                ModLogger.Verbose("📱 [MobileSetting] m_PnlInputSettingMobile.SetActive(true) 성공!");
-                            }
-                            else
-                            {
-                                ModLogger.Warning("⚠️ [MobileSetting] m_PnlInputSettingMobile 오브젝트가 null입니다.");
-                            }
+                            ToggleMobileInputPanels(__instance);
                         }
                         catch (Exception ex)
                         {
@@ -64,6 +49,27 @@ namespace muse_dash_test.Patches.UI.Setting
             catch (Exception ex)
             {
                 ModLogger.Error($"[MobileSetting] PnlPlaySetting.OnAwake 패치 에러: {ex}");
+            }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void ToggleMobileInputPanels(PnlPlaySetting instance)
+        {
+            if (instance == null) return;
+
+            if (instance.m_PnlInputSettingStandlone != null)
+            {
+                instance.m_PnlInputSettingStandlone.SetActive(false);
+            }
+
+            if (instance.m_PnlInputSettingMobile != null)
+            {
+                instance.m_PnlInputSettingMobile.SetActive(true);
+                ModLogger.Verbose("📱 [MobileSetting] m_PnlInputSettingMobile.SetActive(true) 성공!");
+            }
+            else
+            {
+                ModLogger.Warning("⚠️ [MobileSetting] m_PnlInputSettingMobile 오브젝트가 null입니다.");
             }
         }
     }

@@ -98,6 +98,7 @@ namespace muse_dash_test
             ClearEvents();
         }
 
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         internal static void BeforePlayOneShot(AttacksController __instance, string keyAudio, AttacksController.KeyAudioType audioType, out ProbeState __state)
         {
             __state = new ProbeState { Type = -1 };
@@ -180,6 +181,7 @@ namespace muse_dash_test
             }
         }
 
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         internal static void AfterPlayOneShot(AttacksController __instance, string keyAudio, ProbeState __state)
         {
             try
@@ -342,10 +344,29 @@ namespace muse_dash_test
         internal static class AttacksController_PlayOneShot_KeysoundProbe_Patch
         {
             public static void Prefix(AttacksController __instance, string keyAudio, AttacksController.KeyAudioType audioType, out ProbeState __state)
-                => BeforePlayOneShot(__instance, keyAudio, audioType, out __state);
+            {
+                __state = new ProbeState { Type = -1 };
+                try
+                {
+                    BeforePlayOneShot(__instance, keyAudio, audioType, out __state);
+                }
+                catch (Exception ex)
+                {
+                    LogErrorOnce("PlayOneShot.Prefix", ex);
+                }
+            }
 
             public static void Postfix(AttacksController __instance, string keyAudio, ProbeState __state)
-                => AfterPlayOneShot(__instance, keyAudio, __state);
+            {
+                try
+                {
+                    AfterPlayOneShot(__instance, keyAudio, __state);
+                }
+                catch (Exception ex)
+                {
+                    LogErrorOnce("PlayOneShot.Postfix", ex);
+                }
+            }
         }
 
         /// <summary>

@@ -3,6 +3,25 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.13] - 2026-12-05
+
+25차 전수 감사에서 발견한 버그·회귀·업데이트 내성·성능 병목·코드 위생·테스트·도구/CI·문서 불일치를 일괄 수정·보강했습니다(로직 테스트 302개 통과, Release 빌드 경고 0).
+
+- **버그·회귀 수정**:
+  - `AutoPlayPatch`: 유저 오토플레이가 꺼져 있을 때 공식 기믹 `000501`·`84-0` 퀴즈 오토플레이·`SleepSkill`의 `enable = true`까지 덮어쓰지 않도록 `if (InputOverlay.forceAutoPlay) enable = true;`로 한정.
+  - `DBStageInfoExperimentChart`: 45종 공식 기믹 노트 정렬 시 `doubleIdx = -1` 보존 및 미등록 경고에서 제외, `endIndexLong >= short.MaxValue` 롱노트 한계 방어, `ApplyNoteSpec`에서 `m_BmsUid` 동기 갱신.
+  - `FoolQuizPatch` · `CustomQuizQuestionParser`: 튜토리얼 배틀에서 `84-0` 퀴즈 활성화 제외, `questions.txt` 읽기 실패 시 `quiz.txt` 자동 폴백 및 스킵 줄 수 보고, `InitData` `m_DataInited`/빈 파일 가드.
+  - `OfflineNetworkSandboxPatches` · `OfflineSandboxRules`: `virtual` `StandardNetworkRequest.SendRequest` 패치 제거(비-가상 `Private_SendRequest` + `WebUtils.SendToUrl` + `ThinkingDataAnalyticsManager.InitSDK` + `GameAccountSystem.StartWebSocket` 차단, 상대 URL 판별 포함).
+  - `CustomSkinInjector` · `NoteSkinInjector` · `SkinInjectPatches`: 파괴 시 `OwnedAssetResources`로 머티리얼 에러 셰이더 텍스처까지 완전 회수, `CachedAssetPointers` O(1) 조회, `IsKnownCharacterObject` 가드 및 `GetComponentsInChildren<SpineActionController>(true)` 보강.
+  - `CustomTagRegistry` · `CustomTagPatches` · `SelectedSongLocalizationScope` · `PnlStagePatchHelper.Search`: 빈 커스텀 태그 등록 생략, 가상 곡 검색 제외 및 `0-0` 순차 폴백, `MusicExInfo.m_ChangedDiff` 복제, `m_MaxAlbumUid` 계산 보강, `PnlReportCardPatch`·`RankCellTop10Patch`·`PnlMusicTagPatch`·`CustomRecordUiPatchHelper` 콤보 클램프·`SaveSelectionGuard` `int.TryParse` 수정.
+  - `HwaBattleMediaController` · `HwaMenuBgmController` · `AudioSource_SetClip_Patch` · `BmsWavParser` · `BmsParser` · `TextNormalizer` · `AgingCurveAnalyzer` · `FileStampCache` · `SongAudioFiles` · `Il2CppWrapperBase`: 메뉴 BGM `WaitForSecondsRealtime(0.4f)`, 일반 몬스터 `typeResolvedFromUid = true`, 동시타 버스트·`UsedForcePerfect` 보존, `AgingCurveModels` 분리.
+- **업데이트 내성 & 성능 병목·위생**:
+  - `ModReflection.ResolveIl2CppTryCastMethod()`, `DeviceDetector` `ReadHardwareInfo` `[NoInlining]` 분리, `PatchInstaller` `FileNotFoundException`/`FileLoadException` 처리, `PatchHealthCheck` 비활성 패치 제외, `DiscordPresenceManager` `invocationUnavailable` 1회 비활성화, `KeysoundProbe` · `AllPerfectSound` · `DisableUpdateNoticePatch` · `PnlReportCardPatch` · `PnlInputMobilePatch` · `PnlStagePatchHelper.TextDebug` · `HwaSyncManager` `[NoInlining]` 및 null/1회 로그 가드.
+  - `MouseTouchBridgePatches` `List<TouchContact>` 무할당 열거 + 1회 오류 가드, `AgingCurveSession` `HasAutoPlayUsed` + `ShouldCollectInCurrentBattle` 단일화, `ModLogger` `volatile` + `ErrorLogLevel` 보간 핸들러, `InputOverlay.Render` `unscaledDeltaTime`, 미사용 `using`·중복 분기 정리.
+- **도구·테스트·CI·문서**:
+  - `SignatureDumper`를 `SignatureFormatter.cs`로 분할(600줄 미만)하고 `[Out]`/`in`/`ref`·제네릭 생성자·델리게이트·혼합 배열·중첩 제네릭·`NaN`/`Infinity`·제어문자·enum `UnderlyingType`·파일명 충돌 `_2`·`Ordinal` 정렬·`stagingDir` 예외 보호 수정.
+  - `LogicTests`를 302개까지 확장(`DoubleTolerance = 1e-9`, 스택 트레이스 출력, 비-정적 테스트 메서드 탐지)하고 `check-code-reference.ps1` 역방향 검사·`release.ps1`·`scripts/*`·`build.bat`·`.github/workflows/logic-tests.yml` 보강 및 전체 문서 동기화 완료.
+
 ## [0.17.12] - 에이징 커브 기본 꺼짐 · 84-0 퀴즈·공식 기믹 노트 지원 · 퀴즈/물음표 진단 로그 모드
 
 에이징 커브 진단 재미 모드의 기본값을 꺼짐으로 변경하고, **2025 만우절 퀴즈 배틀(`84-0`)·공식 기믹 노트 45종 지원**과 **퀴즈/물음표 메서드 진단 로그 모드**를 추가했습니다.

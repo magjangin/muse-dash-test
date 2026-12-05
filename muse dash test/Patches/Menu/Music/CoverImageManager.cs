@@ -78,7 +78,7 @@ namespace muse_dash_test
             {
                 byte[] data = AtomicFile.ReadAllBytesShared(coverPath);
                 tex = new Texture2D(2, 2, TextureFormat.RGBA32, mipChain: false);
-                if (!ImageConversion.LoadImage(tex, data))
+                if (!ImageConversion.LoadImage(tex, data, true))
                 {
                     ModLogger.Error($"[Cover] cover.png 디코딩 실패: {coverPath}");
                     UnityEngine.Object.Destroy(tex); // 디코딩 실패한 텍스처가 새지 않도록 즉시 해제
@@ -175,17 +175,28 @@ namespace muse_dash_test
                     lruList.RemoveFirst();
                     if (entry == null) continue;
 
-                    if (entry.Sprite != null) UnityEngine.Object.Destroy(entry.Sprite);
-                    if (entry.Texture != null) UnityEngine.Object.Destroy(entry.Texture);
+                    try
+                    {
+                        if (entry.Sprite != null) UnityEngine.Object.Destroy(entry.Sprite);
+                        if (entry.Texture != null) UnityEngine.Object.Destroy(entry.Texture);
+                    }
+                    catch (Exception ex)
+                    {
+                        ModLogger.Verbose($"[Cover.LRU] 캐시 항목 해제 중 무시된 예외: {ex.Message}");
+                    }
                 }
-                cache.Clear();
-                missing.Clear();
-                MusicCellImageDiagnostics.Reset();
                 ModLogger.Verbose("[Cover.LRU] 커버 이미지 캐시 및 네이티브 텍스처 리소스를 전면 초기화했습니다.");
             }
             catch (Exception ex)
             {
                 ModLogger.Warning($"[Cover.LRU] 캐시 초기화 중 예외: {ex.Message}");
+            }
+            finally
+            {
+                cache.Clear();
+                lruList.Clear();
+                missing.Clear();
+                MusicCellImageDiagnostics.Reset();
             }
         }
     }

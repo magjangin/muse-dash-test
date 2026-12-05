@@ -5,9 +5,9 @@ using Il2CppAssets.Scripts.Database;
 namespace muse_dash_test
 {
     // === 오토플레이 설정 파일 연동 패치 ===
-    // 게임이 SetAutoPlay를 호출할 때마다 인자를 InputOverlay.forceAutoPlay로 덮어씁니다.
-    // config.txt의 '오토플레이' 값이 게임 시작 직후 첫 로드부터 반영되며,
-    // 게임 도중 저장하면 다음 판부터 변경된 값이 즉시 적용됩니다.
+    // config.txt의 '오토플레이'가 true일 때만 DBSkill.SetAutoPlay(true)로 강제합니다.
+    // false일 때는 게임이 합법적으로 켜는 오토플레이(000501 기믹, 84-0 퀴즈, 몽유병 린 등)를
+    // 덮어쓰지 않고 그대로 통과시킵니다(판 시작/종료 시 게임이 m_IsGMAutoPlay=false로 초기화함).
 
     [HarmonyPatch(typeof(DBSkill), nameof(DBSkill.SetAutoPlay), new Type[] { typeof(bool) })]
     public class DBSkill_SetAutoPlay_Patch
@@ -19,17 +19,20 @@ namespace muse_dash_test
             if (!ModConfig.EnableAutoPlay) return;
             try
             {
-                // 설정 파일에 적힌 오토플레이 강제 값으로 덮어씌웁니다.
-                // 게임이 배틀마다 여러 번 부르므로, 값을 실제로 바꾼 경우만 Info로 남깁니다.
+                // 설정 파일에서 오토플레이가 켜져 있을 때만 강제로 true로 올립니다.
                 bool original = enable;
-                enable = InputOverlay.forceAutoPlay;
+                if (InputOverlay.forceAutoPlay)
+                {
+                    enable = true;
+                }
+
                 if (original != enable)
                 {
-                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 인자 덮어씀: {original} -> {enable}");
+                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 인자 강제 활성화: {original} -> {enable}");
                 }
                 else
                 {
-                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 호출: enable={enable} (설정값과 같아 그대로)");
+                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 호출: enable={enable} (유지)");
                 }
             }
             catch (Exception ex)

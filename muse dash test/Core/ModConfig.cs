@@ -92,7 +92,7 @@ namespace muse_dash_test
 
         private static void ConfigureLogLevel()
         {
-            string configuredLevel = LogLevelEntry?.Value ?? "Auto";
+            string configuredLevel = LogLevelEntry?.Value?.Trim() ?? "Auto";
 
             if (string.Equals(configuredLevel, "Auto", StringComparison.OrdinalIgnoreCase))
             {
@@ -126,7 +126,7 @@ namespace muse_dash_test
             FeatureMap.Clear();
 
             // Custom Chart / BMS
-            FeatureMap["Init.PreloadManifest"] = () => EnableCustomChart;
+            FeatureMap["Init.PreloadManifest"] = () => EnableCustomChart || EnableCustomTag;
             FeatureMap["ExperimentStage"] = () => EnableCustomChart;
             FeatureMap["Scene.ResetHitPoint"] = () => EnableCustomChart;
             FeatureMap["ExperimentHitPoint"] = () => EnableCustomChart;

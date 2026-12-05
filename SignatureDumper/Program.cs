@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace SignatureDumper
 {
@@ -26,7 +27,16 @@ namespace SignatureDumper
 
             string[] targets = args.Length > 2
                 ? args[2].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(t => t.Trim())
+                    .Where(t => !string.IsNullOrEmpty(t))
+                    .ToArray()
                 : new[] { "Assembly-CSharp.dll", "Assembly-CSharp-firstpass.dll" };
+
+            if (targets.Length == 0)
+            {
+                Console.Error.WriteLine("[오류] 유효한 대상 어셈블리 이름이 없습니다.");
+                return 1;
+            }
 
             if (!Directory.Exists(gameAssembliesDir))
             {
@@ -44,7 +54,7 @@ namespace SignatureDumper
 
             foreach (string targetName in targets)
             {
-                string dllPath = Path.Combine(gameAssembliesDir, targetName.Trim());
+                string dllPath = Path.Combine(gameAssembliesDir, targetName);
                 if (!File.Exists(dllPath))
                 {
                     // 요청한 대상이 없으면 건너뛰지 않고 실패로 셉니다. 자동화가 성공으로 오인하지 않게 합니다.
@@ -53,19 +63,18 @@ namespace SignatureDumper
                     continue;
                 }
 
-                string moduleOutputDir = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(targetName.Trim()));
-
-                // 덤프는 임시 폴더에 쓰고, 성공했을 때만 기존 결과와 바꿉니다. 중간에 실패해도 이전 결과가 남습니다.
+                string moduleOutputDir = Path.Combine(outputDir, Path.GetFileNameWithoutExtension(targetName));
                 string stagingDir = moduleOutputDir + ".staging";
-                if (Directory.Exists(stagingDir))
-                {
-                    Directory.Delete(stagingDir, recursive: true);
-                }
 
                 Console.WriteLine($"시그니처 덤프 중: {targetName} -> {moduleOutputDir}");
 
                 try
                 {
+                    // 덤프는 임시 폴더에 쓰고, 성공했을 때만 기존 결과와 바꿉니다. 중간에 실패해도 이전 결과가 남습니다.
+                    if (Directory.Exists(stagingDir))
+                    {
+                        Directory.Delete(stagingDir, recursive: true);
+                    }
                     var options = new SignatureDumperOptions
                     {
                         TargetAssemblyPath = dllPath,

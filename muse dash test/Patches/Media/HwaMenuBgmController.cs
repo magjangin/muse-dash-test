@@ -252,7 +252,7 @@ namespace muse_dash_test
                 }
 
                 // 게임 엔진이 기본 오디오 재생을 초기화하고 원래 오디오가 로드 및 실행을 시작할 때까지 0.4초 대기합니다(빠른 휠 스크롤 디바운스).
-                yield return new WaitForSeconds(0.4f);
+                yield return new WaitForSecondsRealtime(0.4f);
 
                 // 대기 시간 도중 다른 곡으로 선택이 넘어간 경우 로딩을 중단합니다.
                 if (generation != monitorGeneration || CustomPlaySession.Current.LastKnownMusicUid != uid)
@@ -334,11 +334,11 @@ namespace muse_dash_test
                             AudioClip previousInjected = injectedMenuClip;
 
                             menuSource.Stop();
-                            injectedMenuClip = customClip;
-                            isCustomMenuBgmActive = true;
                             menuSource.clip = customClip;
                             menuSource.loop = true;
                             menuSource.Play();
+                            injectedMenuClip = customClip;
+                            isCustomMenuBgmActive = true;
                             applied = true;
 
                             // 직전에 우리가 주입했던 클립은 즉시 파괴하지 않고 은퇴 큐에 보관한 뒤 안전하게 지연 해제합니다.

@@ -16,7 +16,7 @@ namespace muse_dash_test
             if (!r.isFullCombo) return r.maxCombo.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
             int comboNotes = CustomRecordStore.ComboNoteCount(r.noteCount, r.hearts, r.blueNotes);
-            int combo = r.maxCombo > 0 ? Math.Min(r.maxCombo, comboNotes) : comboNotes;
+            int combo = comboNotes > 0 ? Math.Min(r.maxCombo, comboNotes) : r.maxCombo;
             return combo.ToString(System.Globalization.CultureInfo.InvariantCulture);
         }
 

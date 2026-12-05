@@ -39,29 +39,13 @@ namespace muse_dash_test
                 {
                     HwaResourceManager.TryGetCachedHwaSearchTerms(uid, out string sourceUid, out string sourceTitle, out string sourceArtist, out string sourceAlbum);
 
-                    string lookupQuery = string.IsNullOrWhiteSpace(sourceUid) ? null : sourceUid;
-                    if (string.IsNullOrWhiteSpace(lookupQuery)) lookupQuery = sourceTitle;
-                    if (string.IsNullOrWhiteSpace(lookupQuery)) lookupQuery = sourceArtist;
-
-                    MusicInfo originalInfo = null;
-                    if (!string.IsNullOrWhiteSpace(lookupQuery))
-                    {
-                        originalInfo = GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(lookupQuery);
-                        if (originalInfo == null)
-                        {
-                            PnlStagePatchHelper.TryFindMusicInfoByQuery(lookupQuery, sourceAlbum, out originalInfo, out _);
-                        }
-                    }
-
-                    if (originalInfo == null && !string.IsNullOrWhiteSpace(sourceAlbum))
-                    {
-                        PnlStagePatchHelper.TryFindMusicInfoByQuery("", sourceAlbum, out originalInfo, out _);
-                    }
+                    MusicInfo originalInfo = FindOfficialSourceMusicInfo(sourceUid, sourceTitle, sourceArtist, sourceAlbum);
 
                     if (originalInfo == null)
                     {
                         originalInfo = GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(CustomContentIds.FallbackSourceMusicUid);
-                        ModLogger.Warning($"[CustomTagRegistry] [{uid}] 원본 곡을 찾지 못하여 기본 곡(0-0)으로 폴백합니다. query={lookupQuery ?? "(null)"}, album={sourceAlbum ?? "(null)"}");
+                        string queryDesc = !string.IsNullOrWhiteSpace(sourceUid) ? sourceUid : (!string.IsNullOrWhiteSpace(sourceTitle) ? sourceTitle : sourceArtist);
+                        ModLogger.Warning($"[CustomTagRegistry] [{uid}] 원본 곡을 찾지 못하여 기본 곡(0-0)으로 폴백합니다. query={queryDesc ?? "(null)"}, album={sourceAlbum ?? "(null)"}");
                     }
 
                     if (originalInfo != null)
@@ -103,7 +87,38 @@ namespace muse_dash_test
             return musicList;
         }
 
-        internal static DBConfigAlbums.AlbumsInfo CreateAndInjectAlbumInfo()
+        private static MusicInfo FindOfficialSourceMusicInfo(string sourceUid, string sourceTitle, string sourceArtist, string sourceAlbum)
+        {
+            string[] queries = { sourceUid, sourceTitle, sourceArtist };
+            for (int i = 0; i < queries.Length; i++)
+            {
+                string query = queries[i];
+                if (string.IsNullOrWhiteSpace(query)) continue;
+
+                MusicInfo candidate = GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(query);
+                if (candidate != null && !CustomContentIds.IsVirtualContent(candidate.uid))
+                {
+                    return candidate;
+                }
+
+                if (PnlStagePatchHelper.TryFindMusicInfoByQuery(query, sourceAlbum, out candidate, out _)
+                    && candidate != null && !CustomContentIds.IsVirtualContent(candidate.uid))
+                {
+                    return candidate;
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(sourceAlbum)
+                && PnlStagePatchHelper.TryFindMusicInfoByQuery("", sourceAlbum, out var byAlbum, out _)
+                && byAlbum != null && !CustomContentIds.IsVirtualContent(byAlbum.uid))
+            {
+                return byAlbum;
+            }
+
+            return null;
+        }
+
+        internal static DBConfigAlbums.AlbumsInfo CreateAndInjectAlbumInfo(int registeredSongCount)
         {
             DBConfigAlbums.AlbumsInfo albumInfo = null;
 
@@ -167,7 +182,7 @@ namespace muse_dash_test
                                 else
                                 {
                                     items.Add(clonedAlbum);
-                                    ModLogger.Msg($"[CustomTag] 가상 앨범({CustomTagRegistry.AlbumUidString}) 등록 완료 ({HwaResourceManager.GetVirtualUids().Count}곡)");
+                                    ModLogger.Msg($"[CustomTag] 가상 앨범({CustomTagRegistry.AlbumUidString}) 등록 완료 ({registeredSongCount}곡)");
                                 }
                             }
                         }
@@ -182,6 +197,7 @@ namespace muse_dash_test
             if (albumInfo == null)
             {
                 var fallbackAlbum = new DBConfigAlbums.AlbumsInfo();
+                fallbackAlbum.m_MaskValue = new Il2CppSystem.Collections.Generic.Dictionary<string, Il2CppSystem.Object>();
                 var fallbackWrapper = new AlbumsInfoWrapper(fallbackAlbum);
                 fallbackWrapper.uid = CustomTagRegistry.AlbumUidString;
                 fallbackWrapper.title = CustomTagRegistry.AlbumTitle;
@@ -308,6 +324,16 @@ namespace muse_dash_test
                 var clonedExObj = CloneSubObject(musicExInfo);
                 if (clonedExObj != null)
                 {
+                    // MusicExInfo.m_ChangedDiff 배열이 숙주와 공유되지 않도록 새 배열로 복제합니다.
+                    if (ModReflection.GetValue(clonedExObj, "m_ChangedDiff", silent: true) is Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<int> srcDiff)
+                    {
+                        var diffCopy = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<int>(srcDiff.Length);
+                        for (int i = 0; i < srcDiff.Length; i++)
+                        {
+                            diffCopy[i] = srcDiff[i];
+                        }
+                        ModReflection.SetValue(clonedExObj, "m_ChangedDiff", diffCopy, silent: true);
+                    }
                     ModReflection.SetValue(clonedInfo, "m_MusicExInfo", clonedExObj);
                     ModReflection.SetValue(clonedInfo, "MusicExInfo", clonedExObj, silent: true);
                 }

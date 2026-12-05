@@ -200,14 +200,7 @@ namespace muse_dash_test
         {
             try
             {
-                if (CustomPlaySession.Current.ShouldApplyExperimentChart && !CustomPlaySession.Current.IsDynamicBossSwap)
-                {
-                    ModLogger.Verbose($"Il2Cpp.Boss.InitBossObject 완료: name={name}, scene={scene}, isLast={isLast}");
-                }
-                else
-                {
-                    ModLogger.Verbose($"Il2Cpp.Boss.InitBossObject 완료: name={name}, scene={scene}, isLast={isLast}");
-                }
+                ModLogger.Verbose($"Il2Cpp.Boss.InitBossObject 완료: name={name}, scene={scene}, isLast={isLast}");
             }
             catch (Exception ex)
             {

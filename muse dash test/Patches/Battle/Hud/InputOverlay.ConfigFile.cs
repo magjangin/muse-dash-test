@@ -138,8 +138,8 @@ namespace muse_dash_test
                     {
                         string rest = trimmed.Substring(markerIdx + ConfigFormatMarkerPrefix.Length).Trim();
                         int digits = 0;
-                        while (digits < rest.Length && char.IsDigit(rest[digits])) digits++;
-                        if (digits > 0) int.TryParse(rest.Substring(0, digits), out formatVersion);
+                        while (digits < rest.Length && rest[digits] >= '0' && rest[digits] <= '9') digits++;
+                        if (digits > 0) int.TryParse(rest.Substring(0, digits), NumberStyles.None, CultureInfo.InvariantCulture, out formatVersion);
                     }
                     continue;
                 }

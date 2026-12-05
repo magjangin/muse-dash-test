@@ -40,6 +40,22 @@ namespace muse_dash_test
             NonCharacterControllers.Clear();
         }
 
+        internal static bool IsKnownCharacterObject(SpineActionController instance, string skeletonAssetName)
+        {
+            if (instance == null) return false;
+            if (!NonCharacterControllers.Contains(instance.Pointer))
+            {
+                string objName = instance.gameObject?.name;
+                if (!string.IsNullOrEmpty(objName) && TargetToBaseName.ContainsKey(objName))
+                {
+                    return true;
+                }
+            }
+
+            return !string.IsNullOrEmpty(skeletonAssetName)
+                && skeletonAssetName.StartsWith("char_", StringComparison.OrdinalIgnoreCase);
+        }
+
         public static void TryInject(SpineActionController instance)
         {
             // EnableSpineSkin의 유일한 집행 지점입니다. 주입 훅이 Init/OnControllerStart 두 곳이라
@@ -184,10 +200,16 @@ namespace muse_dash_test
             try
             {
                 if (!ModConfig.EnableSpineSkin || !InputOverlay.enableCharacterSkin || go == null) return;
-                var sac = go.GetComponent<SpineActionController>();
-                if (sac != null)
+                var sacs = go.GetComponentsInChildren<SpineActionController>(true);
+                if (sacs == null || sacs.Length == 0) return;
+
+                for (int i = 0; i < sacs.Length; i++)
                 {
-                    InjectHelper.TryInject(sac);
+                    var sac = sacs[i];
+                    if (sac != null)
+                    {
+                        InjectHelper.TryInject(sac);
+                    }
                 }
             }
             catch (Exception ex)

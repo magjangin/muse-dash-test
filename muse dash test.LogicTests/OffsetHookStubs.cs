@@ -25,9 +25,7 @@ namespace UnityEngine { public class AudioSource { public string name; } }
 namespace Il2CppAssets.Scripts.Database
 {
     public class DBStageInfo { public double delay; }
-    public class DataHelper { public static int offset; }
 }
-namespace Il2CppAssets.Scripts.UI.Panels { }
 namespace Il2CppSystem
 {
     public class Decimal

@@ -37,7 +37,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
         private static readonly bool[] _touchSlotHasLane = new bool[16];
         private static int _lastSlotSyncFrame = -1;
 
-        private static System.Collections.Generic.IReadOnlyList<TouchContact> GetSyncedContacts()
+        private static System.Collections.Generic.List<TouchContact> GetSyncedContacts()
         {
             var contacts = TouchInput.GetContacts();
             int frame = Time.frameCount;
@@ -68,6 +68,9 @@ namespace muse_dash_test.Patches.Battle.Mechanics
 
         private static bool loggedHideCursorError;
         private static bool loggedControllerTypeError;
+        private static bool loggedButtonDownError;
+        private static bool loggedButtonHoldError;
+        private static bool loggedButtonUpError;
 
         /// <summary>
         /// 모바일 터치 모드 활성화 시 마우스 커서가 숨겨지지 않도록 항상 표시 상태를 유지합니다.
@@ -291,7 +294,11 @@ namespace muse_dash_test.Patches.Battle.Mechanics
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[MouseTouchBridge] InjectButtonDown 에러: {ex}");
+                if (!loggedButtonDownError)
+                {
+                    loggedButtonDownError = true;
+                    ModLogger.Error($"[MouseTouchBridge] InjectButtonDown 에러 (이후 생략): {ex}");
+                }
             }
         }
 
@@ -348,7 +355,11 @@ namespace muse_dash_test.Patches.Battle.Mechanics
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[MouseTouchBridge] InjectButtonHold 에러: {ex}");
+                if (!loggedButtonHoldError)
+                {
+                    loggedButtonHoldError = true;
+                    ModLogger.Error($"[MouseTouchBridge] InjectButtonHold 에러 (이후 생략): {ex}");
+                }
             }
         }
 
@@ -403,7 +414,11 @@ namespace muse_dash_test.Patches.Battle.Mechanics
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[MouseTouchBridge] InjectButtonUp 에러: {ex}");
+                if (!loggedButtonUpError)
+                {
+                    loggedButtonUpError = true;
+                    ModLogger.Error($"[MouseTouchBridge] InjectButtonUp 에러 (이후 생략): {ex}");
+                }
             }
         }
 
