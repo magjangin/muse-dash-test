@@ -42,18 +42,26 @@ namespace muse_dash_test
 
         internal static bool IsKnownCharacterObject(SpineActionController instance, string skeletonAssetName)
         {
-            if (instance == null) return false;
-            if (!NonCharacterControllers.Contains(instance.Pointer))
+            try
             {
-                string objName = instance.gameObject?.name;
-                if (!string.IsNullOrEmpty(objName) && TargetToBaseName.ContainsKey(objName))
+                if (instance == null) return false;
+                if (!NonCharacterControllers.Contains(instance.Pointer))
                 {
-                    return true;
+                    string objName = instance.gameObject?.name;
+                    if (!string.IsNullOrEmpty(objName) && TargetToBaseName.ContainsKey(objName))
+                    {
+                        return true;
+                    }
                 }
-            }
 
-            return !string.IsNullOrEmpty(skeletonAssetName)
-                && skeletonAssetName.StartsWith("char_", StringComparison.OrdinalIgnoreCase);
+                return !string.IsNullOrEmpty(skeletonAssetName)
+                    && skeletonAssetName.StartsWith("char_", StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[Inject] IsKnownCharacterObject 조회 예외(무시): {ex.GetType().Name}: {ex.Message}");
+                return false;
+            }
         }
 
         public static void TryInject(SpineActionController instance)
