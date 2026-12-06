@@ -39,10 +39,14 @@ namespace muse_dash_test
         {
             if (body == null || string.IsNullOrEmpty(feature)) return false;
 
-            if (!States.TryGetValue(feature, out State state))
+            State state;
+            lock (States)
             {
-                state = new State();
-                States[feature] = state;
+                if (!States.TryGetValue(feature, out state))
+                {
+                    state = new State();
+                    States[feature] = state;
+                }
             }
 
             if (state.Disabled) return false;
@@ -101,14 +105,17 @@ namespace muse_dash_test
         /// </summary>
         public static void RearmAll()
         {
-            foreach (var kv in States)
+            lock (States)
             {
-                if (kv.Value.Disabled)
+                foreach (var kv in States)
                 {
-                    kv.Value.Disabled = false;
-                    kv.Value.ConsecutiveFailures = 0;
-                    kv.Value.LastErrorText = null;
-                    ModLogger.Msg($"[FeatureGuard] '{kv.Key}' 기능을 재시도 가능 상태로 되돌렸습니다.");
+                    if (kv.Value.Disabled)
+                    {
+                        kv.Value.Disabled = false;
+                        kv.Value.ConsecutiveFailures = 0;
+                        kv.Value.LastErrorText = null;
+                        ModLogger.Msg($"[FeatureGuard] '{kv.Key}' 기능을 재시도 가능 상태로 되돌렸습니다.");
+                    }
                 }
             }
         }
