@@ -1,6 +1,7 @@
 using Il2CppAssets.Scripts.Database;
 using Il2CppGameLogic;
 using System;
+using System.Runtime.CompilerServices;
 
 namespace muse_dash_test
 {
@@ -138,15 +139,13 @@ namespace muse_dash_test
 
             try
             {
-                var manager = Il2CppAssets.Scripts.GameCore.Managers.NoteDataMananger.instance;
-                var row = manager != null ? manager.GetNoteByUid(uid) : null;
+                var row = ReadOfficialNoteRow(uid);
                 if (row == null || !string.Equals(row.uid, uid, System.StringComparison.OrdinalIgnoreCase)) return false;
 
                 official = CloneNoteConfigData(row);
                 if (LoggedOfficialNoteDiffs.Add(uid))
                 {
-                    ModLogger.Verbose($"[ExperimentChart] 공식 노트 uid={uid}를 공식 노트 표 기준으로 생성합니다. " +
-                                      $"복제 원본과 다른 필드: {DescribeNoteConfigDiff(sourceNoteData, row)}");
+                    ModLogger.Verbose($"[ExperimentChart] 공식 노트 uid={uid}를 공식 노트 표 기준으로 생성합니다. 복제 원본과 다른 필드: {DescribeNoteConfigDiff(sourceNoteData, row)}");
                 }
                 return official != null;
             }
@@ -155,6 +154,13 @@ namespace muse_dash_test
                 ModLogger.Warning($"[ExperimentChart] 공식 노트 표 조회 실패(uid={uid}), 복제 원본을 그대로 씁니다: {ex.Message}");
                 return false;
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static NoteConfigData ReadOfficialNoteRow(string uid)
+        {
+            var manager = Il2CppAssets.Scripts.GameCore.Managers.NoteDataMananger.instance;
+            return manager != null ? manager.GetNoteByUid(uid) : null;
         }
 
         private static string DescribeNoteConfigDiff(NoteConfigData a, NoteConfigData b)

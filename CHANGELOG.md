@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.16] - 2026-12-06
+
+28차 전수 감사(3/10회차: `Patches/Chart/` · `Patches/Diagnostics/`)에서 업데이트 내성과 Verbose 비활성 시 핫패스 할당 제거를 보강했습니다.
+
+- **업데이트 내성·성능**:
+  - `DBStageInfoExperimentChart.Resolve`: `NoteDataMananger.instance.GetNoteByUid` 접근을 `[NoInlining]` `ReadOfficialNoteRow`로 분리해 `TryCloneOfficialNoteConfig`의 JIT 실패를 격리했고, `ModLogger.Verbose` 문자열 연결(`+`)을 단일 보간 문자열로 합쳐 Verbose 비활성 시 `DescribeNoteConfigDiff` 호출 및 문자열 할당을 제거했습니다.
+
 ## [0.17.15] - 2026-12-06
 
 27차 전수 감사(2/10회차: `Bms/` 파서·매처·유틸리티)에서 중복 제거 및 불필요한 할당을 정리했습니다.
