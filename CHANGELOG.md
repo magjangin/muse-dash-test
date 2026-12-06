@@ -3,6 +3,14 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.15] - 2026-12-06
+
+27차 전수 감사(2/10회차: `Bms/` 파서·매처·유틸리티)에서 중복 제거 및 불필요한 할당을 정리했습니다.
+
+- **코드 위생·성능**:
+  - `BmsWavParser`: `ApplyBossTargetFromName`의 중복 UID 폴백 로직을 `ApplyBossTargetFromUid(info)` 호출로 통합하고, 공식 기믹 노트(`BmsGimmickNotes`) 조기 반환 경로에서 불필요한 `ToLowerInvariant()` 문자열 할당을 건너뛰도록 순서를 조정했습니다.
+  - `BmsNoteMatcher`: `isHold`/`isSandbag` 상호 배타 분기를 `else if (isSandbag)`로 명확화했습니다.
+
 ## [0.17.14] - 2026-12-06
 
 26차 전수 감사(1/10회차: `Core/` · `MainMod.cs` · `Integration/`)에서 병목·스레드 안전성·씬 캐시 정리를 보강했습니다.
