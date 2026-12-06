@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.19] - 2026-12-06
+
+31차 전수 감사(6/10회차: `Patches/Media/`)에서 .NET 6 표준 API 정리 및 미디어 컨트롤러 안전성을 확인했습니다.
+
+- **코드 위생**:
+  - `HwaSyncManager`: 자체 `IsFinite` 헬퍼를 .NET 6 표준 `float.IsFinite` 호출로 통일했습니다.
+
 ## [0.17.18] - 2026-12-06
 
 30차 전수 감사(5/10회차: `Patches/Battle/Judge · Notes · Result · Scene`)에서 업데이트 내성을 보강했습니다.
