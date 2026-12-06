@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.18] - 2026-12-06
+
+30차 전수 감사(5/10회차: `Patches/Battle/Judge · Notes · Result · Scene`)에서 업데이트 내성을 보강했습니다.
+
+- **업데이트 내성**:
+  - `SceneFlowPatch` (`SceneFlowLog.SafeCurScene`): `SceneChangeController.curScene` 정적 프로퍼티 접근에 `[MethodImpl(MethodImplOptions.NoInlining)]`을 적용해 게임 업데이트로 필드가 변경되더라도 상위 `ChangeScene`/`ChangeNote`/`SceneAnimationReset` 패치의 JIT 컴파일이 깨지지 않도록 격리했습니다.
+
 ## [0.17.17] - 2026-12-06
 
 29차 전수 감사(4/10회차: `Patches/Battle/Hud` · `Patches/Battle/Input`)에서 업데이트 내성을 보강했습니다.
