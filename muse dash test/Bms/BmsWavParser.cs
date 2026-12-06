@@ -114,8 +114,6 @@ namespace muse_dash_test
             info.PrefabName = NormalizePrefabName(nameWithoutExt, info.Uid);
 
             // 3. Skeleton mapping for special gameplay notes & audios
-            string lowerName = nameWithoutExt.ToLowerInvariant();
-
             // 0005xx~0011xx 공식 기믹·퀴즈 노트는 xx=06/07/08/09가 보스 발사체·톱니와 겹치므로 가장 먼저 확정합니다.
             if (BmsGimmickNotes.TryLookup(info.Uid, out OfficialGimmickNoteInfo gimmick))
             {
@@ -131,6 +129,8 @@ namespace muse_dash_test
                 }
                 return info;
             }
+
+            string lowerName = nameWithoutExt.ToLowerInvariant();
 
             // UID의 xx 자리(zzxxyy 구조)를 확인합니다
             bool typeResolvedFromUid = false;
@@ -324,18 +324,7 @@ namespace muse_dash_test
                 info.BossScene = scene;
             }
 
-            if (string.IsNullOrWhiteSpace(info.BossName) && !string.IsNullOrWhiteSpace(info.Uid) && info.Uid.Length >= 2)
-            {
-                info.BossName = info.Uid.Substring(0, 2) + "01_boss";
-            }
-
-            if (info.BossScene < 0 && !string.IsNullOrWhiteSpace(info.Uid) && info.Uid.Length >= 2)
-            {
-                if (int.TryParse(info.Uid.Substring(0, 2), NumberStyles.Integer, CultureInfo.InvariantCulture, out int uidScene))
-                {
-                    info.BossScene = uidScene;
-                }
-            }
+            ApplyBossTargetFromUid(info);
         }
 
         private static string NormalizePrefabName(string nameWithoutExt, string uid)
