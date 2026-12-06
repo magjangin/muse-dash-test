@@ -219,8 +219,8 @@ namespace muse_dash_test
 
             HwaBattleMediaController.videoStartedAtMusic = true;
             float videoDuration = (float)bgaPlayer.length;
-            float startTime = IsFinite(videoDuration) && videoDuration > 0.5f && bgaPlayer.isLooping ? masterTime % videoDuration : masterTime;
-            if (IsFinite(startTime) && startTime > 0.001f) bgaPlayer.time = startTime;
+            float startTime = float.IsFinite(videoDuration) && videoDuration > 0.5f && bgaPlayer.isLooping ? masterTime % videoDuration : masterTime;
+            if (float.IsFinite(startTime) && startTime > 0.001f) bgaPlayer.time = startTime;
             bgaPlayer.playbackSpeed = 1f;
             bgaPlayer.Play();
             // 시작 시크가 끝날 때까지 video.time은 0을 돌려줍니다. 바로 보정하면 같은 위치로 한 번 더 시크했습니다
@@ -263,13 +263,13 @@ namespace muse_dash_test
             if (syncCooldownTimer > 0f) return;
 
             float videoDuration = (float)bgaPlayer.length;
-            if (!IsFinite(videoDuration) || videoDuration <= 0.5f || !TryGetMasterPlaybackTime(out float masterTime)) return;
+            if (!float.IsFinite(videoDuration) || videoDuration <= 0.5f || !TryGetMasterPlaybackTime(out float masterTime)) return;
 
             float expectedVideoTime = bgaPlayer.isLooping
                 ? (masterTime % videoDuration)
                 : Mathf.Min(masterTime, videoDuration);
             float currentVideoTime = (float)bgaPlayer.time;
-            if (!IsFinite(currentVideoTime) || !IsFinite(expectedVideoTime)) return;
+            if (!float.IsFinite(currentVideoTime) || !float.IsFinite(expectedVideoTime)) return;
             float diff = currentVideoTime - expectedVideoTime; // + : 영상이 앞섬
 
             // 루프 경계를 넘나드는 순간의 위상차는 반대쪽으로 접습니다.
@@ -327,7 +327,7 @@ namespace muse_dash_test
             if (bgmSource != null && bgmSource.clip != null && bgmSource.isPlaying)
             {
                 masterTime = bgmSource.time;
-                return IsFinite(masterTime) && masterTime >= 0f;
+                return float.IsFinite(masterTime) && masterTime >= 0f;
             }
 
             return TryReadStagePlaybackTime(out masterTime);
@@ -343,7 +343,7 @@ namespace muse_dash_test
                 if (stage != null && stage.isInGame)
                 {
                     masterTime = stage.timeFromMusicStart;
-                    return IsFinite(masterTime) && masterTime >= 0f;
+                    return float.IsFinite(masterTime) && masterTime >= 0f;
                 }
             }
             catch (Exception ex)
@@ -352,11 +352,6 @@ namespace muse_dash_test
             }
 
             return false;
-        }
-
-        private static bool IsFinite(float value)
-        {
-            return !float.IsNaN(value) && !float.IsInfinity(value);
         }
     }
 }
