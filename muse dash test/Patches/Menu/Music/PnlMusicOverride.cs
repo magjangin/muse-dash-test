@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using Il2CppAssets.Scripts.UI.Panels;
 using UnityEngine;
 using UnityEngine.UI;
@@ -76,13 +77,7 @@ namespace muse_dash_test
             }
             else
             {
-                var musicInfo = Il2CppAssets.Scripts.Database.GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(resolvedUid);
-                if (musicInfo != null)
-                {
-                    title = musicInfo.name;
-                    artist = musicInfo.author;
-                    designer = musicInfo.levelDesigner;
-                }
+                TryReadFallbackMusicInfo(resolvedUid, ref title, ref artist, ref designer);
             }
 
             ModLogger.Verbose($"[SongTitleOverride] 화면 텍스트 적용(WRITE): source={source}, uid={resolvedUid}, title='{title}', artist='{artist}', designer='{designer}'");
@@ -95,6 +90,25 @@ namespace muse_dash_test
             if (root != null)
             {
                 ApplyCachedChildTexts(root, title, artist, designer);
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void TryReadFallbackMusicInfo(string resolvedUid, ref string title, ref string artist, ref string designer)
+        {
+            try
+            {
+                var musicInfo = Il2CppAssets.Scripts.Database.GlobalDataBase.dbMusicTag?.GetMusicInfoFromAll(resolvedUid);
+                if (musicInfo != null)
+                {
+                    title = musicInfo.name;
+                    artist = musicInfo.author;
+                    designer = musicInfo.levelDesigner;
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[PnlMusicOverride] DB 폴백 곡 정보 조회 생략(uid={resolvedUid}): {ex.GetType().Name}: {ex.Message}");
             }
         }
 
