@@ -3,6 +3,16 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.14] - 2026-12-06
+
+26차 전수 감사(1/10회차: `Core/` · `MainMod.cs` · `Integration/`)에서 병목·스레드 안전성·씬 캐시 정리를 보강했습니다.
+
+- **성능·캐시 보강**:
+  - `HealthBarFinder`: `FindHealthText()`가 매 0.1초마다 `GetComponentInChildren<Text>()`를 반복 호출하던 부분을 `cachedHealthText` 캐시로 제거하고, `MainMod.OnSceneWasLoaded`에서 `HealthBarFinder.ResetCache()`를 호출해 씬 전환 시 잔여 참조를 정리하도록 보강했습니다.
+  - `SongAudioFiles.PickBgmOgg`: `oggStems`를 1회 사전 계산해 `.txt`×`.ogg` 중첩 루프의 반복 문자열 할당을 제거했습니다.
+- **스레드 안전성**:
+  - `FeatureGuard`: `States` 딕셔너리 조회·삽입·`RearmAll()` 순회에 `lock (States)`를 적용해 동시 접근 내성을 확보했습니다.
+
 ## [0.17.13] - 2026-12-05
 
 25차 전수 감사에서 발견한 버그·회귀·업데이트 내성·성능 병목·코드 위생·테스트·도구/CI·문서 불일치를 일괄 수정·보강했습니다(로직 테스트 302개 통과, Release 빌드 경고 0).

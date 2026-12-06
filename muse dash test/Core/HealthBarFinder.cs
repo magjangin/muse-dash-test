@@ -16,11 +16,13 @@ namespace muse_dash_test
         // 미발견 시에도 짧은 쿨다운(0.5초)을 두어 체력바가 숨겨진 특수 연출 중 초당 160회 탐색을 막습니다.
         private const float RetrySearchIntervalSeconds = 0.5f;
         private static GameObject cachedHealthBar;
+        private static UnityEngine.UI.Text cachedHealthText;
         private static float nextSearchTime;
 
         public static void ResetCache()
         {
             cachedHealthBar = null;
+            cachedHealthText = null;
             nextSearchTime = 0f;
         }
 
@@ -58,11 +60,19 @@ namespace muse_dash_test
         public static UnityEngine.UI.Text FindHealthText()
         {
             var healthBar = FindHealthBar();
-            if (healthBar != null)
+            if (healthBar == null)
             {
-                return healthBar.GetComponentInChildren<UnityEngine.UI.Text>();
+                cachedHealthText = null;
+                return null;
             }
-            return null;
+
+            if (cachedHealthText != null && cachedHealthText.gameObject != null && cachedHealthText.gameObject.activeInHierarchy)
+            {
+                return cachedHealthText;
+            }
+
+            cachedHealthText = healthBar.GetComponentInChildren<UnityEngine.UI.Text>();
+            return cachedHealthText;
         }
     }
 }
