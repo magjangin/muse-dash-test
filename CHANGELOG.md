@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.21] - 2026-12-06
+
+33차 전수 감사(8/10회차: `Patches/Menu/Tags · Save · Sandbox`)에서 불필요한 진단 문자열 할당을 제거했습니다.
+
+- **성능·로그 위생**:
+  - `CustomTagRegistry.AnalyzeMaxUids`: Verbose 로그가 꺼져 있을 때 `string.Format` 기반 진단 리포트 생성 전체를 건너뛰도록 조기 반환 가드를 추가했습니다.
+
 ## [0.17.20] - 2026-12-06
 
 32차 전수 감사(7/10회차: `Patches/Menu/Home · Music · Setting · Stage`)에서 업데이트 내성을 보강했습니다.
