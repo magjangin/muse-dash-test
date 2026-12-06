@@ -188,6 +188,7 @@ namespace muse_dash_test
             FeatureGuard.Run("Scene.ResetNoteSkinCache", NoteSkinInjector.ResetSceneCache);
             FeatureGuard.Run("Scene.ResetCharacterSkinCache", InjectHelper.ResetSceneCache);
             FeatureGuard.Run("Scene.ResetHywStageCache", HywStageManager.OnSceneChanged);
+            FeatureGuard.Run("Scene.ResetHealthBarCache", HealthBarFinder.ResetCache);
             FeatureGuard.Run("Scene.ResetGameMusicSceneRun", GameMusicScene_Run_Patch.ResetCache);
             FeatureGuard.Run("Scene.ResetSyncBattleFlag", HwaSyncManager.OnSceneChanged);
             if (string.Equals(sceneName, "GameMain", StringComparison.Ordinal))
