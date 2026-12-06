@@ -110,6 +110,8 @@ namespace muse_dash_test
         /// </summary>
         public static void AnalyzeMaxUids()
         {
+            if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
+
             try
             {
                 // 4. 커스텀 허용 임계 한계값 분석 (Maximum Safety Threshold Analysis)
