@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.22] - 2026-12-06
+
+34차 전수 감사(9/10회차: `Patches/Skin/`)에서 파괴된 IL2CPP 오브젝트 조회 방어를 보강했습니다.
+
+- **안전성 보강**:
+  - `SkinInjectPatches` (`InjectHelper.IsKnownCharacterObject`): 파괴되거나 수명이 다한 `SpineActionController`의 `Pointer`/`gameObject.name` 접근 시 예외가 전파되지 않도록 `try/catch` 방어를 추가했습니다.
+
 ## [0.17.21] - 2026-12-06
 
 33차 전수 감사(8/10회차: `Patches/Menu/Tags · Save · Sandbox`)에서 불필요한 진단 문자열 할당을 제거했습니다.
