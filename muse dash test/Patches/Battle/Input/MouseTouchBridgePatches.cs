@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using MelonLoader;
 using UnityEngine;
@@ -445,7 +446,9 @@ namespace muse_dash_test.Patches.Battle.Mechanics
 
         /// <summary>
         /// PnlInputMobile 설정(좌우/상하 모드, 반전 모드)에 따라 화면 좌표가 공중(Air)인지 지상(Ground)인지 계산합니다.
+        /// 게임 필드 접근을 <c>NoInlining</c>으로 분리해 업데이트로 필드가 바뀌어도 호출부 <c>try/catch</c>가 잡을 수 있게 합니다.
         /// </summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private static bool CalculateIsAir(Vector2 screenPos)
         {
             bool isLeftRight = GameTouchPlay.isTouchLeftRight;
