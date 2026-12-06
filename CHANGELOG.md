@@ -3,6 +3,14 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.23] - 2026-12-06
+
+35차 전수 감사(10/10회차: `SignatureDumper` · `LogicTests` · `tools/` · 전체 문서) 및 26~35차 연속 감사 마무리를 반영했습니다(로직 테스트 303개 통과, 전 `.cs` 파일 600줄 미만 확인).
+
+- **테스트 · 문서 동기화**:
+  - `SongAudioFilesTests`: 다중 `.txt`/`.ogg` 환경에서 대소문자 무시 스템 우선 매칭 단위 테스트(`PickBgmOgg_MatchesStemCaseInsensitivelyAcrossMultipleFiles`)를 추가했습니다.
+  - `AGENTS.md`: 인수인계 요약 최신 버전(`v0.17.23`) 및 로직 테스트 수(303개)를 동기화했습니다.
+
 ## [0.17.22] - 2026-12-06
 
 34차 전수 감사(9/10회차: `Patches/Skin/`)에서 파괴된 IL2CPP 오브젝트 조회 방어를 보강했습니다.
