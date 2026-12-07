@@ -53,7 +53,7 @@ namespace muse_dash_test
             }
         }
 
-        internal static bool IsCurrentBattleFoolQaSong()
+        internal static bool IsOfficialBattleFoolQaSong()
         {
             if (IsTutorialBattle())
             {
@@ -61,7 +61,8 @@ namespace muse_dash_test
             }
 
             string curUid = TryGetActiveMusicUid();
-            return string.Equals(curUid, "84-0", StringComparison.Ordinal) || IsVirtualFoolQaSong(curUid);
+            return !CustomContentIds.IsVirtualSong(curUid)
+                && string.Equals(curUid, "84-0", StringComparison.Ordinal);
         }
 
         internal static void LogActivatedOnce(string activeUid)
@@ -237,18 +238,23 @@ namespace muse_dash_test
         {
             try
             {
-                bool isFoolQaSong = FoolQuizHelper.IsCurrentBattleFoolQaSong();
+                string curUid = FoolQuizHelper.TryGetActiveMusicUid();
+                bool isCustomSong = CustomContentIds.IsVirtualSong(curUid)
+                    || CustomPlaySession.Current.ShouldApplyExperimentChart;
+                bool isFoolQaSong = !FoolQuizHelper.IsTutorialBattle()
+                    && (string.Equals(curUid, "84-0", StringComparison.Ordinal) || FoolQuizHelper.IsVirtualFoolQaSong(curUid));
                 bool hasQuizNotes = false;
                 bool hasAutoPlayGimmickNotes = false;
 
                 ScanRuntimeMusicList(ref hasQuizNotes, ref hasAutoPlayGimmickNotes);
 
-                if (BmsGimmickNotes.RequiresConfigOverride(isFoolQaSong, hasQuizNotes, hasAutoPlayGimmickNotes))
+                bool hasAnyGimmick = isFoolQaSong || hasQuizNotes || hasAutoPlayGimmickNotes;
+                if (BmsGimmickNotes.RequiresConfigOverride(isCustomSong, isFoolQaSong, hasQuizNotes, hasAutoPlayGimmickNotes))
                 {
                     IsActive = true;
 
                     // Load() 이전에 AutoPlayPatch가 config.txt의 오토플레이=true를 강제해 둔 상태라면
-                    // 차트 기믹이 순정 상태에서 시작하도록 오토플레이를 되돌립니다.
+                    // 공식 곡 기믹이 순정 상태에서 시작하도록 오토플레이를 되돌립니다.
                     if (ForcedAutoPlayBeforeLoad)
                     {
                         ForcedAutoPlayBeforeLoad = false;
@@ -256,12 +262,18 @@ namespace muse_dash_test
                     }
 
                     string reason = BmsGimmickNotes.DescribeOverrideReason(isFoolQaSong, hasQuizNotes, hasAutoPlayGimmickNotes);
-                    ModLogger.Msg($"[GimmickOverride] {reason}이 포함된 차트입니다 — config.txt 설정(오토플레이·강제퍼펙트·피버충전금지)을 무시하고 차트 기믹을 따릅니다.");
+                    ModLogger.Msg($"[GimmickOverride] 공식 곡({curUid ?? "unknown"}) {reason} 감지 — config.txt 설정(오토플레이·강제퍼펙트·피버충전금지)을 무시하고 공식 기믹을 따릅니다.");
                     return;
                 }
 
                 IsActive = false;
                 ForcedAutoPlayBeforeLoad = false;
+
+                if (isCustomSong && hasAnyGimmick)
+                {
+                    string reason = BmsGimmickNotes.DescribeOverrideReason(isFoolQaSong, hasQuizNotes, hasAutoPlayGimmickNotes);
+                    ModLogger.Msg($"[GimmickOverride] 커스텀 곡({curUid ?? "custom"}) 판정 ({reason}) — 공식 기믹 강제 우회를 적용하지 않고 해당 곡 폴더의 로직대로 작동합니다.");
+                }
             }
             catch (Exception ex)
             {

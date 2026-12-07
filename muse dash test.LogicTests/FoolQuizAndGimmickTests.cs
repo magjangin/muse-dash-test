@@ -282,10 +282,15 @@ namespace muse_dash_test.LogicTests
             Assert.True(BmsGimmickNotes.IsAutoPlayGimmickNote(0, "000502"));
             Assert.False(BmsGimmickNotes.IsAutoPlayGimmickNote(12, "000601"));
 
-            Assert.False(BmsGimmickNotes.RequiresConfigOverride(false, false, false));
-            Assert.True(BmsGimmickNotes.RequiresConfigOverride(true, false, false));
-            Assert.True(BmsGimmickNotes.RequiresConfigOverride(false, true, false));
-            Assert.True(BmsGimmickNotes.RequiresConfigOverride(false, false, true));
+            Assert.False(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: false, false, false, false));
+            Assert.True(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: false, true, false, false));
+            Assert.True(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: false, false, true, false));
+            Assert.True(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: false, false, false, true));
+
+            // 커스텀 곡은 공식 기믹 강제 우회를 적용하지 않고 해당 폴더 로직을 따릅니다.
+            Assert.False(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: true, true, false, false));
+            Assert.False(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: true, false, true, false));
+            Assert.False(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: true, false, false, true));
 
             Assert.Equal("물음표/퀴즈 기믹", BmsGimmickNotes.DescribeOverrideReason(true, false, false));
             Assert.Equal("물음표/퀴즈 기믹", BmsGimmickNotes.DescribeOverrideReason(false, true, false));

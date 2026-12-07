@@ -27,10 +27,10 @@ namespace muse_dash_test
             try
             {
                 bool original = enable;
-                if (ChartGimmickOverrideState.IsActive || FoolQuizHelper.IsCurrentBattleFoolQaSong())
+                if (ChartGimmickOverrideState.IsActive || FoolQuizHelper.IsOfficialBattleFoolQaSong())
                 {
-                    // 물음표/퀴즈·자동 타격 기믹 차트에서는 config.txt 설정을 무시하고 차트 기믹의 enable 값을 그대로 따릅니다.
-                    ModLogger.Verbose($"[AutoPlayPatch] 기믹 차트 우선 적용: DBSkill.SetAutoPlay({enable}) 원본 유지");
+                    // 공식 곡 물음표/퀴즈·자동 타격 기믹 차트에서는 config.txt 설정을 무시하고 공식 기믹의 enable 값을 그대로 따릅니다.
+                    ModLogger.Verbose($"[AutoPlayPatch] 공식 기믹 차트 우선 적용: DBSkill.SetAutoPlay({enable}) 원본 유지");
                     return;
                 }
 
