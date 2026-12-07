@@ -349,6 +349,19 @@ namespace muse_dash_test.LogicTests
             Assert.False(OfflineSandboxRules.ShouldBlockHostUrl("https://github.com/magjangin/muse-dash-test"));
         }
 
+        public static void OfflineSandboxRules_ShouldSuppressErrorToast_MatchesUnknownErrorAndSandboxMessages()
+        {
+            Assert.False(OfflineSandboxRules.ShouldSuppressErrorToast(null));
+            Assert.False(OfflineSandboxRules.ShouldSuppressErrorToast("   "));
+            Assert.False(OfflineSandboxRules.ShouldSuppressErrorToast("즐겨찾기에 추가되었습니다"));
+
+            Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("우리는 여전히 이 잘못된 팝업이 도대체 무엇을 의미하는지 알지 못한다.(´×ω×`)"));
+            Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("我们至今仍未知道那天弹出的错误弹窗的意思(´×ω×`)"));
+            Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("We still don't know what this wrong pop-up means.(´×ω×`)"));
+            Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("오류 발생\nCode:-1"));
+            Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("Offline Sandbox Blocked"));
+        }
+
         public static void CustomContentIds_VirtualContent_AcceptsAlbumAndSongs()
         {
             Assert.True(CustomContentIds.IsVirtualContent("1999-0"));

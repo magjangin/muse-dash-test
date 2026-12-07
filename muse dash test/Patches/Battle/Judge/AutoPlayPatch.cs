@@ -1,17 +1,24 @@
 using HarmonyLib;
 using System;
+using System.Runtime.CompilerServices;
 using Il2CppAssets.Scripts.Database;
+using Il2CppFormulaBase;
 
 namespace muse_dash_test
 {
     // === 오토플레이 설정 파일 연동 패치 ===
-    // config.txt의 '오토플레이'가 true일 때만 DBSkill.SetAutoPlay(true)로 강제합니다.
-    // false일 때는 게임이 합법적으로 켜는 오토플레이(000501 기믹, 84-0 퀴즈, 몽유병 린 등)를
-    // 덮어쓰지 않고 그대로 통과시킵니다(판 시작/종료 시 게임이 m_IsGMAutoPlay=false로 초기화함).
+    // - config.txt의 '오토플레이'가 true일 때: DBSkill.SetAutoPlay(true)로 강제 활성화합니다.
+    // - config.txt의 '오토플레이'가 false일 때:
+    //   • 몽유소녀 린(수면 린, selectedRole == 2)이 스테이지 시작 시 거는 강제 오토플레이(SleepSkill.Apply)는
+    //     꺼서 직접 플레이할 수 있게 합니다(체력 200 효과는 그대로 유지).
+    //   • 곡 진행 중의 게임 기믹 오토플레이(000501 기믹, 84-0 퀴즈 등)는 덮어쓰지 않고 그대로 통과시킵니다.
+    //   • SleepSkill.Apply는 IL2CPP virtual 메서드이므로 직접 패치하지 않고 non-virtual DBSkill.SetAutoPlay에서만 판별합니다.
 
     [HarmonyPatch(typeof(DBSkill), nameof(DBSkill.SetAutoPlay), new Type[] { typeof(bool) })]
     public class DBSkill_SetAutoPlay_Patch
     {
+        private const int SleepyRinRoleIndex = 2; // Character_2 (SleepSkill)
+
         public static bool Prepare() => ModConfig.EnableAutoPlay;
 
         public static void Prefix(DBSkill __instance, ref bool enable)
@@ -19,16 +26,20 @@ namespace muse_dash_test
             if (!ModConfig.EnableAutoPlay) return;
             try
             {
-                // 설정 파일에서 오토플레이가 켜져 있을 때만 강제로 true로 올립니다.
                 bool original = enable;
                 if (InputOverlay.forceAutoPlay)
                 {
                     enable = true;
                 }
+                else if (enable && IsSleepyRinStageInit())
+                {
+                    // config.txt의 '오토플레이'가 꺼져 있을 때 수면 린의 시작 시 강제 오토플레이를 비활성화합니다.
+                    enable = false;
+                }
 
                 if (original != enable)
                 {
-                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 인자 강제 활성화: {original} -> {enable}");
+                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 인자 변경: {original} -> {enable}");
                 }
                 else
                 {
@@ -39,6 +50,21 @@ namespace muse_dash_test
             {
                 ModLogger.Error($"[DBSkill.SetAutoPlay.Prefix] Prefix 예외 발생: {ex}");
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool IsSleepyRinStageInit()
+        {
+            var stage = GlobalDataBase.s_DbBattleStage;
+            if (stage == null || stage.selectedRole != SleepyRinRoleIndex)
+            {
+                return false;
+            }
+
+            // SleepSkill.Apply()는 StageBattleComponent.InitGame() 직전(곡 시작 전, timeFromMusicStart <= 0)에 호출됩니다.
+            // 곡 진행 중(timeFromMusicStart > 0)의 000501 기믹·84-0 퀴즈 오토플레이는 건드리지 않습니다.
+            var sbc = StageBattleComponent.instance;
+            return sbc == null || sbc.timeFromMusicStart <= 0f;
         }
 
         public static void Postfix(DBSkill __instance, bool enable)
