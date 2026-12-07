@@ -35,6 +35,7 @@ namespace muse_dash_test
                 {
                     // config.txt의 '오토플레이'가 꺼져 있을 때 수면 린의 시작 시 강제 오토플레이를 비활성화합니다.
                     enable = false;
+                    ModLogger.Msg("[AutoPlay] 수면 린 강제 오토플레이를 해제했습니다 (config.txt 오토플레이=false)");
                 }
 
                 if (original != enable)

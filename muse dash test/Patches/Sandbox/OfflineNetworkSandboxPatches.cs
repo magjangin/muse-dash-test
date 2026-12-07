@@ -249,7 +249,7 @@ namespace muse_dash_test
             {
                 if (OfflineSandboxRules.ShouldSuppressErrorToast(info))
                 {
-                    ModLogger.Verbose($"[OfflineSandbox.Toast] 🛡️ 보라색 오류 팝업 차단({hookName}): {info}");
+                    ModLogger.Msg($"[OfflineSandbox.Toast] 보라색 오류 팝업 차단({hookName}): {info ?? "(empty)"}");
                     return true;
                 }
             }
