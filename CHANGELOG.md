@@ -3,6 +3,17 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.24] - 2026-12-07
+
+오프라인 샌드박스 환경의 보라색 오류 팝업 원천 차단과 몽유소녀 린(수면 린) 강제 오토플레이 해제를 반영했습니다(Release 빌드 경고 0, 로직 테스트 304개 통과).
+
+- **오프라인 샌드박스 오류 팝업 차단**:
+  - `OfflineSandboxRules.ShouldSuppressErrorToast` · `OfflineNetworkSandboxPatches` (`ShowText.ShowInfo`/`ShowInfoForChineseS`/`Show`): 오프라인 샌드박스 차단(`-1`)·알 수 없는 오류(`우리는 여전히 이 잘못된 팝업이...`)·게시판/네트워크 오류(`게시판 정보를 얻을수 없어요...`) 보라색 토스트 배너와 `[ShowInfo]` 에러 로그를 원천 차단했습니다(차단 로그는 Verbose 레벨로 격리).
+- **오토플레이 수정**:
+  - `AutoPlayPatch` (`DBSkill.SetAutoPlay`): `config.txt`의 `오토플레이=false`일 때 몽유소녀 린(수면 린, `selectedRole == 2`)이 스테이지 시작 시(`timeFromMusicStart <= 0`) 거는 강제 오토플레이만 해제해 직접 플레이할 수 있게 했습니다. 체력 200 효과와 곡 진행 중의 `000501` 기믹·`84-0` 퀴즈 오토플레이는 그대로 유지됩니다.
+- **테스트**:
+  - `CoreAndHelperRulesTests`: `OfflineSandboxRules.ShouldSuppressErrorToast` 단위 테스트를 추가했습니다.
+
 ## [0.17.23] - 2026-12-06
 
 35차 전수 감사(10/10회차: `SignatureDumper` · `LogicTests` · `tools/` · 전체 문서) 및 26~35차 연속 감사 마무리를 반영했습니다(로직 테스트 303개 통과, 전 `.cs` 파일 600줄 미만 확인).
