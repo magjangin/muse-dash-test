@@ -44,7 +44,7 @@ namespace muse_dash_test
         private static IntPtr promotedStageBattlePtr;
         private static readonly TimeNodeOrderBackup tableBackup = new TimeNodeOrderBackup();
 
-        internal static bool Enabled => InputOverlay.forcePerfect;
+        internal static bool Enabled => InputOverlay.forcePerfect && !ChartGimmickOverrideState.IsActive;
 
         internal static void SetActiveStageBattle(StageBattleComponent component)
         {
