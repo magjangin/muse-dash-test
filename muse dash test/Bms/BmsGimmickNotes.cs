@@ -66,11 +66,12 @@ namespace muse_dash_test
             || string.Equals(uid, "000502", StringComparison.Ordinal);
 
         /// <summary>
-        /// 차트에 퀴즈/물음표 기믹이나 자동 타격 기믹이 포함되어 <c>config.txt</c> 플레이 보조 설정을
-        /// 무시하고 차트 기믹을 따라야 하는지 판별합니다.
+        /// 공식 곡 차트에 퀴즈/물음표 기믹이나 자동 타격 기믹이 포함되어 <c>config.txt</c> 플레이 보조 설정을
+        /// 무시하고 공식 기믹을 따라야 하는지 판별합니다. 커스텀 곡(<paramref name="isCustomSong"/>=true)은
+        /// 공식 기믹 강제 우회를 적용하지 않고 해당 곡 폴더의 로직을 따릅니다.
         /// </summary>
-        public static bool RequiresConfigOverride(bool isFoolQaSong, bool hasQuizNotes, bool hasAutoPlayGimmickNotes)
-            => isFoolQaSong || hasQuizNotes || hasAutoPlayGimmickNotes;
+        public static bool RequiresConfigOverride(bool isCustomSong, bool isFoolQaSong, bool hasQuizNotes, bool hasAutoPlayGimmickNotes)
+            => !isCustomSong && (isFoolQaSong || hasQuizNotes || hasAutoPlayGimmickNotes);
 
         /// <summary>차트 기믹 우선 적용 시 로그에 표시할 사유 문자열을 만듭니다.</summary>
         public static string DescribeOverrideReason(bool isFoolQaSong, bool hasQuizNotes, bool hasAutoPlayGimmickNotes)
