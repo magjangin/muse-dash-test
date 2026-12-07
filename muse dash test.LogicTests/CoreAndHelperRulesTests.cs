@@ -351,13 +351,15 @@ namespace muse_dash_test.LogicTests
 
         public static void OfflineSandboxRules_ShouldSuppressErrorToast_MatchesUnknownErrorAndSandboxMessages()
         {
-            Assert.False(OfflineSandboxRules.ShouldSuppressErrorToast(null));
-            Assert.False(OfflineSandboxRules.ShouldSuppressErrorToast("   "));
+            Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast(null));
+            Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("   "));
             Assert.False(OfflineSandboxRules.ShouldSuppressErrorToast("즐겨찾기에 추가되었습니다"));
 
             Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("우리는 여전히 이 잘못된 팝업이 도대체 무엇을 의미하는지 알지 못한다.(´×ω×`)"));
             Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("我们至今仍未知道那天弹出的错误弹窗的意思(´×ω×`)"));
             Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("We still don't know what this wrong pop-up means.(´×ω×`)"));
+            Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("게시판 정보를 얻을수 없어요, 네트워크를 다시 체크하기 바랍니다~"));
+            Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("Unable to fetch bulletin, please check your network"));
             Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("오류 발생\nCode:-1"));
             Assert.True(OfflineSandboxRules.ShouldSuppressErrorToast("Offline Sandbox Blocked"));
         }
