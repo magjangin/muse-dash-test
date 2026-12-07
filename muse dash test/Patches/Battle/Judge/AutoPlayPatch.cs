@@ -27,9 +27,20 @@ namespace muse_dash_test
             try
             {
                 bool original = enable;
+                if (ChartGimmickOverrideState.IsActive || FoolQuizHelper.IsCurrentBattleFoolQaSong())
+                {
+                    // 물음표/퀴즈·자동 타격 기믹 차트에서는 config.txt 설정을 무시하고 차트 기믹의 enable 값을 그대로 따릅니다.
+                    ModLogger.Verbose($"[AutoPlayPatch] 기믹 차트 우선 적용: DBSkill.SetAutoPlay({enable}) 원본 유지");
+                    return;
+                }
+
                 if (InputOverlay.forceAutoPlay)
                 {
                     enable = true;
+                    if (!original)
+                    {
+                        ChartGimmickOverrideState.ForcedAutoPlayBeforeLoad = true;
+                    }
                 }
                 else if (enable && IsSleepyRinStageInit())
                 {

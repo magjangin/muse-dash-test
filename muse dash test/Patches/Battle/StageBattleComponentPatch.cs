@@ -115,6 +115,9 @@ namespace muse_dash_test
                 Patches.AllPerfectSound.ResetClipCache();
                 AgingCurveSession.ResetSession();
 
+                // 물음표/퀴즈·자동 타격 기믹 차트 여부를 판별해 config.txt 플레이 보조 설정 우회를 먼저 결정합니다.
+                ChartGimmickOverrideState.EvaluateForBattle();
+
                 // 사전 판정 테이블(TimeNodeOrders) 올 퍼펙트 조작 및 활성 컴포넌트 등록
                 ForcePerfectState.SetActiveStageBattle(__instance);
                 if (ModConfig.EnableForcePerfect && ForcePerfectState.Enabled)
@@ -178,6 +181,7 @@ namespace muse_dash_test
                 ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.End 호출됨");
                 muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
                 ForcePerfectState.SetActiveStageBattle(null);
+                ChartGimmickOverrideState.Reset();
             }
             catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] End 선행 처리 예외: {ex.Message}"); }
 
@@ -231,6 +235,7 @@ namespace muse_dash_test
                 ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.Exit 호출됨");
                 muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
                 ForcePerfectState.SetActiveStageBattle(null);
+                ChartGimmickOverrideState.Reset();
                 AgingCurveSession.ResetSession();
             }
             catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] Exit 선행 처리 예외: {ex.Message}"); }
@@ -252,6 +257,7 @@ namespace muse_dash_test
                 ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.Release 호출됨");
                 muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
                 ForcePerfectState.SetActiveStageBattle(null);
+                ChartGimmickOverrideState.Reset();
                 AgingCurveSession.ResetSession();
             }
             catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] Release 선행 처리 예외: {ex.Message}"); }
@@ -272,6 +278,7 @@ namespace muse_dash_test
                 ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.GameRestart 호출됨");
                 muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
                 ForcePerfectState.SetActiveStageBattle(null);
+                ChartGimmickOverrideState.Reset();
                 AgingCurveSession.ResetSession();
             }
             catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] GameRestart 선행 처리 예외: {ex.Message}"); }
