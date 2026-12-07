@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Il2CppAccount;
 using Il2CppAssets.Scripts.Structs.Network;
+using Il2CppAssets.Scripts.UI.Controls;
 using Il2CppAssets.Scripts.UI.Panels;
 using Il2CppPeroPeroGames.DataStatistics;
 using Il2CppPeroTools2.Commons;
@@ -219,6 +220,44 @@ namespace muse_dash_test
             {
                 ModLogger.Verbose($"[OfflineSandbox.PnlRank] UI 전환 실패(네트워크 차단은 유지): {ex.GetType().Name}: {ex.Message}");
             }
+        }
+
+        // ----------------------------------------------------------------------
+        // 5. 보라색 오류 토스트(ShowText) 원천 차단
+        //    오프라인 샌드박스 차단(-1)이나 알 수 없는 오류 코드 팝업("우리는 여전히 이 잘못된 팝업이...")을
+        //    ShowInfo / ShowInfoForChineseS / Show 진입점에서 차단해 배너와 [ShowInfo] LogError를 모두 막습니다.
+        // ----------------------------------------------------------------------
+        [HarmonyPatch(typeof(ShowText), nameof(ShowText.ShowInfo), new Type[] { typeof(string) })]
+        [HarmonyPrefix]
+        public static bool ShowText_ShowInfo_Prefix(string info)
+            => !ShouldSuppressToast(info, "ShowInfo");
+
+        [HarmonyPatch(typeof(ShowText), nameof(ShowText.ShowInfoForChineseS), new Type[] { typeof(string) })]
+        [HarmonyPrefix]
+        public static bool ShowText_ShowInfoForChineseS_Prefix(string info)
+            => !ShouldSuppressToast(info, "ShowInfoForChineseS");
+
+        [HarmonyPatch(typeof(ShowText), nameof(ShowText.Show), new Type[] { typeof(string) })]
+        [HarmonyPrefix]
+        public static bool ShowText_Show_Prefix(string info)
+            => !ShouldSuppressToast(info, "Show");
+
+        private static bool ShouldSuppressToast(string info, string hookName)
+        {
+            if (!OfflineCustomSandbox.IsEnabled) return false;
+            try
+            {
+                if (OfflineSandboxRules.ShouldSuppressErrorToast(info))
+                {
+                    ModLogger.Verbose($"[OfflineSandbox.Toast] 보라색 오류 팝업 차단({hookName}): {info ?? "(empty)"}");
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning($"[OfflineSandbox.Toast] {hookName} Prefix 예외: {ex.Message}");
+            }
+            return false;
         }
     }
 }
