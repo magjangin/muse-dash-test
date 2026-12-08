@@ -23,6 +23,10 @@ namespace muse_dash_test
         private readonly Action<string> _sink;
         private readonly Queue<string> _buffer = new Queue<string>();
         private int _droppedFromBuffer;
+        // 한 판에 수천 번 불리는 메서드(예: BattleQuestionContext.BindView)는 줄 대신 횟수만 모아 요약 한 줄로 냅니다.
+        // 줄로 남기면 판별 전 버퍼를 다 채워 앞선 중요한 호출이 밀려납니다(2026-12-08 실측: 84-0 진입 전 7411회).
+        private readonly SortedDictionary<string, SortedDictionary<string, int>> _counts =
+            new SortedDictionary<string, SortedDictionary<string, int>>(StringComparer.Ordinal);
 
         public GimmickDiagGate(Action<string> sink)
         {
@@ -59,12 +63,53 @@ namespace muse_dash_test
         }
 
         /// <summary>
+        /// 자주 불리는 메서드 호출을 줄 대신 횟수로 셉니다. <paramref name="variant"/>별로 나눠 셉니다.
+        /// 기믹 판정 시점과 기믹 판 종료 시점에 <c>{name} 반복 호출 N회 (variant a, …)</c> 한 줄로 내보냅니다.
+        /// </summary>
+        public void Count(string name, string variant)
+        {
+            if (name == null || !IsCapturing) return;
+            if (!_counts.TryGetValue(name, out var byVariant))
+            {
+                byVariant = new SortedDictionary<string, int>(StringComparer.Ordinal);
+                _counts[name] = byVariant;
+            }
+            string key = variant ?? string.Empty;
+            byVariant.TryGetValue(key, out int n);
+            byVariant[key] = n + 1;
+        }
+
+        private void FlushCounts(string phase)
+        {
+            foreach (var entry in _counts)
+            {
+                int total = 0;
+                var parts = new List<string>();
+                foreach (var v in entry.Value)
+                {
+                    total += v.Value;
+                    parts.Add(v.Key.Length == 0 ? v.Value.ToString() : $"{v.Key} {v.Value}");
+                }
+                _sink($"[QuizDiag] {entry.Key} 반복 호출 {total}회 ({phase}: {string.Join(", ", parts)})");
+            }
+            _counts.Clear();
+        }
+
+        /// <summary>
         /// 이번 판의 기믹 차트 판별 결과를 반영합니다. 기믹 차트면 모아 둔 줄을 내보내고 그 수를 돌려줍니다.
         /// </summary>
         public int Decide(bool isGimmickChart)
         {
             State = isGimmickChart ? DiagState.Gimmick : DiagState.Normal;
             int flushed = 0;
+            if (isGimmickChart || ForceAll)
+            {
+                FlushCounts("판별 전");
+            }
+            else
+            {
+                _counts.Clear();
+            }
             if (isGimmickChart && !ForceAll)
             {
                 if (_droppedFromBuffer > 0)
@@ -85,6 +130,15 @@ namespace muse_dash_test
         /// <summary>판이 끝났을 때 호출합니다. 일반 곡이었으면 다음 판 판별까지 다시 모아 둡니다.</summary>
         public void OnBattleEnded()
         {
+            if (State == DiagState.Gimmick || ForceAll)
+            {
+                FlushCounts("판 진행 중");
+            }
+            else
+            {
+                _counts.Clear();
+            }
+
             if (State == DiagState.Normal)
             {
                 State = DiagState.Pending;

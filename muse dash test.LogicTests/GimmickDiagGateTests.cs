@@ -71,5 +71,31 @@ namespace muse_dash_test.LogicTests
             Assert.Equal(GimmickDiagGate.MaxBuffered + 1, output.Count, "생략 안내 1줄 + 버퍼");
             Assert.Equal("l5", output[1], "오래된 줄부터 버림");
         }
+        public static void Count_SummarizesHighFrequencyCalls()
+        {
+            var output = new List<string>();
+            var gate = new GimmickDiagGate(output.Add);
+            for (int i = 0; i < 1000; i++) gate.Count("BindView", i % 4 == 0 ? "null" : "view");
+            gate.Write("important");
+            gate.Decide(true);
+            Assert.Equal(2, output.Count, "요약 1줄 + 버퍼 1줄(버퍼를 차지하지 않음)");
+            Assert.Equal("[QuizDiag] BindView 반복 호출 1000회 (판별 전: null 250, view 750)", output[0]);
+            Assert.Equal("important", output[1]);
+
+            gate.Count("BindView", "view");
+            gate.OnBattleEnded();
+            Assert.Equal("[QuizDiag] BindView 반복 호출 1회 (판 진행 중: view 1)", output[2]);
+        }
+
+        public static void Count_DiscardedOnNormalChart()
+        {
+            var output = new List<string>();
+            var gate = new GimmickDiagGate(output.Add);
+            gate.Count("BindView", "view");
+            gate.Decide(false);
+            gate.Count("BindView", "view");
+            gate.OnBattleEnded();
+            Assert.Equal(0, output.Count);
+        }
     }
 }
