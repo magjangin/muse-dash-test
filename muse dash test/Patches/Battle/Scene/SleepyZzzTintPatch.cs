@@ -74,6 +74,10 @@ namespace muse_dash_test
                 count++;
             }
 
+            // 본체를 칠했으면 이번 판은 끝입니다(고스트·그림자 프리팹에는 zzz가 없습니다).
+            // 이후 노트마다 불리는 Init/OnControllerStart에서는 첫 줄에서 바로 반환됩니다.
+            s_SuppressedThisBattle = false;
+
             if (!s_LoggedThisBattle)
             {
                 s_LoggedThisBattle = true;

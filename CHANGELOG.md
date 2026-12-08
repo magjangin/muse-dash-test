@@ -5,6 +5,7 @@ v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/
 
 ## [Unreleased]
 
+- **진단: 배틀 프레임 끊김 계측 (`BattleHitchProbe`)**: 배틀 중 50ms를 넘는 프레임을 세어 판이 끝날 때 횟수·최대값·곡 시각과 .NET/게임 GC 동반 여부를 한 줄로 남깁니다(끊김이 없던 판은 무출력).
 - **수면 린 직접 플레이 표시: zzz 이펙트 빨간색 (`SleepyZzzTintPatch`)**:
   - `config.txt`의 `오토플레이=false`로 수면 린 강제 오토플레이를 해제한 판에서는 캐릭터 머리 위 zzz 파티클(프리팹 자식 `ParSleepySkill`)을 빨간색으로 표시합니다. 오토플레이가 켜진 판·공식 기믹 차트는 원래 색 그대로입니다.
 - **수면 린 강제 오토플레이 해제가 두 번째 판부터 안 되던 버그 수정 (`AutoPlayPatch` · `AutoPlayRules`)**:

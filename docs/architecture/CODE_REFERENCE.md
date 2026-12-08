@@ -513,6 +513,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | `OffsetHookPatches.cs` | 커스텀 곡 오프셋·딜레이 주입 |
 | `GlobalOffsetDiagnostics.cs` | 전역 오프셋 값을 씬 전환 때 한 번 기록(Verbose) |
 | `HwaChartDiagnostics.cs` | WAV 매핑 샘플·보스 스왑 후보(Verbose 전용) |
+| `BattleHitchProbe.cs` | 배틀 중 50ms 초과 프레임 끊김 수·최대값·곡 시각과 그 프레임의 .NET/게임(Il2Cpp) GC 동반 여부를 판 종료 시 한 줄 요약(끊김 없으면 무출력, 동작 불변) |
 | `KeysoundProbe.cs` · `KeysoundProbe.Report.cs` | 키음 누락 관찰 계측, F8 덤프·배틀 요약(동작 불변) |
 | `CollabEndTimeDumpPatches.cs` | 콜라보 DLC 종료일 진단 덤프(Verbose) |
 | `DiscordManagerDebugPatches.cs` | 게임 DiscordManager 상태 갱신 가로채기, 홈 복귀 시 "In Menu" |
