@@ -11,7 +11,7 @@
 
 # 인수인계 요약 (Handover)
 
-> 마지막 갱신: 2026-12-08 v0.17.25 릴리즈 (Release·`SignatureDumper` 빌드 경고 0, 로직 테스트 305개 통과, 공식 퀴즈/자동타격 기믹 차트 `config.txt` 우회·36차 전수 감사 반영).  
+> 마지막 갱신: 2026-12-08 v0.17.25 릴리즈 (Release·`SignatureDumper` 빌드 경고 0, 로직 테스트 305개 통과, 공식 퀴즈/자동타격 기믹 차트 `config.txt` 우회·36차 전수 감사 반영). 이후 미릴리즈(`[Unreleased]`, 인게임 확인): 수면 린 강제 오토 해제 재수정·직접 플레이 판 결과 화면(배너·신기록·퀘스트), zzz 빨간색, DJMAX 결과 레이아웃 긴 제목 원본 에셋 버그 보정, 배틀 끊김 계측.  
 > **상세 설계 의도 · 실측 기록 · 막다른 길(Dead Ends) 전체**는 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md)에 분리해 두었습니다. 관련 영역(제목/현지화, 노트 속도·dt, Spine 스킨, BGM/BGA 싱크, 세이브 보호, 진행바, 키음 계측, 패치 격리 등)을 수정하거나 디버깅하기 전에 반드시 먼저 확인하십시오. 감사 이력은 [AUDIT_2026-11-14.md](docs/architecture/AUDIT_2026-11-14.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md)를 참조하십시오.
 
 1. **게임 버전·고정**: Muse Dash 6.7.0, Unity 2019.4.41f1, MelonLoader v0.7.3. 작업용 사본은 `H:\muse dash hwa`(Steam 밖 독립 사본, 자동 업데이트 차단). 버전 검증 상수는 `GameVersionCheck`(`VerifiedGameVersion` = `6.7.0`, `VerifiedGameAssemblySize` = `67470336`, `VerifiedLoaderVersion` = `0.7.3`).
@@ -24,7 +24,7 @@
    - **로그 레벨**: 곡·작업당 요약 1줄만 Info, 열거·반복 줄은 Verbose.
    - **패치 배치·이름 규칙**: Harmony 패치는 모두 `Patches/` 아래 기능별 폴더(`Chart`·`Battle/*`·`Media`·`Menu/*`·`Save`·`Sandbox`·`Skin`)에 두고, 게임 동작을 바꾸지 않는 관찰·로그 전용만 `Diagnostics/`에 둠(옮기기 전 본문 전체 확인). 클래스는 대상 하나면 `대상타입_메서드[_역할]_Patch`, 메서드마다 거는 기능 묶음이면 `기능Patches`. 속성은 `[HarmonyPatch]`, 네임스페이스는 `muse_dash_test` 하나. 상세는 [CODE_REFERENCE.md](docs/architecture/CODE_REFERENCE.md) 12절.
 4. **핵심 훅 (상세는 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md) 2절)**: `DBStageInfo.SetRuntimeMusicData`, `StageBattleComponent.GetMusicDataFromStageInfo`, `IsIgnoreCurrentNoteChecking`, `SpineActionController.Init`/`PlayByKey`, `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex`, `TaskStageTarget.GetAccuracy*`, `GameTouchPlay.TouchResult`/`InitTimeNodeOrder`, `PnlReadyToggle.PlayReadyGo`/`OnStageStart`, `StageBattleComponent.FixedOffset`/`FixedMusicOffset`, `DataManager.Save`, `SteamApps.BIsDlcInstalled`/`GetEarliestPurchaseUnixTime`/`SteamManager.DLCVerify`.
-5. **대표 막다른 길 (전체 25건은 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md) 3절)**:
+5. **대표 막다른 길 (전체 27건은 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md) 3절)**:
    - 강제 퍼펙트에서 `isPerfectNode = true` 금지(홀드 조기 종료).
    - `FixedMusicOffset`만 후킹 금지(`FixedOffset`에 인라인됨).
    - 노트 속도를 dt만으로 변경하거나 속도 2·3 프리팹 끝자리를 `_1`로 두기 금지.
