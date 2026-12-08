@@ -239,6 +239,7 @@ namespace muse_dash_test
         {
             IsActive = false;
             ForcedAutoPlayBeforeLoad = false;
+            GimmickDiagLog.OnBattleEnded();
         }
 
         internal static void EvaluateForBattle()
@@ -256,6 +257,8 @@ namespace muse_dash_test
                 ScanRuntimeMusicList(ref hasQuizNotes, ref hasAutoPlayGimmickNotes);
 
                 bool hasAnyGimmick = isFoolQaSong || hasQuizNotes || hasAutoPlayGimmickNotes;
+                // 공식·커스텀 관계없이 기믹이 있는 차트면 기믹 메서드 호출 진단 로그를 자동으로 남깁니다.
+                GimmickDiagLog.Decide(hasAnyGimmick, curUid);
                 if (BmsGimmickNotes.RequiresConfigOverride(isCustomSong, isFoolQaSong, hasQuizNotes, hasAutoPlayGimmickNotes))
                 {
                     IsActive = true;
@@ -286,6 +289,7 @@ namespace muse_dash_test
             {
                 IsActive = false;
                 ForcedAutoPlayBeforeLoad = false;
+                GimmickDiagLog.Decide(false, null);
                 ModLogger.Warning($"[GimmickOverride] 기믹 차트 판별 중 예외: {ex.Message}");
             }
         }

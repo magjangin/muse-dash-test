@@ -5,6 +5,15 @@ v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/
 
 ## [Unreleased]
 
+- **기믹 차트에 들어가면 기믹 메서드 호출 로그 자동 기록 (`GimmickDiagLog` · `GimmickDiagGate` · `QuizDiagnosticsPatches`)**:
+  - 퀴즈(`84-0`)·물음표(`001101`/`001102`)·자동 타격(`000501`/`000502`) 기믹이 있는 차트에 들어가면, 설정을 켜지 않아도 `[QuizDiag]`/`[GimmickDiag]` 메서드 호출 로그(`FoolQaActManager`·`BattleQuestion`·`FoolHandler`·곡 진행 중 `DBSkill.SetAutoPlay`)가 Info로 남습니다. 일반 곡에서는 남지 않습니다.
+  - 기믹 판별(`StageBattleComponent.Load`) 전에 불린 호출은 모아 두었다가 기믹 차트로 판정되면 함께 내보냅니다. `EnableQuizDiagnostics=true`면 예전처럼 모든 곡에서 남깁니다.
+  - 한 판에 수천 번 불리는 `BattleQuestionContext.BindView`(84-0 진입 전 7411회 실측)는 줄 대신 횟수만 세어 판별 시점·판 종료 시점에 `반복 호출 N회 (view a, null b)` 한 줄로 요약합니다. 로직 테스트 7개를 추가했습니다.
+- **체력바 없는 판의 렉 수정 (`HealthBarSearchGate` · `HywStageManager`)**:
+  - 공식 퀴즈 기믹 곡(`84-0` 레전드 모드)은 체력바 대신 배틀 포인트 바(`FoolQaActView`)를 써서 모드가 체력바를 끝내 못 찾았고, 판 내내 0.5초마다 이름 16개로 씬 전체를 뒤지는 `GameObject.Find`가 반복되어 렉이 났습니다.
+  - 배틀 화면이 뜬 뒤 5초 동안 체력바가 한 번도 안 나오면 그 판은 검색을 멈추고 `[HywHpTextMod] … 체력바 검색을 멈춥니다` 한 줄을 남깁니다. 한 번 찾은 판(연출로 잠깐 숨겨진 경우)은 예전처럼 계속 검색하고, 새 판 로드·씬 전환 때 다시 셉니다.
+  - 같은 이유로 이런 판에서는 끊김 계측(`[HitchProbe]`)도 꺼져 있었습니다. 이제 배틀 화면(`PnlBattle`) 기준으로도 계측합니다. 로직 테스트 3개를 추가했습니다.
+
 ## [0.17.26] - 2026-12-08
 
 - **DJMAX 결과 화면 레이아웃에서 긴 곡 제목이 안 보이던 게임 원본 버그 보정 (`VictoryLongTitleFixPatch`)**:

@@ -222,7 +222,8 @@ namespace muse_dash_test
 
         private static void UpdateBattleHitchProbe()
         {
-            BattleHitchProbe.Update(hywStageManager != null && hywStageManager.IsInStage);
+            // 체력바가 없는 판(공식 퀴즈 기믹 곡)도 계측하도록 배틀 화면 기준도 함께 봅니다.
+            BattleHitchProbe.Update(hywStageManager != null && (hywStageManager.IsInStage || hywStageManager.IsBattleRunning));
         }
 
         private static void UpdateStageCheck()

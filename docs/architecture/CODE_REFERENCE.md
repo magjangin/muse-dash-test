@@ -228,7 +228,7 @@ PC 환경에서 마우스 클릭 및 터치스크린 입력을 가로채어 모�
 
 ### 📂 [Battle/Hud/HpMod/HywStageManager.cs](../../muse%20dash%20test/Patches/Battle/Hud/HpMod/HywStageManager.cs) & [Battle/Hud/HpMod/HywTextStyler.cs](../../muse%20dash%20test/Patches/Battle/Hud/HpMod/HywTextStyler.cs)
 배틀 체력바 UI의 강제 개조를 관리하는 클래스들입니다.
-* **`CheckForStageAndModify()`**: 체력바 오브젝트(`SldHp` 등)를 찾아 존재하면 배틀 씬으로 진입한 것으로 감지하고 체력바 하위의 `Text` 컴포넌트를 추출합니다.
+* **`CheckForStageAndModify()`**: 체력바 오브젝트(`SldHp` 등)를 찾아 존재하면 배틀 씬으로 진입한 것으로 감지하고 체력바 하위의 `Text` 컴포넌트를 추출합니다. 배틀 화면(`PnlBattle`)이 떴는데 5초 동안 체력바가 한 번도 안 나오면(공식 퀴즈 기믹 곡 레전드 모드) `HealthBarSearchGate`로 그 판의 검색을 멈춥니다. `IsBattleRunning`은 체력바와 무관한 배틀 화면 상태로, 끊김 계측(`BattleHitchProbe`)이 체력바 없는 판도 재도록 씁니다.
 * **`ApplyMadeByHywStyle()`**: 찾아낸 체력 텍스트를 "made in 화영왕" 문구로 바꾸고 폰트 크기와 색상을 조정합니다.
 
 ### 📂 [Battle/Hud/HpMod/ChangeHealthValuePatch.cs](../../muse%20dash%20test/Patches/Battle/Hud/HpMod/ChangeHealthValuePatch.cs) [NEW]
@@ -409,6 +409,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `AccuracyMath.cs` | 커스텀 곡 정확도 수식과 ALL PERFECT 판정(`IsAllPerfect`: FC+Great0+Miss0+Cool0+100%, `UnreadableJudgeCount` = -1)(게임 비의존) |
 | `AgingCurveAnalyzer.cs` · `AgingCurveModels.cs` | 플레이 중 타격 오차·분산(UR)·후반 지구력·고밀도 처리력을 분석해 피지컬 나이와 진단서를 산출하는 재미 모드 엔진과 스냅샷/리포트 모델(게임 비의존) |
 | `AutoPlayRules.cs` | `DBSkill.SetAutoPlay` 최종 값 규칙(공식 기믹 차트 우선 → `config.txt` 오토플레이 → 스킬 적용 범위 안의 수면 린 켜기 요청 해제)과 같은 프레임 범위 판정(게임 비의존) |
+| `GimmickDiagGate.cs` | 기믹 차트 메서드 호출 진단 로그 게이트(순수 로직). 판별 전 줄은 최대 200줄 모아 두었다가 기믹 차트면 내보내고 일반 곡이면 버리며, 기믹 판이 끝난 뒤 결과 화면 호출도 남깁니다. `ForceAll`(설정 `EnableQuizDiagnostics`)이면 모든 곡에서 바로 출력. 로직 테스트 대상. |
 | `ForcePerfectRules.cs` | 강제 퍼펙트 승격 대상 판정(`Cool`/`Great`)과 `m_TimeNodeOrders` 원본 백업·복원 상태(`TimeNodeOrderBackup`, 게임 비의존) |
 | `JudgmentBarRules.cs` | 판정바 입력 시각 결정 규칙(`ResolveInputTimeSeconds`: 스킬/엘핀 자동 타격 제외 및 0.25s 폴백, 게임 비의존) |
 | `PlayRecordMerge.cs` | 이전 기록과 새 판을 합치는 규칙(최고 기록과 달성 배지 분리) |
@@ -420,6 +421,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `TagRefreshRules.cs` | `RefreshStageDisplayMusics` 원본을 막을지: 1999는 항상, -1(지금 태그)은 지금 태그가 1999일 때만 |
 | `UnlockAllMasterGuard.cs` | 표시용으로 강제한 `IsUnlockAllMaster` 원래 값을 캡처해 저장 때 원복 |
 | `HealthBarFinder.cs` | 배틀 체력바 오브젝트 탐색(이름 후보 + 캐시) |
+| `HealthBarSearchGate.cs` | 체력바 검색 중단 게이트(순수 로직). 배틀 화면이 뜬 뒤 5초 동안 체력바를 한 번도 못 찾은 판(공식 퀴즈 기믹 곡 레전드 모드 등)은 `HywStageManager`의 체력바 검색을 멈춰 씬 전체 `GameObject.Find` 반복 렉을 막습니다. 한 번 찾은 판은 계속 검색. 로직 테스트 대상. |
 | `CustomContentIds.cs` · `CustomPlaySession.cs` · `SongAudioFiles.cs` · `GameBgmSource.cs` | 가상 uid 규칙, 현재 곡 세션, 곡 폴더 음원 선택, 게임 BGM 소스 참조(이름으로 찾지 않음) |
 | `CustomQuizQuestionParser.cs` | 2025 만우절 퀴즈 배틀(`84-0` 숙주) 활성화 판정 및 커스텀 문항 파일(`questions.txt`/`quiz.txt`) 파서(게임 비의존) |
 
@@ -525,7 +527,8 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | `PnlVictoryLoggingPatch.cs` | 결과 화면 수명 주기 관찰 로그 |
 | `PnlMenuDebugPatch.cs` | 메인 메뉴 진입 시 BGM 상태 추적(Verbose일 때만 훅) |
 | `PnlRankLoggingPatch.cs` | 랭킹 패널 호출 관찰(Verbose일 때만 훅) |
-| `QuizDiagnosticsPatches.cs` · `QuizDiagnosticsPatches.Formatting.cs` | 84-0 퀴즈·물음표 배틀(`FoolQaActManager` · `BattleQuestion` · `FoolHandler`) 메서드 호출 진단 로그와 포매팅 헬퍼(`EnableQuizDiagnostics`, 기본 false) |
+| `QuizDiagnosticsPatches.cs` · `QuizDiagnosticsPatches.Formatting.cs` | 84-0 퀴즈·물음표 배틀(`FoolQaActManager` · `BattleQuestion` · `FoolHandler`) 메서드 호출 진단 로그와 포매팅 헬퍼. 훅은 항상 설치되고(대상 전부 non-virtual), 기믹 차트(퀴즈·물음표·자동 타격, `ChartGimmickOverrideState.EvaluateForBattle` 판별)에서만 `GimmickDiagLog`를 거쳐 Info로 남습니다. `EnableQuizDiagnostics`를 켜면 모든 곡에서 남깁니다. |
+| `GimmickDiagLog.cs` | `GimmickDiagGate`를 `ModLogger`에 연결하는 출구. `ChartGimmickOverrideState`가 판별 결과(`Decide`)와 판 종료(`OnBattleEnded`)를 알리고, 기믹 차트면 `[GimmickDiag] 기믹 차트(…) — 기믹 메서드 호출 로그를 자동으로 기록합니다` 한 줄을 남깁니다. `DBSkill_SetAutoPlay_Patch`도 여기로 자동 타격 기믹의 `SetAutoPlay` 호출을 기록합니다. |
 
 ### `Patches/Skin/` · 기타
 | 파일 | 역할 |
