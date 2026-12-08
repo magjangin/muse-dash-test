@@ -228,7 +228,7 @@ PC 환경에서 마우스 클릭 및 터치스크린 입력을 가로채어 모�
 
 ### 📂 [Battle/Hud/HpMod/HywStageManager.cs](../../muse%20dash%20test/Patches/Battle/Hud/HpMod/HywStageManager.cs) & [Battle/Hud/HpMod/HywTextStyler.cs](../../muse%20dash%20test/Patches/Battle/Hud/HpMod/HywTextStyler.cs)
 배틀 체력바 UI의 강제 개조를 관리하는 클래스들입니다.
-* **`CheckForStageAndModify()`**: 체력바 오브젝트(`SldHp` 등)를 찾아 존재하면 배틀 씬으로 진입한 것으로 감지하고 체력바 하위의 `Text` 컴포넌트를 추출합니다.
+* **`CheckForStageAndModify()`**: 체력바 오브젝트(`SldHp` 등)를 찾아 존재하면 배틀 씬으로 진입한 것으로 감지하고 체력바 하위의 `Text` 컴포넌트를 추출합니다. 배틀 화면(`PnlBattle`)이 떴는데 5초 동안 체력바가 한 번도 안 나오면(공식 퀴즈 기믹 곡 레전드 모드) `HealthBarSearchGate`로 그 판의 검색을 멈춥니다. `IsBattleRunning`은 체력바와 무관한 배틀 화면 상태로, 끊김 계측(`BattleHitchProbe`)이 체력바 없는 판도 재도록 씁니다.
 * **`ApplyMadeByHywStyle()`**: 찾아낸 체력 텍스트를 "made in 화영왕" 문구로 바꾸고 폰트 크기와 색상을 조정합니다.
 
 ### 📂 [Battle/Hud/HpMod/ChangeHealthValuePatch.cs](../../muse%20dash%20test/Patches/Battle/Hud/HpMod/ChangeHealthValuePatch.cs) [NEW]
@@ -421,6 +421,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `TagRefreshRules.cs` | `RefreshStageDisplayMusics` 원본을 막을지: 1999는 항상, -1(지금 태그)은 지금 태그가 1999일 때만 |
 | `UnlockAllMasterGuard.cs` | 표시용으로 강제한 `IsUnlockAllMaster` 원래 값을 캡처해 저장 때 원복 |
 | `HealthBarFinder.cs` | 배틀 체력바 오브젝트 탐색(이름 후보 + 캐시) |
+| `HealthBarSearchGate.cs` | 체력바 검색 중단 게이트(순수 로직). 배틀 화면이 뜬 뒤 5초 동안 체력바를 한 번도 못 찾은 판(공식 퀴즈 기믹 곡 레전드 모드 등)은 `HywStageManager`의 체력바 검색을 멈춰 씬 전체 `GameObject.Find` 반복 렉을 막습니다. 한 번 찾은 판은 계속 검색. 로직 테스트 대상. |
 | `CustomContentIds.cs` · `CustomPlaySession.cs` · `SongAudioFiles.cs` · `GameBgmSource.cs` | 가상 uid 규칙, 현재 곡 세션, 곡 폴더 음원 선택, 게임 BGM 소스 참조(이름으로 찾지 않음) |
 | `CustomQuizQuestionParser.cs` | 2025 만우절 퀴즈 배틀(`84-0` 숙주) 활성화 판정 및 커스텀 문항 파일(`questions.txt`/`quiz.txt`) 파서(게임 비의존) |
 
