@@ -98,7 +98,7 @@ MelonLoader 모드 진입점 클래스입니다.
 
 ### 📂 [Battle/Result/VictoryLongTitleFixPatch.cs](../../muse%20dash%20test/Patches/Battle/Result/VictoryLongTitleFixPatch.cs) [NEW]
 * **`PnlVictory_OnVictory_LongTitleFix_Patch`** (`Result/VictoryLongTitleFixPatch.cs`): 결과 화면 `LongSongNameController`의 스크롤 텍스트(`m_SimpleName`) 부모 컨테이너가 꺼져 있으면 켭니다. 게임 원본 `Djmax` 결과 레이아웃의 `MaskPos`가 비활성으로 저장돼 긴 제목(폭 > 484)이 안 보이던 에셋 버그 보정입니다.
-* **`ResultTitleProbe`** (`Diagnostics/ResultTitleProbe.cs`, 관찰 전용): `PnlVictory.OnVictory` 2.5초 뒤 활성 `SetSelectedMusicNameTxt`의 텍스트·활성 체인·`m_PreWidth`/`m_LongBound`를 한 줄로 기록합니다.
+* **`ResultTitleProbe`** (`Diagnostics/ResultTitleProbe.cs`, 관찰 전용, Verbose에서만 동작): `PnlVictory.OnVictory` 2.5초 뒤 활성 `SetSelectedMusicNameTxt`의 텍스트·활성 체인·`m_PreWidth`/`m_LongBound`를 한 줄로 기록합니다.
 
 ### 📂 [Battle/Judge/AutoPlayPatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AutoPlayPatch.cs)
 * **`DBSkill_SetAutoPlay_Patch`**: 스킬 오토플레이 여부를 결정하는 `DBSkill.SetAutoPlay` 메서드를 후킹합니다. `config.txt`의 `오토플레이=true`면 `enable = true`로 강제하고, `false`면 몽유소녀 린(수면 린)이 스테이지 시작 스킬 적용 중(`SkillManager_Apply_Patch`가 표시한 `SkillManager.Apply` 실행 범위, 같은 프레임)에 거는 강제 오토플레이만 해제해 직접 플레이할 수 있게 합니다(곡 진행 중 `000501`·`84-0` 기믹은 유지). 공식 곡 퀴즈/자동타격 기믹 차트(`ChartGimmickOverrideState.IsActive`)에서는 `config.txt` 설정을 우회해 원본 `enable` 값을 그대로 유지합니다. `ModConfig.EnableAutoPlay`가 꺼져 있으면 `Prepare()`에서 훅 자체가 설치되지 않습니다.

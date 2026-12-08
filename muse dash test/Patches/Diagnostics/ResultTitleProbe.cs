@@ -19,6 +19,8 @@ namespace muse_dash_test
         /// <summary>결과 화면 진입(<c>PnlVictory.OnVictory</c> Postfix)에서 호출합니다.</summary>
         public static void Arm()
         {
+            // Verbose가 꺼져 있으면 무장하지 않아 FindObjectsOfType 비용도 들지 않습니다.
+            if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
             s_ArmedAt = Time.realtimeSinceStartup;
         }
 
@@ -37,7 +39,7 @@ namespace muse_dash_test
             int count = comps == null ? 0 : comps.Length;
             if (count == 0)
             {
-                ModLogger.Msg("[ResultTitleProbe] 결과 화면에 활성화된 곡 제목 컴포넌트가 없습니다.");
+                ModLogger.Verbose("[ResultTitleProbe] 결과 화면에 활성화된 곡 제목 컴포넌트가 없습니다.");
                 return;
             }
 
@@ -63,7 +65,7 @@ namespace muse_dash_test
                       .Append(" mid=").Append(DescribeText(lc.m_MidSimpleName));
                 }
                 sb.Append(" | groupAlpha=").Append(ParentAlpha(c.transform).ToString("0.##"));
-                ModLogger.Msg(sb.ToString());
+                ModLogger.Verbose(sb.ToString());
             }
         }
 
