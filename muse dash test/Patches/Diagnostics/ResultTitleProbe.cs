@@ -56,6 +56,8 @@ namespace muse_dash_test
                       .Append(", special=").Append(lc.m_IsSpecialFont)
                       .Append(", longAnim=").Append(lc.m_PlayLongAnim)
                       .Append(", mask=").Append(lc.m_ParentMask != null && lc.m_ParentMask.enabled)
+                      .Append(", preW=").Append(lc.m_PreWidth.ToString("0"))
+                      .Append(", bound=").Append(lc.m_LongBound)
                       .Append(") simple=").Append(DescribeText(lc.m_TxtSimpleName))
                       .Append(" backup=").Append(DescribeText(lc.m_TxtBackupName))
                       .Append(" mid=").Append(DescribeText(lc.m_MidSimpleName));
@@ -73,7 +75,19 @@ namespace muse_dash_test
             var rt = t.rectTransform;
             string pos = rt != null ? $"{rt.anchoredPosition.x:0},{rt.anchoredPosition.y:0} w={rt.rect.width:0}" : "?";
             string font = t.font != null ? t.font.name : "null";
-            return $"'{value}'(on={t.isActiveAndEnabled}, a={t.color.a:0.##}, font={font}, pos={pos})";
+            return $"'{value}'(on={t.isActiveAndEnabled}, en={t.enabled}, chain={ActiveChain(t.transform)}, a={t.color.a:0.##}, font={font}, pos={pos})";
+        }
+
+        // 자기부터 위로 3단계까지 activeSelf를 이름과 함께 나열합니다(어느 단계가 꺼졌는지 확인용).
+        private static string ActiveChain(Transform t)
+        {
+            var sb = new StringBuilder();
+            for (int i = 0; t != null && i < 4; i++, t = t.parent)
+            {
+                if (i > 0) sb.Append('<');
+                sb.Append(t.name).Append(':').Append(t.gameObject.activeSelf ? '1' : '0');
+            }
+            return sb.ToString();
         }
 
         // 부모 CanvasGroup 알파를 곱해 실제 보이는 정도를 구합니다.
