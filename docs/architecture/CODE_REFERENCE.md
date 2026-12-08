@@ -96,11 +96,15 @@ MelonLoader 모드 진입점 클래스입니다.
   * **올 퍼펙트 달성 시**: 기본 출력되는 `"F-U-L-L C-O-M-B-O"` 알파벳 이미지들을 모두 비활성화하고, 새 `"CustomAPText"` GameObject를 추가해 골드 단색(`RGBA(1, 0.85, 0, 1)`)과 검은 외곽선·그림자가 적용된 **"ALL PERFECT !"** 텍스트를 대신 표시합니다.
 * **`EnableAPMod` 스위치**: `AddScore`·`IsFullCombo` 훅과 `OnShowVictory`의 배너 교체는 `ModConfig.EnableAPMod`가 꺼져 있으면 건너뜁니다. 반면 정확도 오버라이드 및 `GetAccuracy`에서의 `ActiveTarget` 캐싱, 그리고 `OnShowVictory` 앞부분의 **스테이지 종료 표시(`HywStageManager.MarkStageEnded`)·커스텀 곡 기록 저장(`CustomRecordStore.SaveResult`)** 은 `EnableAPMod` 게이트보다 먼저 실행되므로 스위치를 꺼도 정상 동작합니다(배틀 BGM/BGA는 승리 배너에서 끊지 않고 바닐라처럼 곡 꼬리를 끝까지 들려준 뒤 `End`/`Exit`/`Release`에서 정지합니다).
 
+### 📂 [Battle/Result/VictoryLongTitleFixPatch.cs](../../muse%20dash%20test/Patches/Battle/Result/VictoryLongTitleFixPatch.cs) [NEW]
+* **`PnlVictory_OnVictory_LongTitleFix_Patch`** (`Result/VictoryLongTitleFixPatch.cs`): 결과 화면 `LongSongNameController`의 스크롤 텍스트(`m_SimpleName`) 부모 컨테이너가 꺼져 있으면 켭니다. 게임 원본 `Djmax` 결과 레이아웃의 `MaskPos`가 비활성으로 저장돼 긴 제목(폭 > 484)이 안 보이던 에셋 버그 보정입니다.
+* **`ResultTitleProbe`** (`Diagnostics/ResultTitleProbe.cs`, 관찰 전용): `PnlVictory.OnVictory` 2.5초 뒤 활성 `SetSelectedMusicNameTxt`의 텍스트·활성 체인·`m_PreWidth`/`m_LongBound`를 한 줄로 기록합니다.
+
 ### 📂 [Battle/Judge/AutoPlayPatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AutoPlayPatch.cs)
 * **`DBSkill_SetAutoPlay_Patch`**: 스킬 오토플레이 여부를 결정하는 `DBSkill.SetAutoPlay` 메서드를 후킹합니다. `config.txt`의 `오토플레이=true`면 `enable = true`로 강제하고, `false`면 몽유소녀 린(수면 린)이 스테이지 시작 스킬 적용 중(`SkillManager_Apply_Patch`가 표시한 `SkillManager.Apply` 실행 범위, 같은 프레임)에 거는 강제 오토플레이만 해제해 직접 플레이할 수 있게 합니다(곡 진행 중 `000501`·`84-0` 기믹은 유지). 공식 곡 퀴즈/자동타격 기믹 차트(`ChartGimmickOverrideState.IsActive`)에서는 `config.txt` 설정을 우회해 원본 `enable` 값을 그대로 유지합니다. `ModConfig.EnableAutoPlay`가 꺼져 있으면 `Prepare()`에서 훅 자체가 설치되지 않습니다.
 * 수면 린 강제 오토를 해제하면 `SleepyZzzTint.OnAutoPlaySuppressed()`로 표시해, 뒤이어 생성되는 캐릭터의 zzz(`ParSleepySkill`)를 빨간색으로 바꿉니다([Battle/Scene/SleepyZzzTintPatch.cs](../../muse%20dash%20test/Patches/Battle/Scene/SleepyZzzTintPatch.cs)).
 * **`SkillManager_Apply_Patch`**: `SkillManager.Apply`(스테이지 시작 시 캐릭터·엘핀 스킬 적용) Prefix/Postfix로 실행 범위를 `Time.frameCount`로 표시합니다. `timeFromMusicStart`는 `PnlBattle.GameStart`에서야 리셋되는 전역 스톱워치라 시작 판별에 쓸 수 없습니다(막다른 길 참고). 판별 규칙은 `Core/AutoPlayRules.cs`.
-* **`BattleHelper_isAutoSleepy_ManualPlay_Patch`**: `BattleHelper.isAutoSleepy` 게터 Postfix. 이번 판에 수면 린 강제 오토를 해제했으면(`SkillManager_Apply_Patch.SuppressedThisBattle`, 판 시작마다 초기화) false를 돌려줍니다. 게임 호출처는 `GameMusic.BattleEnd`(true면 `UI/OnShowVictory` 생략 → 결과 화면 곡 제목·풀콤보/AP 배너 없음), `PnlVictory.SetScore`(신기록 표시 숨김), `StageBattleComponent.Exit`(퀘스트 집계 생략) 3곳입니다. 규칙은 `AutoPlayRules.ResolveIsAutoSleepy`.
+* **`BattleHelper_isAutoSleepy_ManualPlay_Patch`**: `BattleHelper.isAutoSleepy` 게터 Postfix. 이번 판에 수면 린 강제 오토를 해제했으면(`SkillManager_Apply_Patch.SuppressedThisBattle`, 판 시작마다 초기화) false를 돌려줍니다. 게임 호출처는 `GameMusic.BattleEnd`(true면 `UI/OnShowVictory` 생략 → 결과 화면 풀콤보/AP 배너 없음), `PnlVictory.SetScore`(신기록 표시 숨김), `StageBattleComponent.Exit`(퀘스트 집계 생략) 3곳입니다. 규칙은 `AutoPlayRules.ResolveIsAutoSleepy`.
 
 ### 📂 [Battle/Judge/ForcePerfectPatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/ForcePerfectPatch.cs)
 `config.txt`의 `강제퍼펙트=true`일 때 **친 노트의 판정을** Perfect로 승격시키는 패치입니다(공식 퀴즈/자동타격 기믹 차트에서는 `ChartGimmickOverrideState.IsActive`에 의해 우회되며, 선행 승격된 판정표도 `Load` Postfix에서 즉시 원본 복원됩니다). 오토플레이(입력 대행)와는 무관하며, 노트 입력과 타이밍은 그대로 사람이 칩니다.
