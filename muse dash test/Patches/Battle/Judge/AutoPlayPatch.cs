@@ -104,6 +104,7 @@ namespace muse_dash_test
         {
             try
             {
+                SleepyZzzTint.OnStageSkillApplyStart();
                 s_ScopeFrame = UnityEngine.Time.frameCount;
             }
             catch (Exception ex)
