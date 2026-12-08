@@ -15,7 +15,9 @@ namespace muse_dash_test
     /// <summary>
     /// 2025 만우절 퀴즈 배틀(<c>84-0</c> <c>FoolQaActManager</c>) 및 <c>BattleQuestion</c> / 물음표 노트(<c>001101</c>·<c>001102</c>)
     /// 메서드 흐름을 관찰하는 진단 전용 패치입니다. 게임 동작은 전혀 바꾸지 않습니다.
-    /// <see cref="ModConfig.EnableQuizDiagnostics"/>(기본 false)가 켜졌을 때만 훅을 설치하고 Info([QuizDiag]) 로그를 남깁니다.
+    /// 훅은 항상 설치되며, 기믹 차트(물음표/퀴즈·자동 타격, <c>ChartGimmickOverrideState.EvaluateForBattle</c> 판별)에서만
+    /// Info([QuizDiag]) 로그를 남깁니다(<see cref="GimmickDiagLog"/>). 판별 전에 불린 호출은 모아 두었다가 함께 내보냅니다.
+    /// <see cref="ModConfig.EnableQuizDiagnostics"/>를 켜면 모든 곡에서 남깁니다. 대상 메서드는 모두 non-virtual입니다(6.7.0 확인).
     /// </summary>
     [HarmonyPatch]
     public static partial class QuizDiagnosticsPatches
@@ -25,7 +27,7 @@ namespace muse_dash_test
         private static string lastSelectUid = string.Empty;
         private static bool? lastSelectResult;
 
-        public static bool Prepare() => ModConfig.EnableQuizDiagnostics;
+        public static bool Prepare() => true;
 
         [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.FoolHandler), new Type[] { typeof(Il2CppSystem.Collections.Generic.List<MusicData>) })]
         [HarmonyPrefix]
@@ -69,7 +71,7 @@ namespace muse_dash_test
 
                 lastSelectUid = curUid;
                 lastSelectResult = __result;
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.IsSelectFoolQaActSong() -> {__result} (uid={curUid})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.IsSelectFoolQaActSong() -> {__result} (uid={curUid})");
             }
             catch (Exception ex)
             {
@@ -83,7 +85,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.ReplaceLegendRoleAndElfinInCurrentScene() (uid={TryGetCurrentUid() ?? "(null)"})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.ReplaceLegendRoleAndElfinInCurrentScene() (uid={TryGetCurrentUid() ?? "(null)"})");
             }
             catch (Exception ex)
             {
@@ -99,7 +101,7 @@ namespace muse_dash_test
             {
                 bool hasActData = __instance != null && __instance.m_ActData != null;
                 bool hasActView = __instance != null && __instance.m_ActView != null;
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.GamePreload(ctrl={(ctrl != null)}, actData={hasActData}, actView={hasActView})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.GamePreload(ctrl={(ctrl != null)}, actData={hasActData}, actView={hasActView})");
             }
             catch (Exception ex)
             {
@@ -113,7 +115,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.GameStart() ({FormatFoolPoints(__instance)})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.GameStart() ({FormatFoolPoints(__instance)})");
             }
             catch (Exception ex)
             {
@@ -127,7 +129,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.OnAnswerCompleted(answerResult={answerResult}, {FormatFoolPoints(__instance)}, {FormatMusicData(md)})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.OnAnswerCompleted(answerResult={answerResult}, {FormatFoolPoints(__instance)}, {FormatMusicData(md)})");
             }
             catch (Exception ex)
             {
@@ -141,7 +143,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.ShowCharacterRepliedEffects(answerRes={answerRes}, {FormatMusicData(md)})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.ShowCharacterRepliedEffects(answerRes={answerRes}, {FormatMusicData(md)})");
             }
             catch (Exception ex)
             {
@@ -155,7 +157,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.OnBossEnter() ({FormatFoolPoints(__instance)})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.OnBossEnter() ({FormatFoolPoints(__instance)})");
             }
             catch (Exception ex)
             {
@@ -169,7 +171,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.GameVictory() ({FormatFoolPoints(__instance)})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.GameVictory() ({FormatFoolPoints(__instance)})");
             }
             catch (Exception ex)
             {
@@ -183,7 +185,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.GameOnFailed() ({FormatFoolPoints(__instance)})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.GameOnFailed() ({FormatFoolPoints(__instance)})");
             }
             catch (Exception ex)
             {
@@ -197,7 +199,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.GameEndFailed() ({FormatFoolPoints(__instance)})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.GameEndFailed() ({FormatFoolPoints(__instance)})");
             }
             catch (Exception ex)
             {
@@ -211,7 +213,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] FoolQaActManager.GameEnd() ({FormatFoolPoints(__instance)})");
+                GimmickDiagLog.Write($"[QuizDiag] FoolQaActManager.GameEnd() ({FormatFoolPoints(__instance)})");
             }
             catch (Exception ex)
             {
@@ -233,7 +235,7 @@ namespace muse_dash_test
 
                 int qCount = __instance.m_BattleQuestionList != null ? __instance.m_BattleQuestionList.Count : -1;
                 int locCount = __instance.m_BattleQuestionLocalizedList != null ? __instance.m_BattleQuestionLocalizedList.Count : -1;
-                ModLogger.Msg($"[QuizDiag] BattleQuestionData.InitData() -> inited={__instance.m_DataInited}, list={qCount}, localized={locCount}, showNum={__instance.m_ShowQuestionNumber}");
+                GimmickDiagLog.Write($"[QuizDiag] BattleQuestionData.InitData() -> inited={__instance.m_DataInited}, list={qCount}, localized={locCount}, showNum={__instance.m_ShowQuestionNumber}");
             }
             catch (Exception ex)
             {
@@ -247,7 +249,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] BattleQuestionData.RandomSelectQuestion() -> {FormatQuestionState(__result)}");
+                GimmickDiagLog.Write($"[QuizDiag] BattleQuestionData.RandomSelectQuestion() -> {FormatQuestionState(__result)}");
             }
             catch (Exception ex)
             {
@@ -262,7 +264,7 @@ namespace muse_dash_test
             try
             {
                 string stateText = __instance != null ? FormatQuestionState(__instance.CurQuestionInfo) : "ctx=null";
-                ModLogger.Msg($"[QuizDiag] BattleQuestionContext.ResetShowQuestion() -> {stateText}");
+                GimmickDiagLog.Write($"[QuizDiag] BattleQuestionContext.ResetShowQuestion() -> {stateText}");
             }
             catch (Exception ex)
             {
@@ -277,7 +279,7 @@ namespace muse_dash_test
             try
             {
                 string stateText = __instance != null ? FormatQuestionState(__instance.CurQuestionInfo) : "ctx=null";
-                ModLogger.Msg($"[QuizDiag] BattleQuestionContext.ClearShowQuestion() -> {stateText}");
+                GimmickDiagLog.Write($"[QuizDiag] BattleQuestionContext.ClearShowQuestion() -> {stateText}");
             }
             catch (Exception ex)
             {
@@ -292,7 +294,7 @@ namespace muse_dash_test
             try
             {
                 bool hasData = __instance != null && __instance.m_Data != null;
-                ModLogger.Msg($"[QuizDiag] BattleQuestionContext.BindData() -> hasData={hasData}");
+                GimmickDiagLog.Write($"[QuizDiag] BattleQuestionContext.BindData() -> hasData={hasData}");
             }
             catch (Exception ex)
             {
@@ -306,8 +308,8 @@ namespace muse_dash_test
         {
             try
             {
-                string viewName = view != null ? view.GetType().Name : "(null)";
-                ModLogger.Msg($"[QuizDiag] BattleQuestionContext.BindView(view={viewName})");
+                // 한 판에 수천 번 불려(84-0 진입 전 7411회 실측) 줄로 남기면 다른 호출 로그를 덮으므로 횟수만 셉니다.
+                GimmickDiagLog.Count("BattleQuestionContext.BindView", view != null ? "view" : "null");
             }
             catch (Exception ex)
             {
@@ -324,7 +326,7 @@ namespace muse_dash_test
                 bool hasUi = __instance != null && __instance.m_UiShowCanvas != null;
                 bool hasCam = __instance != null && __instance.m_BattleQuestionCamera != null;
                 bool hasView = __instance != null && __instance.m_View != null;
-                ModLogger.Msg($"[QuizDiag] BattleQuestionCoreController.Awake(ui={hasUi}, cam={hasCam}, view={hasView})");
+                GimmickDiagLog.Write($"[QuizDiag] BattleQuestionCoreController.Awake(ui={hasUi}, cam={hasCam}, view={hasView})");
             }
             catch (Exception ex)
             {
@@ -339,7 +341,7 @@ namespace muse_dash_test
             try
             {
                 string stateText = TryFormatCurrentContextState();
-                ModLogger.Msg($"[QuizDiag] BattleQuestionCoreController.OnQuestionShow({FormatMusicData(md)}, {stateText})");
+                GimmickDiagLog.Write($"[QuizDiag] BattleQuestionCoreController.OnQuestionShow({FormatMusicData(md)}, {stateText})");
             }
             catch (Exception ex)
             {
@@ -354,7 +356,7 @@ namespace muse_dash_test
             try
             {
                 string stateText = TryFormatCurrentContextState();
-                ModLogger.Msg($"[QuizDiag] BattleQuestionCoreController.OnQuestionAnswered({FormatMusicData(md)}, {stateText})");
+                GimmickDiagLog.Write($"[QuizDiag] BattleQuestionCoreController.OnQuestionAnswered({FormatMusicData(md)}, {stateText})");
             }
             catch (Exception ex)
             {
@@ -382,7 +384,7 @@ namespace muse_dash_test
         {
             try
             {
-                ModLogger.Msg($"[QuizDiag] BattleQuestionCoreController.OnAutoPlayStateChanged(isAutoPlay={isAutoPlay})");
+                GimmickDiagLog.Write($"[QuizDiag] BattleQuestionCoreController.OnAutoPlayStateChanged(isAutoPlay={isAutoPlay})");
             }
             catch (Exception ex)
             {

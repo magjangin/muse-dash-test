@@ -16,12 +16,20 @@ namespace muse_dash_test
         private bool stageEnded = false;
         private UnityEngine.UI.Text targetTextComponent = null;
         private int attemptedHealthBarId = 0;
+        private bool battleActive = false;
+        private readonly HealthBarSearchGate searchGate = new HealthBarSearchGate();
 
         // 워터마크 복구 검사 주기. 매 프레임 텍스트를 읽지 않기 위한 스로틀입니다.
         private float noteEventTimer = 0f;
         private const float NoteEventCheckInterval = 0.1f;
 
         public bool IsInStage => isInStage;
+
+        /// <summary>
+        /// 배틀 화면(PnlBattle)이 떠 있고 결과 연출로 넘어가지 않은 상태. 체력바 발견 여부와 무관해
+        /// 체력바가 없는 공식 퀴즈 기믹 곡(레전드 모드)에서도 참입니다. 끊김 계측 같은 관찰용으로만 씁니다.
+        /// </summary>
+        public bool IsBattleRunning => battleActive && !stageEnded;
         public static bool IsInStageStatic { get; private set; } = false;
 
         /// <summary>
@@ -31,6 +39,7 @@ namespace muse_dash_test
         {
             stageEnded = false;
             attemptedHealthBarId = 0;
+            searchGate.Reset();
             HealthBarFinder.ResetCache();
             HywTextStyler.ResetCache();
         }
@@ -51,6 +60,8 @@ namespace muse_dash_test
             targetTextComponent = null;
             attemptedHealthBarId = 0;
             noteEventTimer = 0f;
+            battleActive = false;
+            searchGate.Reset();
         }
 
         /// <summary>
@@ -80,6 +91,7 @@ namespace muse_dash_test
         {
             var pnl = Il2CppAssets.Scripts.UI.Panels.PnlBattle.instance;
             bool isBattleActive = pnl != null && pnl.CurrentBattleUIComp != null && pnl.gameObject != null && pnl.gameObject.activeInHierarchy;
+            battleActive = isBattleActive;
 
             if (!isBattleActive)
             {
@@ -107,11 +119,19 @@ namespace muse_dash_test
                 targetTextComponent = null;
             }
 
+            // 체력바가 끝내 안 나오는 판(공식 퀴즈 기믹 곡의 레전드 모드 등)은 검색을 멈춰
+            // 0.5초마다 이름 16개로 씬 전체를 뒤지는 검색이 판 내내 반복되지 않게 합니다.
+            if (!isInStage && !searchGate.ShouldSearch())
+            {
+                return;
+            }
+
             var healthBarGo = HealthBarFinder.FindHealthBar();
             bool foundHealth = healthBarGo != null;
 
             if (foundHealth)
             {
+                searchGate.OnFound();
                 int barId = healthBarGo.GetInstanceID();
                 if (!isInStage)
                 {
@@ -140,6 +160,10 @@ namespace muse_dash_test
             }
             else
             {
+                if (searchGate.OnMiss(Time.unscaledTime))
+                {
+                    ModLogger.Msg($"[HywHpTextMod] 배틀 화면이 뜬 뒤 {HealthBarSearchGate.GiveUpSeconds:F0}초 동안 체력바가 없어 이번 판은 체력바 검색을 멈춥니다 (공식 퀴즈 기믹 곡 등 체력바 없는 판).");
+                }
                 LeaveStage("[HywHpTextMod] 스테이지 종료 감지.");
             }
         }
