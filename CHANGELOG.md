@@ -5,6 +5,8 @@ v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/
 
 ## [Unreleased]
 
+## [0.17.26] - 2026-12-08
+
 - **DJMAX 결과 화면 레이아웃에서 긴 곡 제목이 안 보이던 게임 원본 버그 보정 (`VictoryLongTitleFixPatch`)**:
   - 게임 번들 원본의 `Djmax/PnlVictory/.../ImgSongTittleMask/MaskPos`만 비활성으로 저장돼 있어, 폭이 기준(484)보다 넓은 제목(예: Memory of Beach)은 스크롤 텍스트가 통째로 숨어 결과 화면에 제목이 비었습니다. Default·Arknights·4:3 레이아웃은 정상입니다.
   - 결과 화면이 뜰 때 꺼져 있는 긴 제목 스크롤 컨테이너를 켭니다. 짧은 제목은 컨트롤러가 텍스트를 개별로 끄므로 영향이 없습니다.
