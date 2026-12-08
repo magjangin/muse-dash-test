@@ -25,6 +25,13 @@ namespace muse_dash_test
             s_Gate.Write(line);
         }
 
+        /// <summary>한 판에 수천 번 불리는 메서드는 줄 대신 횟수만 셉니다(<see cref="GimmickDiagGate.Count"/>).</summary>
+        internal static void Count(string name, string variant)
+        {
+            s_Gate.ForceAll = ModConfig.EnableQuizDiagnostics;
+            s_Gate.Count(name, variant);
+        }
+
         internal static void Decide(bool isGimmickChart, string uid)
         {
             s_Gate.ForceAll = ModConfig.EnableQuizDiagnostics;
@@ -38,6 +45,7 @@ namespace muse_dash_test
 
         internal static void OnBattleEnded()
         {
+            s_Gate.ForceAll = ModConfig.EnableQuizDiagnostics;
             s_Gate.OnBattleEnded();
         }
     }

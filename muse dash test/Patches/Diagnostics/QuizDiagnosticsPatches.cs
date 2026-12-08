@@ -308,8 +308,8 @@ namespace muse_dash_test
         {
             try
             {
-                string viewName = view != null ? view.GetType().Name : "(null)";
-                GimmickDiagLog.Write($"[QuizDiag] BattleQuestionContext.BindView(view={viewName})");
+                // 한 판에 수천 번 불려(84-0 진입 전 7411회 실측) 줄로 남기면 다른 호출 로그를 덮으므로 횟수만 셉니다.
+                GimmickDiagLog.Count("BattleQuestionContext.BindView", view != null ? "view" : "null");
             }
             catch (Exception ex)
             {
