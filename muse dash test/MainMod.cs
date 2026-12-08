@@ -209,12 +209,20 @@ namespace muse_dash_test
             // (정적 메서드 그룹의 델리게이트 캐시는 C# 11부터입니다. csproj의 LangVersion을 낮추면 다시 매번 할당됩니다.)
             // 아래 본문들은 전부 static이어야 합니다. 인스턴스 메서드 그룹은 대상 객체까지 함께
             // 담아야 하므로 C# 11에서도 캐시되지 않고, 매 프레임 델리게이트를 새로 할당합니다.
+            // 진단: 배틀 중 프레임 끊김 요약. 맨 앞에 두어야 직전 프레임(OnUpdate·OnGUI)의 모드 작업 시간을 정확히 가져갑니다.
+            FeatureGuard.Run("BattleHitchProbe", UpdateBattleHitchProbe);
             FeatureGuard.Run("ConfigFile.Reload", InputOverlay.LoadConfigIfNeeded);
             FeatureGuard.Run("HwaSync.Battle", HwaSyncManager.HandleBattleSynchronization);
             FeatureGuard.Run("StageCheck", UpdateStageCheck);
             FeatureGuard.Run("ExperimentStage", HandleExperimentStageUpdate);
             FeatureGuard.Run("ExperimentHitPoint", UpdateExperimentHitPoint);
             FeatureGuard.Run("KeysoundProbe.F8", KeysoundProbe.PollMarkKey); // 진단: 키음이 안 들린 순간 F8로 표시
+            FeatureGuard.Run("ResultTitleProbe", ResultTitleProbe.Update); // 진단: 결과 화면 곡 제목 상태 1회 기록
+        }
+
+        private static void UpdateBattleHitchProbe()
+        {
+            BattleHitchProbe.Update(hywStageManager != null && hywStageManager.IsInStage);
         }
 
         private static void UpdateStageCheck()

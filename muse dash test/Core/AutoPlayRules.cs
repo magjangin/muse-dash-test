@@ -36,5 +36,16 @@ namespace muse_dash_test
         {
             return scopeFrame != NoFrame && scopeFrame == currentFrame;
         }
+
+        /// <summary>
+        /// 게임의 <c>BattleHelper.isAutoSleepy</c>(수면 린 오토 판정)에 돌려줄 값을 정합니다.
+        /// 게임은 이 값이 true면 결과 화면 풀콤보 배너 연출(<c>UI/OnShowVictory</c>)과
+        /// 신기록 표시, 퀘스트(Task) 집계를 건너뜁니다. 이번 판에 강제 오토를 해제해 직접 쳤다면 false로 돌려
+        /// 일반 캐릭터와 같은 결과 화면을 보여 줍니다. 해제하지 않은 판은 게임 값을 그대로 둡니다.
+        /// </summary>
+        public static bool ResolveIsAutoSleepy(bool gameValue, bool suppressedThisBattle)
+        {
+            return gameValue && !suppressedThisBattle;
+        }
     }
 }

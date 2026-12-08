@@ -34,6 +34,7 @@ namespace muse_dash_test.Patches.Battle.UI
             try
             {
                 ModLogger.Verbose("🏆 [PnlVictory.OnVictory.Postfix] 실행 완료!");
+                ResultTitleProbe.Arm();
                 if (__instance != null && ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
                     LogVictoryDetails(__instance);
