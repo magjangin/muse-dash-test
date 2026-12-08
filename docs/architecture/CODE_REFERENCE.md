@@ -97,7 +97,8 @@ MelonLoader 모드 진입점 클래스입니다.
 * **`EnableAPMod` 스위치**: `AddScore`·`IsFullCombo` 훅과 `OnShowVictory`의 배너 교체는 `ModConfig.EnableAPMod`가 꺼져 있으면 건너뜁니다. 반면 정확도 오버라이드 및 `GetAccuracy`에서의 `ActiveTarget` 캐싱, 그리고 `OnShowVictory` 앞부분의 **스테이지 종료 표시(`HywStageManager.MarkStageEnded`)·커스텀 곡 기록 저장(`CustomRecordStore.SaveResult`)** 은 `EnableAPMod` 게이트보다 먼저 실행되므로 스위치를 꺼도 정상 동작합니다(배틀 BGM/BGA는 승리 배너에서 끊지 않고 바닐라처럼 곡 꼬리를 끝까지 들려준 뒤 `End`/`Exit`/`Release`에서 정지합니다).
 
 ### 📂 [Battle/Judge/AutoPlayPatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AutoPlayPatch.cs)
-* **`DBSkill_SetAutoPlay_Patch`**: 스킬 오토플레이 여부를 결정하는 `DBSkill.SetAutoPlay` 메서드를 후킹합니다. `config.txt`의 `오토플레이=true`면 `enable = true`로 강제하고, `false`면 몽유소녀 린(수면 린, `selectedRole == 2`)이 스테이지 시작 시(`timeFromMusicStart <= 0`) 거는 강제 오토플레이만 해제해 직접 플레이할 수 있게 합니다(곡 진행 중 `000501`·`84-0` 기믹은 유지). 공식 곡 퀴즈/자동타격 기믹 차트(`ChartGimmickOverrideState.IsActive`)에서는 `config.txt` 설정을 우회해 원본 `enable` 값을 그대로 유지합니다. `ModConfig.EnableAutoPlay`가 꺼져 있으면 `Prepare()`에서 훅 자체가 설치되지 않습니다.
+* **`DBSkill_SetAutoPlay_Patch`**: 스킬 오토플레이 여부를 결정하는 `DBSkill.SetAutoPlay` 메서드를 후킹합니다. `config.txt`의 `오토플레이=true`면 `enable = true`로 강제하고, `false`면 몽유소녀 린(수면 린)이 스테이지 시작 스킬 적용 중(`SkillManager_Apply_Patch`가 표시한 `SkillManager.Apply` 실행 범위, 같은 프레임)에 거는 강제 오토플레이만 해제해 직접 플레이할 수 있게 합니다(곡 진행 중 `000501`·`84-0` 기믹은 유지). 공식 곡 퀴즈/자동타격 기믹 차트(`ChartGimmickOverrideState.IsActive`)에서는 `config.txt` 설정을 우회해 원본 `enable` 값을 그대로 유지합니다. `ModConfig.EnableAutoPlay`가 꺼져 있으면 `Prepare()`에서 훅 자체가 설치되지 않습니다.
+* **`SkillManager_Apply_Patch`**: `SkillManager.Apply`(스테이지 시작 시 캐릭터·엘핀 스킬 적용) Prefix/Postfix로 실행 범위를 `Time.frameCount`로 표시합니다. `timeFromMusicStart`는 `PnlBattle.GameStart`에서야 리셋되는 전역 스톱워치라 시작 판별에 쓸 수 없습니다(막다른 길 참고). 판별 규칙은 `Core/AutoPlayRules.cs`.
 
 ### 📂 [Battle/Judge/ForcePerfectPatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/ForcePerfectPatch.cs)
 `config.txt`의 `강제퍼펙트=true`일 때 **친 노트의 판정을** Perfect로 승격시키는 패치입니다(공식 퀴즈/자동타격 기믹 차트에서는 `ChartGimmickOverrideState.IsActive`에 의해 우회되며, 선행 승격된 판정표도 `Load` Postfix에서 즉시 원본 복원됩니다). 오토플레이(입력 대행)와는 무관하며, 노트 입력과 타이밍은 그대로 사람이 칩니다.
@@ -401,6 +402,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `SafeAccess.cs` | 진단·방어적 조회의 예외 삼킴 + Verbose 원인 기록 |
 | `AccuracyMath.cs` | 커스텀 곡 정확도 수식과 ALL PERFECT 판정(`IsAllPerfect`: FC+Great0+Miss0+Cool0+100%, `UnreadableJudgeCount` = -1)(게임 비의존) |
 | `AgingCurveAnalyzer.cs` · `AgingCurveModels.cs` | 플레이 중 타격 오차·분산(UR)·후반 지구력·고밀도 처리력을 분석해 피지컬 나이와 진단서를 산출하는 재미 모드 엔진과 스냅샷/리포트 모델(게임 비의존) |
+| `AutoPlayRules.cs` | `DBSkill.SetAutoPlay` 최종 값 규칙(공식 기믹 차트 우선 → `config.txt` 오토플레이 → 스킬 적용 범위 안의 수면 린 켜기 요청 해제)과 같은 프레임 범위 판정(게임 비의존) |
 | `ForcePerfectRules.cs` | 강제 퍼펙트 승격 대상 판정(`Cool`/`Great`)과 `m_TimeNodeOrders` 원본 백업·복원 상태(`TimeNodeOrderBackup`, 게임 비의존) |
 | `JudgmentBarRules.cs` | 판정바 입력 시각 결정 규칙(`ResolveInputTimeSeconds`: 스킬/엘핀 자동 타격 제외 및 0.25s 폴백, 게임 비의존) |
 | `PlayRecordMerge.cs` | 이전 기록과 새 판을 합치는 규칙(최고 기록과 달성 배지 분리) |
