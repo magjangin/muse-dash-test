@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [Unreleased]
+
+- **수면 린 강제 오토플레이 해제가 두 번째 판부터 안 되던 버그 수정 (`AutoPlayPatch` · `AutoPlayRules`)**:
+  - `config.txt`의 `오토플레이=false`여도 재시작·다음 곡부터 몽유소녀 린(수면 린)이 다시 자동으로 플레이되던 문제를 고쳤습니다.
+  - 원인: 시작 판별에 쓰던 `timeFromMusicStart`는 `PnlBattle.GameStart`에서야 리셋되는 전역 스톱워치(`GameGlobal.stopwatch`) 값이라, 그보다 먼저 실행되는 `SleepSkill.Apply` 시점에는 직전 판의 경과 시간이 남아 있었습니다.
+  - 이제 `SkillManager.Apply` 실행 범위(같은 프레임)에 들어온 켜기 요청만 수면 린 것으로 보고 해제합니다. 곡 진행 중 `000501`·`84-0` 기믹 오토플레이와 공식 기믹 차트 우회는 그대로입니다. 로직 테스트 5개를 추가했습니다.
+
 ## [0.17.25] - 2026-12-08
 
 공식 퀴즈/자동타격 기믹 차트의 `config.txt` 플레이 보조 설정 우회 기능과 36차 전수 감사(버그·스킨 VRAM 누수·업데이트 내성·성능 병목·도구·문서 동기화) 결과를 반영했습니다(Release·`SignatureDumper` 빌드 경고 0, 로직 테스트 305개 통과).

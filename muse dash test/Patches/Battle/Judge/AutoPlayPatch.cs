@@ -1,24 +1,29 @@
 using HarmonyLib;
 using System;
-using System.Runtime.CompilerServices;
 using Il2CppAssets.Scripts.Database;
-using Il2CppFormulaBase;
+using Il2CppAssets.Scripts.GameCore.Managers;
 
 namespace muse_dash_test
 {
     // === 오토플레이 설정 파일 연동 패치 ===
     // - config.txt의 '오토플레이'가 true일 때: DBSkill.SetAutoPlay(true)로 강제 활성화합니다.
     // - config.txt의 '오토플레이'가 false일 때:
-    //   • 몽유소녀 린(수면 린, selectedRole == 2)이 스테이지 시작 시 거는 강제 오토플레이(SleepSkill.Apply)는
+    //   • 몽유소녀 린(수면 린)이 스테이지 시작 시 거는 강제 오토플레이(SleepSkill.Apply)는
     //     꺼서 직접 플레이할 수 있게 합니다(체력 200 효과는 그대로 유지).
     //   • 곡 진행 중의 게임 기믹 오토플레이(000501 기믹, 84-0 퀴즈 등)는 덮어쓰지 않고 그대로 통과시킵니다.
-    //   • SleepSkill.Apply는 IL2CPP virtual 메서드이므로 직접 패치하지 않고 non-virtual DBSkill.SetAutoPlay에서만 판별합니다.
+    // - 판별 규칙은 AutoPlayRules(순수 로직, 로직 테스트 대상)에 있습니다.
+    //
+    // 수면 린 판별 방식 (2026-12-08 수정):
+    //   GameSceneMainController.Start 순서는 InitGame() → SkillManager.Apply() → SleepSkill.Apply()
+    //   → DBSkill.SetAutoPlay(true) → … → PnlBattle.GameStart()(GameGlobal.stopwatch 리셋)입니다.
+    //   timeFromMusicStart는 그 전역 스톱워치 경과값이라 SleepSkill.Apply 시점에는 직전 판 시간이 남아 있습니다.
+    //   그래서 'timeFromMusicStart <= 0'으로 판별하면 세션 첫 판 이후(재시작·다음 곡)에는 강제 오토가 풀리지 않았습니다.
+    //   지금은 SkillManager.Apply 실행 범위(같은 프레임)에 들어온 켜기 요청만 수면 린 것으로 봅니다.
+    //   SleepSkill.Apply는 IL2CPP virtual 메서드이므로 직접 패치하지 않습니다.
 
     [HarmonyPatch(typeof(DBSkill), nameof(DBSkill.SetAutoPlay), new Type[] { typeof(bool) })]
     public class DBSkill_SetAutoPlay_Patch
     {
-        private const int SleepyRinRoleIndex = 2; // Character_2 (SleepSkill)
-
         public static bool Prepare() => ModConfig.EnableAutoPlay;
 
         public static void Prefix(DBSkill __instance, ref bool enable)
@@ -27,55 +32,44 @@ namespace muse_dash_test
             try
             {
                 bool original = enable;
-                if (ChartGimmickOverrideState.IsActive || FoolQuizHelper.IsOfficialBattleFoolQaSong())
+                bool officialGimmick = ChartGimmickOverrideState.IsActive || FoolQuizHelper.IsOfficialBattleFoolQaSong();
+                if (officialGimmick)
                 {
                     // 공식 곡 물음표/퀴즈·자동 타격 기믹 차트에서는 config.txt 설정을 무시하고 공식 기믹의 enable 값을 그대로 따릅니다.
                     ModLogger.Verbose($"[AutoPlayPatch] 공식 기믹 차트 우선 적용: DBSkill.SetAutoPlay({enable}) 원본 유지");
                     return;
                 }
 
-                if (InputOverlay.forceAutoPlay)
+                bool configAutoPlay = InputOverlay.forceAutoPlay;
+                bool inStageSkillApply = SkillManager_Apply_Patch.IsInScope;
+                enable = AutoPlayRules.ResolveEnable(original, configAutoPlay, officialGimmick, inStageSkillApply);
+
+                if (configAutoPlay)
                 {
-                    enable = true;
                     // 원래 false였던 호출을 모드가 true로 바꾼 경우만 기록합니다.
                     // 이후 게임 자체(예: 수면 린 SleepSkill.Apply)가 true로 호출하면 플래그를 내려
                     // 공식 기믹 차트에서 캐릭터 고유 오토플레이까지 꺼지지 않도록 보호합니다.
                     ChartGimmickOverrideState.ForcedAutoPlayBeforeLoad = !original;
                 }
-                else if (enable && IsSleepyRinStageInit())
-                {
-                    // config.txt의 '오토플레이'가 꺼져 있을 때 수면 린의 시작 시 강제 오토플레이를 비활성화합니다.
-                    enable = false;
-                }
 
-                if (original != enable)
+                if (original && !enable)
                 {
-                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 인자 변경: {original} -> {enable}");
+                    // 판당 한 번(스테이지 시작 스킬 적용 시)만 나오는 요약 줄입니다.
+                    ModLogger.Msg("[AutoPlayPatch] 수면 린 시작 시 강제 오토플레이를 해제했습니다 (config.txt 오토플레이=false).");
+                }
+                else if (original != enable)
+                {
+                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 인자 변경: {original} -> {enable} (config.txt 오토플레이)");
                 }
                 else
                 {
-                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 호출: enable={enable} (유지)");
+                    ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay 호출: enable={enable} (유지, 스킬적용중={inStageSkillApply})");
                 }
             }
             catch (Exception ex)
             {
                 ModLogger.Error($"[DBSkill.SetAutoPlay.Prefix] Prefix 예외 발생: {ex}");
             }
-        }
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static bool IsSleepyRinStageInit()
-        {
-            var stage = GlobalDataBase.s_DbBattleStage;
-            if (stage == null || stage.selectedRole != SleepyRinRoleIndex)
-            {
-                return false;
-            }
-
-            // SleepSkill.Apply()는 StageBattleComponent.InitGame() 직전(곡 시작 전, timeFromMusicStart <= 0)에 호출됩니다.
-            // 곡 진행 중(timeFromMusicStart > 0)의 000501 기믹·84-0 퀴즈 오토플레이는 건드리지 않습니다.
-            var sbc = StageBattleComponent.instance;
-            return sbc == null || sbc.timeFromMusicStart <= 0f;
         }
 
         public static void Postfix(DBSkill __instance, bool enable)
@@ -89,6 +83,38 @@ namespace muse_dash_test
             {
                 ModLogger.Error($"[DBSkill.SetAutoPlay.Postfix] Postfix 예외 발생: {ex}");
             }
+        }
+    }
+
+    /// <summary>
+    /// 스테이지 시작 시 캐릭터·엘핀 스킬을 적용하는 <c>SkillManager.Apply</c>의 실행 범위를 표시합니다.
+    /// 이 범위 안에서 들어오는 <c>DBSkill.SetAutoPlay(true)</c>는 수면 린 <c>SleepSkill.Apply</c>뿐입니다.
+    /// </summary>
+    [HarmonyPatch(typeof(SkillManager), nameof(SkillManager.Apply))]
+    public class SkillManager_Apply_Patch
+    {
+        private static int s_ScopeFrame = AutoPlayRules.NoFrame;
+
+        internal static bool IsInScope => AutoPlayRules.IsWithinStageSkillApply(s_ScopeFrame, UnityEngine.Time.frameCount);
+
+        public static bool Prepare() => ModConfig.EnableAutoPlay;
+
+        public static void Prefix()
+        {
+            try
+            {
+                s_ScopeFrame = UnityEngine.Time.frameCount;
+            }
+            catch (Exception ex)
+            {
+                s_ScopeFrame = AutoPlayRules.NoFrame;
+                ModLogger.Error($"[SkillManager.Apply.Prefix] Prefix 예외 발생: {ex}");
+            }
+        }
+
+        public static void Postfix()
+        {
+            s_ScopeFrame = AutoPlayRules.NoFrame;
         }
     }
 }
