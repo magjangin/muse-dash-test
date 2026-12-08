@@ -98,6 +98,7 @@ MelonLoader 모드 진입점 클래스입니다.
 
 ### 📂 [Battle/Judge/AutoPlayPatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AutoPlayPatch.cs)
 * **`DBSkill_SetAutoPlay_Patch`**: 스킬 오토플레이 여부를 결정하는 `DBSkill.SetAutoPlay` 메서드를 후킹합니다. `config.txt`의 `오토플레이=true`면 `enable = true`로 강제하고, `false`면 몽유소녀 린(수면 린)이 스테이지 시작 스킬 적용 중(`SkillManager_Apply_Patch`가 표시한 `SkillManager.Apply` 실행 범위, 같은 프레임)에 거는 강제 오토플레이만 해제해 직접 플레이할 수 있게 합니다(곡 진행 중 `000501`·`84-0` 기믹은 유지). 공식 곡 퀴즈/자동타격 기믹 차트(`ChartGimmickOverrideState.IsActive`)에서는 `config.txt` 설정을 우회해 원본 `enable` 값을 그대로 유지합니다. `ModConfig.EnableAutoPlay`가 꺼져 있으면 `Prepare()`에서 훅 자체가 설치되지 않습니다.
+* 수면 린 강제 오토를 해제하면 `SleepyZzzTint.OnAutoPlaySuppressed()`를 불러 zzz 이펙트를 빨간색으로 바꿉니다([Battle/Scene/SleepyZzzTintPatch.cs](../../muse%20dash%20test/Patches/Battle/Scene/SleepyZzzTintPatch.cs)).
 * **`SkillManager_Apply_Patch`**: `SkillManager.Apply`(스테이지 시작 시 캐릭터·엘핀 스킬 적용) Prefix/Postfix로 실행 범위를 `Time.frameCount`로 표시합니다. `timeFromMusicStart`는 `PnlBattle.GameStart`에서야 리셋되는 전역 스톱워치라 시작 판별에 쓸 수 없습니다(막다른 길 참고). 판별 규칙은 `Core/AutoPlayRules.cs`.
 
 ### 📂 [Battle/Judge/ForcePerfectPatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/ForcePerfectPatch.cs)
@@ -455,6 +456,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | 파일 | 역할 |
 | --- | --- |
 | `Scene/BossPatch.DynamicSwap.cs` | 보스 동적 스왑과 꺼진 보스 오브젝트 재활성화 |
+| `Scene/SleepyZzzTintPatch.cs` | 수면 린 강제 오토플레이를 해제한 판에서 zzz 이펙트(`AttackEffectManager.sleepSkillEffect`, `fx_sleep_skill`) 파티클 시작 색을 빨간색으로(`SleepyZzzTint`, 생성·해제 순서 무관, `PnlBattle.GameStart`에서 예정 표시 초기화) |
 | `Scene/FoolQuizPatch.cs` | `FoolQaActManager.IsSelectFoolQaActSong` 확장(가상 `84-0` 숙주), `BattleQuestionData.InitData` 커스텀 문항 주입 및 공식 퀴즈/자동타격 기믹 차트 `config.txt` 우회 상태(`ChartGimmickOverrideState`) |
 | `Scene/ChristmasFestivalPatch.cs` | 크리스마스 연출 강제(곡 `info.txt`·`ForceChristmas`) |
 | `Scene/NoteIdentityGuardPatch.cs` | 씬 배경 스왑 중 노트 무변형 보호(`StageBattleComponent`·`GameMusicScene`의 `IsIgnoreCurrentNoteChecking`) |

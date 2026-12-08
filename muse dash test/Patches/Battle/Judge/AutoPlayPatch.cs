@@ -56,6 +56,7 @@ namespace muse_dash_test
                 {
                     // 판당 한 번(스테이지 시작 스킬 적용 시)만 나오는 요약 줄입니다.
                     ModLogger.Msg("[AutoPlayPatch] 수면 린 시작 시 강제 오토플레이를 해제했습니다 (config.txt 오토플레이=false).");
+                    SleepyZzzTint.OnAutoPlaySuppressed();
                 }
                 else if (original != enable)
                 {

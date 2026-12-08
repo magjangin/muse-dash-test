@@ -5,6 +5,8 @@ v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/
 
 ## [Unreleased]
 
+- **수면 린 직접 플레이 표시: zzz 이펙트 빨간색 (`SleepyZzzTintPatch`)**:
+  - `config.txt`의 `오토플레이=false`로 수면 린 강제 오토플레이를 해제한 판에서는 머리 위 zzz 파티클(`fx_sleep_skill`, 동방 변형 포함)을 빨간색으로 표시합니다. 오토플레이가 켜진 판·공식 기믹 차트는 원래 색 그대로입니다.
 - **수면 린 강제 오토플레이 해제가 두 번째 판부터 안 되던 버그 수정 (`AutoPlayPatch` · `AutoPlayRules`)**:
   - `config.txt`의 `오토플레이=false`여도 재시작·다음 곡부터 몽유소녀 린(수면 린)이 다시 자동으로 플레이되던 문제를 고쳤습니다.
   - 원인: 시작 판별에 쓰던 `timeFromMusicStart`는 `PnlBattle.GameStart`에서야 리셋되는 전역 스톱워치(`GameGlobal.stopwatch`) 값이라, 그보다 먼저 실행되는 `SleepSkill.Apply` 시점에는 직전 판의 경과 시간이 남아 있었습니다.
