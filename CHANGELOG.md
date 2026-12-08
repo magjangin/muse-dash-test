@@ -3,6 +3,32 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.25] - 2026-12-08
+
+공식 퀴즈/자동타격 기믹 차트의 `config.txt` 플레이 보조 설정 우회 기능과 36차 전수 감사(버그·스킨 VRAM 누수·업데이트 내성·성능 병목·도구·문서 동기화) 결과를 반영했습니다(Release·`SignatureDumper` 빌드 경고 0, 로직 테스트 305개 통과).
+
+- **공식 퀴즈·자동타격 기믹 차트 `config.txt` 우회 (`BmsGimmickNotes` · `FoolQuizPatch` · `AutoPlayPatch` · `ForcePerfectPatch` · `ChangeFeverValuePatch` · `StageBattleComponentPatch`)**:
+  - 공식 곡 차트에 물음표/퀴즈(`84-0`·`001101`·`001102`) 또는 자동 타격(`000501`·`000502`) 기믹이 포함되면 `config.txt`의 플레이 보조 설정(오토플레이·강제퍼펙트·피버충전금지)을 우회해 공식 기믹이 순정대로 동작하도록 했습니다. 커스텀 곡은 공식 기믹 강제 우회를 적용하지 않고 해당 곡 폴더의 로직을 유지합니다.
+  - `StageBattleComponent.Load` Postfix에서 `ChartGimmickOverrideState.EvaluateForBattle()` 이후 선행 승격된 `m_TimeNodeOrders`를 즉시 원본 복원하고, `ForcePerfectState.OnSettingChanged`와 `AgingCurvePatches`/`AgingCurveSession`에도 `ChartGimmickOverrideState.IsActive`를 반영했습니다.
+  - `AutoPlayPatch`에서 게임 자체가 `SetAutoPlay(true)`를 넘긴 경우(수면 린 `SleepSkill.Apply`) `ForcedAutoPlayBeforeLoad`를 내려 공식 기믹 차트에서 수면 린의 고유 오토플레이까지 꺼지지 않도록 보호했습니다.
+  - `ScanRuntimeMusicList`에 `noteData == null` 가드를 추가하고, `noteType == 0`인 경우에만 `nd.uid` IL2CPP 문자열을 마샬링하도록 최적화했습니다.
+- **리소스 누수·게이트·안정성 수정**:
+  - `NoteSkinInjector` (`DestroyRetiredAssets`·`GetOrBuild`) 및 `CustomSkinInjector.Lifecycle` (`ClearCache`): 본체 `SkeletonDataAsset`이 먼저 파괴돼도 `OwnedResources`의 `DontUnloadUnusedAsset` 텍스처·머티리얼·텍스트 에셋을 끝까지 회수하고, `ClearCache`가 노트 스킨 소유 리소스 추적을 지우지 않도록 수정했습니다.
+  - `DiscordManagerDebugPatches.SetUpdateActivity_Postfix`: 누락된 `ModConfig.EnableDiscordRPC` 게이트를 추가했습니다.
+  - `TouchInput`: 10회 연속 실패로 백엔드가 영구 비활성화될 때 경고 로그가 누락되지 않도록 보강했습니다.
+  - `BmsParser.Lexer`: 음수 `#BPM`·`#BPMxx`가 일반 메타데이터로 누수되지 않고 경고와 함께 거부되도록 정규식을 보강했습니다.
+- **업데이트 내성 강화**:
+  - `OfflineCustomSandbox` (`SteamManager_DLCVerify_Patch`), `OfflineNetworkSandboxPatches` (`ShouldBlockStandardRequest`), `CustomTagPatches.Localization` (`PrefixCore` 2곳), `PnlInputMobilePatch`, `FoolQuizPatch` (`MarkDataInited`), `ForcePerfectPatch` (`IsComponentInGame`), `StageBattleComponentPatch` (`TryRemapHostStageMapName`), `AgingCurvePatches` (`TryReadHitTiming`), `GameMusicScenePreLoadEnemyPatch` (`LogPreLoadEnemyPostfix`), `KeysoundProbe` (`DescribeNoKeysoundAttack`)에 `[MethodImpl(MethodImplOptions.NoInlining)]` JIT 격리를 적용했습니다.
+  - `PatchInstaller.ApplyAll`에 `FileNotFoundException`/`FileLoadException` 부분 적용 복구를 추가하고, `DataManagerSavePatch`·`SaveSelectionGuard`의 `(DataObject)` 직접 캐스팅을 `TryCast<DataObject>()`로 전환했습니다.
+- **성능 병목·로케일·위생 개선**:
+  - `CustomRecordStore.LoadResult`: 기록 파일이 없는 미플레이 곡에서 불필요한 BMS 파일 stat / SHA-256 지문 계산과 동일 경로 중복 `File.Exists`를 제거했습니다.
+  - `PatchHealthCheck`: `HarmonyAttribute` 확인 후 `ShouldApplyByPrepare`를 호출하도록 순서를 바로잡아 비-패치 타입 전체 리플렉션을 제거했습니다.
+  - `ExperimentHitPointInstaller`, `DBStageInfoExperimentChart.Resolve`, `KeysoundProbe`, `SaveSelectionGuard`, `HwaResourceManager.Bms`, `AutoPlayPatch`: Verbose 비활성 시 불필요한 `Resources.FindObjectsOfTypeAll`·문자열 조립·`Stopwatch` 할당을 차단했습니다.
+  - `JudgmentBar` (`GUI.color` 조기 호출 제거), `HealthBarFinder` (`FindHealthText` 0.5초 쿨다운), `InputOverlay.Render` (`OnGUI` `Time.unscaledTime` 비교), `AudioSource_SetClip_Patch` (`ResetCache` `lastBgmScanFrame = -1`), `PnlStagePatchHelper.Search` (앨범 제목 로컬 캐시), `CustomSkinInjector` (중복 조회 제거·`Warning` 통일), `ModLogMessageHandler` (`InvariantCulture` 일괄 적용), `ForcePerfectRules` (`TryAdd`), `SongAudioFiles` (무할당 `IndexOf`), `MainMod` (`ModLogger.Warning`)를 개선했습니다.
+- **도구·청소·문서 동기화**:
+  - `tools/release.ps1` 오프라인 드라이런 `ls-remote` 폴백, `tools/check-code-reference.ps1` `§12` 미매칭 실패 처리, `build.bat` 전 실패 경로 `NO_PAUSE` 분기 및 중복 검사 제거, `SignatureDumper` `GAME_PATH` 환경변수 폴백을 적용했습니다.
+  - 추적 중이던 `tools/spine/__pycache__/skel38.cpython-312.pyc`를 제거하고 `.gitignore`에 `__pycache__/`·`*.pyc`를 추가했으며, `AGENTS.md`·`README.md`·`HANDOVER_NOTES.md`·`CODE_REFERENCE.md`·`OFFLINE_CUSTOM_SANDBOX_GUIDE.md`·`AUDIT_2026-11-14.md`를 최신 상태로 동기화했습니다.
+
 ## [0.17.24] - 2026-12-07
 
 오프라인 샌드박스 환경의 보라색 오류 팝업 원천 차단과 몽유소녀 린(수면 린) 강제 오토플레이 해제를 반영했습니다(Release 빌드 경고 0, 로직 테스트 304개 통과).

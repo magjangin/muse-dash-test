@@ -44,7 +44,7 @@ namespace muse_dash_test
         private static IntPtr promotedStageBattlePtr;
         private static readonly TimeNodeOrderBackup tableBackup = new TimeNodeOrderBackup();
 
-        internal static bool Enabled => InputOverlay.forcePerfect;
+        internal static bool Enabled => InputOverlay.forcePerfect && !ChartGimmickOverrideState.IsActive;
 
         internal static void SetActiveStageBattle(StageBattleComponent component)
         {
@@ -102,11 +102,9 @@ namespace muse_dash_test
             if (ModConfig.EnableForcePerfect
                 && activeStageBattle != null
                 && activeStageBattle.TryGetTarget(out var comp)
-                && comp != null
-                && comp.Pointer != IntPtr.Zero
-                && comp.isInGame)
+                && IsComponentInGame(comp))
             {
-                if (enabled)
+                if (enabled && !ChartGimmickOverrideState.IsActive)
                 {
                     PromoteTimeNodeOrders(comp);
                 }
@@ -120,6 +118,20 @@ namespace muse_dash_test
                 LogSummary(important: true);
             }
             announced = false;
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static bool IsComponentInGame(StageBattleComponent comp)
+        {
+            try
+            {
+                return comp != null && comp.Pointer != IntPtr.Zero && comp.isInGame;
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[ForcePerfect] isInGame 조회 예외: {ex.Message}");
+                return false;
+            }
         }
 
         /// <summary>

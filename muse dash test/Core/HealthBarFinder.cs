@@ -18,12 +18,14 @@ namespace muse_dash_test
         private static GameObject cachedHealthBar;
         private static UnityEngine.UI.Text cachedHealthText;
         private static float nextSearchTime;
+        private static float nextTextSearchTime;
 
         public static void ResetCache()
         {
             cachedHealthBar = null;
             cachedHealthText = null;
             nextSearchTime = 0f;
+            nextTextSearchTime = 0f;
         }
 
         public static GameObject FindHealthBar()
@@ -71,7 +73,18 @@ namespace muse_dash_test
                 return cachedHealthText;
             }
 
+            float now = Time.unscaledTime;
+            if (now < nextTextSearchTime)
+            {
+                return null;
+            }
+            nextTextSearchTime = now + RetrySearchIntervalSeconds;
+
             cachedHealthText = healthBar.GetComponentInChildren<UnityEngine.UI.Text>();
+            if (cachedHealthText != null)
+            {
+                nextTextSearchTime = 0f;
+            }
             return cachedHealthText;
         }
     }

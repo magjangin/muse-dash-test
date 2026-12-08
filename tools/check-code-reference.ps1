@@ -62,6 +62,10 @@ if ($docText -match $section12Pattern) {
         exit 1
     }
 }
+else {
+    Write-Host "CODE_REFERENCE.md에서 '## 12. 전체 파일 지도' 섹션을 찾지 못해 역방향 검사를 수행할 수 없습니다." -ForegroundColor Red
+    exit 1
+}
 
 Write-Host "CODE_REFERENCE 대조 통과: 모든 소스 파일이 문서에 있으며 유령 항목도 없습니다." -ForegroundColor Green
 

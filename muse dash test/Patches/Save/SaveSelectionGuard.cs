@@ -30,7 +30,7 @@ namespace muse_dash_test
             try
             {
                 if (dataManager == null) return;
-                var account = (DataObject)dataManager["Account"];
+                var account = dataManager["Account"]?.TryCast<DataObject>();
                 if (account == null) return;
 
                 var current = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -43,7 +43,10 @@ namespace muse_dash_test
                     variables[key] = variable;
                 }
 
-                ModLogger.Verbose($"[SaveSelectionGuard] 저장 직전 선택: {DescribeValues(current)}");
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                {
+                    ModLogger.Verbose($"[SaveSelectionGuard] 저장 직전 선택: {DescribeValues(current)}");
+                }
 
                 if (!SaveSelectionRules.AnyPointsToModContent(current))
                 {

@@ -37,7 +37,7 @@ if exist "C:\Program Files (x86)\Microsoft Visual Studio\2019\Community\MSBuild\
 if "!MSBUILD_PATH!"=="" (
     echo [ERROR] MSBuild not found.
     echo [ERROR] Please check if Visual Studio is installed.
-    pause
+    if not defined NO_PAUSE pause
     exit /b 1
 )
 
@@ -55,7 +55,7 @@ if not defined GAME_PATH (
     ) else (
         echo [ERROR] GAME_PATH is not set and default path does not exist: !DEFAULT_GAME_PATH!
         echo [ERROR] Set GAME_PATH environment variable to your Muse Dash install folder.
-        pause
+        if not defined NO_PAUSE pause
         exit /b 1
     )
 )
@@ -96,7 +96,7 @@ echo [INFO] Restoring NuGet packages...
 
 if errorlevel 1 (
     echo [ERROR] NuGet restore failed
-    pause
+    if not defined NO_PAUSE pause
     exit /b 1
 )
 
@@ -109,7 +109,7 @@ if errorlevel 1 (
     echo ========================================
     echo [ERROR] Build failed
     echo ========================================
-    pause
+    if not defined NO_PAUSE pause
     exit /b 1
 )
 
@@ -122,7 +122,7 @@ echo.
 :: Verify DLL file
 if not exist "!SOURCE_DLL!" (
     echo [ERROR] DLL file not found: !SOURCE_DLL!
-    pause
+    if not defined NO_PAUSE pause
     exit /b 1
 )
 
@@ -138,7 +138,7 @@ echo.
 
 if !FILE_SIZE! LSS 1024 (
     echo [ERROR] DLL file size is too small: !FILE_SIZE! bytes
-    pause
+    if not defined NO_PAUSE pause
     exit /b 1
 )
 
@@ -147,12 +147,6 @@ echo ========================================
 echo [STEP] Copying DLL to Mods directory...
 echo ========================================
 echo.
-
-if not exist "!GAME_PATH!" (
-    echo [ERROR] Game directory not found: !GAME_PATH!
-    pause
-    exit /b 1
-)
 
 if not exist "!MODS_DIR!" (
     echo [INFO] Creating Mods directory...
@@ -167,7 +161,7 @@ copy /Y "!SOURCE_DLL!" "!TARGET_DLL!" >nul
 
 if errorlevel 1 (
     echo [ERROR] File copy failed
-    pause
+    if not defined NO_PAUSE pause
     exit /b 1
 )
 
@@ -178,7 +172,7 @@ if not "!FILE_SIZE!"=="!COPIED_SIZE!" (
     echo [ERROR] File sizes do not match!
     echo [ERROR] Source: !FILE_SIZE! bytes
     echo [ERROR] Copied: !COPIED_SIZE! bytes
-    pause
+    if not defined NO_PAUSE pause
     exit /b 1
 )
 

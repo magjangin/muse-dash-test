@@ -34,6 +34,10 @@ namespace muse_dash_test
                 {
                     try
                     {
+                        if (!type.IsDefined(typeof(HarmonyAttribute), true))
+                        {
+                            continue;
+                        }
                         if (!PatchInstaller.ShouldApplyByPrepare(type))
                         {
                             disabledSkipped++;
