@@ -5,8 +5,12 @@ v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/
 
 ## [Unreleased]
 
-- **수면 린 직접 플레이 판의 결과 화면에 곡 제목·풀콤보/ALL PERFECT 배너가 안 뜨던 버그 수정 (`BattleHelper_isAutoSleepy_ManualPlay_Patch`)**:
-  - 게임은 `BattleHelper.isAutoSleepy`(수면 린 오토 판정)가 true면 `GameMusic.BattleEnd`에서 `UI/OnShowVictory` 호출을 생략하고(곡 제목·배너 연출 없음), `PnlVictory.SetScore`에서 신기록 표시를 숨기고, `StageBattleComponent.Exit`에서 퀘스트 집계를 건너뜁니다.
+- **DJMAX 결과 화면 레이아웃에서 긴 곡 제목이 안 보이던 게임 원본 버그 보정 (`VictoryLongTitleFixPatch`)**:
+  - 게임 번들 원본의 `Djmax/PnlVictory/.../ImgSongTittleMask/MaskPos`만 비활성으로 저장돼 있어, 폭이 기준(484)보다 넓은 제목(예: Memory of Beach)은 스크롤 텍스트가 통째로 숨어 결과 화면에 제목이 비었습니다. Default·Arknights·4:3 레이아웃은 정상입니다.
+  - 결과 화면이 뜰 때 꺼져 있는 긴 제목 스크롤 컨테이너를 켭니다. 짧은 제목은 컨트롤러가 텍스트를 개별로 끄므로 영향이 없습니다.
+- **진단: 결과 화면 곡 제목 상태 기록 (`ResultTitleProbe`)**: 결과 화면이 뜨고 2.5초 뒤 제목 텍스트 값·활성 체인·긴 제목 판정값을 한 줄로 남깁니다.
+- **수면 린 직접 플레이 판의 결과 화면에 풀콤보/ALL PERFECT 배너가 안 뜨던 버그 수정 (`BattleHelper_isAutoSleepy_ManualPlay_Patch`)**:
+  - 게임은 `BattleHelper.isAutoSleepy`(수면 린 오토 판정)가 true면 `GameMusic.BattleEnd`에서 `UI/OnShowVictory` 호출을 생략하고(풀콤보/AP 배너 연출 없음), `PnlVictory.SetScore`에서 신기록 표시를 숨기고, `StageBattleComponent.Exit`에서 퀘스트 집계를 건너뜁니다.
   - 강제 오토를 해제해 직접 친 판에서는 이 판정을 false로 돌려 일반 캐릭터와 같은 결과 화면·신기록·퀘스트 처리를 받습니다. 오토플레이가 켜진 판·공식 기믹 차트는 그대로입니다. 로직 테스트 1개를 추가했습니다.
 - **진단: 배틀 프레임 끊김 계측 (`BattleHitchProbe`)**: 배틀 중 50ms를 넘는 프레임을 세어 판이 끝날 때 횟수·최대값·곡 시각과 .NET/게임 GC 동반 여부를 한 줄로 남깁니다(끊김이 없던 판은 무출력).
 - **수면 린 직접 플레이 표시: zzz 이펙트 빨간색 (`SleepyZzzTintPatch`)**:

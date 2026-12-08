@@ -131,7 +131,7 @@ namespace muse_dash_test
     /// <summary>
     /// 수면 린 강제 오토를 해제해 직접 친 판에서는 게임의 수면 린 오토 판정을 false로 돌립니다.
     /// 게임(6.7.0) 호출처 3곳은 모두 '오토로 친 판'을 전제로 일반 처리를 건너뜁니다:
-    ///   • <c>GameMusic.BattleEnd</c>: true면 <c>UI/OnShowVictory</c> 지연 호출을 생략 → 결과 화면 곡 제목·풀콤보/AP 배너가 안 뜸
+    ///   • <c>GameMusic.BattleEnd</c>: true면 <c>UI/OnShowVictory</c> 지연 호출을 생략 → 결과 화면 풀콤보/AP 배너가 안 뜸
     ///   • <c>PnlVictory.SetScore</c>: true면 신기록 표시를 숨김
     ///   • <c>StageBattleComponent.Exit</c>: true면 <c>TaskManager.Do</c>에 실패로 넘겨 퀘스트 집계를 안 함
     /// </summary>
