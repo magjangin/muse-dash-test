@@ -217,6 +217,7 @@ namespace muse_dash_test
             FeatureGuard.Run("ExperimentStage", HandleExperimentStageUpdate);
             FeatureGuard.Run("ExperimentHitPoint", UpdateExperimentHitPoint);
             FeatureGuard.Run("KeysoundProbe.F8", KeysoundProbe.PollMarkKey); // 진단: 키음이 안 들린 순간 F8로 표시
+            FeatureGuard.Run("ResultTitleProbe", ResultTitleProbe.Update); // 진단: 결과 화면 곡 제목 상태 1회 기록
         }
 
         private static void UpdateBattleHitchProbe()
