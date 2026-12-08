@@ -11,7 +11,7 @@
 
 # 인수인계 요약 (Handover)
 
-> 마지막 갱신: 2026-12-07 v0.17.24 릴리즈 (Release 빌드 경고 0, 로직 테스트 304개 통과, 오프라인 오류 팝업 차단·수면 린 오토플레이 해제 반영).  
+> 마지막 갱신: 2026-12-08 v0.17.25 릴리즈 (Release·`SignatureDumper` 빌드 경고 0, 로직 테스트 305개 통과, 공식 퀴즈/자동타격 기믹 차트 `config.txt` 우회·36차 전수 감사 반영).  
 > **상세 설계 의도 · 실측 기록 · 막다른 길(Dead Ends) 전체**는 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md)에 분리해 두었습니다. 관련 영역(제목/현지화, 노트 속도·dt, Spine 스킨, BGM/BGA 싱크, 세이브 보호, 진행바, 키음 계측, 패치 격리 등)을 수정하거나 디버깅하기 전에 반드시 먼저 확인하십시오. 감사 이력은 [AUDIT_2026-11-14.md](docs/architecture/AUDIT_2026-11-14.md), 변경 이력은 [CHANGELOG.md](CHANGELOG.md)를 참조하십시오.
 
 1. **게임 버전·고정**: Muse Dash 6.7.0, Unity 2019.4.41f1, MelonLoader v0.7.3. 작업용 사본은 `H:\muse dash hwa`(Steam 밖 독립 사본, 자동 업데이트 차단). 버전 검증 상수는 `GameVersionCheck`(`VerifiedGameVersion` = `6.7.0`, `VerifiedGameAssemblySize` = `67470336`, `VerifiedLoaderVersion` = `0.7.3`).

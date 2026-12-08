@@ -129,7 +129,8 @@ namespace muse_dash_test
             if (File.Exists(keyPath)) return keyPath;
 
             string uidPath = RecordPathFor(uid, difficulty);
-            if (File.Exists(uidPath)) return uidPath;
+            if (!string.Equals(uidPath, keyPath, StringComparison.OrdinalIgnoreCase) && File.Exists(uidPath))
+                return uidPath;
 
             string legacyPath = Path.Combine(RecordFolderPath, SanitizeFileName(uid) + ".json");
             return File.Exists(legacyPath) ? legacyPath : null;
@@ -351,16 +352,19 @@ namespace muse_dash_test
         public static PlayRecord LoadResult(string uid, int difficulty)
         {
             if (string.IsNullOrEmpty(uid)) return null;
-            return LoadResultInternal(uid, difficulty, ChartFingerprint.ForUid(uid, difficulty));
+            // 기록 파일이 아예 없는 미플레이 곡은 BMS 파일 stat / SHA-256 지문 계산을 건너뜁니다.
+            string existingPath = FindExistingRecordPath(uid, difficulty);
+            if (existingPath == null) return null;
+            return LoadResultInternal(uid, difficulty, ChartFingerprint.ForUid(uid, difficulty), existingPath);
         }
 
-        private static PlayRecord LoadResultInternal(string uid, int difficulty, string currentFingerprint)
+        private static PlayRecord LoadResultInternal(string uid, int difficulty, string currentFingerprint, string preResolvedPath = null)
         {
             try
             {
                 if (string.IsNullOrEmpty(uid)) return null;
 
-                string filePath = FindExistingRecordPath(uid, difficulty);
+                string filePath = preResolvedPath ?? FindExistingRecordPath(uid, difficulty);
                 if (filePath == null) return null;
 
                 // 보관본을 호출자가 고쳐도 다음 조회에 번지지 않도록 사본을 돌려줍니다.

@@ -229,8 +229,7 @@ namespace muse_dash_test
                     return true; // 원본 로직 실행
 
                 ModLogger.Verbose("[OfflineSandbox] DLCVerify 바이패스 (오프라인 샌드박스 활성 중)");
-                __instance.m_DoSomething1 = true;
-                __instance.m_DoSomething3 = true;
+                SetVerifyFlags(__instance);
                 return true;
             }
             catch (Exception ex)
@@ -251,8 +250,7 @@ namespace muse_dash_test
                 if (!OfflineCustomSandbox.IsEnabled || __instance == null)
                     return;
 
-                __instance.m_DoSomething1 = true;
-                __instance.m_DoSomething3 = true;
+                SetVerifyFlags(__instance);
             }
             catch (Exception ex)
             {
@@ -262,6 +260,13 @@ namespace muse_dash_test
                     ModLogger.Warning($"[OfflineSandbox] DLCVerify Postfix 예외: {ex.Message}");
                 }
             }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void SetVerifyFlags(SteamManager instance)
+        {
+            instance.m_DoSomething1 = true;
+            instance.m_DoSomething3 = true;
         }
     }
 }

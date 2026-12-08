@@ -172,21 +172,22 @@ namespace muse_dash_test
                     CleanupStaleChildHitPoints(sceneObjectController.transform, instance);
                     installed = true;
                     ModLogger.Verbose(
-                        $"[ExperimentHitPoint] 게임 원본 HitPoint 설치 완료: path={GetPath(instance.transform)}, " +
-                        $"source={candidate.Source}, candidates={DescribeCandidates(candidates)}, scene={instance.scene.name}, " +
-                        $"activeHierarchy={instance.activeInHierarchy}, localPos={instance.transform.localPosition}");
+                        $"[ExperimentHitPoint] 게임 원본 HitPoint 설치 완료: path={GetPath(instance.transform)}, source={candidate.Source}, candidates={DescribeCandidates(candidates)}, scene={instance.scene.name}, activeHierarchy={instance.activeInHierarchy}, localPos={instance.transform.localPosition}");
                     return;
                 }
 
-                // lastStatusLog에는 반드시 '접미사를 붙이기 전' 문자열을 기억시킵니다.
-                // 접미사까지 포함해 저장하면 다음 비교가 영원히 불일치가 되어,
-                // DescribeLoadedHitPoints()의 Resources.FindObjectsOfTypeAll 전체 스캔이
-                // 재시도마다(초당 2회) 인게임 내내 돌게 됩니다.
-                string statusMsg = $"[ExperimentHitPoint] 프리팹 대기 중: candidates={DescribeCandidates(candidates)}";
-                if (!string.Equals(lastStatusLog, statusMsg, StringComparison.Ordinal))
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {
-                    lastStatusLog = statusMsg;
-                    ModLogger.Verbose($"{statusMsg}, loaded={DescribeLoadedHitPoints()}");
+                    // lastStatusLog에는 반드시 '접미사를 붙이기 전' 문자열을 기억시킵니다.
+                    // 접미사까지 포함해 저장하면 다음 비교가 영원히 불일치가 되어,
+                    // DescribeLoadedHitPoints()의 Resources.FindObjectsOfTypeAll 전체 스캔이
+                    // 재시도마다(초당 2회) 인게임 내내 돌게 됩니다.
+                    string statusMsg = $"[ExperimentHitPoint] 프리팹 대기 중: candidates={DescribeCandidates(candidates)}";
+                    if (!string.Equals(lastStatusLog, statusMsg, StringComparison.Ordinal))
+                    {
+                        lastStatusLog = statusMsg;
+                        ModLogger.Verbose($"{statusMsg}, loaded={DescribeLoadedHitPoints()}");
+                    }
                 }
             }
             catch (Exception ex)

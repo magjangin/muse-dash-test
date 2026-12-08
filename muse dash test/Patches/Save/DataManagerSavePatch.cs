@@ -224,7 +224,7 @@ namespace muse_dash_test
             {
                 if (dataManager == null) return;
 
-                var account = (DataObject)dataManager["Account"];
+                var account = dataManager["Account"]?.TryCast<DataObject>();
                 if (account == null) return;
 
                 IVariable val = account["IsUnlockAllMaster"];

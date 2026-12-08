@@ -73,14 +73,15 @@ namespace muse_dash_test
             if (!showOverlay) return;
 
             // 키 정보가 로드되지 않았다면 로드를 시도합니다.
+            // OnGUI는 프레임당 여러 이벤트(Layout/Repaint 등)로 호출되므로 deltaTime 누적 대신 unscaledTime 시각으로 비교합니다.
             if (!keysLoaded)
             {
-                checkTimer += Time.unscaledDeltaTime;
-                if (checkTimer >= CurrentRetryInterval())
+                float now = Time.unscaledTime;
+                if (now >= checkTimer)
                 {
-                    checkTimer = 0f;
                     LoadPlayerKeybinds();
                     keyLoadFailures = keysLoaded ? 0 : keyLoadFailures + 1;
+                    checkTimer = now + CurrentRetryInterval();
                 }
                 return;
             }

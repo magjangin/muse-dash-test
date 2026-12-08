@@ -37,26 +37,12 @@ namespace muse_dash_test
                 bool autoPlayActive = AgingCurveSession.HasAutoPlayUsed;
                 if (!autoPlayActive)
                 {
-                    autoPlayActive = InputOverlay.forceAutoPlay || AgingCurveSession.TryReadGameAutoPlay();
+                    autoPlayActive = ChartGimmickOverrideState.IsConfigAutoPlayEffective || AgingCurveSession.TryReadGameAutoPlay();
                     if (autoPlayActive) AgingCurveSession.MarkAutoPlayUsed();
                 }
 
-                if (!IsScorableHit(resultCode, tno, isSkill, isElfinSkill)) return;
+                if (!TryReadHitTiming(resultCode, tno, isSkill, isElfinSkill, out float tickVal, out float offsetMs)) return;
 
-                var music = GameGlobal.gGameMusic;
-                if (music == null) return;
-
-                // tno.md는 IL2CPP 값 타입이므로 1회만 읽고, (float)md.tick으로 문자열 할당을 피합니다.
-                var md = tno.md;
-                float tickVal = (float)md.tick;
-
-                float lastMusicSec = music.m_LastMusicTick / 1000f;
-                var touch = GameGlobal.gTouch;
-                float touchTick = touch != null ? touch.tickTime : 0f;
-                float inputTimeSec = JudgmentBarRules.ResolveInputTimeSeconds(
-                    lastMusicSec, touchTick, touch != null, isSkill: false, isElfinSkill: false);
-
-                float offsetMs = (inputTimeSec - tickVal) * 1000f;
                 bool forcePerfectActive = ModConfig.EnableForcePerfect && ForcePerfectState.Enabled;
 
                 AgingCurveSession.RecordHit(tickVal, offsetMs, resultCode, forcePerfectActive, autoPlayActive, skipEligibilityCheck: true);
@@ -97,6 +83,37 @@ namespace muse_dash_test
         [HarmonyPatch(typeof(PnlVictory), nameof(PnlVictory.OnResetClicked), new Type[0])]
         [HarmonyPostfix]
         public static void PnlVictory_OnResetClicked_Postfix() => SafeReset(nameof(PnlVictory.OnResetClicked));
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static bool TryReadHitTiming(
+            byte resultCode,
+            TimeNodeOrder tno,
+            bool isSkill,
+            bool isElfinSkill,
+            out float tickVal,
+            out float offsetMs)
+        {
+            tickVal = 0f;
+            offsetMs = 0f;
+
+            if (!IsScorableHit(resultCode, tno, isSkill, isElfinSkill)) return false;
+
+            var music = GameGlobal.gGameMusic;
+            if (music == null) return false;
+
+            // tno.md는 IL2CPP 값 타입이므로 1회만 읽고, (float)md.tick으로 문자열 할당을 피합니다.
+            var md = tno.md;
+            tickVal = (float)md.tick;
+
+            float lastMusicSec = music.m_LastMusicTick / 1000f;
+            var touch = GameGlobal.gTouch;
+            float touchTick = touch != null ? touch.tickTime : 0f;
+            float inputTimeSec = JudgmentBarRules.ResolveInputTimeSeconds(
+                lastMusicSec, touchTick, touch != null, isSkill: false, isElfinSkill: false);
+
+            offsetMs = (inputTimeSec - tickVal) * 1000f;
+            return true;
+        }
 
         private static bool IsScorableHit(byte resultCode, TimeNodeOrder tno, bool isSkill, bool isElfinSkill)
         {

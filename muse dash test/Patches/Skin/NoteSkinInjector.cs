@@ -151,10 +151,10 @@ namespace muse_dash_test
                 var asset = RetiredAssets[i];
                 if (asset is null) continue;
                 OwnAssets.Remove(asset.Pointer);
-                if (asset != null)
-                {
-                    CustomSkinInjector.DestroyRuntimeAsset(asset);
-                }
+                // 본체 SkeletonDataAsset이 이미 네이티브 파괴되었더라도 OwnedResources의 하위 리소스
+                // (Texture2D·Material·TextAsset, HideFlags.DontUnloadUnusedAsset)를 회수하기 위해
+                // Unity != null 가드 없이 DestroyRuntimeAsset을 호출합니다.
+                CustomSkinInjector.DestroyRuntimeAsset(asset);
             }
             RetiredAssets.Clear();
             ModLogger.Verbose($"[NoteSkin] 교체된 옛 노트 스킨 에셋 {count}개를 씬 전환 때 해제했습니다.");
@@ -358,8 +358,9 @@ namespace muse_dash_test
             }
             else if (entry?.Asset is not null)
             {
-                // 이미 파괴된 에셋이면 포인터만 정리합니다(주소가 재사용될 수 있음).
+                // 본체만 이미 파괴되었더라도 포인터와 OwnedResources 하위 리소스를 함께 정리합니다.
                 OwnAssets.Remove(entry.Asset.Pointer);
+                CustomSkinInjector.DestroyRuntimeAsset(entry.Asset);
             }
 
             // 계약 판정은 에셋 포인터로 묶여 있어, 에셋을 새로 만들면 같은 주소가 다시 쓰일 수 있습니다.

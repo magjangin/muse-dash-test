@@ -140,7 +140,7 @@ namespace muse_dash_test
             {
                 return TryUpdateProgressBarCore();
             }
-            catch (Exception ex) when (ex is MissingMemberException || ex is TypeLoadException || ex is System.MissingMethodException)
+            catch (Exception ex) when (ex is MissingMemberException || ex is TypeLoadException)
             {
                 progressBarAccessDisabled = true;
                 ModLogger.Warning($"[HwaSync] 진행바 UI 접근 실패로 진행바 갱신만 비활성화합니다(BGA 동기화는 유지): {ex.GetType().Name}: {ex.Message}");

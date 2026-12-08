@@ -413,6 +413,7 @@ namespace muse_dash_test
             }
         }
 
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static void DescribeNoKeysoundAttack(int id, uint resultCode)
         {
             var stage = GetStageBattle();
@@ -431,8 +432,7 @@ namespace muse_dash_test
             attackEffectsWithoutKeysound++;
             if (attackEffectsWithoutKeysound <= MaxLinesPerKind)
             {
-                ModLogger.Verbose($"[KeysoundProbe] 타격 연출인데 키음 호출 없음: id={id}, result={resultCode}, noteType={noteType}, " +
-                              $"uid={(note != null ? note.uid : "(null)")}, key_audio='{key ?? "(null)"}', t={GameTime():F3}s");
+                ModLogger.Verbose($"[KeysoundProbe] 타격 연출인데 키음 호출 없음: id={id}, result={resultCode}, noteType={noteType}, uid={(note != null ? note.uid : "(null)")}, key_audio='{key ?? "(null)"}', t={GameTime():F3}s");
             }
             RecordAttackWithoutKeysound(id, key);
         }

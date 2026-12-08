@@ -44,35 +44,41 @@ namespace muse_dash_test
                 string uid = CustomPlaySession.Current.LastKnownMusicUid;
                 if (!CustomContentIds.IsVirtualSong(uid)) return;
 
-                var stage = Il2CppAssets.Scripts.Database.GlobalDataBase.s_DbBattleStage;
-                if (stage == null) return;
-
-                int difficulty = stage.selectedDifficulty;
-                int map = HwaResourceManager.ResolveHostMap(uid, difficulty);
-                if (map == difficulty) return;
-
-                string from = stage.m_StageMapName;
-                string diffSuffix = difficulty.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                string mapSuffix = map.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                // 인게임 재시작(GameRestart)에서는 PnlPreparation을 다시 거치지 않으므로 이미 첫 판에 대체된 에셋 이름(_map{map})이 유지됩니다.
-                if (!string.IsNullOrEmpty(from) && from.EndsWith("_map" + mapSuffix, StringComparison.Ordinal))
-                {
-                    return;
-                }
-                if (string.IsNullOrEmpty(from) || !from.EndsWith("_map" + diffSuffix, StringComparison.Ordinal))
-                {
-                    ModLogger.Warning($"[StageBattleComponent.GetMusicDataFromStageInfo] 차트 에셋 이름이 예상과 달라 그대로 둡니다: uid={uid}, difficulty={difficulty}, name={from ?? "(null)"}");
-                    return;
-                }
-
-                string to = from.Substring(0, from.Length - diffSuffix.Length) + mapSuffix;
-                stage.m_StageMapName = to;
-                ModLogger.Msg($"[StageBattleComponent.GetMusicDataFromStageInfo] 숙주에 없는 난이도라 다른 차트 에셋을 틀로 씁니다: uid={uid}, difficulty={difficulty}, {from} -> {to}");
+                TryRemapHostStageMapName(uid);
             }
             catch (Exception ex)
             {
                 ModLogger.Error($"[StageBattleComponent.GetMusicDataFromStageInfo] Prefix 예외: {ex}");
             }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void TryRemapHostStageMapName(string uid)
+        {
+            var stage = Il2CppAssets.Scripts.Database.GlobalDataBase.s_DbBattleStage;
+            if (stage == null) return;
+
+            int difficulty = stage.selectedDifficulty;
+            int map = HwaResourceManager.ResolveHostMap(uid, difficulty);
+            if (map == difficulty) return;
+
+            string from = stage.m_StageMapName;
+            string diffSuffix = difficulty.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            string mapSuffix = map.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            // 인게임 재시작(GameRestart)에서는 PnlPreparation을 다시 거치지 않으므로 이미 첫 판에 대체된 에셋 이름(_map{map})이 유지됩니다.
+            if (!string.IsNullOrEmpty(from) && from.EndsWith("_map" + mapSuffix, StringComparison.Ordinal))
+            {
+                return;
+            }
+            if (string.IsNullOrEmpty(from) || !from.EndsWith("_map" + diffSuffix, StringComparison.Ordinal))
+            {
+                ModLogger.Warning($"[StageBattleComponent.GetMusicDataFromStageInfo] 차트 에셋 이름이 예상과 달라 그대로 둡니다: uid={uid}, difficulty={difficulty}, name={from ?? "(null)"}");
+                return;
+            }
+
+            string to = from.Substring(0, from.Length - diffSuffix.Length) + mapSuffix;
+            stage.m_StageMapName = to;
+            ModLogger.Msg($"[StageBattleComponent.GetMusicDataFromStageInfo] 숙주에 없는 난이도라 다른 차트 에셋을 틀로 씁니다: uid={uid}, difficulty={difficulty}, {from} -> {to}");
         }
     }
 
@@ -120,9 +126,18 @@ namespace muse_dash_test
 
                 // 사전 판정 테이블(TimeNodeOrders) 올 퍼펙트 조작 및 활성 컴포넌트 등록
                 ForcePerfectState.SetActiveStageBattle(__instance);
-                if (ModConfig.EnableForcePerfect && ForcePerfectState.Enabled)
+                if (ModConfig.EnableForcePerfect)
                 {
-                    ForcePerfectState.PromoteTimeNodeOrders(__instance, skipIfAlreadyPromoted: true);
+                    if (ForcePerfectState.Enabled)
+                    {
+                        ForcePerfectState.PromoteTimeNodeOrders(__instance, skipIfAlreadyPromoted: true);
+                    }
+                    else if (ChartGimmickOverrideState.IsActive)
+                    {
+                        // InitTimeNodeOrder가 Load() 내부에서 먼저 호출되어 m_TimeNodeOrders를 승격했을 수 있으므로
+                        // 공식 기믹 차트 우회가 활성화된 경우 즉시 원본 테이블로 복원합니다.
+                        ForcePerfectState.RestoreTimeNodeOrders(__instance);
+                    }
                 }
             }
             catch (Exception ex)

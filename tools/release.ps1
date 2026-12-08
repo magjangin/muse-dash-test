@@ -100,11 +100,13 @@ Write-Host "버전 $version (태그 $tag)"
 
 # ---------------------------------------------------------------- 2. git·CI 상태 (게시할 때만 강제)
 Step 'git 상태 확인'
+$fetchOk = $true
 & {
     $ErrorActionPreference = 'Continue'
     git fetch origin --tags --quiet 2>$null
 }
 if ($LASTEXITCODE -ne 0) {
+    $fetchOk = $false
     if ($Publish) { throw "git fetch 실패 (종료 코드 $LASTEXITCODE)" }
     Write-Warning "오프라인 또는 원격 연결 실패로 'git fetch origin'을 건너뛰고 로컬 참조로 계속합니다 (-Publish 때는 중단됩니다)."
 }
@@ -113,7 +115,7 @@ $branch = ((Invoke-GitRead @('rev-parse', '--abbrev-ref', 'HEAD')) -join '').Tri
 $head = ((Invoke-GitRead @('rev-parse', 'HEAD')) -join '').Trim()
 $originMain = ((Invoke-GitRead @('rev-parse', 'origin/main')) -join '').Trim()
 $localTag = Invoke-GitRead @('tag', '--list', $tag)
-$remoteTag = Invoke-GitRead @('ls-remote', '--tags', 'origin', "refs/tags/$tag")
+$remoteTag = if ($fetchOk) { Invoke-GitRead @('ls-remote', '--tags', 'origin', "refs/tags/$tag") } else { $null }
 
 $problems = @()
 if ($dirty) { $problems += '작업 트리에 커밋하지 않은 변경이 있습니다.' }

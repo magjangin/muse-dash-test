@@ -177,11 +177,12 @@ namespace muse_dash_test
             {
                 foreach (var kvp in Cache)
                 {
+                    // DestroyRuntimeAsset이 각 캐릭터 에셋의 OwnedResources 항목도 개별 제거합니다.
+                    // NoteSkinInjector가 공유 등록한 노트 스킨 리소스 추적을 지우지 않도록 OwnedResources.Clear()는 호출하지 않습니다.
                     DestroyRuntimeAsset(kvp.Value);
                 }
                 Cache.Clear();
                 CachedAssetPointers.Clear();
-                OwnedResources.Clear();
                 SourceMaterials.Clear();
                 OriginalPrimaryMaterials.Clear();
                 MissingCheckedAt.Clear();
