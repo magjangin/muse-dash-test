@@ -91,7 +91,9 @@
 * **커스텀 태그 끄기 (`EnableCustomTag`) [v0.16.0]** ✅
   * `MelonPreferences.cfg`의 `EnableCustomTag=false`면 곡 선택창의 '실험 모드' 태그·가상 앨범·곡을 만들지 않습니다(게임을 새로 켜야 반영).
 
-* **감사 6~25차 및 ALL 태그 목록 수정·판정/AP/강제퍼펙트·84-0 퀴즈·기믹 45종·에이징 커브·업데이트 내성·도구/문서 동기화 [v0.16.1 ~ v0.17.13]** ✅
+* **감사 6~36차 및 오프라인 오류 팝업 차단·수면 린 오토플레이 해제·공식 기믹 차트 `config.txt` 우회 [v0.16.1 ~ v0.17.25]** ✅
+  * 공식 곡 물음표/퀴즈(`84-0`·`001101`·`001102`)·자동 타격(`000501`·`000502`) 기믹 차트에서는 `config.txt`의 플레이 보조 설정(오토플레이·강제퍼펙트·피버충전금지)을 우회해 공식 기믹이 순정대로 동작하도록 하고(`ChartGimmickOverrideState`, 커스텀 곡은 폴더 로직 유지), 오프라인 샌드박스 보라색 오류 팝업 원천 차단(`ShowText.ShowInfo*`)과 `오토플레이=false`일 때 수면 린 시작 시 강제 오토플레이 해제(`DBSkill.SetAutoPlay`)를 반영했습니다.
+  * 36차 전수 감사로 노트 스킨 `DontUnloadUnusedAsset` VRAM 누수 경로, 공식 기믹 차트 강제퍼펙트/수면린/에이징커브 상호작용 버그, `NoInlining` JIT 격리 10곳, 미플레이 곡 기록 지문 계산 병목, Verbose 비활성 시 `FindObjectsOfTypeAll`·문자열 조립 비용 및 도구/문서 정합성을 일괄 보강했습니다.
   * `HwaSyncManager`·`BossPatch`·`GameMusicScenePreLoadEnemyPatch` `NoInlining` 격리 확대, `OffsetHookPatches`·`NoteAnimationSyncPatch`·`PnlMusicOverride` null 가드, `PnlStagePatch` 기능 게이트 정렬, `DiscordPresenceManager`·`MouseTouchBridgePatches`·진단 패치 Verbose/조기 반환 최적화 및 `release.ps1`·`check-code-reference.ps1`·`build.bat`·`scripts/*` 견고화·전 문서 정합성 동기화를 마쳤습니다.
   * ALL PERFECT 판정에 `Cool 0` 및 실제 정확도 100% 검증을 추가하고 `NoInlining`으로 격리했으며, `ForcePerfect` 중도 해제 시 사전 판정 테이블(`m_TimeNodeOrders`) 원본 복원, `JudgmentBar` 스킬/엘핀 자동 타격 제외 및 키 입력 시각(`gTouch.tickTime`) 반영, `MouseTouchBridgePatches` 단타 레인 판정·메뉴 BGM 배틀 진입 시 즉시 은퇴·`DLCVerify` Postfix·진행바 미탐색 0.5초 쿨다운을 적용했습니다.
   * 일본어 Shift-JIS BMS·`info.txt`가 CP949 확장 한글로 깨지던 인코딩 충돌을 문자군 점수로 해결하고(`TextFileDecoder`), 레디·고 연출 생략 설정에서도 `PnlReadyToggle.OnStageStart` 보조 훅과 정밀 지연 시크로 커스텀 BGM/BGA 싱크를 보장합니다. UMPC 멀티터치 슬롯 컨트롤 캐싱(초당 ~2,600회 IL2CPP 래퍼 할당 제거)과 승리 화면 체력바 탐색 차단으로 프레임 드랍 요인을 제거했습니다.
@@ -397,7 +399,7 @@ dotnet build "muse dash test\muse dash test.csproj" --configuration Debug -p:Gam
 ## 🧪 로직 테스트
 
 모드 본체는 IL2CPP 어셈블리(`Il2CppAssemblies`)를 참조하므로 게임 밖에서 로드할 수 없습니다.
-대신 게임에 의존하지 않는 순수 로직(`Bms/` 전체, `HwaManifestLoader`, 오프셋 판정, `DBStageInfoExperimentChart.Schema`, `ScenePatchHelpers`, `Core/`의 `AccuracyMath`·`AgingCurveAnalyzer`·`AgingCurveModels`·`ForcePerfectRules`·`JudgmentBarRules`·`OfflineSandboxRules`·`CustomRecordStore.Serialization`·`PlayRecordMerge`·`RecordArchive`·`ChartFingerprint`·`CustomQuizQuestionParser`·`GameVersionCheck`·`LogFormatRules`·`TextFileDecoder`·`TextNormalizer`·`MusicDecimalText`·`SongAudioFiles`·`HiddenUnlockText`·`FileStampCache`·`AtomicFile`·`EmbeddedResource`·`FeatureGuard`·`CustomContentIds`·`SaveSelectionRules`·`TagRefreshRules`·`SafeAccess`·`UnlockAllMasterGuard`·`ModInfo`·`ModLogger`·`ModLogMessageHandler`, `Spine/`의 `NoteSkinRules`·`SkinFolderRules`)만 별도 테스트 프로젝트에 **소스 링크**해서 게임 없이 검증합니다. (현재 302개, 자체 러너라 `dotnet test`가 아니라 아래 명령으로 실행하며, GitHub Actions CI [`.github/workflows/logic-tests.yml`](.github/workflows/logic-tests.yml)에서 푸시/PR마다 실행됩니다.)
+대신 게임에 의존하지 않는 순수 로직(`Bms/` 전체, `HwaManifestLoader`, 오프셋 판정, `DBStageInfoExperimentChart.Schema`, `ScenePatchHelpers`, `Core/`의 `AccuracyMath`·`AgingCurveAnalyzer`·`AgingCurveModels`·`ForcePerfectRules`·`JudgmentBarRules`·`OfflineSandboxRules`·`CustomRecordStore.Serialization`·`PlayRecordMerge`·`RecordArchive`·`ChartFingerprint`·`CustomQuizQuestionParser`·`GameVersionCheck`·`LogFormatRules`·`TextFileDecoder`·`TextNormalizer`·`MusicDecimalText`·`SongAudioFiles`·`HiddenUnlockText`·`FileStampCache`·`AtomicFile`·`EmbeddedResource`·`FeatureGuard`·`CustomContentIds`·`SaveSelectionRules`·`TagRefreshRules`·`SafeAccess`·`UnlockAllMasterGuard`·`ModInfo`·`ModLogger`·`ModLogMessageHandler`, `Patches/Skin/`의 `NoteSkinRules`·`SkinFolderRules`)만 별도 테스트 프로젝트에 **소스 링크**해서 게임 없이 검증합니다. (현재 305개, 자체 러너라 `dotnet test`가 아니라 아래 명령으로 실행하며, GitHub Actions CI [`.github/workflows/logic-tests.yml`](.github/workflows/logic-tests.yml)에서 푸시/PR마다 실행됩니다.)
 
 ```powershell
 .\run-logic-tests.bat

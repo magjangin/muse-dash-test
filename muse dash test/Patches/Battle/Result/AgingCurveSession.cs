@@ -191,7 +191,7 @@ namespace muse_dash_test
                 return;
             }
 
-            if (InputOverlay.forceAutoPlay || TryReadGameAutoPlay()) usedAutoPlay = true;
+            if (ChartGimmickOverrideState.IsConfigAutoPlayEffective || TryReadGameAutoPlay()) usedAutoPlay = true;
             if (ModConfig.EnableForcePerfect && ForcePerfectState.Enabled) usedForcePerfect = true;
 
             TryReadVictoryMetrics(

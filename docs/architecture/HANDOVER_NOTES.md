@@ -7,8 +7,8 @@
 
 ## 최근 릴리즈 및 주요 실측 이력
 
-- **마지막 갱신**: 2026-12-05 v0.17.13 릴리즈 (25차 전수 감사: 버그·회귀·업데이트 내성·병목·위생·`SignatureDumper` 분할·도구/CI·문서 동기화 완료, Release 빌드 경고 0, 로직 테스트 302개 통과).
-- **직전**: 2026-12-03 v0.17.12 (`84-0` 퀴즈·공식 기믹 노트 45종, 로직 테스트 278개) · 2026-12-03 v0.17.11 (에이징 커브·스킨 셰이더 복구, 로직 테스트 271개) · 2026-12-02 v0.17.10 (동방 블랙 스킨, 로직 테스트 260개).
+- **마지막 갱신**: 2026-12-08 v0.17.25 릴리즈 (공식 퀴즈/자동타격 기믹 차트 `config.txt` 우회 + 36차 전수 감사: 기믹/강제퍼펙트/수면린 상호작용 버그·노트 스킨 VRAM 누수·`NoInlining` 격리 10곳·병목·도구/문서 동기화 완료, Release·`SignatureDumper` 빌드 경고 0, 로직 테스트 305개 통과).
+- **직전**: 2026-12-07 v0.17.24 (오프라인 오류 팝업 차단·수면 린 시작 시 강제 오토플레이 해제, 로직 테스트 304개) · 2026-12-06 v0.17.14~v0.17.23 (26~35차 전수 감사, 로직 테스트 303개) · 2026-12-05 v0.17.13 (25차 전수 감사, 로직 테스트 302개).
 - 그 이전 이력(v0.14.1~v0.17.8, 감사 1~23차)은 [CHANGELOG.md](../../CHANGELOG.md), [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md), `git log --oneline`, `gh release list`를 참조하십시오.
 
 > **2026-11-27 추가 (v0.17.0 반영)**: 곡 선택 화면 진입 직후 ALL 태그인데 목록이 0곡이던 문제의 원인은 이 모드의 `MusicTagManager_RefreshStageDisplayMusics_Patch`였습니다. 1999 NRE를 막으려고 `-1`(게임이 `m_DbMusicTag.m_CurSelectedTagIndex`로 바꿔 쓰는 "지금 태그" 표식, ISIL)까지 막아 `StageRefreshDBDisplayMusics`·`SelectAllTagAndJumpToAssginIndex`의 목록 갱신이 모두 무시됐습니다(2026-06-06 `d9288c2` 도입, 이유 기록 없음). 이제 `-1`은 지금 태그가 1999일 때만 막습니다(`Core/TagRefreshRules.cs`, 로직 테스트 4개). 실측·실기는 에이전트 브리지(`H:\source\repos\muse dash agent bridge`, `stage.tags`)로 했습니다: 수정 전 `-1` → 변화 없음, `1` → 803곡. 수정 후 진입 직후 803곡, 커스텀 태그 16곡 선택, 커스텀 태그인 채로 재진입해도 오류 0건.
@@ -34,6 +34,8 @@
 - 커스텀 곡 정확도는 `AccuracyCalculator`가 덮어씁니다: (PERFECT + GREAT/2 + 기어 통과 + 하트 `m_EnergyCount` + 음표 `m_MusicCount`) / 전체.
 - ALL PERFECT 판정은 `VictoryDataCache.IsAllPerfect` 한 곳입니다(승리 배너·FC 효과음 뮤트 `AllPerfectSound`·커스텀 기록 저장 공통, 수식은 `AccuracyMath.IsAllPerfect` — FC + Great 0 + Miss 0 + Cool 0 + 실제 정확도 `GetTrueAccuracyNew() >= 0.99999f`). `IsFullCombo()`/`GetTrueAccuracyNew()`는 `NoInlining` 헬퍼로 격리하고, 판정 수는 리플렉션(`ReadJudgeCount`)으로 읽고 **못 읽으면 -1**(`AccuracyMath.UnreadableJudgeCount`)입니다. `ModReflection.GetInt`의 기본 0으로 두면 멤버 이름이 바뀐 업데이트 날 모든 풀콤보가 Great 0·Miss 0으로 읽혀 AP가 됩니다(감사 17차가 그렇게 넣었고 18차에서 고침). 기록에 쓸 때만 `CountForRecord`로 0으로 바꿉니다.
 - 강제 퍼펙트는 판정표(`m_TimeNodeOrders`)의 `result`만 그레이트·쿨에서 퍼펙트로 올리고(배틀 중 설정을 끄면 `TimeNodeOrderBackup`으로 원본 값을 복원) `isPerfectNode`는 건드리지 않습니다. 게임은 이 값을 "정확한 시각" 표시로 쓰고, 홀드 꼬리에서는 `LongPressController.OnControllerHit` → `TouchEndResult`가 `isPerfectNode`/`isRight` 칸에서 홀드를 끝냅니다. 게임의 퍼펙트 계열 스킬도 같은 방식입니다(`BlackSkill`은 `BattleProperty.hitRangeAddValue`로 범위만 넓히고 `TimeNodeOrderFactory.RangeFixed`가 칸 생성 전에 반영, `RampageSkill` 등은 `TouchResult`에서 결과 값만 변경).
+- **오토플레이 · 수면 린 · 공식 기믹 차트 우회**: `DBSkill.SetAutoPlay`는 `config.txt`의 `오토플레이=false`일 때 몽유소녀 린(수면 린, `selectedRole == 2`)이 스테이지 시작 시(`timeFromMusicStart <= 0`) 거는 강제 오토플레이만 해제하고, 곡 진행 중의 기믹 오토플레이는 유지합니다. 또한 공식 곡 차트에 물음표/퀴즈(`84-0`·`001101`·`001102`) 또는 자동 타격(`000501`·`000502`) 기믹이 포함된 경우 `ChartGimmickOverrideState.EvaluateForBattle()`가 활성화되어 `config.txt`의 오토플레이·강제퍼펙트·피버충전금지 설정을 우회하며(`StageBattleComponent.Load` Postfix에서 선행 승격된 `m_TimeNodeOrders`도 즉시 원본 복원), 커스텀 곡은 공식 기믹 강제 우회를 적용하지 않고 해당 곡 폴더 로직을 따릅니다.
+- **오프라인 샌드박스 오류 팝업 차단**: `OfflineNetworkSandboxPatches`가 `ShowText.ShowInfo`/`ShowInfoForChineseS`/`Show`에서 `OfflineSandboxRules.ShouldSuppressErrorToast`로 오프라인 샌드박스 차단(`-1`)·알 수 없는 오류·게시판/네트워크 오류 보라색 토스트 배너를 원천 차단합니다.
 
 ### 커스텀 Spine 스킨 (캐릭터 · 노트)
 - 커스텀 Spine 스킨(캐릭터·노트)은 **스킨 파일 좌표가 원본의 ½이고 모드가 원본 `scale` × 2로 읽는** 짝으로 맞춥니다. 게임 원본은 캐릭터·노트 모두 0.005이고 캐릭터 주입기는 0.01 고정, 노트는 `NoteSkinRules.RuntimeScale`입니다. 원본 `.skel`을 Spine으로 가져오는 사용자 작업 흐름에서 좌표가 ½이 되기 때문입니다.

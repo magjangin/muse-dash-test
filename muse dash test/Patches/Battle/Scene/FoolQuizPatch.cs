@@ -141,7 +141,7 @@ namespace muse_dash_test
                 if (CustomQuizQuestionParser.TryLoadFromSongDirectory(songDir, out List<CustomQuizQuestion> customQuestions, out string loadedPath, out int skippedLines))
                 {
                     ReplaceQuestions(__instance, customQuestions);
-                    __instance.m_DataInited = true;
+                    MarkDataInited(__instance);
                     if (__result == null)
                     {
                         __result = __instance;
@@ -163,6 +163,12 @@ namespace muse_dash_test
             {
                 ModLogger.Warning($"[FoolQuiz] BattleQuestionData.InitData Postfix 중 예외: {ex.Message}");
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void MarkDataInited(BattleQuestionData instance)
+        {
+            instance.m_DataInited = true;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -227,6 +233,7 @@ namespace muse_dash_test
     {
         internal static bool IsActive { get; private set; }
         internal static bool ForcedAutoPlayBeforeLoad { get; set; }
+        internal static bool IsConfigAutoPlayEffective => InputOverlay.forceAutoPlay && !IsActive;
 
         internal static void Reset()
         {
@@ -298,8 +305,14 @@ namespace muse_dash_test
             {
                 var md = musicList[i];
                 var nd = md.noteData;
+                if (nd == null)
+                {
+                    continue;
+                }
+
                 int noteType = (int)nd.type;
-                string uid = nd.uid;
+                // noteType만으로 대부분 판별되므로, 알 수 없는 타입(0)일 때만 nd.uid IL2CPP 문자열을 마샬링합니다.
+                string uid = noteType == 0 ? nd.uid : null;
 
                 if (!hasQuizNotes && BmsGimmickNotes.IsQuizGimmickNote(noteType, uid))
                 {

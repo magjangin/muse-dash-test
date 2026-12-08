@@ -124,7 +124,7 @@ namespace muse_dash_test
                     || ex is System.IO.FileNotFoundException
                     || _inputSystemFailures >= MaxConsecutiveBackendFailures;
                 if (fatal) _inputSystemDisabled = true;
-                if (!_errorLogged)
+                if (!_errorLogged || fatal)
                 {
                     _errorLogged = true;
                     ModLogger.Warning($"[TouchInput] Input System 판독 실패, 레거시로 폴백합니다{(fatal ? " (InputSystem 비활성화)" : string.Empty)}: {ex.GetType().Name}: {ex.Message}");
@@ -235,7 +235,7 @@ namespace muse_dash_test
                 _legacyFailures++;
                 bool fatal = ex is MissingMemberException || ex is TypeLoadException || ex is System.IO.FileNotFoundException || _legacyFailures >= MaxConsecutiveBackendFailures;
                 if (fatal) _legacyDisabled = true;
-                if (!_legacyErrorLogged)
+                if (!_legacyErrorLogged || fatal)
                 {
                     _legacyErrorLogged = true;
                     ModLogger.Warning($"[TouchInput] 레거시 판독 실패{(fatal ? " (Legacy 비활성화)" : string.Empty)}: {ex.GetType().Name}: {ex.Message}");

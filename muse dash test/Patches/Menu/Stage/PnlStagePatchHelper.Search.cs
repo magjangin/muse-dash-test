@@ -38,6 +38,9 @@ namespace muse_dash_test
                 MusicInfo firstMusicInfo = null;
                 string firstUid = null;
                 int bestScore = -1;
+                System.Collections.Generic.Dictionary<string, string> albumTitleCache = hasAlbumQuery && albumsConfig != null
+                    ? new System.Collections.Generic.Dictionary<string, string>(StringComparer.Ordinal)
+                    : null;
 
                 foreach (var entry in allMusicInfo)
                 {
@@ -57,7 +60,7 @@ namespace muse_dash_test
                         continue;
                     }
 
-                    int score = ScoreMusicSearchMatch(entry.Key, entry.Value, normalizedQuery, normalizedAlbumQuery, albumsConfig);
+                    int score = ScoreMusicSearchMatch(entry.Key, entry.Value, normalizedQuery, normalizedAlbumQuery, albumsConfig, albumTitleCache);
                     if (score > bestScore)
                     {
                         bestScore = score;
@@ -94,7 +97,13 @@ namespace muse_dash_test
             }
         }
 
-        private static int ScoreMusicSearchMatch(string uid, MusicInfo musicInfo, string normalizedQuery, string normalizedAlbumQuery, DBConfigAlbums albumsConfig)
+        private static int ScoreMusicSearchMatch(
+            string uid,
+            MusicInfo musicInfo,
+            string normalizedQuery,
+            string normalizedAlbumQuery,
+            DBConfigAlbums albumsConfig,
+            System.Collections.Generic.Dictionary<string, string> albumTitleCache)
         {
             if (musicInfo == null)
             {
@@ -104,17 +113,27 @@ namespace muse_dash_test
             if (!string.IsNullOrEmpty(normalizedAlbumQuery))
             {
                 string albumTitle = "";
-                if (albumsConfig != null)
+                string rawAlbumUid = musicInfo.albumUidName;
+                if (albumsConfig != null && !string.IsNullOrEmpty(rawAlbumUid))
                 {
-                    try
+                    if (albumTitleCache == null || !albumTitleCache.TryGetValue(rawAlbumUid, out albumTitle))
                     {
-                        var albumInfo = albumsConfig.GetAlbumsInfoByUid(musicInfo.albumUidName);
-                        if (albumInfo != null)
+                        albumTitle = "";
+                        try
                         {
-                            albumTitle = albumInfo.title;
+                            var albumInfo = albumsConfig.GetAlbumsInfoByUid(rawAlbumUid);
+                            if (albumInfo != null)
+                            {
+                                albumTitle = albumInfo.title ?? "";
+                            }
+                        }
+                        catch (Exception ex) { ModLogger.Verbose($"[PnlStagePatchHelper.Search] 무시된 예외: {ex.Message}"); }
+
+                        if (albumTitleCache != null)
+                        {
+                            albumTitleCache[rawAlbumUid] = albumTitle;
                         }
                     }
-                    catch (Exception ex) { ModLogger.Verbose($"[PnlStagePatchHelper.Search] 무시된 예외: {ex.Message}"); }
                 }
 
                 string normalizedAlbumUid = NormalizeMusicSearchText(musicInfo.albumUidName);

@@ -159,7 +159,8 @@ namespace SignatureDumper
             var candidates = new List<string>();
 
             string envGamePath = Environment.GetEnvironmentVariable("MUSE_DASH_GAME_PATH")
-                ?? Environment.GetEnvironmentVariable("GamePath");
+                ?? Environment.GetEnvironmentVariable("GamePath")
+                ?? Environment.GetEnvironmentVariable("GAME_PATH");
             if (!string.IsNullOrWhiteSpace(envGamePath))
             {
                 candidates.Add(Path.Combine(envGamePath.Trim(), "MelonLoader", "Il2CppAssemblies"));

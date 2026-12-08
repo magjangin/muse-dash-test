@@ -143,9 +143,6 @@ namespace muse_dash_test
             if (MissingCheckedAt.TryGetValue(key, out float checkedAt) && now - checkedAt < MissingRevalidateSeconds)
                 return null;
 
-            if (materialSource == null && SourceMaterials.TryGetValue(key, out var remembered) && HasHealthyShader(remembered))
-                materialSource = remembered;
-
             var dir = GetSetDirectory(SkinKind.Character, baseName);
             string pngPath = Path.Combine(dir, baseName + ".png");
             string atlasPath = Path.Combine(dir, baseName + ".atlas");
@@ -401,7 +398,7 @@ namespace muse_dash_test
                 skeletonDataAsset = SkeletonDataAsset.CreateRuntimeInstance(skeletonTextAsset, atlasAsset, true, scale);
                 if (skeletonDataAsset == null || skeletonDataAsset.GetSkeletonData(true) == null)
                 {
-                    ModLogger.Msg($"[CustomSkinInjector] {label} 스켈레톤 데이터 생성 실패");
+                    ModLogger.Warning($"[CustomSkinInjector] {label} 스켈레톤 데이터 생성 실패");
                     DestroyPartialResources(texture, atlasTextAsset, atlasAsset, skeletonTextAsset, skeletonDataAsset);
                     return null;
                 }

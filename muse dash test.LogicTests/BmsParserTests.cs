@@ -360,6 +360,7 @@ namespace muse_dash_test.LogicTests
         public static void ParseText_IgnoresNonPositiveAliasBpm()
         {
             var chart = BmsParser.ParseText("""
+                #BPM -120
                 #BPM 120
                 #BPM01 0
                 #BPM02:-60
@@ -367,7 +368,11 @@ namespace muse_dash_test.LogicTests
                 #00113:01
                 """);
 
+            Assert.Equal(120f, chart.DefaultBpm);
             Assert.Equal(0, chart.BpmDefinitions.Count);
+            Assert.False(chart.Metadata.ContainsKey("BPM"));
+            Assert.False(chart.Metadata.ContainsKey("BPM01"));
+            Assert.False(chart.Metadata.ContainsKey("BPM02"));
             Assert.Equal(2.0f, chart.Notes[0].Time);
         }
     }

@@ -198,14 +198,15 @@ namespace muse_dash_test
 
         public static void DrawJudgmentBar()
         {
+            if (!IsRecordingEnabled)
+            {
+                DiscardHistory();
+                return;
+            }
+
             Color prevColor = GUI.color;
             try
             {
-                if (!IsRecordingEnabled)
-                {
-                    DiscardHistory();
-                    return;
-                }
 
                 // 1. 유효 시간이 지난 틱 제거.
                 //    새 입력이 없어도 남은 잔상이 사라져야 하므로 그리기 쪽에도 그대로 둡니다.
