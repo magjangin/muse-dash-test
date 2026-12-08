@@ -151,7 +151,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.Init), typeof(int), typeof(int))]
     internal static class SpineActionController_Init_SkinInject_Patch
     {
-        static bool Prepare() => ModConfig.EnableSpineSkin || SpineActionContract.IsDumpEnabled;
+        // 수면 린 zzz 색(SleepyZzzTint)도 여기에 얹으므로 오토플레이 기능이 켜져 있어도 설치합니다. 스킨 주입은 TryInject 안에서 EnableSpineSkin을 따로 봅니다.
+        static bool Prepare() => ModConfig.EnableSpineSkin || SpineActionContract.IsDumpEnabled || ModConfig.EnableAutoPlay;
 
         static void Postfix(SpineActionController __instance, int idx, int curScene)
         {
@@ -166,6 +167,9 @@ namespace muse_dash_test
                 // 액션 계약서 프로브(읽기 전용). 주입 직후라 커스텀 스켈레톤의 애니메이션 목록이 잡힙니다.
                 // 아래 OnControllerStart 쪽에도 같은 호출이 있지만, 이름 단위로 1회만 덤프하므로 중복되지 않습니다.
                 SpineActionContract.DumpSupply(__instance);
+
+                // 수면 린 강제 오토를 해제한 판이면 캐릭터 zzz를 빨간색으로(표시가 꺼진 판은 즉시 반환).
+                SleepyZzzTint.OnSpineController(__instance);
             }
             catch (Exception ex)
             {
@@ -178,7 +182,8 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(SpineActionController), nameof(SpineActionController.OnControllerStart), new Type[0])]
     internal static class SpineActionController_OnControllerStart_SkinInject_Patch
     {
-        static bool Prepare() => ModConfig.EnableSpineSkin || SpineActionContract.IsDumpEnabled;
+        // 수면 린 zzz 색(SleepyZzzTint)도 여기에 얹으므로 오토플레이 기능이 켜져 있어도 설치합니다. 스킨 주입은 TryInject 안에서 EnableSpineSkin을 따로 봅니다.
+        static bool Prepare() => ModConfig.EnableSpineSkin || SpineActionContract.IsDumpEnabled || ModConfig.EnableAutoPlay;
         static void Postfix(SpineActionController __instance)
         {
             try
@@ -189,6 +194,8 @@ namespace muse_dash_test
                 // 실행되지 않아서, 이미 도는 이 지점에 얹었습니다. 자세한 내용은 SpineActionContract 주석 참고.
                 // 주입 이후에 호출해야 커스텀 스켈레톤의 애니메이션 목록이 잡힙니다.
                 SpineActionContract.DumpSupply(__instance);
+
+                SleepyZzzTint.OnSpineController(__instance);
             }
             catch (Exception ex)
             {

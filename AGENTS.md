@@ -24,7 +24,7 @@
    - **로그 레벨**: 곡·작업당 요약 1줄만 Info, 열거·반복 줄은 Verbose.
    - **패치 배치·이름 규칙**: Harmony 패치는 모두 `Patches/` 아래 기능별 폴더(`Chart`·`Battle/*`·`Media`·`Menu/*`·`Save`·`Sandbox`·`Skin`)에 두고, 게임 동작을 바꾸지 않는 관찰·로그 전용만 `Diagnostics/`에 둠(옮기기 전 본문 전체 확인). 클래스는 대상 하나면 `대상타입_메서드[_역할]_Patch`, 메서드마다 거는 기능 묶음이면 `기능Patches`. 속성은 `[HarmonyPatch]`, 네임스페이스는 `muse_dash_test` 하나. 상세는 [CODE_REFERENCE.md](docs/architecture/CODE_REFERENCE.md) 12절.
 4. **핵심 훅 (상세는 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md) 2절)**: `DBStageInfo.SetRuntimeMusicData`, `StageBattleComponent.GetMusicDataFromStageInfo`, `IsIgnoreCurrentNoteChecking`, `SpineActionController.Init`/`PlayByKey`, `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex`, `TaskStageTarget.GetAccuracy*`, `GameTouchPlay.TouchResult`/`InitTimeNodeOrder`, `PnlReadyToggle.PlayReadyGo`/`OnStageStart`, `StageBattleComponent.FixedOffset`/`FixedMusicOffset`, `DataManager.Save`, `SteamApps.BIsDlcInstalled`/`GetEarliestPurchaseUnixTime`/`SteamManager.DLCVerify`.
-5. **대표 막다른 길 (전체 25건은 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md) 3절)**:
+5. **대표 막다른 길 (전체 26건은 [HANDOVER_NOTES.md](docs/architecture/HANDOVER_NOTES.md) 3절)**:
    - 강제 퍼펙트에서 `isPerfectNode = true` 금지(홀드 조기 종료).
    - `FixedMusicOffset`만 후킹 금지(`FixedOffset`에 인라인됨).
    - 노트 속도를 dt만으로 변경하거나 속도 2·3 프리팹 끝자리를 `_1`로 두기 금지.
