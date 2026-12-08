@@ -53,6 +53,18 @@ namespace muse_dash_test
             }
         }
 
+        internal static bool IsOfficialBattleFoolQaSong()
+        {
+            if (IsTutorialBattle())
+            {
+                return false;
+            }
+
+            string curUid = TryGetActiveMusicUid();
+            return !CustomContentIds.IsVirtualSong(curUid)
+                && string.Equals(curUid, "84-0", StringComparison.Ordinal);
+        }
+
         internal static void LogActivatedOnce(string activeUid)
         {
             if (string.Equals(lastLoggedActiveUid, activeUid, StringComparison.Ordinal))
@@ -129,7 +141,7 @@ namespace muse_dash_test
                 if (CustomQuizQuestionParser.TryLoadFromSongDirectory(songDir, out List<CustomQuizQuestion> customQuestions, out string loadedPath, out int skippedLines))
                 {
                     ReplaceQuestions(__instance, customQuestions);
-                    __instance.m_DataInited = true;
+                    MarkDataInited(__instance);
                     if (__result == null)
                     {
                         __result = __instance;
@@ -151,6 +163,12 @@ namespace muse_dash_test
             {
                 ModLogger.Warning($"[FoolQuiz] BattleQuestionData.InitData Postfix 중 예외: {ex.Message}");
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void MarkDataInited(BattleQuestionData instance)
+        {
+            instance.m_DataInited = true;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -203,6 +221,130 @@ namespace muse_dash_test
             }
 
             instance.m_ShowQuestionNumber = 0;
+        }
+    }
+
+    /// <summary>
+    /// 물음표/퀴즈 기믹(<c>84-0</c>·<c>001101</c>·<c>001102</c>) 또는 자동 타격 기믹(<c>000501</c>·<c>000502</c>)이
+    /// 포함된 차트에서는 <c>config.txt</c>의 플레이 보조 설정(오토플레이·강제퍼펙트·피버충전금지)을 무시하고
+    /// 차트 본연의 기믹을 따르도록 배틀 단위 상태를 관리합니다.
+    /// </summary>
+    internal static class ChartGimmickOverrideState
+    {
+        internal static bool IsActive { get; private set; }
+        internal static bool ForcedAutoPlayBeforeLoad { get; set; }
+        internal static bool IsConfigAutoPlayEffective => InputOverlay.forceAutoPlay && !IsActive;
+
+        internal static void Reset()
+        {
+            IsActive = false;
+            ForcedAutoPlayBeforeLoad = false;
+        }
+
+        internal static void EvaluateForBattle()
+        {
+            try
+            {
+                string curUid = FoolQuizHelper.TryGetActiveMusicUid();
+                bool isCustomSong = CustomContentIds.IsVirtualSong(curUid)
+                    || CustomPlaySession.Current.ShouldApplyExperimentChart;
+                bool isFoolQaSong = !FoolQuizHelper.IsTutorialBattle()
+                    && (string.Equals(curUid, "84-0", StringComparison.Ordinal) || FoolQuizHelper.IsVirtualFoolQaSong(curUid));
+                bool hasQuizNotes = false;
+                bool hasAutoPlayGimmickNotes = false;
+
+                ScanRuntimeMusicList(ref hasQuizNotes, ref hasAutoPlayGimmickNotes);
+
+                bool hasAnyGimmick = isFoolQaSong || hasQuizNotes || hasAutoPlayGimmickNotes;
+                if (BmsGimmickNotes.RequiresConfigOverride(isCustomSong, isFoolQaSong, hasQuizNotes, hasAutoPlayGimmickNotes))
+                {
+                    IsActive = true;
+
+                    // Load() 이전에 AutoPlayPatch가 config.txt의 오토플레이=true를 강제해 둔 상태라면
+                    // 공식 곡 기믹이 순정 상태에서 시작하도록 오토플레이를 되돌립니다.
+                    if (ForcedAutoPlayBeforeLoad)
+                    {
+                        ForcedAutoPlayBeforeLoad = false;
+                        TryResetPreloadAutoPlay();
+                    }
+
+                    string reason = BmsGimmickNotes.DescribeOverrideReason(isFoolQaSong, hasQuizNotes, hasAutoPlayGimmickNotes);
+                    ModLogger.Msg($"[GimmickOverride] 공식 곡({curUid ?? "unknown"}) {reason} 감지 — config.txt 설정(오토플레이·강제퍼펙트·피버충전금지)을 무시하고 공식 기믹을 따릅니다.");
+                    return;
+                }
+
+                IsActive = false;
+                ForcedAutoPlayBeforeLoad = false;
+
+                if (isCustomSong && hasAnyGimmick)
+                {
+                    string reason = BmsGimmickNotes.DescribeOverrideReason(isFoolQaSong, hasQuizNotes, hasAutoPlayGimmickNotes);
+                    ModLogger.Msg($"[GimmickOverride] 커스텀 곡({curUid ?? "custom"}) 판정 ({reason}) — 공식 기믹 강제 우회를 적용하지 않고 해당 곡 폴더의 로직대로 작동합니다.");
+                }
+            }
+            catch (Exception ex)
+            {
+                IsActive = false;
+                ForcedAutoPlayBeforeLoad = false;
+                ModLogger.Warning($"[GimmickOverride] 기믹 차트 판별 중 예외: {ex.Message}");
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ScanRuntimeMusicList(ref bool hasQuizNotes, ref bool hasAutoPlayGimmickNotes)
+        {
+            var stageInfo = GlobalDataBase.s_StageInfo;
+            var musicList = stageInfo?.musicList;
+            if (musicList == null)
+            {
+                return;
+            }
+
+            int count = musicList.Count;
+            for (int i = 0; i < count; i++)
+            {
+                var md = musicList[i];
+                var nd = md.noteData;
+                if (nd == null)
+                {
+                    continue;
+                }
+
+                int noteType = (int)nd.type;
+                // noteType만으로 대부분 판별되므로, 알 수 없는 타입(0)일 때만 nd.uid IL2CPP 문자열을 마샬링합니다.
+                string uid = noteType == 0 ? nd.uid : null;
+
+                if (!hasQuizNotes && BmsGimmickNotes.IsQuizGimmickNote(noteType, uid))
+                {
+                    hasQuizNotes = true;
+                }
+                if (!hasAutoPlayGimmickNotes && BmsGimmickNotes.IsAutoPlayGimmickNote(noteType, uid))
+                {
+                    hasAutoPlayGimmickNotes = true;
+                }
+
+                if (hasQuizNotes && hasAutoPlayGimmickNotes)
+                {
+                    break;
+                }
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void TryResetPreloadAutoPlay()
+        {
+            try
+            {
+                var skill = GlobalDataBase.s_DbSkill;
+                if (skill != null && skill.isAutoPlay)
+                {
+                    skill.SetAutoPlay(false);
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[GimmickOverride] 사전 강제 오토플레이 복원 예외: {ex.Message}");
+            }
         }
     }
 }

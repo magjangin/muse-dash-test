@@ -101,20 +101,21 @@ namespace muse_dash_test
                     harmony.CreateClassProcessor(type, allowUnannotatedType: false).Patch();
                     applied++;
                 }
-                catch (TypeLoadException tle)
+                catch (Exception ex) when (ex is TypeLoadException || ex is FileNotFoundException || ex is FileLoadException)
                 {
                     int survivorApplied = TryApplySurvivingQuietly(harmony, type);
                     if (survivorApplied > 0)
                     {
                         applied++;
+                        string detail = ex is TypeLoadException tle ? tle.TypeName : ex.GetType().Name;
                         ModLogger.Warning(
-                            $"[PatchInstaller] '{type.Name}' 중 사라진 타입 참조({tle.TypeName})를 건너뛰고 나머지 {survivorApplied}개 패치만 부분 적용했습니다.");
+                            $"[PatchInstaller] '{type.Name}' 중 사라진 타입/어셈블리 참조({detail})를 건너뛰고 나머지 {survivorApplied}개 패치만 부분 적용했습니다.");
                         continue;
                     }
 
                     skipped.Add(type.Name);
                     ModLogger.Warning(
-                        $"[PatchInstaller] '{type.Name}' 패치를 걸지 않았습니다. 대상 게임 타입이 현재 빌드에 없습니다: {tle.Message}");
+                        $"[PatchInstaller] '{type.Name}' 패치를 걸지 않았습니다. 대상 게임 타입/어셈블리가 현재 빌드에 없습니다: {ex.Message}");
                 }
                 catch (Exception ex)
                 {

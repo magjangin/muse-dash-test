@@ -21,35 +21,39 @@ namespace muse_dash_test.Patches.UI.Setting
                 if (__instance == null) return;
 
                 ModLogger.Verbose("📱 [MobileSetting] PnlPlaySetting.OnAwake 감지 - 모바일 입력 설정 패널 연동 시도");
-
-                if (__instance.m_BtnInputSetting != null)
-                {
-                    // 기존 리스너 외에 모바일 패널 강제 활성화 리스너 추가
-                    __instance.m_BtnInputSetting.onClick.AddListener((UnityAction)(() =>
-                    {
-                        try
-                        {
-                            if (__instance == null) return;
-                            if (!ModConfig.EnableMobileTouch || !InputOverlay.enableMobileTouch)
-                            {
-                                ModLogger.Verbose("📱 [MobileSetting] 모바일 터치 설정이 꺼져 있어 PC 기본 키설정 패널을 유지합니다.");
-                                return;
-                            }
-
-                            ModLogger.Verbose("📱 [MobileSetting] 입력 설정 버튼 클릭됨! -> PnlInputMobile 강제 표시 시도");
-                            ToggleMobileInputPanels(__instance);
-                        }
-                        catch (Exception ex)
-                        {
-                            ModLogger.Error($"[MobileSetting] onClick 핸들러 에러: {ex}");
-                        }
-                    }));
-                }
+                AttachInputSettingListener(__instance);
             }
             catch (Exception ex)
             {
                 ModLogger.Error($"[MobileSetting] PnlPlaySetting.OnAwake 패치 에러: {ex}");
             }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void AttachInputSettingListener(PnlPlaySetting instance)
+        {
+            if (instance.m_BtnInputSetting == null) return;
+
+            // 기존 리스너 외에 모바일 패널 강제 활성화 리스너 추가
+            instance.m_BtnInputSetting.onClick.AddListener((UnityAction)(() =>
+            {
+                try
+                {
+                    if (instance == null) return;
+                    if (!ModConfig.EnableMobileTouch || !InputOverlay.enableMobileTouch)
+                    {
+                        ModLogger.Verbose("📱 [MobileSetting] 모바일 터치 설정이 꺼져 있어 PC 기본 키설정 패널을 유지합니다.");
+                        return;
+                    }
+
+                    ModLogger.Verbose("📱 [MobileSetting] 입력 설정 버튼 클릭됨! -> PnlInputMobile 강제 표시 시도");
+                    ToggleMobileInputPanels(instance);
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Error($"[MobileSetting] onClick 핸들러 에러: {ex}");
+                }
+            }));
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -89,12 +93,18 @@ namespace muse_dash_test.Patches.UI.Setting
             try
             {
                 if (__instance == null) return;
-                ModLogger.Verbose($"📱 [PnlInputMobile] Awake 완료! (IsLeftRight: {__instance.m_IsLeftRight}, IsTouchReverse: {__instance.m_IsTouchReverse}, IsAutoFever: {__instance.m_IsAutoFever})");
+                LogAwakeState(__instance);
             }
             catch (Exception ex)
             {
                 ModLogger.Warning($"[PnlInputMobile] Awake_Postfix 로깅 실패: {ex.Message}");
             }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void LogAwakeState(PnlInputMobile instance)
+        {
+            ModLogger.Verbose($"📱 [PnlInputMobile] Awake 완료! (IsLeftRight: {instance.m_IsLeftRight}, IsTouchReverse: {instance.m_IsTouchReverse}, IsAutoFever: {instance.m_IsAutoFever})");
         }
 
         [HarmonyPatch(nameof(PnlInputMobile.SetAutoFever), new Type[] { typeof(bool) })]

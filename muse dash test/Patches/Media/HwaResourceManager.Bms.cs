@@ -297,11 +297,12 @@ namespace muse_dash_test
             try
             {
                 ModLogger.Verbose($"[HwaResourceManager.Bms] BMS 읽기 대상: {path}");
-                var parseTimer = Stopwatch.StartNew();
+                bool logVerbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+                Stopwatch parseTimer = logVerbose ? Stopwatch.StartNew() : null;
                 var chart = BmsParser.ParseFile(path);
-                parseTimer.Stop();
-                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                if (logVerbose)
                 {
+                    parseTimer.Stop();
                     ModLogger.Verbose($"[HwaResourceManager.Bms] BMS 파싱 완료: elapsed={parseTimer.ElapsedMilliseconds}ms, {HwaChartDiagnostics.DescribeBmsChart(chart)}");
                     HwaChartDiagnostics.LogBmsWavMappingSummary(chart);
                 }

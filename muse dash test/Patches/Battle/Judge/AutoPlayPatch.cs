@@ -27,9 +27,20 @@ namespace muse_dash_test
             try
             {
                 bool original = enable;
+                if (ChartGimmickOverrideState.IsActive || FoolQuizHelper.IsOfficialBattleFoolQaSong())
+                {
+                    // 공식 곡 물음표/퀴즈·자동 타격 기믹 차트에서는 config.txt 설정을 무시하고 공식 기믹의 enable 값을 그대로 따릅니다.
+                    ModLogger.Verbose($"[AutoPlayPatch] 공식 기믹 차트 우선 적용: DBSkill.SetAutoPlay({enable}) 원본 유지");
+                    return;
+                }
+
                 if (InputOverlay.forceAutoPlay)
                 {
                     enable = true;
+                    // 원래 false였던 호출을 모드가 true로 바꾼 경우만 기록합니다.
+                    // 이후 게임 자체(예: 수면 린 SleepSkill.Apply)가 true로 호출하면 플래그를 내려
+                    // 공식 기믹 차트에서 캐릭터 고유 오토플레이까지 꺼지지 않도록 보호합니다.
+                    ChartGimmickOverrideState.ForcedAutoPlayBeforeLoad = !original;
                 }
                 else if (enable && IsSleepyRinStageInit())
                 {
@@ -69,6 +80,7 @@ namespace muse_dash_test
 
         public static void Postfix(DBSkill __instance, bool enable)
         {
+            if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
             try
             {
                 ModLogger.Verbose($"[AutoPlayPatch] DBSkill.SetAutoPlay Postfix 최종 설정 적용 완료: enable={enable}, instance={__instance}");

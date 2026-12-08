@@ -38,6 +38,7 @@ namespace muse_dash_test
                 }
             }
 
+            [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
             private static bool PrefixCore(MusicInfo __instance, ref LocalALBUMInfo __result)
             {
                 if (__instance != null && CustomContentIds.IsVirtualSong(__instance.uid))
@@ -105,6 +106,7 @@ namespace muse_dash_test
                 }
             }
 
+            [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
             private static bool PrefixCore(int index, ref LocalALBUMInfo __result)
             {
                 // 곡을 바꾸는 순간엔 세션의 선택 곡이 아직 이전 곡입니다. 지금 그리는 곡을 먼저 봅니다.

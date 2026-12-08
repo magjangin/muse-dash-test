@@ -104,7 +104,7 @@ namespace muse_dash_test
         {
             try
             {
-                if (!DiscordPresenceManager.IsSendingModPresence)
+                if (ModConfig.EnableDiscordRPC && !DiscordPresenceManager.IsSendingModPresence)
                 {
                     DiscordPresenceManager.SyncExternalPresence(isPlaying, levelInfo);
                 }

@@ -48,11 +48,7 @@ namespace muse_dash_test
         {
             if (!ForcePerfectRules.ShouldPromote(currentResult)) return false;
 
-            var key = (dictKey, index);
-            if (!originals.ContainsKey(key))
-            {
-                originals[key] = currentResult;
-            }
+            originals.TryAdd((dictKey, index), currentResult);
             return true;
         }
 

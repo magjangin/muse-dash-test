@@ -27,7 +27,7 @@ namespace muse_dash_test
             // 셋 다 패치에 의존하지 않고, 패치 클래스의 Prepare()가 설정을 보고 비활성 훅을 아예 걸지 않게 하기 위해서입니다.
             // 로그 레벨도 여기서 정해지므로 UMPC에서는 아래 패치 설치 로그부터 억제됩니다.
             try { DeviceDetector.Detect(); }
-            catch (Exception ex) { MelonLogger.Warning($"[DeviceDetector] 기기 감지 중 예외 (기본 PC로 진행): {ex.Message}"); }
+            catch (Exception ex) { ModLogger.Warning($"[DeviceDetector] 기기 감지 중 예외 (기본 PC로 진행): {ex.Message}"); }
             ModConfig.Load();
             FeatureGuard.Run("Init.OfflineSandbox", OfflineCustomSandbox.Initialize, maxConsecutiveFailures: 0);
 

@@ -53,17 +53,23 @@ namespace muse_dash_test
             {
                 if (!CustomPlaySession.Current.ShouldApplyExperimentChart) return;
 
-                if (EnableDebugLogs && SceneDiagnosticLogger.ShouldLog("GameMusicScene.PreLoadEnemy.Postfix", 20))
+                if (EnableDebugLogs && ModLogger.IsLevelEnabled(ModLogLevel.Verbose) && SceneDiagnosticLogger.ShouldLog("GameMusicScene.PreLoadEnemy.Postfix", 20))
                 {
-                    int preloadCount = SafeAccess.Get(() => __instance.preloads != null ? __instance.preloads.Count : -1, -1, "PreLoadEnemy.preloads.Count");
-                    int objCtrlCount = SafeAccess.Get(() => __instance.objCtrls != null ? __instance.objCtrls.Count : -1, -1, "PreLoadEnemy.objCtrls.Count");
-                    int preloads1Count = SafeAccess.Get(() => __instance.preloads1 != null ? __instance.preloads1.Count : -1, -1, "PreLoadEnemy.preloads1.Count");
-
-                    var db = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
-                    ModLogger.Verbose($"[PreLoadEnemy] POST 풀 크기: preloads={preloadCount}, objCtrls={objCtrlCount}, preloads1={preloads1Count}\n[PreLoadEnemy] POST 무변형 musicList 유지 확인: {DescribeCompact(db != null ? db.musicList : null)}");
+                    LogPreLoadEnemyPostfix(__instance);
                 }
             }
             catch (Exception ex) { ModLogger.Error($"[PreLoadEnemy] Postfix 예외: {ex}"); }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void LogPreLoadEnemyPostfix(Il2CppGameLogic.GameMusicScene instance)
+        {
+            int preloadCount = SafeAccess.Get(() => instance.preloads != null ? instance.preloads.Count : -1, -1, "PreLoadEnemy.preloads.Count");
+            int objCtrlCount = SafeAccess.Get(() => instance.objCtrls != null ? instance.objCtrls.Count : -1, -1, "PreLoadEnemy.objCtrls.Count");
+            int preloads1Count = SafeAccess.Get(() => instance.preloads1 != null ? instance.preloads1.Count : -1, -1, "PreLoadEnemy.preloads1.Count");
+
+            var db = Il2CppAssets.Scripts.Database.GlobalDataBase.s_StageInfo;
+            ModLogger.Verbose($"[PreLoadEnemy] POST 풀 크기: preloads={preloadCount}, objCtrls={objCtrlCount}, preloads1={preloads1Count}\n[PreLoadEnemy] POST 무변형 musicList 유지 확인: {DescribeCompact(db != null ? db.musicList : null)}");
         }
 
         // 리스트 전체를 스캔: uid zz(앞2자리) 프리픽스 분포 + 첫 non-null uid 몇 개.

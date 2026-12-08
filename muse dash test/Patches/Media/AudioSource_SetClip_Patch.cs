@@ -169,6 +169,7 @@ namespace muse_dash_test
             lastScanFrame = -1;
             gameBgmPointer = IntPtr.Zero;
             gameBgmPointerFrame = -1;
+            lastBgmScanFrame = -1;
         }
 
         internal static void RegisterMenuPanel(Il2CppAssets.Scripts.UI.Panels.PnlMenu panel)

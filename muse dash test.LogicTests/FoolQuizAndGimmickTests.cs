@@ -267,5 +267,36 @@ namespace muse_dash_test.LogicTests
                 catch (IOException) { }
             }
         }
+
+        public static void BmsGimmickNotes_ConfigOverrideRules_DetectsQuizAndAutoPlayGimmicks()
+        {
+            Assert.True(BmsGimmickNotes.IsQuizGimmickNote(50, null));
+            Assert.True(BmsGimmickNotes.IsQuizGimmickNote(51, null));
+            Assert.True(BmsGimmickNotes.IsQuizGimmickNote(0, "001101"));
+            Assert.True(BmsGimmickNotes.IsQuizGimmickNote(0, "001102"));
+            Assert.False(BmsGimmickNotes.IsQuizGimmickNote(1, "010101"));
+
+            Assert.True(BmsGimmickNotes.IsAutoPlayGimmickNote(10, null));
+            Assert.True(BmsGimmickNotes.IsAutoPlayGimmickNote(11, null));
+            Assert.True(BmsGimmickNotes.IsAutoPlayGimmickNote(0, "000501"));
+            Assert.True(BmsGimmickNotes.IsAutoPlayGimmickNote(0, "000502"));
+            Assert.False(BmsGimmickNotes.IsAutoPlayGimmickNote(12, "000601"));
+
+            Assert.False(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: false, false, false, false));
+            Assert.True(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: false, true, false, false));
+            Assert.True(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: false, false, true, false));
+            Assert.True(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: false, false, false, true));
+
+            // 커스텀 곡은 공식 기믹 강제 우회를 적용하지 않고 해당 폴더 로직을 따릅니다.
+            Assert.False(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: true, true, false, false));
+            Assert.False(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: true, false, true, false));
+            Assert.False(BmsGimmickNotes.RequiresConfigOverride(isCustomSong: true, false, false, true));
+
+            Assert.Equal("물음표/퀴즈 기믹", BmsGimmickNotes.DescribeOverrideReason(true, false, false));
+            Assert.Equal("물음표/퀴즈 기믹", BmsGimmickNotes.DescribeOverrideReason(false, true, false));
+            Assert.Equal("자동 타격(000501/000502) 기믹", BmsGimmickNotes.DescribeOverrideReason(false, false, true));
+            Assert.Equal("물음표/퀴즈 + 자동 타격 기믹", BmsGimmickNotes.DescribeOverrideReason(true, false, true));
+            Assert.Equal(string.Empty, BmsGimmickNotes.DescribeOverrideReason(false, false, false));
+        }
     }
 }

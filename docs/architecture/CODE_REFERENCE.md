@@ -97,10 +97,10 @@ MelonLoader 모드 진입점 클래스입니다.
 * **`EnableAPMod` 스위치**: `AddScore`·`IsFullCombo` 훅과 `OnShowVictory`의 배너 교체는 `ModConfig.EnableAPMod`가 꺼져 있으면 건너뜁니다. 반면 정확도 오버라이드 및 `GetAccuracy`에서의 `ActiveTarget` 캐싱, 그리고 `OnShowVictory` 앞부분의 **스테이지 종료 표시(`HywStageManager.MarkStageEnded`)·커스텀 곡 기록 저장(`CustomRecordStore.SaveResult`)** 은 `EnableAPMod` 게이트보다 먼저 실행되므로 스위치를 꺼도 정상 동작합니다(배틀 BGM/BGA는 승리 배너에서 끊지 않고 바닐라처럼 곡 꼬리를 끝까지 들려준 뒤 `End`/`Exit`/`Release`에서 정지합니다).
 
 ### 📂 [Battle/Judge/AutoPlayPatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/AutoPlayPatch.cs)
-* **`DBSkill_SetAutoPlay_Patch`**: 스킬 오토플레이 여부를 결정하는 `DBSkill.SetAutoPlay` 메서드를 후킹해, 전달된 인자를 설정값(`InputOverlay.forceAutoPlay`)으로 덮어씁니다. `ModConfig.EnableAutoPlay`가 꺼져 있으면 `Prepare()`에서 훅 자체가 설치되지 않습니다. `config.txt`의 `오토플레이` 값은 게임 시작 직후 첫 로드부터 반영되며, 게임 도중 저장하면 다음 판부터 즉시 적용됩니다.
+* **`DBSkill_SetAutoPlay_Patch`**: 스킬 오토플레이 여부를 결정하는 `DBSkill.SetAutoPlay` 메서드를 후킹합니다. `config.txt`의 `오토플레이=true`면 `enable = true`로 강제하고, `false`면 몽유소녀 린(수면 린, `selectedRole == 2`)이 스테이지 시작 시(`timeFromMusicStart <= 0`) 거는 강제 오토플레이만 해제해 직접 플레이할 수 있게 합니다(곡 진행 중 `000501`·`84-0` 기믹은 유지). 공식 곡 퀴즈/자동타격 기믹 차트(`ChartGimmickOverrideState.IsActive`)에서는 `config.txt` 설정을 우회해 원본 `enable` 값을 그대로 유지합니다. `ModConfig.EnableAutoPlay`가 꺼져 있으면 `Prepare()`에서 훅 자체가 설치되지 않습니다.
 
 ### 📂 [Battle/Judge/ForcePerfectPatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/ForcePerfectPatch.cs)
-`config.txt`의 `강제퍼펙트=true`일 때 **친 노트의 판정을** Perfect로 승격시키는 패치입니다. 오토플레이(입력 대행)와는 무관하며, 노트 입력과 타이밍은 그대로 사람이 칩니다.
+`config.txt`의 `강제퍼펙트=true`일 때 **친 노트의 판정을** Perfect로 승격시키는 패치입니다(공식 퀴즈/자동타격 기믹 차트에서는 `ChartGimmickOverrideState.IsActive`에 의해 우회되며, 선행 승격된 판정표도 `Load` Postfix에서 즉시 원본 복원됩니다). 오토플레이(입력 대행)와는 무관하며, 노트 입력과 타이밍은 그대로 사람이 칩니다.
 * **`StageBattleComponent_InitTimeNodeOrder_ForcePerfect_Patch` (Postfix)**: 스테이지 시작 시 사전 구워진 시간축 판정 테이블(`StageBattleComponent.m_TimeNodeOrders`)을 순회하며 `Great(3)`/`Cool(2)` 구간을 `TimeNodeOrderBackup`에 백업한 뒤 `Prefect(4)`로 미리 승격합니다(배틀 도중 설정을 켰을 때도 즉시 현재 테이블을 승격하고, 배틀 도중 끄면 백업해 둔 원본 값으로 즉시 복원합니다). `isPerfectNode`는 건드리지 않습니다. 게임이 홀드 꼬리에서 이 값을 "홀드 완료" 신호로 써서, 전부 켜면 홀드가 꼬리 판정 창 첫 칸에서 일찍 끝났습니다(2026-10-25).
 * **`GameTouchPlay_TouchResult_ForcePerfect_Patch` (Prefix)**: 터치 판정이 산출된 직후인 `GameTouchPlay.TouchResult(int idx, byte resultCode, uint actionType, TimeNodeOrder tno, bool isSkill, bool isElfinSkill)`의 `resultCode`를 `TaskResult.Prefect`로 덮어쓰는 런타임 안전망입니다. 이 값이 판정 표시(`GameTouchPlay.ShowPlayResult`), 캐릭터 액션(`GirlActionController.Attack(actKey, result)`), 집계로 함께 흘러가므로 **인게임 판정 표시와 기록이 어긋나지 않습니다**.
 * **승격 대상 제한**: 타격 판정인 `Cool(2)`, `Great(3)`만 `Prefect(4)`로 올립니다. `Miss(1)`(미스)는 원문 정책대로 순정 유지하며, `None(0)`(미판정), `JumpOver(5)`(톱니 회피), `Fever(6)`는 종류가 다른 결과이므로 그대로 두어야 정확도 분모와 톱니/피버 집계가 유지됩니다.
@@ -129,7 +129,7 @@ MelonLoader 모드 진입점 클래스입니다.
 
 ### 📂 [Battle/Judge/ChangeFeverValuePatch.cs](../../muse%20dash%20test/Patches/Battle/Judge/ChangeFeverValuePatch.cs)
 피버 메커니즘을 정밀 통제하는 핵심 패치입니다.
-* **`AbstractFeverManager_AddFever_Patch`**: 캐릭터 피버 충전(`AbstractFeverManager.AddFever`)을 가로채 설정(`InputOverlay.blockFever`)에 따라 게이지 충전량을 0으로 차단합니다.
+* **`AbstractFeverManager_AddFever_Patch`**: 캐릭터 피버 충전(`AbstractFeverManager.AddFever`)을 가로채 설정(`InputOverlay.blockFever`)에 따라 게이지 충전량을 0으로 차단합니다(공식 퀴즈/자동타격 기믹 차트에서는 `ChartGimmickOverrideState.IsActive`에 의해 우회).
 
 ### 📂 [Battle/Input/MouseTouchBridgePatches.cs](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatches.cs) [NEW]
 PC 환경에서 마우스 클릭 및 터치스크린 입력을 가로채어 모바일 터치 조작감으로 실시간 변환 주입하는 핵심 입력 브릿지 패치입니다.
@@ -155,7 +155,7 @@ PC 환경에서 마우스 클릭 및 터치스크린 입력을 가로채어 모�
 `PnlBattle.GameStart` Postfix입니다. 호출 로그를 남기고 Discord Presence를 "플레이 중"으로 갱신합니다. **영상 재생은 이 파일이 아니라 아래 `HwaBattleMediaController`가 합니다.**
 
 ### 📂 [Battle/StageBattleComponentPatch.cs](../../muse%20dash%20test/Patches/Battle/StageBattleComponentPatch.cs)
-* **`StageBattleComponent.Pause` & `Resume`**: 인게임 정지/재개 이벤트 후킹 시, 부착된 비디오 플레이어도 동반 일시정지 및 플레이 복귀가 가능하게 제어해 비디오 싱크를 정확히 보정합니다.
+* **`StageBattleComponent.GetMusicDataFromStageInfo` / `Load` / `Pause` / `Resume` / `End` / `Exit` / `Release` / `GameRestart`**: 숙주에 없는 난이도의 차트 에셋 틀 대체(`ResolveHostMap`), 배틀 로드 시 세션·AP·에이징커브·`ChartGimmickOverrideState.EvaluateForBattle()` 초기화 및 강제 퍼펙트 판정표 승격/복원, 일시정지·재개·종료 시 커스텀 BGM/BGA 동기화를 담당합니다.
 
 ### 📂 [Battle/Hud/ProgressBarPatch.cs](../../muse%20dash%20test/Patches/Battle/Hud/ProgressBarPatch.cs) [v0.12.1]
 * **`PnlBattle.MusicProgressInit` 및 진행바 동기화**: 커스텀 곡 플레이 시 호스트 원본 곡 길이가 아닌 실제 커스텀 차트 및 음원 총 길이에 맞춰 인게임 진행바(`sldProgress`)를 정확히 동기화합니다. DOTween 세터 메서드 동적 폴백과 타임라인 보정을 포함합니다. (상세는 9절 참조)
@@ -367,7 +367,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
   * 다중 난이도 BMS 채보 및 리소스 수명 주기 관리 (`HwaResourceManager.cs`)
   * 전역 세션 및 기능 토글 모듈 (`CustomPlaySession.cs`, `ModConfig.cs`)
 * **별도 하위 프로젝트**: 게임 비의존 순수 로직 단위 테스트는 `muse dash test.LogicTests/`에, 오프라인 정적 시그니처 덤퍼는 `SignatureDumper/SignatureDumper.cs` + `SignatureFormatter.cs`에 분리되어 있습니다.
-* **전체 파일 목록은 아래 12절이 기준입니다.** 위 2~10절은 주요 파일만 자세히 다루고, 나머지 파일은 12절에 한 줄씩 있습니다. 새 `.cs` 파일을 만들면 12절에 한 줄을 추가하십시오. CI(`Logic Tests`)가 `tools/check-code-reference.ps1`로 모든 소스 파일 이름(`.cs` 단위)이 이 문서나 `ARCHITECTURE.md`에 있는지 확인하고 `README.md`·`AGENTS.md`·`CHANGELOG.md`·`docs/**/*.md`의 상대 마크다운 링크 무결성도 함께 검사해, 빠지거나 깨지면 실패합니다(2026-11-25 감사 9차: 소스 161개 중 73개가 이 문서에 없었습니다).
+* **전체 파일 목록은 아래 12절이 기준입니다.** 위 2~10절은 주요 파일만 자세히 다루고, 나머지 파일은 12절에 한 줄씩 있습니다. 새 `.cs` 파일을 만들면 12절에 한 줄을 추가하십시오. CI(`Logic Tests`)가 `tools/check-code-reference.ps1`로 모든 소스 파일 이름(`.cs` 단위)이 이 문서에 있는지(정방향·§12 역방향) 확인하고 `README.md`·`AGENTS.md`·`CHANGELOG.md`·`docs/**/*.md`의 상대 마크다운 링크 무결성도 함께 검사해, 빠지거나 깨지면 실패합니다(2026-11-25 감사 9차: 소스 161개 중 73개가 이 문서에 없었습니다).
 
 ---
 
@@ -382,7 +382,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `BmsModels.cs` | 파서 결과 모델(노트·BPM 변경·마디 길이)과 같은 틱의 변경 적용 순서 |
 | `BmsWavParser.cs` | `#WAV` 정의에서 uid·dt를 읽음. 폴더 접두를 `\`·`/` 둘 다 직접 자름(CHECKLIST 1절), 보스 발사체 속도 2·3 uid → 속도 1 매핑 |
 | `BmsDtTable.cs` | 노트 계열별 dt 권장표·허용 범위(5번 씬 발사체 전용 값 포함, HANDOVER_NOTES 1절) |
-| `BmsGimmickNotes.cs` | 공식 기믹·퀴즈 노트(`0005xx`~`0011xx`) 45종 레지스트리 및 접두사 판별(게임 비의존) |
+| `BmsGimmickNotes.cs` | 공식 기믹·퀴즈 노트(`0005xx`~`0011xx`) 45종 레지스트리, 접두사 판별 및 공식 기믹 차트 `config.txt` 우회 판정 규칙(게임 비의존) |
 | `BmsFileNames.cs` | BMS 파일 이름 판정(임시 파일 제외, 난이도 접미 등) |
 | `BmsHostMaps.cs` | 숙주 곡에 없는 난이도일 때 대신 불러올 차트 에셋 난이도 결정(`0-4`·`0-0` Master NRE 방지) |
 | `BmsChartSet.cs` · `BmsNoteMatcher.cs` · `BmsBossSwapPlanner.cs` | 난이도별 채보 묶음·재로드 병합, 노트 uid 매칭, 보스 스왑 계획 |
@@ -408,7 +408,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `MusicDecimalText.cs` | 게임 `Decimal.ToString()` 결과를 로케일 무관하게 double로 되돌림 |
 | `HiddenUnlockText.cs` | 히든 해금 데이터 → 곡 선택창 한 줄 문구 규칙 |
 | `SaveSelectionRules.cs` | 세이브 '마지막 선택'이 모드 전용 태그·앨범·곡이면 바닐라 값으로 바꾸는 규칙 |
-| `OfflineSandboxRules.cs` | `OFFLINE_SANDBOX.txt` 순수 텍스트 플래그 파싱 규칙(`TryParseFlagText`, 게임 비의존) |
+| `OfflineSandboxRules.cs` | `OFFLINE_SANDBOX.txt` 플래그 파싱(`TryParseFlagText`), 차단 URL 판별 및 오프라인 보라색 오류 토스트 억제 판별(`ShouldSuppressErrorToast`, 게임 비의존) |
 | `TagRefreshRules.cs` | `RefreshStageDisplayMusics` 원본을 막을지: 1999는 항상, -1(지금 태그)은 지금 태그가 1999일 때만 |
 | `UnlockAllMasterGuard.cs` | 표시용으로 강제한 `IsUnlockAllMaster` 원래 값을 캡처해 저장 때 원복 |
 | `HealthBarFinder.cs` | 배틀 체력바 오브젝트 탐색(이름 후보 + 캐시) |
@@ -453,7 +453,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | 파일 | 역할 |
 | --- | --- |
 | `Scene/BossPatch.DynamicSwap.cs` | 보스 동적 스왑과 꺼진 보스 오브젝트 재활성화 |
-| `Scene/FoolQuizPatch.cs` | `FoolQaActManager.IsSelectFoolQaActSong` 확장(가상 `84-0` 숙주) 및 `BattleQuestionData.InitData` 커스텀 문항 주입 |
+| `Scene/FoolQuizPatch.cs` | `FoolQaActManager.IsSelectFoolQaActSong` 확장(가상 `84-0` 숙주), `BattleQuestionData.InitData` 커스텀 문항 주입 및 공식 퀴즈/자동타격 기믹 차트 `config.txt` 우회 상태(`ChartGimmickOverrideState`) |
 | `Scene/ChristmasFestivalPatch.cs` | 크리스마스 연출 강제(곡 `info.txt`·`ForceChristmas`) |
 | `Scene/NoteIdentityGuardPatch.cs` | 씬 배경 스왑 중 노트 무변형 보호(`StageBattleComponent`·`GameMusicScene`의 `IsIgnoreCurrentNoteChecking`) |
 | `Scene/GameMusicSceneInitPatch.cs` | 커스텀 곡 `InitTimer` 총 시간 확장과 `InitSceneEvents` 진단 |
@@ -501,7 +501,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | --- | --- |
 | `Save/SaveSelectionGuard.cs` | `DataManager.Save` 전후로 세이브 '마지막 선택'을 바닐라 값으로 바꿨다 되돌림 |
 | `Sandbox/OfflineCustomSandbox.cs` | `OFFLINE_SANDBOX.txt`로 오프라인 샌드박스(DLC 허용·구매시각·검증 우회) 켜고 끄기 |
-| `Sandbox/OfflineNetworkSandboxPatches.cs` | 샌드박스 중 외부 서버 요청(`Private_SendRequest` · `WebUtils.SendToUrl` · `ThinkingDataAnalyticsManager.InitSDK` · `GameAccountSystem.StartWebSocket` 차단)·로컬 랭킹 (Steam 초기화는 Goldberg Emulator 전제) |
+| `Sandbox/OfflineNetworkSandboxPatches.cs` | 샌드박스 중 외부 서버 요청(`Private_SendRequest` · `WebUtils.SendToUrl` · `ThinkingDataAnalyticsManager.InitSDK` · `GameAccountSystem.StartWebSocket` 차단)·로컬 랭킹·오프라인 보라색 오류 팝업(`ShowText.ShowInfo*`) 원천 차단 (Steam 초기화는 Goldberg Emulator 전제) |
 
 ### `Patches/Diagnostics/` — 관찰·로그 전용
 | 파일 | 역할 |

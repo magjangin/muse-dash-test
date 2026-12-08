@@ -24,7 +24,7 @@ namespace muse_dash_test
                     ModLogger.Verbose($"[FeverPatch] AbstractFeverManager.AddFever 호출 감지: 원래 value={value}, 피버 차단 설정값={InputOverlay.blockFever}");
                 }
 
-                if (InputOverlay.blockFever)
+                if (InputOverlay.blockFever && !ChartGimmickOverrideState.IsActive)
                 {
                     // 피버 게이지가 쌓이지 않도록 0으로 설정합니다.
                     value = 0;

@@ -38,6 +38,7 @@ namespace muse_dash_test
         public static bool StandardNetworkRequest_PrivateSendRequest_Prefix(StandardNetworkRequest __instance)
             => !ShouldBlockStandardRequest(__instance, "Private_SendRequest");
 
+        [MethodImpl(MethodImplOptions.NoInlining)]
         private static bool ShouldBlockStandardRequest(StandardNetworkRequest instance, string hookName)
         {
             if (!OfflineCustomSandbox.IsEnabled) return false;
