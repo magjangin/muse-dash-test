@@ -33,16 +33,18 @@ namespace muse_dash_test
             {
                 bool original = enable;
                 bool officialGimmick = ChartGimmickOverrideState.IsActive || FoolQuizHelper.IsOfficialBattleFoolQaSong();
+                bool inStageSkillApply = SkillManager_Apply_Patch.IsInScope;
                 if (officialGimmick)
                 {
                     // 공식 곡 물음표/퀴즈·자동 타격 기믹 차트에서는 config.txt 설정을 무시하고 공식 기믹의 enable 값을 그대로 따릅니다.
                     ModLogger.Verbose($"[AutoPlayPatch] 공식 기믹 차트 우선 적용: DBSkill.SetAutoPlay({enable}) 원본 유지");
+                    WriteGimmickDiag(original, enable, inStageSkillApply);
                     return;
                 }
 
                 bool configAutoPlay = InputOverlay.forceAutoPlay;
-                bool inStageSkillApply = SkillManager_Apply_Patch.IsInScope;
                 enable = AutoPlayRules.ResolveEnable(original, configAutoPlay, officialGimmick, inStageSkillApply);
+                WriteGimmickDiag(original, enable, inStageSkillApply);
 
                 if (configAutoPlay)
                 {
@@ -72,6 +74,15 @@ namespace muse_dash_test
             {
                 ModLogger.Error($"[DBSkill.SetAutoPlay.Prefix] Prefix 예외 발생: {ex}");
             }
+        }
+
+        // 자동 타격 기믹(000501·000502)이 곡 진행 중 오토플레이를 켜고 끄는 호출을 기믹 차트 진단 로그에 남깁니다.
+        // 기믹 차트가 아니면 GimmickDiagLog가 버리므로, 그때는 문자열도 만들지 않습니다.
+        private static void WriteGimmickDiag(bool requested, bool final, bool inStageSkillApply)
+        {
+            if (!GimmickDiagLog.IsCapturing) return;
+            string when = inStageSkillApply ? "스테이지 시작 스킬 적용" : "곡 진행 중";
+            GimmickDiagLog.Write($"[GimmickDiag] DBSkill.SetAutoPlay({requested}) {when} 호출 → 최종 {final}");
         }
 
         public static void Postfix(DBSkill __instance, bool enable)

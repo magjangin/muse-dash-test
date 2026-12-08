@@ -80,7 +80,7 @@ namespace muse_dash_test
             SpineSkinEntry = Category.CreateEntry("EnableSpineSkin", true, description: "Spine 커스텀 스킨 텍스처/아틀라스 주입 활성화");
             MobileTouchEntry = Category.CreateEntry("EnableMobileTouch", true, description: "모바일 터치 조작 모드 및 마우스-터치 브릿지 기능 활성화");
             AgingCurveEntry = Category.CreateEntry("EnableAgingCurve", true, description: "에이징 커브 진단 재미 모드 기능 활성화 (실제 켜고 끄기는 config.txt의 '에이징커브진단' 사용)");
-            QuizDiagnosticsEntry = Category.CreateEntry("EnableQuizDiagnostics", false, description: "퀴즈/물음표 배틀(84-0 FoolQaAct · BattleQuestion) 메서드 호출 진단 로그 활성화 (테스트용, 평소에는 꺼두세요)");
+            QuizDiagnosticsEntry = Category.CreateEntry("EnableQuizDiagnostics", false, description: "기믹 메서드 호출 진단 로그를 모든 곡에서 남김 (기믹 차트(퀴즈·물음표·자동 타격)에서는 꺼져 있어도 자동 기록, 평소에는 꺼두세요)");
             VerboseLogEntry = Category.CreateEntry("EnableVerboseLog", false, description: "진단 로그 상세 출력 활성화 (개발/디버깅용, 평소에는 꺼두세요)");
             ForceChristmasEntry = Category.CreateEntry("ForceChristmas", false, description: "날짜와 상관없이 크리스마스(12월 24·25일) 연출 켜기: 5번 씬 크리스마스 배경·보스 등 (테스트용, 평소에는 꺼두세요)");
             LogLevelEntry = Category.CreateEntry("LogLevel", "Auto", description: "로그 출력 수준 ('Auto', 'Silent', 'Error', 'Warning', 'Info', 'Verbose'). Auto 설정 시 UMPC(ROG Ally, Steam Deck 등)에서는 자동으로 Error(치명적 오류만) 레벨로 작동하여 불필요한 로그 출력이 완전히 차단(음소거)됩니다.");

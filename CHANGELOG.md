@@ -5,6 +5,10 @@ v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/
 
 ## [Unreleased]
 
+- **기믹 차트에 들어가면 기믹 메서드 호출 로그 자동 기록 (`GimmickDiagLog` · `GimmickDiagGate` · `QuizDiagnosticsPatches`)**:
+  - 퀴즈(`84-0`)·물음표(`001101`/`001102`)·자동 타격(`000501`/`000502`) 기믹이 있는 차트에 들어가면, 설정을 켜지 않아도 `[QuizDiag]`/`[GimmickDiag]` 메서드 호출 로그(`FoolQaActManager`·`BattleQuestion`·`FoolHandler`·곡 진행 중 `DBSkill.SetAutoPlay`)가 Info로 남습니다. 일반 곡에서는 남지 않습니다.
+  - 기믹 판별(`StageBattleComponent.Load`) 전에 불린 호출은 모아 두었다가 기믹 차트로 판정되면 함께 내보냅니다. `EnableQuizDiagnostics=true`면 예전처럼 모든 곡에서 남깁니다. 로직 테스트 5개를 추가했습니다.
+
 ## [0.17.26] - 2026-12-08
 
 - **DJMAX 결과 화면 레이아웃에서 긴 곡 제목이 안 보이던 게임 원본 버그 보정 (`VictoryLongTitleFixPatch`)**:
