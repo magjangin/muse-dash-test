@@ -16,10 +16,13 @@ namespace muse_dash_test
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void LogFoolHandler(string phase, Il2CppSystem.Collections.Generic.List<MusicData> musicDatas)
         {
+            // 모든 곡의 로드마다 불리므로, 버려질 판(일반 곡)에서는 노트 순회와 문자열 조립을 건너뜁니다.
+            if (!GimmickDiagLog.IsCapturing) return;
+
             string curUid = TryGetCurrentUid() ?? "(null)";
             if (musicDatas == null)
             {
-                ModLogger.Msg($"[QuizDiag] StageBattleComponent.FoolHandler.{phase}(uid={curUid}, list=null)");
+                GimmickDiagLog.Write($"[QuizDiag] StageBattleComponent.FoolHandler.{phase}(uid={curUid}, list=null)");
                 return;
             }
 
@@ -44,10 +47,10 @@ namespace muse_dash_test
                 }
             }
 
-            ModLogger.Msg($"[QuizDiag] StageBattleComponent.FoolHandler.{phase}(uid={curUid}, total={total}, quizNotes={quizCount})");
+            GimmickDiagLog.Write($"[QuizDiag] StageBattleComponent.FoolHandler.{phase}(uid={curUid}, total={total}, quizNotes={quizCount})");
             for (int i = 0; i < samples.Count; i++)
             {
-                ModLogger.Msg($"[QuizDiag]   FoolHandler.{phase} sample[{i}]: {samples[i]}");
+                GimmickDiagLog.Write($"[QuizDiag]   FoolHandler.{phase} sample[{i}]: {samples[i]}");
             }
         }
 

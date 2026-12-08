@@ -409,6 +409,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `AccuracyMath.cs` | 커스텀 곡 정확도 수식과 ALL PERFECT 판정(`IsAllPerfect`: FC+Great0+Miss0+Cool0+100%, `UnreadableJudgeCount` = -1)(게임 비의존) |
 | `AgingCurveAnalyzer.cs` · `AgingCurveModels.cs` | 플레이 중 타격 오차·분산(UR)·후반 지구력·고밀도 처리력을 분석해 피지컬 나이와 진단서를 산출하는 재미 모드 엔진과 스냅샷/리포트 모델(게임 비의존) |
 | `AutoPlayRules.cs` | `DBSkill.SetAutoPlay` 최종 값 규칙(공식 기믹 차트 우선 → `config.txt` 오토플레이 → 스킬 적용 범위 안의 수면 린 켜기 요청 해제)과 같은 프레임 범위 판정(게임 비의존) |
+| `GimmickDiagGate.cs` | 기믹 차트 메서드 호출 진단 로그 게이트(순수 로직). 판별 전 줄은 최대 200줄 모아 두었다가 기믹 차트면 내보내고 일반 곡이면 버리며, 기믹 판이 끝난 뒤 결과 화면 호출도 남깁니다. `ForceAll`(설정 `EnableQuizDiagnostics`)이면 모든 곡에서 바로 출력. 로직 테스트 대상. |
 | `ForcePerfectRules.cs` | 강제 퍼펙트 승격 대상 판정(`Cool`/`Great`)과 `m_TimeNodeOrders` 원본 백업·복원 상태(`TimeNodeOrderBackup`, 게임 비의존) |
 | `JudgmentBarRules.cs` | 판정바 입력 시각 결정 규칙(`ResolveInputTimeSeconds`: 스킬/엘핀 자동 타격 제외 및 0.25s 폴백, 게임 비의존) |
 | `PlayRecordMerge.cs` | 이전 기록과 새 판을 합치는 규칙(최고 기록과 달성 배지 분리) |
@@ -525,7 +526,8 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | `PnlVictoryLoggingPatch.cs` | 결과 화면 수명 주기 관찰 로그 |
 | `PnlMenuDebugPatch.cs` | 메인 메뉴 진입 시 BGM 상태 추적(Verbose일 때만 훅) |
 | `PnlRankLoggingPatch.cs` | 랭킹 패널 호출 관찰(Verbose일 때만 훅) |
-| `QuizDiagnosticsPatches.cs` · `QuizDiagnosticsPatches.Formatting.cs` | 84-0 퀴즈·물음표 배틀(`FoolQaActManager` · `BattleQuestion` · `FoolHandler`) 메서드 호출 진단 로그와 포매팅 헬퍼(`EnableQuizDiagnostics`, 기본 false) |
+| `QuizDiagnosticsPatches.cs` · `QuizDiagnosticsPatches.Formatting.cs` | 84-0 퀴즈·물음표 배틀(`FoolQaActManager` · `BattleQuestion` · `FoolHandler`) 메서드 호출 진단 로그와 포매팅 헬퍼. 훅은 항상 설치되고(대상 전부 non-virtual), 기믹 차트(퀴즈·물음표·자동 타격, `ChartGimmickOverrideState.EvaluateForBattle` 판별)에서만 `GimmickDiagLog`를 거쳐 Info로 남습니다. `EnableQuizDiagnostics`를 켜면 모든 곡에서 남깁니다. |
+| `GimmickDiagLog.cs` | `GimmickDiagGate`를 `ModLogger`에 연결하는 출구. `ChartGimmickOverrideState`가 판별 결과(`Decide`)와 판 종료(`OnBattleEnded`)를 알리고, 기믹 차트면 `[GimmickDiag] 기믹 차트(…) — 기믹 메서드 호출 로그를 자동으로 기록합니다` 한 줄을 남깁니다. `DBSkill_SetAutoPlay_Patch`도 여기로 자동 타격 기믹의 `SetAutoPlay` 호출을 기록합니다. |
 
 ### `Patches/Skin/` · 기타
 | 파일 | 역할 |
