@@ -31,6 +31,16 @@ namespace muse_dash_test.LogicTests
             Assert.False(AutoPlayRules.ResolveEnable(false, true, true, false));
         }
 
+        public static void ResolveIsAutoSleepy_ManualPlayClearsGameFlag()
+        {
+            // 강제 오토를 해제한 판: 결과 화면·신기록·퀘스트를 일반 캐릭터처럼 처리
+            Assert.False(AutoPlayRules.ResolveIsAutoSleepy(gameValue: true, suppressedThisBattle: true));
+            // 해제하지 않은 판(config 오토 켜짐·공식 기믹 차트)은 게임 값 그대로
+            Assert.True(AutoPlayRules.ResolveIsAutoSleepy(true, false));
+            Assert.False(AutoPlayRules.ResolveIsAutoSleepy(false, false));
+            Assert.False(AutoPlayRules.ResolveIsAutoSleepy(false, true));
+        }
+
         public static void IsWithinStageSkillApply_OnlySameFrame()
         {
             Assert.True(AutoPlayRules.IsWithinStageSkillApply(120, 120));

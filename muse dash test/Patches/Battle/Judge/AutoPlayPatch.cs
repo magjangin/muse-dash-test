@@ -56,6 +56,7 @@ namespace muse_dash_test
                 {
                     // 판당 한 번(스테이지 시작 스킬 적용 시)만 나오는 요약 줄입니다.
                     ModLogger.Msg("[AutoPlayPatch] 수면 린 시작 시 강제 오토플레이를 해제했습니다 (config.txt 오토플레이=false).");
+                    SkillManager_Apply_Patch.SuppressedThisBattle = true;
                     SleepyZzzTint.OnAutoPlaySuppressed();
                 }
                 else if (original != enable)
@@ -98,10 +99,17 @@ namespace muse_dash_test
 
         internal static bool IsInScope => AutoPlayRules.IsWithinStageSkillApply(s_ScopeFrame, UnityEngine.Time.frameCount);
 
+        /// <summary>
+        /// 이번 판 시작 때 수면 린 강제 오토를 해제했는지 여부입니다. 판 시작(<c>SkillManager.Apply</c>)마다 초기화되며,
+        /// 결과 화면과 <c>StageBattleComponent.Exit</c>까지 유지되어 <see cref="BattleHelper_isAutoSleepy_ManualPlay_Patch"/>가 씁니다.
+        /// </summary>
+        internal static bool SuppressedThisBattle;
+
         public static bool Prepare() => ModConfig.EnableAutoPlay;
 
         public static void Prefix()
         {
+            SuppressedThisBattle = false;
             try
             {
                 SleepyZzzTint.OnStageSkillApplyStart();
@@ -117,6 +125,31 @@ namespace muse_dash_test
         public static void Postfix()
         {
             s_ScopeFrame = AutoPlayRules.NoFrame;
+        }
+    }
+
+    /// <summary>
+    /// 수면 린 강제 오토를 해제해 직접 친 판에서는 게임의 수면 린 오토 판정을 false로 돌립니다.
+    /// 게임(6.7.0) 호출처 3곳은 모두 '오토로 친 판'을 전제로 일반 처리를 건너뜁니다:
+    ///   • <c>GameMusic.BattleEnd</c>: true면 <c>UI/OnShowVictory</c> 지연 호출을 생략 → 결과 화면 곡 제목·풀콤보/AP 배너가 안 뜸
+    ///   • <c>PnlVictory.SetScore</c>: true면 신기록 표시를 숨김
+    ///   • <c>StageBattleComponent.Exit</c>: true면 <c>TaskManager.Do</c>에 실패로 넘겨 퀘스트 집계를 안 함
+    /// </summary>
+    [HarmonyPatch(typeof(BattleHelper), nameof(BattleHelper.isAutoSleepy), MethodType.Getter)]
+    public class BattleHelper_isAutoSleepy_ManualPlay_Patch
+    {
+        public static bool Prepare() => ModConfig.EnableAutoPlay;
+
+        public static void Postfix(ref bool __result)
+        {
+            try
+            {
+                __result = AutoPlayRules.ResolveIsAutoSleepy(__result, SkillManager_Apply_Patch.SuppressedThisBattle);
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Error($"[BattleHelper.isAutoSleepy.Postfix] Postfix 예외 발생: {ex}");
+            }
         }
     }
 }
