@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.32] - 2026-12-09
+
+42차 전수 감사(Battle HUD: 체력바 텍스트·키 오버레이 설정·판정바·진행바·터치 입력)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **업데이트 내성: 체력바 텍스트 예외 폭주 방지 (`HywHpText.Apply`)**: `OnHpDeduct`·`OnHpAdd`는 피격·회복마다 불려, 게임 업데이트로 체력바 텍스트 컴포넌트가 바뀌어 던지기 시작하면 맞을 때마다 스택 전체가 Error로 찍혔습니다. 훅마다 첫 예외만 전체를 남기고 이후는 Verbose로 낮췄습니다.
+- **config.txt 감시 오류 반복 기록 방지 (`InputOverlay.LoadConfigIfNeeded`)**: 1초 주기 폴링이라 폴더 권한 문제처럼 계속 나는 예외는 같은 Error 줄이 초마다 쌓였습니다. 오류 내용이 바뀔 때만 남기고, 정상으로 돌아오면 다시 셉니다.
+
 ## [0.17.31] - 2026-12-09
 
 41차 전수 감사(Battle Scene: 씬 흐름·보스·기믹·수면 린 표시)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
