@@ -64,16 +64,18 @@ namespace muse_dash_test
                 // [조사] cover.png 주입 대상 컴포넌트를 찾기 위해 셀의 이미지 후보를 UID당 1회 덤프합니다.
                 MusicCellImageDiagnostics.LogCellImagesOnce(__instance, musicInfo.uid);
 
-                string title = musicInfo.name;
-                string author = musicInfo.author;
-
-                // 캐시된 manifest 정보 조회 시도
+                // 캐시된 manifest 정보를 먼저 보고, 비어 있는 칸만 게임 값(IL2CPP 문자열 마샬링)으로 채웁니다.
+                // 스크롤할 때마다 셀마다 불리는 자리라, 예전처럼 manifest가 덮어쓸 값까지 미리 읽지 않습니다.
+                string title = null;
+                string author = null;
                 if (HwaResourceManager.TryGetHwaPrimarySong(musicInfo.uid,
                     out string manifestTitle, out string manifestArtist, out _, out _, out _, out _, out _, out _))
                 {
                     if (!string.IsNullOrWhiteSpace(manifestTitle)) title = manifestTitle;
                     if (!string.IsNullOrWhiteSpace(manifestArtist)) author = manifestArtist;
                 }
+                if (title == null) title = musicInfo.name;
+                if (author == null) author = musicInfo.author;
 
                 ApplyTitleToCell(__instance, title, author);
 
@@ -82,7 +84,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"MusicButtonCell.UiRefresh Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("MusicButtonCell.UiRefresh Postfix 예외", "MusicButtonCell.UiRefresh Postfix 예외", ex);
             }
         }
 
