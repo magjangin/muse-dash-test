@@ -35,9 +35,17 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[ChangeHealthValuePatch.{hookName}] 예외 발생: {ex}");
+                // OnHpDeduct·OnHpAdd는 피격·회복마다 불립니다. 업데이트로 텍스트 컴포넌트가 바뀌어 던지기 시작하면
+                // 예전에는 맞을 때마다 스택 전체가 찍혔습니다. 훅마다 첫 예외만 전체를 남기고 나머지는 Verbose로 낮춥니다.
+                bool first;
+                lock (LoggedHooks) first = LoggedHooks.Add(hookName ?? string.Empty);
+                if (first) ModLogger.Error($"[ChangeHealthValuePatch.{hookName}] 예외 발생 (이 훅의 같은 실패는 이후 Verbose로만 남깁니다): {ex}");
+                else ModLogger.Verbose($"[ChangeHealthValuePatch.{hookName}] 예외 반복: {ex.GetType().Name}: {ex.Message}");
             }
         }
+
+        private static readonly System.Collections.Generic.HashSet<string> LoggedHooks =
+            new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
     }
 
     internal static class ChangeHealthValuePatchLogger
