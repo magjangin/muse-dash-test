@@ -3,6 +3,14 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.36] - 2026-12-09
+
+46차 전수 감사(Menu 홈·곡 목록·설정)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **업데이트 내성: 곡 목록 스크롤 고빈도 훅 예외 폭주 방지**: 곡 목록을 스크롤할 때마다 셀마다 불리는 `MusicButtonCell.UiRefresh` Postfix, `MusicStageCell.SetCoverLogic` Postfix(`[Cover.Disc]`), `PnlMusicTag.RefreshScrollViewItem` Postfix와 커스텀 셀 제목 적용, `MusicButtonAreaTitle.RefreshTxt` Prefix에 `ModLogger.ErrorOnce`를 적용했습니다. 게임 업데이트로 셀 구조가 바뀌어도 스택은 자리마다 한 번만 남습니다.
+- **병목: 가상 곡 셀 갱신의 불필요한 문자열 마샬링 제거 (`MusicButtonCell_UiRefresh_Patch`)**: manifest 제목·아티스트가 있으면 덮어쓸 게임 값(`musicInfo.name`/`author`, IL2CPP 문자열)을 스크롤마다 미리 읽던 것을, manifest가 비어 있는 칸만 읽도록 바꿨습니다. 표시 결과는 같습니다.
+- 커버 캐시(`CoverImageManager`)는 LRU 상한·실패 시 즉시 해제·`ClearCache` 일괄 파괴가 이미 갖춰져 있어 변경하지 않았습니다.
+
 ## [0.17.35] - 2026-12-09
 
 45차 전수 감사(Media 2/2: 배틀 BGA·Discord 연동)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
