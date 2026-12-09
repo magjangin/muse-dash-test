@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.30] - 2026-12-09
+
+40차 전수 감사(Chart: 채보 주입·HitPoint 설치)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **HitPoint 설치 재시도 로그 폭주 방지 (`ExperimentHitPointInstaller.Update`)**: 설치 예외를 안에서 삼키므로 `FeatureGuard`의 로그 스로틀링이 닿지 않아, 같은 예외의 스택 전체가 스테이지당 최대 40번(0.5초 간격 재시도) 찍혔습니다. 예외 내용이 바뀔 때만 전체를 남기고, 스테이지 리셋·인게임 재시작 때 다시 셉니다.
+- **HitPoint 고아 인스턴스 방지 (`ExperimentHitPointInstaller.Update`)**: 프리팹을 복제한 뒤 이름·부모 연결·활성화 중 예외가 나면 씬 루트에 연결 안 된 인스턴스가 남고 다음 재시도가 또 하나를 만들었습니다. 이번에 만든 인스턴스를 치우고 예외를 그대로 올립니다.
+
 ## [0.17.29] - 2026-12-09
 
 39차 전수 감사(Bms 파서)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
