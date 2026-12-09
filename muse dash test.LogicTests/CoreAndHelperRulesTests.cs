@@ -229,6 +229,47 @@ namespace muse_dash_test.LogicTests
             }
         }
 
+        public static void ModLogger_ErrorOnceAndWarningOnce_LogFirstAtFullLevelThenVerboseOnly()
+        {
+            ModLogLevel prev = ModLogger.CurrentLogLevel;
+            try
+            {
+                ModLogger.CurrentLogLevel = ModLogLevel.Verbose;
+                string key = "LogicTests.ErrorOnce." + System.Guid.NewGuid().ToString("N");
+                var ex = new System.InvalidOperationException("boom");
+
+                MelonLoader.MelonLogger.ResetCounts();
+                ModLogger.ErrorOnce(key, "[Test] first", ex);
+                Assert.Equal(1, MelonLoader.MelonLogger.ErrorCount);
+                ModLogger.ErrorOnce(key, "[Test] again", ex);
+                ModLogger.ErrorOnce(key, "[Test] again", null);
+                Assert.Equal(1, MelonLoader.MelonLogger.ErrorCount);
+                Assert.Equal(2, MelonLoader.MelonLogger.MsgCount);
+
+                // 같은 키라도 WarningOnce는 별도로 셉니다(접두 "W:").
+                MelonLoader.MelonLogger.ResetCounts();
+                ModLogger.WarningOnce(key, "[Test] warn");
+                ModLogger.WarningOnce(key, "[Test] warn");
+                Assert.Equal(1, MelonLoader.MelonLogger.WarningCount);
+                Assert.Equal(1, MelonLoader.MelonLogger.MsgCount);
+
+                // Verbose가 꺼져 있으면 반복 줄은 아예 나가지 않습니다. null 키도 던지지 않아야 합니다.
+                ModLogger.CurrentLogLevel = ModLogLevel.Info;
+                MelonLoader.MelonLogger.ResetCounts();
+                ModLogger.ErrorOnce(key, "[Test] quiet", ex);
+                ModLogger.WarningOnce(key, "[Test] quiet");
+                ModLogger.ErrorOnce(null, "[Test] null key", ex);
+                ModLogger.ErrorOnce(null, "[Test] null key", ex);
+                Assert.Equal(0, MelonLoader.MelonLogger.MsgCount);
+                Assert.True(MelonLoader.MelonLogger.ErrorCount <= 1);
+            }
+            finally
+            {
+                ModLogger.CurrentLogLevel = prev;
+                MelonLoader.MelonLogger.ResetCounts();
+            }
+        }
+
         public static void OfflineSandboxRules_TryParseFlagText_ParsesEnabledDisabledAndComments()
         {
             Assert.False(OfflineSandboxRules.TryParseFlagText(null, out _));
