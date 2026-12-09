@@ -88,14 +88,16 @@ namespace muse_dash_test
                 state.HasCheckedFunc = true;
             }
 
-            if (state.CheckFunc != null && !state.CheckFunc())
-            {
-                return false;
-            }
-
             long startTicks = System.Diagnostics.Stopwatch.GetTimestamp();
             try
             {
+                // 토글 판정도 격리 범위 안에서 합니다. 판정이 설정 엔트리를 읽다 던지면(로더 업데이트로 엔트리 API가 바뀌는 등)
+                // 예전에는 예외가 Run 밖, 곧 Harmony 패치 본문이나 MelonLoader 콜백으로 그대로 새어 나갔습니다.
+                if (state.CheckFunc != null && !state.CheckFunc())
+                {
+                    return false;
+                }
+
                 body();
                 RecordTiming(feature, startTicks);
 
