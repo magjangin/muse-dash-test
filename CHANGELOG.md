@@ -3,8 +3,15 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
-## [Unreleased]
+## [0.17.27] - 2026-12-09
 
+37차 전수 감사(Core 기반부: 설정·격리 게이트·파일 저장·종료 처리)와 인게임 확인을 마친 기믹 차트 자동 진단 로그·체력바 없는 판 렉 수정을 반영했습니다(빌드 경고 0, 로직 테스트 321개 통과).
+
+- **37차 감사: 업데이트 내성·안정성 (`FeatureGuard` · `ModConfig` · `AtomicFile` · `MainMod`)**:
+  - `FeatureGuard.Run`: 기능 토글 판정(`ModConfig` 엔트리 읽기)을 격리 범위 안으로 옮겼습니다. 로더 업데이트 등으로 판정이 던지면 예전에는 예외가 Harmony 패치 본문·MelonLoader 콜백으로 그대로 새어 나갔고, 이제는 실패로 집계돼 서킷 브레이커가 다룹니다.
+  - `ModConfig`: `LogLevel`·`EnableVerboseLog`를 게임 실행 중에 바꾸면(MelonPreferences 다시 읽기 등) 바로 반영합니다. 예전에는 시작 시 한 번만 정해져 진단하려고 Verbose를 켜도 재시작 전까지 로그가 늘지 않았습니다. 구독이 실패해도 시작 시 레벨로 계속 동작합니다.
+  - `AtomicFile`: 임시 파일로 대상을 바꿔 끼우는 단계가 백신·클라우드 동기화의 일시적 잠금으로 막히면 20ms 간격으로 두 번 더 시도합니다(최대 40ms). 계속 잠겨 있으면 예전처럼 예외를 던지고 옛 파일은 그대로 남습니다.
+  - `MainMod.OnApplicationQuit`: Discord 종료 정리를 `FeatureGuard`로 격리해, 정리가 던져도 `모드가 종료되었습니다` 줄이 남게 했습니다(정상 종료와 크래시 구분).
 - **기믹 차트에 들어가면 기믹 메서드 호출 로그 자동 기록 (`GimmickDiagLog` · `GimmickDiagGate` · `QuizDiagnosticsPatches`)**:
   - 퀴즈(`84-0`)·물음표(`001101`/`001102`)·자동 타격(`000501`/`000502`) 기믹이 있는 차트에 들어가면, 설정을 켜지 않아도 `[QuizDiag]`/`[GimmickDiag]` 메서드 호출 로그(`FoolQaActManager`·`BattleQuestion`·`FoolHandler`·곡 진행 중 `DBSkill.SetAutoPlay`)가 Info로 남습니다. 일반 곡에서는 남지 않습니다.
   - 기믹 판별(`StageBattleComponent.Load`) 전에 불린 호출은 모아 두었다가 기믹 차트로 판정되면 함께 내보냅니다. `EnableQuizDiagnostics=true`면 예전처럼 모든 곡에서 남깁니다.
