@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.34] - 2026-12-09
+
+44차 전수 감사(Media 1/2: 메뉴 BGM 훅·BMS 폴더 감시)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **업데이트 내성: 메뉴 BGM 고빈도 훅 예외 폭주 방지 (`AudioSource_SetClip_Patch` · `AudioManager_PlayBgm_Patch`)**: `AudioSource.clip` 세터는 게임의 모든 오디오 소스가 공유해 효과음·BGM이 바뀔 때마다 불리고, `AudioManager.PlayBgm*` 계열도 곡 선택 휠을 돌릴 때마다 불립니다. 게임 업데이트로 패널·필드가 바뀌어 던지기 시작하면 호출마다 스택 전체가 Error로 찍혔습니다. `set_clip` Prefix, `IsStageSelectionContextActive`, `AudioManager.*` Prefix(메서드별)에 43차의 `ModLogger.ErrorOnce`를 적용해 첫 예외만 전체를 남깁니다.
+- BMS 폴더 감시(`HwaResourceManager.Watcher`)는 오류 이벤트·콜백 겹침(`bmsReloadRunning`) 처리가 이미 갖춰져 있어 변경하지 않았습니다.
+
 ## [0.17.33] - 2026-12-09
 
 43차 전수 감사(Battle 판정·노트·결과)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
