@@ -152,6 +152,24 @@ namespace muse_dash_test
         }
 
         /// <summary>
+        /// <see cref="ErrorOnce"/>의 경고 버전입니다. 같은 <paramref name="key"/>의 첫 경고만 Warning으로, 이후는 Verbose로 남깁니다.
+        /// 노트가 생길 때마다 불리는 스킨 주입처럼 "기능 하나가 안 될 뿐 게임은 계속되는" 고빈도 실패에 씁니다.
+        /// </summary>
+        public static void WarningOnce(string key, string message)
+        {
+            bool first;
+            lock (s_ErrorOnceKeys) first = s_ErrorOnceKeys.Add("W:" + (key ?? string.Empty));
+            if (first)
+            {
+                Warning($"{message} (같은 자리의 이후 경고는 Verbose로만 남깁니다)");
+            }
+            else if (CurrentLogLevel >= ModLogLevel.Verbose)
+            {
+                MelonLogger.Msg($"{message} (반복)");
+            }
+        }
+
+        /// <summary>
         /// 상세 진단 로그를 출력합니다. (LogLevel이 Verbose일 때만 출력)
         ///
         /// <para><b>어느 레벨에 남길지 고르는 기준.</b> 항목마다 한 줄씩 나가는 <b>열거</b>는

@@ -3,6 +3,14 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.39] - 2026-12-09
+
+49차 전수 감사(Skin: 캐릭터·노트 Spine 스킨 주입)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **공용 헬퍼 `ModLogger.WarningOnce` 추가**: `ErrorOnce`의 경고 버전입니다. 같은 자리의 첫 경고만 Warning으로, 이후는 Verbose로 남깁니다. "기능 하나가 안 될 뿐 게임은 계속되는" 고빈도 실패용입니다.
+- **업데이트 내성: 스킨 주입 경고 폭주 방지**: 캐릭터 스킨 주입(`InjectHelper.TryInject`), 노트 스킨 주입(`NoteSkinInjector.TryInject`), 액션 계약서 공급 덤프(`SpineActionContract.DumpSupply`)는 `SpineActionController.Init`에서 노트가 생길 때마다 불립니다. 게임 업데이트로 Spine 런타임 구조가 바뀌어 던지기 시작하면 노트 수만큼 경고가 찍혔습니다. 첫 경고만 남깁니다.
+- 스킨 에셋 수명(`CustomSkinInjector.Lifecycle`·`NoteSkinInjector.DestroyRetiredAssets`)은 36차에서 하위 리소스 회수까지 보강돼 있어 변경하지 않았습니다.
+
 ## [0.17.38] - 2026-12-09
 
 48차 전수 감사(Save·Sandbox·Common·Infrastructure)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
