@@ -3,6 +3,14 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.29] - 2026-12-09
+
+39차 전수 감사(Bms 파서)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **선언되지 않은 BPM 별칭 경고 (`BmsParser`)**: 채널 08이 `#BPMxx`로 선언되지 않은(또는 0 이하라 버려진) 별칭을 가리키면 그 BPM 변경을 조용히 건너뛰어 "중간에 BPM이 안 바뀐다"는 증상만 남았습니다. 이제 무시한 별칭 이름(최대 8개)과 파일 경로를 채보당 한 줄 경고로 남깁니다. 동작(해당 변경 무시)은 그대로입니다.
+- **같은 틱·같은 채널 노트의 순서 고정 (`BmsParser.ParseText`)**: 같은 마디에 같은 채널 줄이 둘 이상인 채보에서 겹치는 노트의 순서가 불안정 정렬(`List.Sort`) 때문에 노트가 16개를 넘으면 실행마다 바뀔 수 있었습니다. 안정 정렬로 바꿔 파일에 적힌 순서를 지킵니다. 틱·채널이 다른 노트의 순서는 예전과 같습니다.
+- 로직 테스트 2개(`ParseText_KeepsFileOrderForSameTickAndChannelNotes`, `ParseText_IgnoresUndeclaredBpmAliasReference`)를 추가했습니다.
+
 ## [0.17.28] - 2026-12-09
 
 38차 전수 감사(Core 기록·세션부: 기록 파일·현재 곡 조회)를 반영했습니다(빌드 경고 0, 로직 테스트 322개 통과).
