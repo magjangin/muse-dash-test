@@ -31,6 +31,7 @@ namespace muse_dash_test
             installAttempts = 0;
             nextAttemptTime = 0f;
             lastStatusLog = null;
+            lastErrorText = null;
             lastLoadSceneOriginal = -1;
             lastLoadSceneRedirected = -1;
             prefabCache.Clear();
@@ -46,6 +47,7 @@ namespace muse_dash_test
             installAttempts = 0;
             nextAttemptTime = 0f;
             lastStatusLog = null;
+            lastErrorText = null;
             cachedCandidates = null;
             PurgeDeadPrefabsFromCache();
 
@@ -165,9 +167,19 @@ namespace muse_dash_test
                     }
 
                     GameObject instance = UnityEngine.Object.Instantiate(prefab);
-                    instance.name = prefabName + "(Clone)";
-                    instance.transform.SetParent(sceneObjectController.transform, false);
-                    instance.SetActive(true);
+                    try
+                    {
+                        instance.name = prefabName + "(Clone)";
+                        instance.transform.SetParent(sceneObjectController.transform, false);
+                        instance.SetActive(true);
+                    }
+                    catch
+                    {
+                        // 부모 연결 전에 실패하면 씬 루트에 고아 인스턴스가 남고, 다음 재시도(0.5초 뒤)가 또 하나를 만듭니다.
+                        // 최대 40회 재시도 동안 HitPoints가 겹겹이 쌓이지 않도록 이번에 만든 것은 치웁니다.
+                        if (instance != null) UnityEngine.Object.Destroy(instance);
+                        throw;
+                    }
 
                     CleanupStaleChildHitPoints(sceneObjectController.transform, instance);
                     installed = true;
@@ -192,9 +204,18 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[ExperimentHitPoint] 설치 중 예외: {ex}");
+                // 예외는 여기서 삼키므로 FeatureGuard의 로그 스로틀링이 닿지 않습니다. 재시도가 스테이지당 최대 40회라
+                // 같은 예외의 스택 전체가 40번 찍히지 않도록, 내용이 바뀔 때만 전체를 남깁니다.
+                string errorText = ex.ToString();
+                if (!string.Equals(lastErrorText, errorText, StringComparison.Ordinal))
+                {
+                    lastErrorText = errorText;
+                    ModLogger.Error($"[ExperimentHitPoint] 설치 중 예외 (같은 예외는 재시도마다 다시 남기지 않습니다): {ex}");
+                }
             }
         }
+
+        private static string lastErrorText;
 
         /// <summary>
         /// SceneObjectController 하위에 이전 씬/호스트 곡에서 남은 다른 HitPoints 인스턴스가 중복으로 쌓여 있으면 정리합니다.
