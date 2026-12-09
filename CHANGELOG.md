@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.38] - 2026-12-09
+
+48차 전수 감사(Save·Sandbox·Common·Infrastructure)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **세이브 오염 방지 강화: 정화 단계별 격리 (`DataManager_Save_Patch.Prefix`)**: 저장 직전 가상 곡 기록을 지우는 세 단계(컬렉션 필드 → Achievement 리스트 → Account 리스트)가 한 `try` 안에 있어, 게임 업데이트로 한 컬렉션 구조가 바뀌어 앞 단계가 던지면 뒤 단계가 통째로 건너뛰어졌고 멀쩡히 지울 수 있던 가상 곡 기록(최고 기록·최근 플레이·즐겨찾기 등)까지 세이브 파일에 남았습니다. 단계마다 격리해 실패한 단계만 Error로 남기고 나머지는 계속 정화합니다.
+- 리플렉션 헬퍼(`ModReflection`)는 실패 결과까지 캐시하고 실패 로그를 키당 한 번만 남기고 있어, 오프라인 샌드박스·패치 설치(`PatchInstaller`·`PatchHealthCheck`)는 시작 1회 경로라 변경하지 않았습니다.
+
 ## [0.17.37] - 2026-12-09
 
 47차 전수 감사(Menu 곡 선택·준비 화면·커스텀 태그)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
