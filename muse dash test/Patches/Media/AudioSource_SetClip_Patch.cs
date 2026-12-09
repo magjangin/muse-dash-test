@@ -121,7 +121,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[MenuBGM.Patch] set_clip 패치 에러: {ex}");
+                ModLogger.ErrorOnce("MenuBGM.set_clip", "[MenuBGM.Patch] set_clip 패치 에러", ex);
             }
             return true;
         }
@@ -345,7 +345,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[MenuBGM.Patch] IsStageSelectionContextActive 예외: {ex}");
+                ModLogger.ErrorOnce("MenuBGM.IsStageSelectionContextActive", "[MenuBGM.Patch] IsStageSelectionContextActive 예외", ex);
             }
             return false;
         }
