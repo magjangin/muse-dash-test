@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.35] - 2026-12-09
+
+45차 전수 감사(Media 2/2: 배틀 BGA·Discord 연동)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **BGA 쿼드가 배경을 가린 채 남을 수 있던 문제 수정 (`HwaBattleMediaController.TryPlayVideo`)**: 영상용 쿼드를 만든 뒤 정렬 레이어 지정·`VideoPlayer` 추가 같은 설정 중에 예외가 나면, 기본 머티리얼 쿼드가 카메라에 붙은 채 남아 배경을 가렸고 정리 대상(`activeVideoQuad`)에도 없어 배틀이 끝나도 지워지지 않았습니다. 설정이 끝나기 전에 실패하면 이번에 만든 쿼드를 치웁니다.
+- **Discord 연동 실패 로그 반복 방지 (`DiscordPresenceManager.SendPresence`)**: Discord 클라이언트가 꺼져 있는 등으로 `SetUpdateActivity`가 던지면 곡을 고를 때마다 Error가 찍혔습니다. `ModLogger.ErrorOnce`로 첫 실패만 전체를 남깁니다(시그니처 변경 시 세션 비활성화는 그대로).
+
 ## [0.17.34] - 2026-12-09
 
 44차 전수 감사(Media 1/2: 메뉴 BGM 훅·BMS 폴더 감시)와 CI에서 드러난 제목 교정 정규식 시간 초과 버그 수정을 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
