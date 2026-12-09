@@ -3,6 +3,14 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.28] - 2026-12-09
+
+38차 전수 감사(Core 기록·세션부: 기록 파일·현재 곡 조회)를 반영했습니다(빌드 경고 0, 로직 테스트 322개 통과).
+
+- **빈 기록 파일 처리 (`CustomRecordStore.ReadRecordFile`)**: 0바이트·공백뿐인 기록 파일(디스크 가득 참, 외부 도구가 비운 경우)을 모든 값이 0인 기록으로 읽어 "채보 지문이 없는 옛 기록(v0.10.1 이하)"이라는 엉뚱한 경고를 내던 것을 고쳤습니다. 이제 기록 없음으로 보고 파일 경로당 한 번만 경고하며, 다음 플레이가 `.bak` 백업을 남긴 뒤 새로 씁니다. 로직 테스트 1개를 추가했습니다.
+- **업데이트 내성: 선택 곡 UID 조회 실패 로그 폭주 방지 (`PnlStagePatchHelper.FindSelectedMusicUidOnStage`)**: `CustomPlaySession.LastKnownMusicUid`를 부르는 곳이 50곳이 넘어, 게임 업데이트로 `DBMusicTag.m_CurSelectedMusicInfo`가 바뀌면 호출마다 스택 전체가 Error로 찍혔습니다. 첫 실패만 경고로 남기고 이후는 Verbose로 낮췄습니다.
+- **문서 동기화**: `CustomPlaySession.LastKnownMusicUid`·`OffsetHookPatches`·`FindSelectedMusicUidOnStage` 주석이 예전 구현(`FindObjectOfType<PnlStage>` + 리플렉션 씬 검색)을 설명하고 있어 지금 구현(`DBMusicTag` 필드 읽기)에 맞게 고쳤습니다.
+
 ## [0.17.27] - 2026-12-09
 
 37차 전수 감사(Core 기반부: 설정·격리 게이트·파일 저장·종료 처리)와 인게임 확인을 마친 기믹 차트 자동 진단 로그·체력바 없는 판 렉 수정을 반영했습니다(빌드 경고 0, 로직 테스트 321개 통과).

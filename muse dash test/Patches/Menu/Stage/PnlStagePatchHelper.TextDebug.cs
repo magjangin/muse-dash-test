@@ -63,9 +63,12 @@ namespace muse_dash_test
         }
 
         /// <summary>
-        /// 활성 곡 선택 화면(PnlStage)이 들고 있는 곡의 UID를 직접 읽습니다. 없으면 null입니다.
+        /// 게임이 기억하는 선택 곡(<c>DBMusicTag.m_CurSelectedMusicInfo.uid</c>)을 읽습니다. 없으면 null입니다.
         /// <para>"현재 곡"이 필요하면 이걸 직접 부르지 말고 <see cref="CustomPlaySession.LastKnownMusicUid"/>를 쓰세요.
-        /// 그쪽이 세션 값을 먼저 보고, 그게 비어 있을 때만 이 탐색(씬 검색 + 리플렉션)을 합니다.</para>
+        /// 그쪽이 세션 값을 먼저 보고, 그게 비어 있을 때만 이 조회를 합니다. 예전에는 씬 검색(<c>FindObjectOfType&lt;PnlStage&gt;</c>)
+        /// + 리플렉션이었지만 지금은 필드 두 번 읽기라 쌉니다.</para>
+        /// <para>실패는 첫 번째만 경고로 남깁니다. <c>LastKnownMusicUid</c>를 부르는 곳이 50곳이 넘어, 게임 업데이트로
+        /// 필드 이름이 바뀌면 예전에는 호출마다 스택 전체가 Error로 찍혀 로그가 폭발했습니다.</para>
         /// </summary>
         public static string FindSelectedMusicUidOnStage()
         {
@@ -75,10 +78,20 @@ namespace muse_dash_test
             }
             catch (System.Exception ex)
             {
-                ModLogger.Error($"FindSelectedMusicUidOnStage 예외: {ex}");
+                if (!selectedMusicUidFailureLogged)
+                {
+                    selectedMusicUidFailureLogged = true;
+                    ModLogger.Warning($"[PnlStage] 선택 곡 UID 조회 실패(이후 같은 실패는 Verbose로만 남깁니다): {ex}");
+                }
+                else
+                {
+                    ModLogger.Verbose($"[PnlStage] 선택 곡 UID 조회 실패: {ex.GetType().Name}: {ex.Message}");
+                }
             }
             return null;
         }
+
+        private static bool selectedMusicUidFailureLogged;
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static string FindSelectedMusicUidOnStageCore()
