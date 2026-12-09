@@ -151,9 +151,20 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[InputOverlay] 설정 감지 중 예외 발생: {ex.Message}");
+                // 1초마다 도는 폴링이라, 권한 문제처럼 계속 나는 예외는 같은 줄이 초마다 쌓였습니다. 내용이 바뀔 때만 남깁니다.
+                string message = ex.Message;
+                if (!string.Equals(lastConfigPollError, message, StringComparison.Ordinal))
+                {
+                    lastConfigPollError = message;
+                    ModLogger.Error($"[InputOverlay] 설정 감지 중 예외 발생 (같은 오류는 다시 남기지 않습니다): {message}");
+                }
+                return;
             }
+
+            lastConfigPollError = null;
         }
+
+        private static string lastConfigPollError;
 
         /// <summary>
         /// 고스트 노트 항목의 옛 키 이름. 파일에는 더 이상 이 이름으로 쓰지 않지만
