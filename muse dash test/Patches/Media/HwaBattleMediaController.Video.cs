@@ -16,6 +16,7 @@ namespace muse_dash_test
 
         private static void TryPlayVideo(Camera mainCam, string folderPath, bool includeSubdirectories = true)
         {
+            GameObject quad = null;
             try
             {
                 if (!Directory.Exists(folderPath))
@@ -41,7 +42,7 @@ namespace muse_dash_test
 
                 DestroyActiveVideoQuad(mainCam);
 
-                GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 quad.name = "VideoBackgroundQuad";
 
                 var col = quad.GetComponent("MeshCollider");
@@ -100,6 +101,14 @@ namespace muse_dash_test
             catch (Exception ex)
             {
                 ModLogger.Error($"[HwaBattleMediaController.Video] 비디오 재생 중 오류 발생: {ex}");
+
+                // 쿼드를 만든 뒤 설정(정렬 레이어·VideoPlayer 추가 등) 중에 던지면, 기본 머티리얼의 쿼드가 카메라에 붙은 채
+                // 남아 배경을 가렸고 정리 대상(activeVideoQuad)에도 없어 배틀이 끝나도 지워지지 않았습니다.
+                if (quad != null && !ReferenceEquals(quad, activeVideoQuad))
+                {
+                    try { UnityEngine.Object.Destroy(quad); }
+                    catch (Exception destroyEx) { ModLogger.Verbose($"[HwaBattleMediaController.Video] 실패한 쿼드 정리 예외: {destroyEx.Message}"); }
+                }
             }
         }
 
