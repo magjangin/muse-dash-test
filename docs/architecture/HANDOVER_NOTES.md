@@ -7,7 +7,8 @@
 
 ## 최근 릴리즈 및 주요 실측 이력
 
-- **마지막 갱신**: 2026-12-08 v0.17.25 릴리즈 (공식 퀴즈/자동타격 기믹 차트 `config.txt` 우회 + 36차 전수 감사: 기믹/강제퍼펙트/수면린 상호작용 버그·노트 스킨 VRAM 누수·`NoInlining` 격리 10곳·병목·도구/문서 동기화 완료, Release·`SignatureDumper` 빌드 경고 0, 로직 테스트 305개 통과).
+- **마지막 갱신**: 2026-12-09 v0.17.27~v0.17.41 릴리즈 (37~51차 전수 감사 15회: 고빈도 훅 `catch`의 `ModLogger.ErrorOnce`/`WarningOnce` 전환, `TextNormalizer` 정규식 시간 제한 버그 수정, 런타임 로그 레벨 변경, 세이브 정리 단계 격리, BMS 노트 안정 정렬 등. Release·`SignatureDumper` 빌드 경고 0, 로직 테스트 325개 통과. 인게임 실기 확인은 하지 않음)
+- **그 전**: 2026-12-08 v0.17.25 릴리즈 (공식 퀴즈/자동타격 기믹 차트 `config.txt` 우회 + 36차 전수 감사: 기믹/강제퍼펙트/수면린 상호작용 버그·노트 스킨 VRAM 누수·`NoInlining` 격리 10곳·병목·도구/문서 동기화 완료, Release·`SignatureDumper` 빌드 경고 0, 로직 테스트 305개 통과).
 - **직전**: 2026-12-07 v0.17.24 (오프라인 오류 팝업 차단·수면 린 시작 시 강제 오토플레이 해제, 로직 테스트 304개) · 2026-12-06 v0.17.14~v0.17.23 (26~35차 전수 감사, 로직 테스트 303개) · 2026-12-05 v0.17.13 (25차 전수 감사, 로직 테스트 302개).
 - 그 이전 이력(v0.14.1~v0.17.8, 감사 1~23차)은 [CHANGELOG.md](../../CHANGELOG.md), [AUDIT_2026-11-14.md](AUDIT_2026-11-14.md), `git log --oneline`, `gh release list`를 참조하십시오.
 
@@ -60,6 +61,8 @@
 - Harmony Prefix/Postfix 본문은 `try`로 감쌉니다. 패치에서 던진 예외는 게임 원본의 호출자로 올라가 배틀 종료·UI 갱신 같은 게임 흐름을 끊습니다. 자주 불리는 조회 패치는 첫 1회만 기록하고 원본으로 넘깁니다.
 - 패치 설치 및 초기화 격리(`PatchInstaller`·`FeatureGuard`): `[assembly: HarmonyDontPatchAll]`로 MelonLoader 자동 패치를 끄고 `PatchInstaller.ApplyAll`이 패치 메서드를 사전 JIT(`PrepareMethod`)·대상 해석 후 적용합니다. 다중 메서드 정적 패치 클래스에서 일부 메서드만 JIT 실패하거나 대상이 사라져도 살아남은 메서드 패치만 부분 적용(`ApplySurvivingMethodPatches`)합니다. `MainMod.OnInitializeMelon`의 후속 초기화(`PatchHealthCheck` 포함)와 `OnUpdate`/`OnSceneWasLoaded`는 모두 `FeatureGuard`로 격리됩니다.
 - 로그 레벨 기준: 곡·작업당 요약 한 줄만 Info, 항목마다 한 줄인 열거와 휠·저장·씬 전환마다 반복되는 줄은 Verbose입니다(`ModLogger.Verbose` 주석). 시작 로그는 곡마다 `채보 등록:` 한 줄입니다.
+- 고빈도 훅의 예외 기록(2026-12-09, 37~50차): 타격·프레임·노트마다 불리는 훅은 본문 `try`로 예외를 삼키므로 `FeatureGuard` 스로틀링이 닿지 않습니다. 그래서 `catch`는 `ModLogger.ErrorOnce(key, message, ex)`(경고면 `WarningOnce`)로 자리(key)마다 첫 1회만 스택 전체를 남기고 이후는 Verbose 한 줄로 낮춥니다. 키는 `클래스.메서드` 형식이며 게임을 다시 켜면 다시 셉니다.
+- 로그 레벨은 게임 실행 중 `MelonPreferences.cfg`의 `LogLevel`/`VerboseLog`를 바꾸면 즉시 반영됩니다(`ModConfig.SubscribeLogLevelChanges`, 37차). 단, `Prepare()`에서 Verbose 여부를 보고 설치를 정하는 진단 훅(`Diagnostics/`)은 시작 때만 판단하므로 재시작해야 붙습니다.
 
 ---
 
