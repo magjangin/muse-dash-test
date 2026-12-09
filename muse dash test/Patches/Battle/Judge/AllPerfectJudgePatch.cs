@@ -110,7 +110,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[APMod] AddScore Prefix 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[APMod] AddScore Prefix 예외 발생", "[APMod] AddScore Prefix 예외 발생", ex);
             }
         }
 
@@ -202,7 +202,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[APMod] GetAccuracy Postfix 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[APMod] GetAccuracy Postfix 예외 발생", "[APMod] GetAccuracy Postfix 예외 발생", ex);
             }
         }
 
@@ -251,7 +251,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[APMod] GetTrueAccuracy Postfix 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[APMod] GetTrueAccuracy Postfix 예외 발생", "[APMod] GetTrueAccuracy Postfix 예외 발생", ex);
             }
         }
     }
@@ -272,7 +272,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[APMod] GetTrueAccuracyNew Postfix 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[APMod] GetTrueAccuracyNew Postfix 예외 발생", "[APMod] GetTrueAccuracyNew Postfix 예외 발생", ex);
             }
         }
     }
@@ -289,7 +289,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[APMod] IsFullCombo Postfix 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[APMod] IsFullCombo Postfix 예외 발생", "[APMod] IsFullCombo Postfix 예외 발생", ex);
             }
         }
     }
