@@ -171,7 +171,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[NoteSkin] 주입 예외: {ex.Message}");
+                ModLogger.WarningOnce("NoteSkin.Inject", $"[NoteSkin] 주입 예외: {ex.Message}");
             }
         }
 
