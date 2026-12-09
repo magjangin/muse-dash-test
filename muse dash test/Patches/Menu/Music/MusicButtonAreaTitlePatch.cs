@@ -25,7 +25,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"MusicButtonAreaTitle.RefreshTxt Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("MusicButtonAreaTitle.RefreshTxt Prefix 예외", "MusicButtonAreaTitle.RefreshTxt Prefix 예외", ex);
             }
         }
     }

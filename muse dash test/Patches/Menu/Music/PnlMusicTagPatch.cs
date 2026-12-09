@@ -60,7 +60,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlMusicTag] 커스텀 셀 제목 적용 예외: {ex}");
+                ModLogger.ErrorOnce("[PnlMusicTag] 커스텀 셀 제목 적용 예외", "[PnlMusicTag] 커스텀 셀 제목 적용 예외", ex);
             }
         }
     }
@@ -78,7 +78,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlMusicTag.RefreshScrollViewItem Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("PnlMusicTag.RefreshScrollViewItem Postfix 예외", "PnlMusicTag.RefreshScrollViewItem Postfix 예외", ex);
             }
         }
     }
