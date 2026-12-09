@@ -54,7 +54,7 @@ namespace muse_dash_test.Patches.UI.Menu
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[UI.PanelDebug] {eventName} 추적 에러: {ex}");
+                ModLogger.ErrorOnce("UI.PanelDebug." + eventName, $"[UI.PanelDebug] {eventName} 추적 에러", ex);
             }
         }
     }

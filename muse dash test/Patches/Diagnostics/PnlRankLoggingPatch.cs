@@ -28,7 +28,7 @@ namespace muse_dash_test.Patches.UI.Stage
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlRank.RefreshGeneral Logging] 예외: {ex}");
+                ModLogger.ErrorOnce("[PnlRank.RefreshGeneral Logging] 예외", "[PnlRank.RefreshGeneral Logging] 예외", ex);
             }
         }
     }
@@ -50,7 +50,7 @@ namespace muse_dash_test.Patches.UI.Stage
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlRank.UIRefresh Logging] 예외: {ex}");
+                ModLogger.ErrorOnce("[PnlRank.UIRefresh Logging] 예외", "[PnlRank.UIRefresh Logging] 예외", ex);
             }
         }
     }
@@ -89,7 +89,7 @@ namespace muse_dash_test.Patches.UI.Stage
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlRank.NsRefreshFail Logging] 예외: {ex}");
+                ModLogger.ErrorOnce("[PnlRank.NsRefreshFail Logging] 예외", "[PnlRank.NsRefreshFail Logging] 예외", ex);
             }
         }
     }
