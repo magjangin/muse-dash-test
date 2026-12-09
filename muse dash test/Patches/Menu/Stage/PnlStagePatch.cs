@@ -81,7 +81,7 @@ namespace muse_dash_test
                     PnlStageUnlockHelper.TryEnsureUnlockAllMaster("PnlStage.OnEnable");
                 }
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.OnEnable Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.OnEnable Prefix 예외", "PnlStage.OnEnable Prefix 예외", ex); }
         }
 
         public static void Postfix(PnlStage __instance)
@@ -94,7 +94,7 @@ namespace muse_dash_test
                     PnlStagePatchHelper.ApplyTagTitle("PnlStage.OnEnable", __instance);
                 }
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.OnEnable Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.OnEnable Postfix 예외", "PnlStage.OnEnable Postfix 예외", ex); }
         }
     }
 
@@ -123,7 +123,7 @@ namespace muse_dash_test
                 PnlStagePatchHelper.ForceApplyTagTitle("PnlStage.ChangeMusic.Force", __instance);
                 ModConfig.VerboseLog($"[PnlStage.ChangeMusic] exit index={i}, selectedUid={CustomPlaySession.Current.SelectedMusicUid}, currentShouldApply={CustomPlaySession.Current.ShouldApplyExperimentChart}, currentExperimentMode={CustomPlaySession.Current.IsExperimentModeActive}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.ChangeMusic Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.ChangeMusic Postfix 예외", "PnlStage.ChangeMusic Postfix 예외", ex); }
         }
 
         public static void Finalizer(bool __state)
@@ -146,7 +146,7 @@ namespace muse_dash_test
             {
                 PnlStagePatchHelper.ForceApplyTagTitle("PnlStage.ChangeFinalMusic.Force", __instance);
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.ChangeFinalMusic Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.ChangeFinalMusic Postfix 예외", "PnlStage.ChangeFinalMusic Postfix 예외", ex); }
         }
     }
 
@@ -163,7 +163,7 @@ namespace muse_dash_test
                 PnlStagePatchHelper.ApplyTagTitle("PnlStage.RefreshTagTitle", __instance);
                 PnlStagePatchHelper.ForceApplyTagTitle("PnlStage.RefreshTagTitle.Force", __instance);
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.RefreshTagTitle Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.RefreshTagTitle Postfix 예외", "PnlStage.RefreshTagTitle Postfix 예외", ex); }
         }
     }
 
@@ -179,7 +179,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.OnAddCollection Prefix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.OnAddCollection Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.OnAddCollection Prefix 예외", "PnlStage.OnAddCollection Prefix 예외", ex); }
         }
 
         public static void Postfix(PnlStage __instance, Il2CppAssets.Scripts.Database.MusicInfo musicInfo)
@@ -188,7 +188,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.OnAddCollection Postfix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.OnAddCollection Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.OnAddCollection Postfix 예외", "PnlStage.OnAddCollection Postfix 예외", ex); }
         }
     }
 
@@ -204,7 +204,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.OnRemoveCollection Prefix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.OnRemoveCollection Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.OnRemoveCollection Prefix 예외", "PnlStage.OnRemoveCollection Prefix 예외", ex); }
         }
 
         public static void Postfix(PnlStage __instance, Il2CppAssets.Scripts.Database.MusicInfo musicInfo)
@@ -213,7 +213,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.OnRemoveCollection Postfix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.OnRemoveCollection Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.OnRemoveCollection Postfix 예외", "PnlStage.OnRemoveCollection Postfix 예외", ex); }
         }
     }
 
@@ -229,7 +229,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.OnHideMusic Prefix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.OnHideMusic Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.OnHideMusic Prefix 예외", "PnlStage.OnHideMusic Prefix 예외", ex); }
         }
 
         public static void Postfix(PnlStage __instance, Il2CppAssets.Scripts.Database.MusicInfo musicInfo)
@@ -238,7 +238,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.OnHideMusic Postfix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.OnHideMusic Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.OnHideMusic Postfix 예외", "PnlStage.OnHideMusic Postfix 예외", ex); }
         }
     }
 
@@ -254,7 +254,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.OnRemoveHideMusic Prefix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.OnRemoveHideMusic Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.OnRemoveHideMusic Prefix 예외", "PnlStage.OnRemoveHideMusic Prefix 예외", ex); }
         }
 
         public static void Postfix(PnlStage __instance, Il2CppAssets.Scripts.Database.MusicInfo musicInfo)
@@ -263,7 +263,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.OnRemoveHideMusic Postfix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.OnRemoveHideMusic Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.OnRemoveHideMusic Postfix 예외", "PnlStage.OnRemoveHideMusic Postfix 예외", ex); }
         }
     }
 
@@ -279,7 +279,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.SetLikeAndHideTglState Prefix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}, isUnlock={isUnlock}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.SetLikeAndHideTglState Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.SetLikeAndHideTglState Prefix 예외", "PnlStage.SetLikeAndHideTglState Prefix 예외", ex); }
         }
 
         public static void Postfix(PnlStage __instance, Il2CppAssets.Scripts.Database.MusicInfo musicInfo, bool isUnlock)
@@ -288,7 +288,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.SetLikeAndHideTglState Postfix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}, isUnlock={isUnlock}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.SetLikeAndHideTglState Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.SetLikeAndHideTglState Postfix 예외", "PnlStage.SetLikeAndHideTglState Postfix 예외", ex); }
         }
     }
 
@@ -306,7 +306,7 @@ namespace muse_dash_test
                 // ChangeMusic 안에서는 이 호출 직후 새 곡 제목을 조회합니다(SelectedSongLocalizationScope.DrawingUid 참고).
                 SelectedSongLocalizationScope.SetDrawingUid(musicInfo?.uid);
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.SetAchievementPercent Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.SetAchievementPercent Prefix 예외", "PnlStage.SetAchievementPercent Prefix 예외", ex); }
         }
 
         public static void Postfix(PnlStage __instance, Il2CppAssets.Scripts.Database.MusicInfo musicInfo)
@@ -316,7 +316,7 @@ namespace muse_dash_test
                 ModConfig.VerboseLog($"PnlStage.SetAchievementPercent Postfix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}");
                 CustomRecordUiPatchHelper.ApplyCustomRecordToPnlStage(__instance, musicInfo);
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.SetAchievementPercent Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.SetAchievementPercent Postfix 예외", "PnlStage.SetAchievementPercent Postfix 예외", ex); }
         }
     }
 
@@ -350,7 +350,7 @@ namespace muse_dash_test
                     ModConfig.VerboseLog($"PnlStage.RefreshDiffUI Prefix: musicNameTitle='{musicText}', artistNameTitle='{artistText}' | [Passed musicInfo details]: {argDetails}");
                 }
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.RefreshDiffUI Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.RefreshDiffUI Prefix 예외", "PnlStage.RefreshDiffUI Prefix 예외", ex); }
         }
 
         public static void Postfix(PnlStage __instance, Il2CppAssets.Scripts.Database.MusicInfo musicInfo)
@@ -387,7 +387,7 @@ namespace muse_dash_test
                     ModConfig.VerboseLog($"PnlStage.RefreshDiffUI Postfix: musicNameTitle='{musicText}', artistNameTitle='{artistText}'");
                 }
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.RefreshDiffUI Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.RefreshDiffUI Postfix 예외", "PnlStage.RefreshDiffUI Postfix 예외", ex); }
         }
     }
 
@@ -403,7 +403,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.RefreshBg Prefix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}, hideText={hideText}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.RefreshBg Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.RefreshBg Prefix 예외", "PnlStage.RefreshBg Prefix 예외", ex); }
         }
 
         public static void Postfix(PnlStage __instance, Il2CppAssets.Scripts.Database.MusicInfo musicInfo, bool hideText)
@@ -412,7 +412,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.RefreshBg Postfix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}, hideText={hideText}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.RefreshBg Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.RefreshBg Postfix 예외", "PnlStage.RefreshBg Postfix 예외", ex); }
         }
     }
 
@@ -428,7 +428,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.IsContainOffPlan Prefix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.IsContainOffPlan Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.IsContainOffPlan Prefix 예외", "PnlStage.IsContainOffPlan Prefix 예외", ex); }
         }
 
         public static void Postfix(PnlStage __instance, Il2CppAssets.Scripts.Database.MusicInfo musicInfo, ref bool __result)
@@ -437,7 +437,7 @@ namespace muse_dash_test
             {
                 ModConfig.VerboseLog($"PnlStage.IsContainOffPlan Postfix: {PnlStagePatchHelper.DescribeMusicInfo(musicInfo)}, result={__result}");
             }
-            catch (Exception ex) { ModLogger.Error($"PnlStage.IsContainOffPlan Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlStage.IsContainOffPlan Postfix 예외", "PnlStage.IsContainOffPlan Postfix 예외", ex); }
         }
     }
 }
