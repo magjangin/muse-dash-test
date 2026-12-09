@@ -72,7 +72,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[MenuBGM.Patch] AudioManager.{__originalMethod?.Name} Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("MenuBGM.AudioManager." + __originalMethod?.Name, $"[MenuBGM.Patch] AudioManager.{__originalMethod?.Name} Prefix 예외", ex);
             }
             return true;
         }
