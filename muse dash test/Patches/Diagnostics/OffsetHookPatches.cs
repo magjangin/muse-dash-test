@@ -56,10 +56,10 @@ namespace muse_dash_test
         //
         // 아래 훅들, 특히 delay getter는 배틀 중 한 프레임에도 여러 번 돕니다. 그런데
         // CustomPlaySession.LastKnownMusicUid는 SelectedMusicUid가 비어 있으면
-        // PnlStagePatchHelper.FindSelectedMusicUidOnStage()로 넘어가고, 이것은 FindObjectOfType<PnlStage>() 한 번에
-        // PnlStage의 필드·프로퍼티를 전부 리플렉션으로 훑는 조회라 한 번이 비쌉니다.
-        // 예전에는 그 결과를 어디에도 남기지 않아 호출마다 처음부터 다시 했고, '못 찾은 경우'도
-        // 캐시하지 않았기 때문에 uid를 모르는 상태가 가장 비쌌습니다.
+        // PnlStagePatchHelper.FindSelectedMusicUidOnStage()로 넘어갑니다. 이 조회는 예전에 FindObjectOfType<PnlStage>() 한 번에
+        // PnlStage의 필드·프로퍼티를 전부 리플렉션으로 훑어 한 번이 비쌌고, 결과를 어디에도 남기지 않아 호출마다
+        // 처음부터 다시 했습니다('못 찾은 경우'도 캐시하지 않아 uid를 모르는 상태가 가장 비쌌습니다).
+        // 지금은 DBMusicTag 필드 읽기라 싸졌지만, 훅 호출 빈도가 높아 IL2CPP 문자열 마샬링을 줄이려고 캐시는 유지합니다.
         //
         // 프레임 수(UnityEngine.Time.frameCount)가 아니라 Stopwatch로 재는 이유: Time은 메인 스레드
         // 전용이라 훅이 다른 스레드에서 불리면 호출마다 예외가 나고, 아래 바깥 catch가 그때마다
