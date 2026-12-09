@@ -64,7 +64,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[CustomRecordUiPatchHelper.PnlStage] Custom record UI apply error: {ex}");
+                ModLogger.ErrorOnce("[CustomRecordUiPatchHelper.PnlStage] Custom record UI apply error", "[CustomRecordUiPatchHelper.PnlStage] Custom record UI apply error", ex);
             }
         }
 
@@ -112,7 +112,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[CustomRecordUiPatchHelper.PnlPrep] Custom record UI apply error: {ex}");
+                ModLogger.ErrorOnce("[CustomRecordUiPatchHelper.PnlPrep] Custom record UI apply error", "[CustomRecordUiPatchHelper.PnlPrep] Custom record UI apply error", ex);
             }
         }
 
@@ -182,7 +182,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[CustomRecordUiPatchHelper.PnlRecord] Custom record UI apply error: {ex}");
+                ModLogger.ErrorOnce("[CustomRecordUiPatchHelper.PnlRecord] Custom record UI apply error", "[CustomRecordUiPatchHelper.PnlRecord] Custom record UI apply error", ex);
             }
         }
     }
