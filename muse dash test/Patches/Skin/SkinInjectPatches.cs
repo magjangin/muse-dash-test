@@ -84,7 +84,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[Inject] 캐릭터 스킨 주입 예외: {ex.Message}");
+                ModLogger.WarningOnce("Inject.Character", $"[Inject] 캐릭터 스킨 주입 예외: {ex.Message}");
             }
         }
 

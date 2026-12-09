@@ -43,7 +43,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[SpineContract] 공급 덤프 예외: {ex.Message}");
+                ModLogger.WarningOnce("SpineContract.DumpSupply", $"[SpineContract] 공급 덤프 예외: {ex.Message}");
             }
         }
 
