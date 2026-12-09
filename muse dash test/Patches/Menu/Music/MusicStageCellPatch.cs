@@ -33,7 +33,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[Cover.Disc] SetCoverLogic Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("[Cover.Disc] SetCoverLogic Postfix 예외", "[Cover.Disc] SetCoverLogic Postfix 예외", ex);
             }
         }
     }
