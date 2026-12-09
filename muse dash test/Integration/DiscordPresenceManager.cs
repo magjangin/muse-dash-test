@@ -210,7 +210,8 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[DiscordRPC] SetUpdateActivity 호출 실패: {ex.Message}");
+                // Discord 클라이언트가 꺼져 있으면 곡을 고를 때마다 같은 실패가 납니다. 첫 실패만 전체를 남깁니다.
+                ModLogger.ErrorOnce("DiscordRPC.SetUpdateActivity", "[DiscordRPC] SetUpdateActivity 호출 실패", ex);
             }
         }
 
