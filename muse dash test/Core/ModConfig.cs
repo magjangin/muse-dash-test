@@ -95,6 +95,10 @@ namespace muse_dash_test
         /// <c>LogLevel</c>·<c>EnableVerboseLog</c>를 게임 실행 중에 바꿔도(MelonPreferences 파일 다시 읽기, UnityExplorer 등) 바로 반영합니다.
         /// 예전에는 시작할 때 한 번만 정해져, 진단하려고 Verbose를 켜도 게임을 다시 켜기 전까지 아무 로그도 늘지 않았습니다.
         /// 로더 API가 바뀌어 구독에 실패해도 시작 시 정한 레벨로 계속 동작합니다.
+        /// <para><b>한계</b>: <c>Prepare() =&gt; ModLogger.IsLevelEnabled(ModLogLevel.Verbose)</c>로 설치 여부를 정하는 진단 훅
+        /// (<c>Patches/Diagnostics/</c>의 PnlRank·PnlMenu·CollabEndTime 등, <c>GameMusicScene_Run_Patch</c>)은 시작할 때 한 번만 걸립니다.
+        /// 실행 중 Verbose로 올리면 이미 Verbose를 찍는 코드의 로그는 바로 늘지만, 이런 훅의 로그를 보려면 게임을 다시 켜야 합니다.
+        /// 반대로 내리면 훅은 남지만 본문이 레벨을 다시 확인하므로 로그는 바로 멈춥니다.</para>
         /// </summary>
         private static void SubscribeLogLevelChanges()
         {

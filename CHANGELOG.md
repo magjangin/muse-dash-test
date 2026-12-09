@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.40] - 2026-12-09
+
+50차 전수 감사(Diagnostics: 관찰·로그 전용 패치)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **진단 패치가 오류 로그를 쏟지 않게 (`PnlRankLoggingPatch` · `PnlVictoryLoggingPatch` · `CollabEndTimeDumpPatches` · `PnlMenuDebugPatch`)**: 관찰 전용 훅인데 실패하면 호출마다 스택 전체를 Error로 남겼습니다(특히 `CollabEndTime`은 가상 `Deserialize`마다 불림). 8곳을 `ModLogger.ErrorOnce`로 바꿔 자리마다 첫 예외만 남깁니다. 진단 패치는 게임 동작을 바꾸지 않으므로 실패가 플레이에 주는 영향은 로그 I/O뿐이었습니다.
+- **문서: 실행 중 로그 레벨 변경의 한계 (`ModConfig.SubscribeLogLevelChanges`)**: 37차에서 `LogLevel`·`EnableVerboseLog`를 실행 중에 반영하게 했지만, `Prepare()`가 Verbose일 때만 설치되는 진단 훅(PnlRank·PnlMenu·CollabEndTime·`GameMusicScene_Run_Patch` 등)은 시작할 때 한 번만 걸리므로 그 로그를 보려면 재시작이 필요하다는 점을 주석에 적었습니다(내릴 때는 본문이 레벨을 다시 확인해 바로 멈춤).
+
 ## [0.17.39] - 2026-12-09
 
 49차 전수 감사(Skin: 캐릭터·노트 Spine 스킨 주입)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).

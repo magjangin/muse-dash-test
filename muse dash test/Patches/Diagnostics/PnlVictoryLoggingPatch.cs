@@ -25,7 +25,7 @@ namespace muse_dash_test.Patches.Battle.UI
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlVictory_OnVictory_Logging_Patch.Prefix] 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[PnlVictory_OnVictory_Logging_Patch.Prefix] 예외 발생", "[PnlVictory_OnVictory_Logging_Patch.Prefix] 예외 발생", ex);
             }
         }
 
@@ -42,7 +42,7 @@ namespace muse_dash_test.Patches.Battle.UI
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlVictory_OnVictory_Logging_Patch.Postfix] 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[PnlVictory_OnVictory_Logging_Patch.Postfix] 예외 발생", "[PnlVictory_OnVictory_Logging_Patch.Postfix] 예외 발생", ex);
             }
         }
 
@@ -79,7 +79,7 @@ namespace muse_dash_test.Patches.Battle.UI
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlVictory_OnVictory_Logging_Patch.LogVictoryDetails] 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[PnlVictory_OnVictory_Logging_Patch.LogVictoryDetails] 예외 발생", "[PnlVictory_OnVictory_Logging_Patch.LogVictoryDetails] 예외 발생", ex);
             }
         }
 

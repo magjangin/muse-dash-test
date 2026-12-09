@@ -114,7 +114,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[CollabEndTime] PostfixDeserialize 예외: {ex.Message}");
+                ModLogger.ErrorOnce("CollabEndTime.PostfixDeserialize", "[CollabEndTime] PostfixDeserialize 예외", ex);
             }
         }
     }
