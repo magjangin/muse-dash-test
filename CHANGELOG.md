@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.31] - 2026-12-09
+
+41차 전수 감사(Battle Scene: 씬 흐름·보스·기믹·수면 린 표시)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **업데이트 내성: zzz 색칠 예외 폭주 방지 (`SleepyZzzTint.OnSpineController`)**: 노트마다 불리는 `SpineActionController.Init`/`OnControllerStart` Postfix라, 게임 업데이트로 파티클 API나 자식 이름(`ParSleepySkill`)이 바뀌어 색칠이 던지기 시작하면 판 내내 노트 수만큼 Error가 찍혔습니다. 예외가 나면 그 판은 칠하기를 포기하고 한 번만 남기며, 다음 판에서 다시 시도합니다.
+- 나머지 씬 흐름(`SceneFlowPatch`)·보스 교체(`BossPatch`)·판정 가드(`NoteIdentityGuardPatch`)·씬 덤프(`GameMusicSceneRunPatch`)는 고빈도 경로의 로그 1회 제한·Verbose 게이트가 이미 갖춰져 있어 변경하지 않았습니다.
+
 ## [0.17.30] - 2026-12-09
 
 40차 전수 감사(Chart: 채보 주입·HitPoint 설치)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
