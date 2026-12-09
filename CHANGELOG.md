@@ -5,9 +5,10 @@ v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/
 
 ## [0.17.34] - 2026-12-09
 
-44차 전수 감사(Media 1/2: 메뉴 BGM 훅·BMS 폴더 감시)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+44차 전수 감사(Media 1/2: 메뉴 BGM 훅·BMS 폴더 감시)와 CI에서 드러난 제목 교정 정규식 시간 초과 버그 수정을 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
 
 - **업데이트 내성: 메뉴 BGM 고빈도 훅 예외 폭주 방지 (`AudioSource_SetClip_Patch` · `AudioManager_PlayBgm_Patch`)**: `AudioSource.clip` 세터는 게임의 모든 오디오 소스가 공유해 효과음·BGM이 바뀔 때마다 불리고, `AudioManager.PlayBgm*` 계열도 곡 선택 휠을 돌릴 때마다 불립니다. 게임 업데이트로 패널·필드가 바뀌어 던지기 시작하면 호출마다 스택 전체가 Error로 찍혔습니다. `set_clip` Prefix, `IsStageSelectionContextActive`, `AudioManager.*` Prefix(메서드별)에 43차의 `ModLogger.ErrorOnce`를 적용해 첫 예외만 전체를 남깁니다.
+- **채보 읽기가 정규식 시간 초과로 통째로 실패할 수 있던 버그 수정 (`TextNormalizer.NormalizeEnglishContractions`)**: `#TITLE`·`#ARTIST` 영문 축약형 교정 정규식의 시간 제한이 100ms라, 첫 호출의 JIT·GC 멈춤만으로 넘을 수 있었습니다(CI에서 한글 섞인 짧은 문자열로 실측 시간 초과). 그 예외가 `BmsParser.ParseText` 밖으로 새면 곡이 통째로 안 떴습니다. 제한을 1초로 늘리고(치명적 백트래킹 안전망 유지), 넘더라도 원문을 그대로 씁니다.
 - BMS 폴더 감시(`HwaResourceManager.Watcher`)는 오류 이벤트·콜백 겹침(`bmsReloadRunning`) 처리가 이미 갖춰져 있어 변경하지 않았습니다.
 
 ## [0.17.33] - 2026-12-09
