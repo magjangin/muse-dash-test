@@ -38,18 +38,34 @@ namespace muse_dash_test
                     return;
                 }
 
+                // 세 정화 단계는 서로 독립이라 하나씩 격리합니다. 예전에는 한 단계가 던지면(게임 업데이트로 한 컬렉션의 구조가
+                // 바뀐 경우 등) 뒤 단계가 통째로 건너뛰어져, 멀쩡히 지울 수 있던 가상 곡 기록까지 세이브 파일에 남았습니다.
+                int totalRemovedFields = 0;
+
                 // 1. 제네릭 컬렉션 필드 클렌징 (Account, Task, IAP, StageAchievement 등)
-                int totalRemovedFields = CleanCollectionFields(datas);
+                RunCleanStep("컬렉션 필드", () => totalRemovedFields = CleanCollectionFields(datas));
 
                 // 2. Achievement 및 Account 컬렉션 내부 리스트 클렌징 (최고점수, 최근 플레이, 패스/풀콤보/실패 기록, 즐겨찾기/히스토리 등)
-                CleanAchievementLists(datas);
-                CleanAccountLists(datas);
+                RunCleanStep("Achievement 리스트", () => CleanAchievementLists(datas));
+                RunCleanStep("Account 리스트", () => CleanAccountLists(datas));
 
                 ModLogger.Verbose($"[DataManager_Save_Patch] 세이브 데이터 정밀 정화 완료(제거 필드 {totalRemovedFields}개). 깨끗한 상태로 안전하게 저장을 계속 진행합니다.");
             }
             catch (System.Exception ex)
             {
                 ModLogger.Error($"[DataManager_Save_Patch] Save Prefix 정화 중 예외 발생: {ex}");
+            }
+        }
+
+        private static void RunCleanStep(string stepName, System.Action step)
+        {
+            try
+            {
+                step();
+            }
+            catch (System.Exception ex)
+            {
+                ModLogger.Error($"[DataManager_Save_Patch] 세이브 정화 단계 '{stepName}' 실패(나머지 단계는 계속합니다): {ex}");
             }
         }
 
