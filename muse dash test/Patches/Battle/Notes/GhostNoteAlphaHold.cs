@@ -255,7 +255,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[GhostNote.AlphaTimeline] 알파 타임라인 처리 중 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[GhostNote.AlphaTimeline] 알파 타임라인 처리 중 예외 발생", "[GhostNote.AlphaTimeline] 알파 타임라인 처리 중 예외 발생", ex);
             }
         }
 

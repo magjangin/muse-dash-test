@@ -37,7 +37,7 @@ namespace muse_dash_test
             }
             catch (System.Exception ex)
             {
-                ModLogger.Error($"[AbstractFeverManager.AddFever.Prefix] 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[AbstractFeverManager.AddFever.Prefix] 예외 발생", "[AbstractFeverManager.AddFever.Prefix] 예외 발생", ex);
             }
             return true;
         }

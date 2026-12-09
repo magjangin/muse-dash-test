@@ -331,7 +331,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[GameTouchPlay.TouchResult.Prefix] 판정 강제 중 예외 발생: {ex}");
+                ModLogger.ErrorOnce("[GameTouchPlay.TouchResult.Prefix] 판정 강제 중 예외 발생", "[GameTouchPlay.TouchResult.Prefix] 판정 강제 중 예외 발생", ex);
             }
         }
     }
