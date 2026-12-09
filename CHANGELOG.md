@@ -3,6 +3,18 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.41] - 2026-12-09
+
+51차 감사(문서·테스트) — 37~51차 연속 감사의 마지막 회차입니다.
+
+### 테스트
+- `ModLogger.ErrorOnce`/`WarningOnce`가 자리(key)마다 첫 1회만 Error/Warning으로 남기고 이후는 Verbose 한 줄로 낮추는지, Verbose가 꺼져 있으면 반복 줄이 나가지 않는지, `null` 키에서도 던지지 않는지 확인하는 로직 테스트를 추가했습니다(테스트용 `MelonLogger` 대역이 레벨별 호출 횟수를 셉니다). 로직 테스트 325개.
+
+### 문서
+- `CHECKLIST.md`: 실제 사고 2건을 항목으로 추가 — 꾸미기용 정규식의 시간 초과 예외가 BMS 파싱까지 새지 않게 할 것(44차 CI 실패), 고빈도 훅의 `catch`는 `ErrorOnce`/`WarningOnce`를 쓸 것(37~50차).
+- `HANDOVER_NOTES.md`: 고빈도 훅 예외 기록 규칙과 실행 중 로그 레벨 변경(및 진단 훅 `Prepare` 한계)을 설계 의도에 기록.
+- `AGENTS.md` 인수인계 요약과 `AUDIT_2026-11-14.md` 30절에 37~51차 감사 요지를 정리하고, README의 테스트 개수를 갱신했습니다.
+
 ## [0.17.40] - 2026-12-09
 
 50차 전수 감사(Diagnostics: 관찰·로그 전용 패치)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
