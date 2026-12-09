@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.33] - 2026-12-09
+
+43차 전수 감사(Battle 판정·노트·결과)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **공용 헬퍼 `ModLogger.ErrorOnce` 추가**: 같은 자리(키)에서 처음 난 예외만 스택 전체를 Error로 남기고 이후는 Verbose 한 줄로 낮춥니다. 타격·프레임마다 불리는 Harmony 훅은 예외를 안에서 삼켜 `FeatureGuard`의 로그 스로틀링이 닿지 않으므로, 게임 업데이트로 멤버가 바뀌면 타격마다 스택이 찍혀 로그 I/O 자체가 렉이 됐습니다.
+- **업데이트 내성: 고빈도 판정 훅 8곳에 적용**: `TaskStageTarget.AddScore` Prefix, `GetAccuracy`·`GetTrueAccuracy`·`GetTrueAccuracyNew`·`IsFullCombo` Postfix(`AllPerfectJudgePatch`), `GameTouchPlay.TouchResult` Prefix(`ForcePerfectPatch`), `AbstractFeverManager.AddFever` Prefix(`ChangeFeverValuePatch`), 고스트 노트 알파 타임라인(`GhostNoteAlphaHold`). 42차의 체력바 텍스트 훅(`HywHpText.Apply`)도 같은 헬퍼로 바꿨습니다. 정상 동작은 그대로입니다.
+
 ## [0.17.32] - 2026-12-09
 
 42차 전수 감사(Battle HUD: 체력바 텍스트·키 오버레이 설정·판정바·진행바·터치 입력)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
