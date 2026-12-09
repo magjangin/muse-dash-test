@@ -86,8 +86,44 @@ namespace muse_dash_test
             LogLevelEntry = Category.CreateEntry("LogLevel", "Auto", description: "로그 출력 수준 ('Auto', 'Silent', 'Error', 'Warning', 'Info', 'Verbose'). Auto 설정 시 UMPC(ROG Ally, Steam Deck 등)에서는 자동으로 Error(치명적 오류만) 레벨로 작동하여 불필요한 로그 출력이 완전히 차단(음소거)됩니다.");
 
             ConfigureLogLevel();
+            SubscribeLogLevelChanges();
             RegisterFeatureMapping();
             ModLogger.Verbose("[ModConfig] 개별 기능 토글 설정 로드 완료.");
+        }
+
+        /// <summary>
+        /// <c>LogLevel</c>·<c>EnableVerboseLog</c>를 게임 실행 중에 바꿔도(MelonPreferences 파일 다시 읽기, UnityExplorer 등) 바로 반영합니다.
+        /// 예전에는 시작할 때 한 번만 정해져, 진단하려고 Verbose를 켜도 게임을 다시 켜기 전까지 아무 로그도 늘지 않았습니다.
+        /// 로더 API가 바뀌어 구독에 실패해도 시작 시 정한 레벨로 계속 동작합니다.
+        /// </summary>
+        private static void SubscribeLogLevelChanges()
+        {
+            try
+            {
+                LogLevelEntry?.OnEntryValueChanged.Subscribe((_, __) => ReapplyLogLevel());
+                VerboseLogEntry?.OnEntryValueChanged.Subscribe((_, __) => ReapplyLogLevel());
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[ModConfig] 로그 레벨 변경 구독 실패(시작 시 레벨 유지): {ex.Message}");
+            }
+        }
+
+        private static void ReapplyLogLevel()
+        {
+            try
+            {
+                ModLogLevel before = ModLogger.CurrentLogLevel;
+                ConfigureLogLevel();
+                if (before != ModLogger.CurrentLogLevel)
+                {
+                    ModLogger.LogAlways($"[ModConfig] 로그 레벨을 {before} → {ModLogger.CurrentLogLevel}(으)로 바꿨습니다.");
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Warning($"[ModConfig] 로그 레벨 재적용 실패: {ex.Message}");
+            }
         }
 
         private static void ConfigureLogLevel()

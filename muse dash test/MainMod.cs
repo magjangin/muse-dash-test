@@ -290,7 +290,9 @@ namespace muse_dash_test
 
         public override void OnApplicationQuit()
         {
-            DiscordPresenceManager.Shutdown();
+            // 종료 정리도 격리합니다. Discord SDK 해제가 던지면 아래 종료 로그가 빠져, 로그만 보고는
+            // 정상 종료인지 크래시인지 구분할 수 없었습니다.
+            FeatureGuard.Run("Quit.DiscordRPC", DiscordPresenceManager.Shutdown, maxConsecutiveFailures: 0);
             ModLogger.Msg("모드가 종료되었습니다.");
         }
 
