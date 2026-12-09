@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.37] - 2026-12-09
+
+47차 전수 감사(Menu 곡 선택·준비 화면·커스텀 태그)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).
+
+- **업데이트 내성: 곡 선택 화면 훅 28곳 예외 폭주 방지**: `PnlStage`의 `ChangeMusic`·`RefreshDiffUI`·`RefreshBg`·`SetAchievementPercent`·`IsContainOffPlan` 등은 곡 선택 휠을 한 칸 돌릴 때마다 불립니다. 게임 업데이트로 패널 필드가 바뀌어 던지기 시작하면 휠을 돌릴 때마다 훅 수만큼 스택이 찍혔습니다. `PnlStagePatch`의 Prefix/Postfix 23곳, 커스텀 기록 UI(`CustomRecordUiPatchHelper`의 PnlStage·PnlPrep·PnlRecord 3곳), `IsCustomAlbumContext`·`SyncExperimentModeFromStage`에 `ModLogger.ErrorOnce`를 적용해 자리마다 첫 예외만 전체를 남깁니다. 동작은 그대로입니다.
+- 커스텀 태그(`CustomTagPatches`·`CustomTagRegistry`)는 등록 1회 경로라 기존 로그 정책을 유지했습니다.
+
 ## [0.17.36] - 2026-12-09
 
 46차 전수 감사(Menu 홈·곡 목록·설정)를 반영했습니다(빌드 경고 0, 로직 테스트 324개 통과).

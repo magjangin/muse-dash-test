@@ -56,7 +56,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"IsCustomAlbumContext 예외: {ex}");
+                ModLogger.ErrorOnce("IsCustomAlbumContext 예외", "IsCustomAlbumContext 예외", ex);
             }
 
             return false;
@@ -212,7 +212,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"SyncExperimentModeFromStage \uc608\uc678: {ex}");
+                ModLogger.ErrorOnce("SyncExperimentModeFromStage \uc608\uc678", "SyncExperimentModeFromStage \uc608\uc678", ex);
             }
         }
     }
