@@ -28,7 +28,6 @@ namespace muse_dash_test
         private static Texture2D whiteTex;
         private static GUIStyle labelStyle;
         private static int cachedLabelFontSize = -1;
-        private static bool loggedDrawError;
 
         private static string cachedMsText = "";
 
@@ -64,7 +63,6 @@ namespace muse_dash_test
             cachedMsText = "";
             labelStyle = null;
             cachedLabelFontSize = -1;
-            loggedDrawError = false;
         }
 
         /// <summary>
@@ -72,7 +70,7 @@ namespace muse_dash_test
         /// </summary>
         private static void TrimExpiredTicks(float now)
         {
-            float duration = Mathf.Max(0.05f, InputOverlay.tickDuration);
+            float duration = Math.Max(0.05f, InputOverlay.tickDuration);
             for (int i = hitHistory.Count - 1; i >= 0; i--)
             {
                 float age = now - hitHistory[i].timeAdded;
@@ -192,7 +190,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[JudgmentBar] 히트 데이터 등록 중 에러: {ex.Message}");
+                ModLogger.ErrorOnce("JudgmentBar.RegisterHit", "[JudgmentBar] 히트 데이터 등록 중 에러", ex);
             }
         }
 
@@ -211,7 +209,7 @@ namespace muse_dash_test
                 // 1. 유효 시간이 지난 틱 제거.
                 //    새 입력이 없어도 남은 잔상이 사라져야 하므로 그리기 쪽에도 그대로 둡니다.
                 //    tickDuration <= 0 설정으로 0f/0f NaN 알파가 나오지 않도록 최소 0.05초로 보정합니다.
-                float duration = Mathf.Max(0.05f, InputOverlay.tickDuration);
+                float duration = Math.Max(0.05f, InputOverlay.tickDuration);
                 float now = Time.time;
                 TrimExpiredTicks(now);
 
@@ -315,11 +313,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedDrawError)
-                {
-                    loggedDrawError = true;
-                    ModLogger.Error($"[JudgmentBar] OnGUI 드로우 에러 (이후 생략): {ex.Message}");
-                }
+                ModLogger.ErrorOnce("JudgmentBar.OnGUI", "[JudgmentBar] OnGUI 드로우 에러 (이후 생략)", ex);
             }
             finally
             {
@@ -343,8 +337,6 @@ namespace muse_dash_test
         new Type[] { typeof(int), typeof(byte), typeof(uint), typeof(TimeNodeOrder), typeof(bool), typeof(bool) })]
     public static class GameTouchPlay_TouchResult_JudgmentBar_Patch
     {
-        private static bool loggedError;
-
         public static bool Prepare() => ModConfig.EnableJudgmentBar;
         public static void Postfix(GameTouchPlay __instance, int idx, byte resultCode, uint actionType, TimeNodeOrder tno, bool isSkill, bool isElfinSkill)
         {
@@ -399,11 +391,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedError)
-                {
-                    loggedError = true;
-                    ModLogger.Error($"[JudgmentBar.Hook] TouchResult Postfix 예외 (이후 생략): {ex}");
-                }
+                ModLogger.ErrorOnce("JudgmentBar.TouchResult", "[JudgmentBar.Hook] TouchResult Postfix 예외 (이후 생략)", ex);
             }
         }
     }
