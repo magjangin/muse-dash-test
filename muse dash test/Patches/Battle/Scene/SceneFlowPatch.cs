@@ -43,7 +43,7 @@ namespace muse_dash_test
             {
                 ModLogger.Verbose($"[SceneFlow.ChangeScene] PRE  {SceneFlowLog.Stamp()}, sceneInfo={sceneInfo}, curScene={SceneFlowLog.SafeCurScene(__instance)}");
             }
-            catch (Exception ex) { ModLogger.Error($"[SceneFlow.ChangeScene] Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("SceneFlow.ChangeScene.Prefix", "[SceneFlow.ChangeScene] Prefix 예외", ex); }
         }
 
         public static void Postfix(Il2Cpp.SceneChangeController __instance, int sceneInfo)
@@ -53,7 +53,7 @@ namespace muse_dash_test
             {
                 ModLogger.Verbose($"[SceneFlow.ChangeScene] POST {SceneFlowLog.Stamp()}, sceneInfo={sceneInfo}, curScene={SceneFlowLog.SafeCurScene(__instance)}");
             }
-            catch (Exception ex) { ModLogger.Error($"[SceneFlow.ChangeScene] Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("SceneFlow.ChangeScene.Postfix", "[SceneFlow.ChangeScene] Postfix 예외", ex); }
         }
     }
 
@@ -79,7 +79,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[SceneFlow.ChangeNote] Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("SceneFlow.ChangeNote.Prefix", "[SceneFlow.ChangeNote] Prefix 예외", ex);
                 return true;
             }
         }
@@ -91,7 +91,7 @@ namespace muse_dash_test
             {
                 ModLogger.Verbose($"[SceneFlow.ChangeNote]  POST {SceneFlowLog.Stamp()}, sceneInfo={sceneInfo}, curScene={SceneFlowLog.SafeCurScene(__instance)}");
             }
-            catch (Exception ex) { ModLogger.Error($"[SceneFlow.ChangeNote] Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("SceneFlow.ChangeNote.Postfix", "[SceneFlow.ChangeNote] Postfix 예외", ex); }
         }
     }
 
@@ -106,7 +106,7 @@ namespace muse_dash_test
             {
                 ModLogger.Verbose($"[SceneFlow.AnimReset]   PRE  {SceneFlowLog.Stamp()}, sceneInfo={sceneInfo}, curScene={SceneFlowLog.SafeCurScene(__instance)}");
             }
-            catch (Exception ex) { ModLogger.Error($"[SceneFlow.SceneAnimationReset] Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("SceneFlow.SceneAnimationReset", "[SceneFlow.SceneAnimationReset] Prefix 예외", ex); }
         }
     }
 }

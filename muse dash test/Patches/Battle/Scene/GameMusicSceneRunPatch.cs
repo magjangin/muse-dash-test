@@ -54,7 +54,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[GameMusicScene.Run] 덤프 예외: {ex}");
+                ModLogger.ErrorOnce("GameMusicScene.Run.Dump", "[GameMusicScene.Run] 덤프 예외", ex);
             }
         }
 
@@ -69,7 +69,7 @@ namespace muse_dash_test
 
                 ModLogger.Verbose($"[GameMusicScene.Run]   >> musicList Count={list.Count}, {GameMusicScene_PreLoadEnemy_Patch.DescribeCompact(list)}");
             }
-            catch (Exception ex) { ModLogger.Error($"[GameMusicScene.Run] musicList 덤프 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("GameMusicScene.Run.musicList", "[GameMusicScene.Run] musicList 덤프 예외", ex); }
         }
 
         // 씬 슬롯 관련 핵심 컬렉션의 실제 내용(이름/키)을 풀어서 찍는다.
@@ -91,7 +91,7 @@ namespace muse_dash_test
                     }
                 }
             }
-            catch (Exception ex) { ModLogger.Error($"[GameMusicScene.Run] scenes 덤프 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("GameMusicScene.Run.scenes", "[GameMusicScene.Run] scenes 덤프 예외", ex); }
 
             // scenesAnimas: 씬 이름(키) → 애니메이터 배열
             try
@@ -110,7 +110,7 @@ namespace muse_dash_test
                     }
                 }
             }
-            catch (Exception ex) { ModLogger.Error($"[GameMusicScene.Run] scenesAnimas 덤프 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("GameMusicScene.Run.scenesAnimas", "[GameMusicScene.Run] scenesAnimas 덤프 예외", ex); }
 
             // SceneSubCtrls: 씬 인덱스(키) → SceneSubControl
             try
@@ -129,7 +129,7 @@ namespace muse_dash_test
                     }
                 }
             }
-            catch (Exception ex) { ModLogger.Error($"[GameMusicScene.Run] SceneSubCtrls 덤프 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("GameMusicScene.Run.SceneSubCtrls", "[GameMusicScene.Run] SceneSubCtrls 덤프 예외", ex); }
         }
     }
 }

@@ -43,7 +43,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"GameMusicScene.LoadScene Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("GameMusicScene.LoadScene", "GameMusicScene.LoadScene Prefix 예외", ex);
             }
         }
     }

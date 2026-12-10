@@ -25,7 +25,7 @@ namespace muse_dash_test
 
                 LogPreLoadEnemyState();
             }
-            catch (Exception ex) { ModLogger.Error($"[PreLoadEnemy] Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("GameMusicScene.PreLoadEnemy.Prefix", "[PreLoadEnemy] Prefix 예외", ex); }
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
@@ -58,7 +58,7 @@ namespace muse_dash_test
                     LogPreLoadEnemyPostfix(__instance);
                 }
             }
-            catch (Exception ex) { ModLogger.Error($"[PreLoadEnemy] Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("GameMusicScene.PreLoadEnemy.Postfix", "[PreLoadEnemy] Postfix 예외", ex); }
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
