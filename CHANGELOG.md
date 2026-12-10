@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.43] - 2026-12-10
+
+53차 감사 — 전역 효과음·판정 훅 예외 로그 폭주 방지(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **전역 효과음 뮤트 훅 예외 1회 제한 (`AllPerfectSound`)**: `AudioSource.PlayOneShot`마다 불리는 `ShouldPlayOneShot`과 `IsAllPerfect`의 `catch`를 `ModLogger.ErrorOnce`·`WarningOnce`로 바꿔 게임 업데이트 시 효과음 호출마다 스택 트레이스가 쏟아지는 로그 I/O 병목을 막았습니다.
+- **강제 퍼펙트 판정 테이블 훅 예외 1회 제한 (`ForcePerfectPatch`)**: `PromoteTimeNodeOrders`·`RestoreTimeNodeOrders`·`InitTimeNodeOrder`의 예외 기록을 `ModLogger.ErrorOnce`로 통일했습니다.
+
 ## [0.17.42] - 2026-12-10
 
 52차 감사 — 커버 스프라이트 메시 최적화 및 오토플레이 훅 예외 로그 폭주 방지(빌드 경고 0, 로직 테스트 325개 통과).
