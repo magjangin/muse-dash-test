@@ -238,7 +238,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[ProgressBarPatch.MusicProgressInit.Postfix] 예외 발생: {ex}");
+                ModLogger.ErrorOnce("ProgressBar.MusicProgressInit", "[ProgressBarPatch.MusicProgressInit.Postfix] 예외 발생", ex);
             }
         }
 
