@@ -3,6 +3,12 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.68] - 2026-12-11
+
+76차 감사 — 배틀 HUD(`ProgressBarPatch` · `JudgmentBar` · `InputOverlay.Colors`) `System.Math` 전환(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **매 프레임·OnGUI IL2CPP `Mathf` 호출 제거**: `ProgressBarPatch`의 `Mathf.Max` · `Mathf.Clamp01`, `JudgmentBar`의 `Mathf.Clamp` · `Mathf.Clamp01`, `InputOverlay.Colors`의 `Mathf.Clamp01`을 순수 관리 코드 `System.Math.Max` · `System.Math.Clamp`로 전환했습니다.
+
 ## [0.17.67] - 2026-12-11
 
 75차 감사 — AP 판정·효과음(`AllPerfectJudgePatch` · `AllPerfectSound`) 비-Verbose IL2CPP 문자열 마샬링 제거 및 null 가드(빌드 경고 0, 로직 테스트 325개 통과).
