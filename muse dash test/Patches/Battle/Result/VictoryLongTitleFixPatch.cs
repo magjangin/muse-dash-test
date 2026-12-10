@@ -21,8 +21,6 @@ namespace muse_dash_test
         new Type[] { typeof(Il2CppSystem.Object), typeof(Il2CppSystem.Object), typeof(Il2CppReferenceArray<Il2CppSystem.Object>) })]
     public static class PnlVictory_OnVictory_LongTitleFix_Patch
     {
-        private static bool s_LoggedError;
-
         public static void Postfix(PnlVictory __instance)
         {
             try
@@ -32,9 +30,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (s_LoggedError) return;
-                s_LoggedError = true;
-                ModLogger.Error($"[VictoryLongTitleFix] 결과 화면 긴 제목 보정 예외 (이후 생략): {ex}");
+                ModLogger.ErrorOnce("VictoryLongTitleFix.OnVictory", "[VictoryLongTitleFix] 결과 화면 긴 제목 보정 예외", ex);
             }
         }
 
