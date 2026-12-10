@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Il2Cpp;
 using Il2CppAssets.Scripts.Graphics;
@@ -29,6 +30,7 @@ namespace muse_dash_test
         internal static void ApplyOnSceneLoad() => Apply("씬 로드");
 
         /// <summary>설정값을 Unity에 씌웁니다. 이미 같으면 아무것도 쓰지 않습니다.</summary>
+        [MethodImpl(MethodImplOptions.NoInlining)]
         internal static void Apply(string reason)
         {
             if (!ModConfig.EnableFrameRateLock) return;
@@ -52,7 +54,10 @@ namespace muse_dash_test
             if (changed && !s_Logged)
             {
                 s_Logged = true;
-                ModLogger.Verbose($"[FrameRateLock] 수직동기화 {(vSync > 0 ? "켬" : "끔")}, 목표 {fps}fps로 고정 ({reason}). 이후 덮어쓰기는 기록하지 않습니다.");
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                {
+                    ModLogger.Verbose($"[FrameRateLock] 수직동기화 {(vSync > 0 ? "켬" : "끔")}, 목표 {fps}fps로 고정 ({reason}). 이후 덮어쓰기는 기록하지 않습니다.");
+                }
             }
         }
     }
