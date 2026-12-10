@@ -51,7 +51,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"TryGetFirstBmsBoss 예외: {ex}");
+                ModLogger.ErrorOnce("BossPatch.TryGetFirstBmsBoss", "TryGetFirstBmsBoss 예외", ex);
             }
 
             return false;
@@ -192,7 +192,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"Boss.InitBossObject Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("BossPatch.InitBossObject.Prefix", "Boss.InitBossObject Prefix 예외", ex);
             }
         }
 
@@ -204,7 +204,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"Boss.InitBossObject Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("BossPatch.InitBossObject.Postfix", "Boss.InitBossObject Postfix 예외", ex);
             }
         }
     }
@@ -241,7 +241,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"Boss.SceneBossChange Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("BossPatch.SceneBossChange.Prefix", "Boss.SceneBossChange Prefix 예외", ex);
                 return true;
             }
         }
@@ -267,7 +267,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"Boss.SceneBossChange Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("BossPatch.SceneBossChange.Postfix", "Boss.SceneBossChange Postfix 예외", ex);
             }
         }
     }

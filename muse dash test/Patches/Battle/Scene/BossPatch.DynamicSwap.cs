@@ -79,7 +79,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"Boss.Play Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("BossPatch.Play.Prefix", "Boss.Play Prefix 예외", ex);
             }
             return true;
         }
