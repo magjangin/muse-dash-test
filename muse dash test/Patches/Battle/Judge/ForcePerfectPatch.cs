@@ -188,7 +188,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[ForcePerfect.PromoteTimeNodeOrders] 판정 테이블 조작 중 예외: {ex}");
+                ModLogger.ErrorOnce("ForcePerfect.PromoteTimeNodeOrders", "[ForcePerfect.PromoteTimeNodeOrders] 판정 테이블 조작 중 예외", ex);
                 return 0;
             }
         }
@@ -237,7 +237,7 @@ namespace muse_dash_test
             catch (Exception ex)
             {
                 tableBackup.Clear();
-                ModLogger.Error($"[ForcePerfect.RestoreTimeNodeOrders] 판정 테이블 복원 중 예외: {ex}");
+                ModLogger.ErrorOnce("ForcePerfect.RestoreTimeNodeOrders", "[ForcePerfect.RestoreTimeNodeOrders] 판정 테이블 복원 중 예외", ex);
                 return 0;
             }
         }
@@ -304,7 +304,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[StageBattleComponent.InitTimeNodeOrder] 사전 판정 테이블 조작 중 예외 발생: {ex}");
+                ModLogger.ErrorOnce("StageBattleComponent.InitTimeNodeOrder", "[StageBattleComponent.InitTimeNodeOrder] 사전 판정 테이블 조작 중 예외 발생", ex);
             }
         }
     }

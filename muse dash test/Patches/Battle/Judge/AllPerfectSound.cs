@@ -89,7 +89,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[APSound] {hookLabel} 뮤트 중 예외: {ex}");
+                ModLogger.ErrorOnce($"APSound.{hookLabel}", $"[APSound] {hookLabel} 뮤트 중 예외", ex);
                 return true;
             }
         }
@@ -108,7 +108,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[APSound] AP 판정 실패: {ex.Message}");
+                ModLogger.WarningOnce("APSound.IsAllPerfect", $"[APSound] AP 판정 실패: {ex.Message}");
                 return false;
             }
         }
