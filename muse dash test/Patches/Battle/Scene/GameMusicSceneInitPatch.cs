@@ -50,7 +50,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[GameMusicScene.InitTimer] Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("GameMusicScene.InitTimer", "[GameMusicScene.InitTimer] Prefix 예외", ex);
             }
         }
 
@@ -120,7 +120,7 @@ namespace muse_dash_test
                 int frame = SafeAccess.Get(() => UnityEngine.Time.frameCount, 0, "GameMusicScene.InitSceneEvents.PRE.frame");
                 ModLogger.Verbose($"[GameMusicScene.InitSceneEvents] PRE frame={frame}, curSceneName={SafeCurSceneName(__instance)}");
             }
-            catch (Exception ex) { ModLogger.Error($"[GameMusicScene.InitSceneEvents] Prefix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("GameMusicScene.InitSceneEvents.Prefix", "[GameMusicScene.InitSceneEvents] Prefix 예외", ex); }
         }
 
         public static void Postfix(Il2CppGameLogic.GameMusicScene __instance)
@@ -133,7 +133,7 @@ namespace muse_dash_test
                 int sceneCount = SafeAccess.Get(() => __instance != null && __instance.scenes != null ? __instance.scenes.Count : -1, -1, "GameMusicScene.InitSceneEvents.POST.scenes");
                 ModLogger.Verbose($"[GameMusicScene.InitSceneEvents] POST scenes.Count={sceneCount}, curSceneName={SafeCurSceneName(__instance)}");
             }
-            catch (Exception ex) { ModLogger.Error($"[GameMusicScene.InitSceneEvents] Postfix 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("GameMusicScene.InitSceneEvents.Postfix", "[GameMusicScene.InitSceneEvents] Postfix 예외", ex); }
         }
 
         private static string SafeCurSceneName(Il2CppGameLogic.GameMusicScene scene)
