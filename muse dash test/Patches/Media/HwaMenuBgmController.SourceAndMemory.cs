@@ -186,21 +186,30 @@ namespace muse_dash_test
                 AudioSource selectedSource = FindActiveSource(s => s.gameObject.name.Equals("BGM", StringComparison.OrdinalIgnoreCase));
                 if (selectedSource != null)
                 {
-                    ModLogger.Verbose($"[MenuBGM] 0단계(이름 매칭) 성공: GO={selectedSource.gameObject.name}");
+                    if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                        ModLogger.Verbose($"[MenuBGM] 0단계(이름 매칭) 성공: GO={selectedSource.gameObject.name}");
                     return selectedSource;
                 }
 
                 selectedSource = FindActiveSource(IsLikelySoundtrackSource);
                 if (selectedSource != null)
                 {
-                    ModLogger.Verbose($"[MenuBGM] 1단계 매칭 성공: GO={selectedSource.gameObject.name.ToLowerInvariant()}, Clip={selectedSource.clip.name}");
+                    if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                    {
+                        string clipName = selectedSource.clip != null ? selectedSource.clip.name : "(null)";
+                        ModLogger.Verbose($"[MenuBGM] 1단계 매칭 성공: GO={selectedSource.gameObject.name}, Clip={clipName}");
+                    }
                     return selectedSource;
                 }
 
                 selectedSource = FindActiveSource(IsPlayingNonEffectSource);
                 if (selectedSource != null)
                 {
-                    ModLogger.Verbose($"[MenuBGM] 2단계 매칭 성공: GO={selectedSource.gameObject.name.ToLowerInvariant()}, Clip={selectedSource.clip.name}");
+                    if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                    {
+                        string clipName = selectedSource.clip != null ? selectedSource.clip.name : "(null)";
+                        ModLogger.Verbose($"[MenuBGM] 2단계 매칭 성공: GO={selectedSource.gameObject.name}, Clip={clipName}");
+                    }
                     return selectedSource;
                 }
 

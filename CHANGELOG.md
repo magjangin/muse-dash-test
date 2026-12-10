@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.72] - 2026-12-11
+
+80차 감사 — 미디어 싱크·메뉴 BGM 탐색(`HwaSyncManager` · `HwaMenuBgmController.SourceAndMemory`) 비-배틀 프레임 비용 제거 및 로깅 가드(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **비-배틀 프레임 `Time.deltaTime` IL2CPP 호출 제거 (`HwaSyncManager`)**: `HandleBattleSynchronization`에서 `battleActive` · `ShouldApplyExperimentChart` 조기 반환을 `syncCooldownTimer` 감산 앞으로 옮겨 메뉴 화면에서 매 프레임 `Time.deltaTime`을 읽지 않도록 했습니다.
+- **메뉴 BGM 탐색 비-Verbose 할당 및 NRE 방어 (`HwaMenuBgmController.SourceAndMemory`)**: `FindMenuAudioSource`의 `.ToLowerInvariant()` 호출을 제거하고 `ModLogger.IsLevelEnabled(ModLogLevel.Verbose)` 및 `clip != null` 가드로 감쌌습니다.
+
 ## [0.17.71] - 2026-12-11
 
 79차 감사 — 설정 파일 직렬화·파싱(`InputOverlay.ConfigFile` · `InputOverlay.Config`) 불필요한 문자열 할당 제거 및 null 가드(빌드 경고 0, 로직 테스트 325개 통과).
