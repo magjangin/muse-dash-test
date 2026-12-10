@@ -17,7 +17,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlRecord.RefreshRecord Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("PnlRecord.RefreshRecord", "PnlRecord.RefreshRecord Postfix 예외", ex);
             }
         }
     }

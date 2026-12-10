@@ -3,6 +3,12 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.58] - 2026-12-10
+
+67차 감사 — 곡 선택·기록·셀 메뉴 패치(`PnlReportCardPatch` · `PnlStagePatchHelper` · `PnlRecordPatch` · `MusicButtonCellPatch`) 예외 1회 기록 전환(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **메뉴 UI 훅 예외 로그 폭주 방지**: 곡 전환·스크롤·리포트 카드 갱신 시 반복 호출되는 `RefreshBestRecord`, `ApplyTagTitle` 계열 3곳, `PnlRecord.RefreshRecord`, `MusicButtonCell.OnButtonClicked` Prefix/Postfix의 `ModLogger.Error`를 `ModLogger.ErrorOnce`로 통일했습니다.
+
 ## [0.17.57] - 2026-12-10
 
 66차 감사 — 채보 주입(`DBStageInfoPatch` · `DBStageInfoExperimentChart`) null 가드 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).

@@ -43,7 +43,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlReportCard.RefreshBestRecord] Prefix 예외 발생 (오리지널 로직으로 복구): {ex}");
+                ModLogger.ErrorOnce("PnlReportCard.RefreshBestRecord", "[PnlReportCard.RefreshBestRecord] Prefix 예외 발생 (오리지널 로직으로 복구)", ex);
                 return true;
             }
         }
