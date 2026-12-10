@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.57] - 2026-12-10
+
+66차 감사 — 채보 주입(`DBStageInfoPatch` · `DBStageInfoExperimentChart`) null 가드 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **`DBStageInfo.SetRuntimeMusicData` 인스턴스 null 가드 추가 (`DBStageInfoPatch`)**: `Postfix` 진입부에서 `__instance == null` 검사를 수행하고 미사용 `System.Reflection` 참조를 제거했습니다.
+- **채보 주입 예외 1회 제한 (`DBStageInfoPatch` · `DBStageInfoExperimentChart`)**: `SetRuntimeMusicData`와 `ApplyExperimentChart`의 `ModLogger.Error`를 `ModLogger.ErrorOnce`로 통일했습니다.
+
 ## [0.17.56] - 2026-12-10
 
 65차 감사 — 결과 화면·에이징 커브(`AgingCurveOverlay` · `AgingCurvePatches` · `VictoryLongTitleFixPatch`) 수학 연산 전환 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
