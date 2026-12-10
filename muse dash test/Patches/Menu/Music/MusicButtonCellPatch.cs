@@ -27,7 +27,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"MusicButtonCell.OnButtonClicked Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("MusicButtonCell.OnButtonClicked.Prefix", "MusicButtonCell.OnButtonClicked Prefix 예외", ex);
             }
         }
 
@@ -39,7 +39,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"MusicButtonCell.OnButtonClicked Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("MusicButtonCell.OnButtonClicked.Postfix", "MusicButtonCell.OnButtonClicked Postfix 예외", ex);
             }
         }
     }
