@@ -133,7 +133,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[ChristmasFestival] SceneFestival Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("ChristmasFestival.SceneFestival", "[ChristmasFestival] SceneFestival Postfix 예외", ex);
             }
         }
     }
@@ -154,7 +154,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[ChristmasFestival] BossFestival Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("ChristmasFestival.BossFestival", "[ChristmasFestival] BossFestival Postfix 예외", ex);
             }
         }
     }
