@@ -3,6 +3,12 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.45] - 2026-12-10
+
+55차 감사 — `BmsParser` 안정 정렬 LINQ 할당 제거(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **BMS 노트 안정 정렬 LINQ 제거 (`BmsParser.ParseContent`)**: `OrderBy(Tick).ThenBy(Channel).ToList()`를 원본 인덱스 보존형 `Array.Sort` 제자리 덮어쓰기로 교체해, 같은 틱·같은 채널 노트의 선언 순서를 그대로 지키면서 LINQ 이터레이터 및 새 리스트 할당을 제거했습니다.
+
 ## [0.17.44] - 2026-12-10
 
 54차 감사 — 판정바(`JudgmentBar`) 예외 로그 통합 및 관리 코드 수학 연산 전환(빌드 경고 0, 로직 테스트 325개 통과).
