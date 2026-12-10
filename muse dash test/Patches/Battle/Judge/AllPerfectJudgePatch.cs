@@ -139,32 +139,36 @@ namespace muse_dash_test.Patches
                     VictoryDataCache.AttemptedFontCache = true;
                     Font font = null;
 
-                    ModLogger.Verbose($"[APMod.Debug.Font] HUD 폰트 캐싱 시도 시작 - textObj={scoreValue.text != null}, djmaxTextObj={scoreValue.djmaxText != null}, arkNightTextObj={scoreValue.arkNightText != null}");
+                    bool verbose = ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+                    if (verbose)
+                    {
+                        ModLogger.Verbose($"[APMod.Debug.Font] HUD 폰트 캐싱 시도 시작 - textObj={scoreValue.text != null}, djmaxTextObj={scoreValue.djmaxText != null}, arkNightTextObj={scoreValue.arkNightText != null}");
+                    }
 
                     if (scoreValue.text != null)
                     {
                         font = scoreValue.text.font;
-                        if (font != null) ModLogger.Verbose($"[APMod.Debug.Font] 일반 폰트 획득 완료: '{font.name}'");
+                        if (font != null && verbose) ModLogger.Verbose($"[APMod.Debug.Font] 일반 폰트 획득 완료: '{font.name}'");
                     }
                     if (font == null && scoreValue.djmaxText != null)
                     {
                         font = scoreValue.djmaxText.font;
-                        if (font != null) ModLogger.Verbose($"[APMod.Debug.Font] DJMAX 폰트 획득 완료: '{font.name}'");
+                        if (font != null && verbose) ModLogger.Verbose($"[APMod.Debug.Font] DJMAX 폰트 획득 완료: '{font.name}'");
                     }
                     if (font == null && scoreValue.arkNightText != null)
                     {
                         font = scoreValue.arkNightText.font;
-                        if (font != null) ModLogger.Verbose($"[APMod.Debug.Font] 아크나이츠 폰트 획득 완료: '{font.name}'");
+                        if (font != null && verbose) ModLogger.Verbose($"[APMod.Debug.Font] 아크나이츠 폰트 획득 완료: '{font.name}'");
                     }
 
                     if (font != null)
                     {
                         VictoryDataCache.PremiumFont = font;
-                        ModLogger.Verbose($"[APMod] 게임플레이 HUD에서 최종 메인 시그니처 폰트 캐싱 완료: '{font.name}'");
+                        if (verbose) ModLogger.Verbose($"[APMod] 게임플레이 HUD에서 최종 메인 시그니처 폰트 캐싱 완료: '{font.name}'");
                     }
                     else
                     {
-                        ModLogger.Warning("[APMod.Debug.Font] HUD 텍스트 컴포넌트들을 찾았으나 Font 리소스가 null 상태입니다.");
+                        ModLogger.WarningOnce("APMod.FontNull", "[APMod.Debug.Font] HUD 텍스트 컴포넌트들을 찾았으나 Font 리소스가 null 상태입니다.");
                     }
                 }
             }
@@ -189,7 +193,7 @@ namespace muse_dash_test.Patches
                 // 아래 진단 로그는 게임 원래 값과 비교하려는 것이므로, 덮어쓰기 '전에' 받아 둡니다.
                 float rawGetAccuracy = __result;
 
-                if (CustomPlaySession.Current.ShouldApplyExperimentChart)
+                if (CustomPlaySession.Current.ShouldApplyExperimentChart && __instance != null)
                 {
                     float accuracyNew = AccuracyCalculator.CalculateTrueAccuracyNew(__instance);
                     __result = (float)Math.Round(accuracyNew, 3);
@@ -244,7 +248,7 @@ namespace muse_dash_test.Patches
         {
             try
             {
-                if (CustomPlaySession.Current.ShouldApplyExperimentChart)
+                if (CustomPlaySession.Current.ShouldApplyExperimentChart && __instance != null)
                 {
                     __result = AccuracyCalculator.CalculateTrueAccuracy(__instance);
                 }
@@ -265,7 +269,7 @@ namespace muse_dash_test.Patches
         {
             try
             {
-                if (CustomPlaySession.Current.ShouldApplyExperimentChart)
+                if (CustomPlaySession.Current.ShouldApplyExperimentChart && __instance != null)
                 {
                     __result = AccuracyCalculator.CalculateTrueAccuracyNew(__instance);
                 }
