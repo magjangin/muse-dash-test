@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.64] - 2026-12-11
+
+72차 감사 — 오프라인 샌드박스(`OfflineCustomSandbox` · `OfflineNetworkSandboxPatches`) 예외 1회 기록 통일(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **수동 1회 에러 플래그 제거 (`OfflineCustomSandbox`)**: `BIsDlcInstalled` · `GetEarliestPurchaseUnixTime` · `DLCVerify` 패치의 수동 `bool loggedError` 3개를 제거하고 `ModLogger.WarningOnce`로 통일했습니다.
+- **네트워크/토스트 차단 훅 예외 1회 제한 (`OfflineNetworkSandboxPatches`)**: `StandardNetworkRequest` · `WebUtils.SendToUrl` · `ThinkingDataAnalyticsManager.InitSDK` · `GameAccountSystem.StartWebSocket` · `PnlRank.RefreshGeneral` · `ShowText` 토스트 차단 훅 6곳의 `ModLogger.Warning`을 `ModLogger.WarningOnce`로 전환해 반복 호출 시 로그 폭주를 막았습니다.
+
 ## [0.17.63] - 2026-12-11
 
 71차 감사 — 프레임 고정 패치(`FrameRateLockPatches`) JIT 경계 격리 및 비-Verbose 문자열 할당 제거(빌드 경고 0, 로직 테스트 325개 통과).

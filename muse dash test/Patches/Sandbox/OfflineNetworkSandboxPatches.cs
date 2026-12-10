@@ -62,7 +62,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[OfflineSandbox.Network] {hookName} Prefix 예외: {ex.Message}");
+                ModLogger.WarningOnce($"OfflineSandbox.StandardRequest.{hookName}", $"[OfflineSandbox.Network] {hookName} Prefix 예외: {ex.Message}");
             }
 
             return false;
@@ -88,7 +88,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[OfflineSandbox.Network] WebUtils.SendToUrl Prefix 예외: {ex.Message}");
+                ModLogger.WarningOnce("OfflineSandbox.WebUtils.SendToUrl", $"[OfflineSandbox.Network] WebUtils.SendToUrl Prefix 예외: {ex.Message}");
             }
 
             return true;
@@ -139,7 +139,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[OfflineSandbox.Telemetry] InitSDK Prefix 예외: {ex.Message}");
+                ModLogger.WarningOnce("OfflineSandbox.Telemetry.InitSDK", $"[OfflineSandbox.Telemetry] InitSDK Prefix 예외: {ex.Message}");
                 return true;
             }
         }
@@ -156,7 +156,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[OfflineSandbox.Network] StartWebSocket Prefix 예외: {ex.Message}");
+                ModLogger.WarningOnce("OfflineSandbox.Network.StartWebSocket", $"[OfflineSandbox.Network] StartWebSocket Prefix 예외: {ex.Message}");
                 return true;
             }
         }
@@ -178,7 +178,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[OfflineSandbox.PnlRank] RefreshGeneral Prefix 예외: {ex.Message}");
+                ModLogger.WarningOnce("OfflineSandbox.PnlRank.RefreshGeneral", $"[OfflineSandbox.PnlRank] RefreshGeneral Prefix 예외: {ex.Message}");
                 return true;
             }
         }
@@ -256,7 +256,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[OfflineSandbox.Toast] {hookName} Prefix 예외: {ex.Message}");
+                ModLogger.WarningOnce($"OfflineSandbox.Toast.{hookName}", $"[OfflineSandbox.Toast] {hookName} Prefix 예외: {ex.Message}");
             }
             return false;
         }
