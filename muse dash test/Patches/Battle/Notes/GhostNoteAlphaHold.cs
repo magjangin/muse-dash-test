@@ -89,7 +89,7 @@ namespace muse_dash_test
         /// </summary>
         internal static bool IsGhost(SpineActionController controller)
         {
-            if (controller is null) return false;
+            if (controller == null) return false;
 
             try
             {
@@ -262,6 +262,7 @@ namespace muse_dash_test
         /// <summary>지금 재생 중인 애니메이션의 알파 키를 설정에 맞춰 1로 덮거나 원본으로 되돌립니다.</summary>
         private static void ApplyToCurrentAnimation(SpineActionController controller, bool opaque)
         {
+            if (controller == null) return;
             var skeleton = controller.skeletonAnimation != null ? controller.skeletonAnimation.skeleton : null;
             var data = skeleton != null ? skeleton.Data : null;
             if (data == null) return;
