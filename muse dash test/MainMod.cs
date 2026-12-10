@@ -191,6 +191,8 @@ namespace muse_dash_test
             FeatureGuard.Run("Scene.ResetHealthBarCache", HealthBarFinder.ResetCache);
             FeatureGuard.Run("Scene.ResetGameMusicSceneRun", GameMusicScene_Run_Patch.ResetCache);
             FeatureGuard.Run("Scene.ResetSyncBattleFlag", HwaSyncManager.OnSceneChanged);
+            // 게임이 씬마다 FrameRateLimiter 등으로 프레임을 바꿔도 모드 설정값으로 되돌립니다(같으면 아무것도 쓰지 않음).
+            FeatureGuard.Run("Scene.FrameRateLock", FrameRateLock.ApplyOnSceneLoad);
             if (string.Equals(sceneName, "GameMain", StringComparison.Ordinal))
             {
                 FeatureGuard.Run("Scene.ClearCoverCache", CoverImageManager.ClearCache);
