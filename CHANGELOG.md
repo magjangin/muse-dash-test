@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.55] - 2026-12-10
+
+64차 감사 — 입력 브리지·진행바(`MouseTouchBridgePatches` · `ProgressBarPatch`) 중복 제거 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **마우스/터치 홀드·릴리즈 주입 경로 통합 (`MouseTouchBridgePatches`)**: 동일 구조로 중복되어 있던 `InjectButtonHold`와 `InjectButtonUp`을 단일 헬퍼 `InjectButtonState`로 통합했습니다.
+- **프레임당 입력·진행바 훅 예외 1회 기록 (`MouseTouchBridgePatches` · `ProgressBarPatch`)**: 수동 bool 플래그 5개를 제거하고 `ModLogger.ErrorOnce`로 통일했으며, `MusicProgressInit` Postfix도 `ErrorOnce`로 전환했습니다.
+
 ## [0.17.54] - 2026-12-10
 
 63차 감사 — 보스·연출 씬 패치(`SleepyZzzTintPatch` · `BossPatch` · `ChristmasFestivalPatch`) Unity 생존 검사 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
