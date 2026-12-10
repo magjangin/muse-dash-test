@@ -235,7 +235,19 @@ namespace muse_dash_test
             // O(N + M) single sweep to calculate time for all notes
             // 같은 틱·같은 채널의 노트(같은 마디에 채널 줄이 둘 이상인 채보)는 파일에 적힌 순서를 지킵니다.
             // List.Sort는 불안정 정렬이라 노트가 16개를 넘으면 이런 노트끼리 순서가 실행마다 바뀔 수 있었습니다.
-            notes = notes.OrderBy(n => n.Tick).ThenBy(n => n.Channel).ToList();
+            if (notes.Count > 1)
+            {
+                var indexed = new (BmsNote Note, int Index)[notes.Count];
+                for (int i = 0; i < notes.Count; i++) indexed[i] = (notes[i], i);
+                Array.Sort(indexed, (a, b) =>
+                {
+                    int cmp = a.Note.Tick.CompareTo(b.Note.Tick);
+                    if (cmp != 0) return cmp;
+                    cmp = a.Note.Channel.CompareTo(b.Note.Channel);
+                    return cmp != 0 ? cmp : a.Index.CompareTo(b.Index);
+                });
+                for (int i = 0; i < indexed.Length; i++) notes[i] = indexed[i].Note;
+            }
             float time = 0f;
             float currentTick = 0f;
             float currentBpm = (bpmChanges.Count > 0 && bpmChanges[0].Bpm > 0f) ? bpmChanges[0].Bpm : defaultBpm;
