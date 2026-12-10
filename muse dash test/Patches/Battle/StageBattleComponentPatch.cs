@@ -24,7 +24,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[StageBattleComponent.LoadMusicData] Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("StageBattle.LoadMusicData", "[StageBattleComponent.LoadMusicData] Postfix 예외", ex);
             }
         }
     }
@@ -48,7 +48,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[StageBattleComponent.GetMusicDataFromStageInfo] Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("StageBattle.GetMusicDataFromStageInfo", "[StageBattleComponent.GetMusicDataFromStageInfo] Prefix 예외", ex);
             }
         }
 
@@ -96,7 +96,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[StageBattleComponent.InitData] Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("StageBattle.InitData", "[StageBattleComponent.InitData] Postfix 예외", ex);
             }
         }
     }
@@ -142,7 +142,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[StageBattleComponent.Load] 예외 발생: {ex}");
+                ModLogger.ErrorOnce("StageBattle.Load", "[StageBattleComponent.Load] 예외 발생", ex);
             }
         }
     }
@@ -162,7 +162,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[StageBattleComponentPatch] Pause Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("StageBattle.Pause", "[StageBattleComponentPatch] Pause Postfix 예외", ex);
             }
         }
     }
@@ -181,7 +181,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[StageBattleComponentPatch] Resume Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("StageBattle.Resume", "[StageBattleComponentPatch] Resume Postfix 예외", ex);
             }
         }
     }
@@ -213,7 +213,7 @@ namespace muse_dash_test
             // StopMedia 앞부분(HwaSyncManager.ResetCache)은 자체 try 밖입니다.
             // Exit/Release Postfix와 같이 여기서 감싸 게임의 End 흐름으로 예외가 새지 않게 합니다.
             try { HwaBattleMediaController.StopMedia(); }
-            catch (Exception ex) { ModLogger.Error($"[StageBattleComponentPatch] End StopMedia 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("StageBattle.End.StopMedia", "[StageBattleComponentPatch] End StopMedia 예외", ex); }
 
             try
             {
@@ -239,26 +239,40 @@ namespace muse_dash_test
         }
     }
 
+    internal static class StageBattleCleanup
+    {
+        /// <summary>Exit·Release·GameRestart 종료 경로에서 세션·가드·미디어 상태를 일관되게 정리합니다.</summary>
+        internal static void CleanupOnExitOrRestart(string context)
+        {
+            try
+            {
+                ModLogger.Verbose($"[StageBattleComponentPatch] StageBattleComponent.{context} 호출됨");
+                muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
+                ForcePerfectState.SetActiveStageBattle(null);
+                ChartGimmickOverrideState.Reset();
+                AgingCurveSession.ResetSession();
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[StageBattleComponentPatch] {context} 선행 처리 예외: {ex.Message}");
+            }
+
+            // 리셋을 먼저 수행해 StopMedia가 예외를 던져도 stale 플래그가 남지 않게 합니다.
+            try { CustomPlaySession.Current.ResetApplyDecision(); }
+            catch (Exception ex) { ModLogger.ErrorOnce($"StageBattle.{context}.ResetApply", $"[StageBattleComponentPatch] {context} ResetApplyDecision 예외", ex); }
+
+            try { HwaBattleMediaController.StopMedia(); }
+            catch (Exception ex) { ModLogger.ErrorOnce($"StageBattle.{context}.StopMedia", $"[StageBattleComponentPatch] {context} StopMedia 예외", ex); }
+        }
+    }
+
     [HarmonyPatch(typeof(StageBattleComponent), nameof(StageBattleComponent.Exit),
         new Type[] { typeof(string), typeof(Il2CppSystem.Action), typeof(bool) })]
     public class StageBattleComponent_Exit_Patch
     {
         public static void Postfix(StageBattleComponent __instance)
         {
-            try
-            {
-                ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.Exit 호출됨");
-                muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
-                ForcePerfectState.SetActiveStageBattle(null);
-                ChartGimmickOverrideState.Reset();
-                AgingCurveSession.ResetSession();
-            }
-            catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] Exit 선행 처리 예외: {ex.Message}"); }
-            // 리셋을 먼저 수행해 StopMedia가 예외를 던져도 stale 플래그가 남지 않게 합니다.
-            try { CustomPlaySession.Current.ResetApplyDecision(); }
-            catch (Exception ex) { ModLogger.Error($"[StageBattleComponentPatch] Exit ResetApplyDecision 예외: {ex}"); }
-            try { HwaBattleMediaController.StopMedia(); }
-            catch (Exception ex) { ModLogger.Error($"[StageBattleComponentPatch] Exit StopMedia 예외: {ex}"); }
+            StageBattleCleanup.CleanupOnExitOrRestart("Exit");
         }
     }
 
@@ -267,19 +281,7 @@ namespace muse_dash_test
     {
         public static void Postfix(StageBattleComponent __instance)
         {
-            try
-            {
-                ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.Release 호출됨");
-                muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
-                ForcePerfectState.SetActiveStageBattle(null);
-                ChartGimmickOverrideState.Reset();
-                AgingCurveSession.ResetSession();
-            }
-            catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] Release 선행 처리 예외: {ex.Message}"); }
-            try { CustomPlaySession.Current.ResetApplyDecision(); }
-            catch (Exception ex) { ModLogger.Error($"[StageBattleComponentPatch] Release ResetApplyDecision 예외: {ex}"); }
-            try { HwaBattleMediaController.StopMedia(); }
-            catch (Exception ex) { ModLogger.Error($"[StageBattleComponentPatch] Release StopMedia 예외: {ex}"); }
+            StageBattleCleanup.CleanupOnExitOrRestart("Release");
         }
     }
 
@@ -288,19 +290,7 @@ namespace muse_dash_test
     {
         public static void Postfix(StageBattleComponent __instance)
         {
-            try
-            {
-                ModLogger.Verbose("[StageBattleComponentPatch] StageBattleComponent.GameRestart 호출됨");
-                muse_dash_test.Patches.VictoryFlowGuard.MarkCompleted();
-                ForcePerfectState.SetActiveStageBattle(null);
-                ChartGimmickOverrideState.Reset();
-                AgingCurveSession.ResetSession();
-            }
-            catch (Exception ex) { ModLogger.Verbose($"[StageBattleComponentPatch] GameRestart 선행 처리 예외: {ex.Message}"); }
-            try { CustomPlaySession.Current.ResetApplyDecision(); }
-            catch (Exception ex) { ModLogger.Error($"[StageBattleComponentPatch] GameRestart ResetApplyDecision 예외: {ex}"); }
-            try { HwaBattleMediaController.StopMedia(); }
-            catch (Exception ex) { ModLogger.Error($"[StageBattleComponentPatch] GameRestart StopMedia 예외: {ex}"); }
+            StageBattleCleanup.CleanupOnExitOrRestart("GameRestart");
         }
     }
 }
