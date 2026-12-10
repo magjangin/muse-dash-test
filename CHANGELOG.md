@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.51] - 2026-12-10
+
+60차 감사 — 메뉴 BGM(`AudioSource_SetClip_Patch` · `HwaMenuBgmController.SourceAndMemory`) Unity 생존 검사 및 문자열 할당 제거(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **Unity `Object` 네이티브 생존 검사 보강 (`AudioSource_SetClip_Patch.IsGameBgmSource`)**: `source is null`을 Unity `op_Equality`(`source == null`)로 교체해 파괴된 `AudioSource`의 `Pointer`/`gameObject` 접근을 차단했습니다.
+- **오디오 소스 판별 문자열 할당 제거 및 예외 1회 기록 (`HwaMenuBgmController.SourceAndMemory`)**: `IsLikelySoundtrackSource`·`IsPlayingNonEffectSource`의 `.ToLowerInvariant()` 할당을 `IndexOf(..., StringComparison.OrdinalIgnoreCase)`로 바꾸고, `FindMenuAudioSource` 예외를 `ModLogger.ErrorOnce`로 제한했습니다.
+
 ## [0.17.50] - 2026-12-10
 
 59차 감사 — 배틀 미디어(`HwaBattleMediaController.Video` · `Lifecycle`) Unity 생존 검사 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
