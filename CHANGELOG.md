@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.54] - 2026-12-10
+
+63차 감사 — 보스·연출 씬 패치(`SleepyZzzTintPatch` · `BossPatch` · `ChristmasFestivalPatch`) Unity 생존 검사 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **잠자는 요정 Zzz 색 억제 Unity 생존 검사 보강 (`SleepyZzzTintPatch`)**: `sac is null`을 Unity `op_Equality`(`sac == null`)로 교체해 파괴된 `SpineActionController` 접근을 차단했습니다.
+- **보스·크리스마스 연출 훅 예외 1회 제한 (`BossPatch` · `BossPatch.DynamicSwap` · `ChristmasFestivalPatch` · `SleepyZzzTintPatch`)**: 매 액션·전환마다 불릴 수 있는 훅 9곳의 `ModLogger.Error`를 `ModLogger.ErrorOnce`로 통일했습니다.
+
 ## [0.17.53] - 2026-12-10
 
 62차 감사 — `GameMusicScene` · `SceneFlow` 계열 훅 예외 1회 기록 전환(빌드 경고 0, 로직 테스트 325개 통과).
