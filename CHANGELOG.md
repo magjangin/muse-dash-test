@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.63] - 2026-12-11
+
+71차 감사 — 프레임 고정 패치(`FrameRateLockPatches`) JIT 경계 격리 및 비-Verbose 문자열 할당 제거(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **JIT 경계 격리 (`FrameRateLock.Apply`)**: Unity IL2CPP 프로퍼티(`QualitySettings.vSyncCount`, `Application.targetFrameRate`) 접근을 `[MethodImpl(MethodImplOptions.NoInlining)]`으로 격리해 게임 업데이트 시 Harmony `Postfix`가 JIT 단계에서 깨지지 않고 `ErrorOnce`로 안전하게 잡히도록 보강했습니다.
+- **비-Verbose 문자열 할당 제거**: 첫 프레임 고정 적용 시 `ModLogger.IsLevelEnabled(ModLogLevel.Verbose)`가 꺼져 있으면 안내 문자열 보간을 건너뛰도록 했습니다.
+
 ## [0.17.62] - 2026-12-10
 
 수직동기화·120fps 자동 고정과 배틀 진단 로그 정리(빌드 경고 0, 로직 테스트 325개 통과, 게임 실행으로 패치 설치·오류 0건 확인).
