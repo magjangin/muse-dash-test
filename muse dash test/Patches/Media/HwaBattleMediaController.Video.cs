@@ -19,7 +19,7 @@ namespace muse_dash_test
             GameObject quad = null;
             try
             {
-                if (!Directory.Exists(folderPath))
+                if (mainCam == null || !Directory.Exists(folderPath))
                 {
                     return;
                 }
@@ -43,6 +43,7 @@ namespace muse_dash_test
                 DestroyActiveVideoQuad(mainCam);
 
                 quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                if (quad == null) return;
                 quad.name = "VideoBackgroundQuad";
 
                 var col = quad.GetComponent("MeshCollider");
@@ -56,6 +57,12 @@ namespace muse_dash_test
                 quad.transform.localScale = new Vector3(width, height, 1f);
 
                 MeshRenderer renderer = quad.GetComponent<MeshRenderer>();
+                if (renderer == null)
+                {
+                    UnityEngine.Object.Destroy(quad);
+                    quad = null;
+                    return;
+                }
                 Material videoMaterial = GetOrCreateSharedVideoMaterial();
                 if (videoMaterial != null)
                 {
