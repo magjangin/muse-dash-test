@@ -91,7 +91,7 @@ namespace muse_dash_test
                 tex.name = $"CustomCoverTex_{uid}";
                 tex.hideFlags |= HideFlags.DontUnloadUnusedAsset; // 유니티 GC 방지
 
-                spr = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+                spr = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
                 spr.name = $"CustomCoverSprite_{uid}";
                 spr.hideFlags |= HideFlags.DontUnloadUnusedAsset;
 
