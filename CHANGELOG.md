@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.48] - 2026-12-10
+
+57차 감사 — 노트 패치(`GhostNoteAlphaHold` · `NoteAnimationSyncPatch`) Unity 생존 검사 및 예외 기록 보강(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **Unity `Object` 네이티브 생존 검사 보강 (`GhostNoteAlphaHold`)**: `GhostNoteIdentity.IsGhost`의 `controller is null`을 Unity `op_Equality`(`controller == null`)로 교체해 파괴된 IL2CPP `SpineActionController` 접근을 차단하고, `ApplyToCurrentAnimation` 진입부에도 동일 가드를 추가했습니다.
+- **노트 지연 보정 훅 예외 1회 경고 (`NoteAnimationSyncPatch`)**: `PlayByKey` Postfix의 예외 처리를 `ModLogger.Verbose`에서 `ModLogger.WarningOnce`로 바꿔 업데이트 호환성 문제를 첫 1회만 경고로 남기도록 했습니다.
+
 ## [0.17.47] - 2026-12-10
 
 56차 감사 — BMS 파일 감시자(`HwaResourceManager.Watcher`) 리소스 정리 및 로그 폭주 방지(빌드 경고 0, 로직 테스트 325개 통과).
