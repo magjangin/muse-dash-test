@@ -287,7 +287,8 @@ LogLevel = "Auto" # "Auto", "Silent", "Error", "Warning", "Info", "Verbose"
 
 ### 4. 키음 누락 계측 (`[KeysoundProbe]`, 배틀 중 `F8`)
 타격했는데 히트음이 안 들리는 것처럼 느껴질 때 원인을 추적하는 관찰 전용 계측기(`KeysoundProbe`)입니다. 오디오 동작 자체는 바꾸지 않습니다.
-* **배틀 종료 요약**: 동시치기에서 서로 다른 히트음이 같은 프레임에 겹치거나(`sameFrameConflict`), Unity `AudioSource` 미도달·재생 직후 정지 등 의심 사건이 1건 이상 있었던 판에서만 `[KeysoundProbe] 배틀 종료 요약:` 줄이 Info로 한 줄 남습니다(개별 발생 로그는 Verbose).
+* **2026-12-10부터 Verbose 전용**: `LogLevel`이 `Verbose`(또는 `EnableVerboseLog = true`)일 때만 훅을 설치하고 요약·`F8` 덤프를 남깁니다. 평소에는 계측도 로그도 없습니다. 켜려면 레벨을 올리고 **게임을 다시 켜십시오**(훅 설치는 시작 때 판단). 배틀 끊김 요약(`[HitchProbe]`)도 같은 이유로 Verbose 전용입니다(레벨을 바꾸면 바로 반영).
+* **배틀 종료 요약**: 동시치기에서 서로 다른 히트음이 같은 프레임에 겹치거나(`sameFrameConflict`), Unity `AudioSource` 미도달·재생 직후 정지 등 배틀마다 `[KeysoundProbe]` 요약 한 줄이 Verbose로 남습니다(의심 사건이 있으면 `키음 누락 의심 N건`).
 * **실시간 수동 덤프 (`F8`)**: 배틀 도중 키보드 **`F8`** 을 누르면 최근 키음 이벤트 16건과 현재 오디오 소스 상태를 즉시 로그에 덤프합니다.
 
 ## 빌드가 실패할 때

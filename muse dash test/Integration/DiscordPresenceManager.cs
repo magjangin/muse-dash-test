@@ -171,7 +171,7 @@ namespace muse_dash_test
             {
                 SetIdleState();
                 isInitialized = false;
-                ModLogger.Msg("[DiscordRPC] Discord Presence 관리자 종료.");
+                ModLogger.Verbose("[DiscordRPC] Discord Presence 관리자 종료.");
             }
             catch (Exception ex)
             {
