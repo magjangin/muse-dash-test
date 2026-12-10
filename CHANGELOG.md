@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.47] - 2026-12-10
+
+56차 감사 — BMS 파일 감시자(`HwaResourceManager.Watcher`) 리소스 정리 및 로그 폭주 방지(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **감시자 이벤트 해제 및 정리 메서드 추가 (`HwaResourceManager.Watcher`)**: `InitializeBmsWatcher` 재초기화·실패 시 `FileSystemWatcher`의 5개 이벤트를 먼저 해제하고 `Dispose`하는 `DisposeBmsWatcher`/`DisposeBmsWatcherLocked`를 분리했습니다.
+- **고빈도 파일 이벤트 예외 1회 제한 및 경로 비교 할당 제거**: `OnBmsWatcherError`와 `HandleBmsFileEvent`의 `ModLogger.Error`를 `ModLogger.ErrorOnce`로 바꾸고, 곡 폴더 접두사 비교 시 `fullSongDir + Path.DirectorySeparatorChar` 문자열 연결 할당을 인덱스 기반 구분자 검사로 대체했습니다.
+
 ## [0.17.46] - 2026-12-10
 
 플레이 설정 화면 라벨 잘림 수정(인게임 실기 확인).
