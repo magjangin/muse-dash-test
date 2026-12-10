@@ -3,6 +3,12 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.61] - 2026-12-10
+
+70차 감사(문서화 마무리) — 56~70차 연속 감사(v0.17.47~v0.17.61) 인수인계 및 감사 이력 문서 최신화(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **감사 이력·인수인계 문서 최신화 (`AGENTS.md` · `docs/architecture/AUDIT_2026-11-14.md`)**: 56~70차 연속 감사에서 수행한 Unity 생존 검사(`== null`), 리소스 정리(`DisposeBmsWatcher`), `System.Math` 전환, 중복 경로 통합(`StageBattleCleanup` · `InjectButtonState`), 전 영역 예외 1회 기록(`ErrorOnce`/`WarningOnce`) 요지를 `AUDIT_2026-11-14.md` 31절과 `AGENTS.md` 인수인계 요약에 기록했습니다.
+
 ## [0.17.60] - 2026-12-10
 
 69차 감사 — 오프셋·딜레이 주입 훅(`OffsetHookPatches`) 예외 1회 기록 통합(빌드 경고 0, 로직 테스트 325개 통과).
