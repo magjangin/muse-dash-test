@@ -452,24 +452,32 @@ namespace muse_dash_test
         /// </summary>
         private static bool ParseBool(string val, string key, bool fallback)
         {
-            switch (val.Trim().ToLowerInvariant())
+            if (string.IsNullOrWhiteSpace(val))
             {
-                case "true":
-                case "on":
-                case "켜짐":
-                case "1":
-                    ModConfig.VerboseLog($"[InputOverlay] '{key}' → true (입력값: '{val}')");
-                    return true;
-                case "false":
-                case "off":
-                case "끔":
-                case "0":
-                    ModConfig.VerboseLog($"[InputOverlay] '{key}' → false (입력값: '{val}')");
-                    return false;
-                default:
-                    ModLogger.Warning($"[InputOverlay] '{key}' 파싱 실패: '{val}'은 인식할 수 없는 값입니다. (true/false/on/off/켜짐/끔/1/0 중 하나를 사용하세요) 기존 값({fallback}) 유지.");
-                    return fallback;
+                ModLogger.Warning($"[InputOverlay] '{key}' 값이 비어 있습니다. 기존 값({fallback}) 유지.");
+                return fallback;
             }
+
+            string trimmed = val.Trim();
+            if (string.Equals(trimmed, "true", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(trimmed, "on", StringComparison.OrdinalIgnoreCase)
+                || trimmed == "켜짐"
+                || trimmed == "1")
+            {
+                ModConfig.VerboseLog($"[InputOverlay] '{key}' → true (입력값: '{val}')");
+                return true;
+            }
+            if (string.Equals(trimmed, "false", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(trimmed, "off", StringComparison.OrdinalIgnoreCase)
+                || trimmed == "끔"
+                || trimmed == "0")
+            {
+                ModConfig.VerboseLog($"[InputOverlay] '{key}' → false (입력값: '{val}')");
+                return false;
+            }
+
+            ModLogger.Warning($"[InputOverlay] '{key}' 파싱 실패: '{val}'은 인식할 수 없는 값입니다. (true/false/on/off/켜짐/끔/1/0 중 하나를 사용하세요) 기존 값({fallback}) 유지.");
+            return fallback;
         }
     }
 }
