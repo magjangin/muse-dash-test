@@ -37,7 +37,7 @@ namespace muse_dash_test
         /// </summary>
         private static bool IsGameBgmSource(AudioSource source)
         {
-            if (source is null) return false;
+            if (source == null) return false;
 
             int frame = Time.frameCount;
             if (frame != gameBgmPointerFrame)
