@@ -1,7 +1,6 @@
 using HarmonyLib;
 using Il2CppAssets.Scripts.Database;
 using Il2CppGameLogic;
-using System.Reflection;
 
 namespace muse_dash_test
 {
@@ -86,6 +85,8 @@ namespace muse_dash_test
         {
             try
             {
+                if (__instance == null) return;
+
                 // 진입 시점에 안전하게 현재 선택된 곡 UID를 확인하여 플래그 재업데이트
                 string uid = CustomPlaySession.Current.LastKnownMusicUid;
 
@@ -120,7 +121,7 @@ namespace muse_dash_test
             }
             catch (System.Exception ex)
             {
-                ModLogger.Error($"실험 차트 적용 중 예외 발생: {ex}");
+                ModLogger.ErrorOnce("DBStageInfo.SetRuntimeMusicData", "실험 차트 적용 중 예외 발생", ex);
             }
         }
     }

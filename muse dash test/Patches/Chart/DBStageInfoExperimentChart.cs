@@ -108,7 +108,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[ExperimentChart] 채보 주입 중 예외 발생, 원본 채보로 복원합니다: {ex}");
+                ModLogger.ErrorOnce("DBStageInfo.ApplyExperimentChart", "[ExperimentChart] 채보 주입 중 예외 발생, 원본 채보로 복원합니다", ex);
                 RestoreOriginalNotes(musicList, originalNotes);
                 RecountNoteTypes(musicList);
                 return;
