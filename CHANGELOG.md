@@ -3,6 +3,14 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.65] - 2026-12-11
+
+73차 감사 — 태그·노트 식별 가드·키음 프로브(`CustomTagPatches` · `NoteIdentityGuardPatch` · `KeysoundProbe`) 예외 1회 기록 통일 및 Unity 생존 가드(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **수동 1회 에러 플래그 제거 (`CustomTagPatches` · `NoteIdentityGuardPatch`)**: `RefreshStageDisplayMusics`와 `IsIgnoreCurrentNoteChecking` 2곳의 수동 `bool loggedError`를 제거하고 `ModLogger.WarningOnce` · `ModLogger.ErrorOnce`로 통일했습니다.
+- **Unity `Object` null 가드 보강 (`CustomTagPatches`)**: `TryGetCurrentTagIndex` · `TryResetCurrentTagIndex`의 `?.` 연산자를 Unity `!= null` 검사로 교체했습니다.
+- **비-Verbose 예외 문자열 할당 방지 (`KeysoundProbe`)**: `LogErrorOnce` 진입 시 `ModLogger.IsLevelEnabled(ModLogLevel.Verbose)`를 먼저 확인해 비-Verbose 상태에서의 문자열 보간을 건너뜁니다.
+
 ## [0.17.64] - 2026-12-11
 
 72차 감사 — 오프라인 샌드박스(`OfflineCustomSandbox` · `OfflineNetworkSandboxPatches`) 예외 1회 기록 통일(빌드 경고 0, 로직 테스트 325개 통과).
