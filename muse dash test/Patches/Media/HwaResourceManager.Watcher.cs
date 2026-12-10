@@ -46,19 +46,14 @@ namespace muse_dash_test
             {
                 try
                 {
-                    if (bmsWatcher != null)
-                    {
-                        bmsWatcher.EnableRaisingEvents = false;
-                        bmsWatcher.Dispose();
-                        bmsWatcher = null;
-                    }
+                    DisposeBmsWatcherLocked();
 
                     if (!Directory.Exists(HwaFolderPath))
                     {
                         return;
                     }
 
-                    bmsWatcher = new FileSystemWatcher
+                    var watcher = new FileSystemWatcher
                     {
                         Path = HwaFolderPath,
                         Filter = "*.bms",
@@ -67,19 +62,53 @@ namespace muse_dash_test
                         InternalBufferSize = BmsWatcherBufferSize
                     };
 
-                    bmsWatcher.Changed += OnBmsFileChanged;
-                    bmsWatcher.Created += OnBmsFileChanged;
-                    bmsWatcher.Deleted += OnBmsFileChanged;
-                    bmsWatcher.Renamed += OnBmsFileRenamed;
-                    bmsWatcher.Error += OnBmsWatcherError;
+                    watcher.Changed += OnBmsFileChanged;
+                    watcher.Created += OnBmsFileChanged;
+                    watcher.Deleted += OnBmsFileChanged;
+                    watcher.Renamed += OnBmsFileRenamed;
+                    watcher.Error += OnBmsWatcherError;
 
-                    bmsWatcher.EnableRaisingEvents = true;
+                    watcher.EnableRaisingEvents = true;
+                    bmsWatcher = watcher;
                     ModLogger.Msg($"[HwaResourceManager.BmsWatcher] BMS 실시간 폴더 감시 시작: {HwaFolderPath}");
                 }
                 catch (Exception ex)
                 {
+                    DisposeBmsWatcherLocked();
                     ModLogger.Error($"[HwaResourceManager.BmsWatcher] BMS 폴더 감시 설정 실패: {ex.Message}");
                 }
+            }
+        }
+
+        /// <summary>BMS 폴더 감시자의 이벤트를 해제하고 리소스를 정리합니다.</summary>
+        public static void DisposeBmsWatcher()
+        {
+            lock (watcherInitLock)
+            {
+                DisposeBmsWatcherLocked();
+            }
+        }
+
+        private static void DisposeBmsWatcherLocked()
+        {
+            if (bmsWatcher == null) return;
+            try
+            {
+                bmsWatcher.EnableRaisingEvents = false;
+                bmsWatcher.Changed -= OnBmsFileChanged;
+                bmsWatcher.Created -= OnBmsFileChanged;
+                bmsWatcher.Deleted -= OnBmsFileChanged;
+                bmsWatcher.Renamed -= OnBmsFileRenamed;
+                bmsWatcher.Error -= OnBmsWatcherError;
+                bmsWatcher.Dispose();
+            }
+            catch (Exception ex)
+            {
+                ModLogger.WarningOnce("BmsWatcher.Dispose", $"[HwaResourceManager.BmsWatcher] 감시자 정리 중 예외: {ex.Message}");
+            }
+            finally
+            {
+                bmsWatcher = null;
             }
         }
 
@@ -132,7 +161,7 @@ namespace muse_dash_test
             }
             catch (Exception handlerEx)
             {
-                ModLogger.Error($"[HwaResourceManager.BmsWatcher] 감시 오류 처리 실패: {handlerEx.Message}");
+                ModLogger.ErrorOnce("BmsWatcher.OnError", "[HwaResourceManager.BmsWatcher] 감시 오류 처리 실패", handlerEx);
             }
         }
 
@@ -159,7 +188,9 @@ namespace muse_dash_test
                     if (TryGetSongDirectory(uid, out string songDir) && !string.IsNullOrEmpty(songDir))
                     {
                         string fullSongDir = Path.GetFullPath(songDir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-                        if (fullPath.StartsWith(fullSongDir + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+                        if (fullPath.Length > fullSongDir.Length
+                            && (fullPath[fullSongDir.Length] == Path.DirectorySeparatorChar || fullPath[fullSongDir.Length] == Path.AltDirectorySeparatorChar)
+                            && fullPath.StartsWith(fullSongDir, StringComparison.OrdinalIgnoreCase))
                         {
                             matchedUid = uid;
                             break;
@@ -174,7 +205,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[HwaResourceManager.BmsWatcher] 파일 변경 처리 중 오류: {ex.Message}");
+                ModLogger.ErrorOnce("BmsWatcher.HandleEvent", "[HwaResourceManager.BmsWatcher] 파일 변경 처리 중 오류", ex);
             }
         }
 
