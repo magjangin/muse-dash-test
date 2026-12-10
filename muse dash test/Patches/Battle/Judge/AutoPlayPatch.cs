@@ -72,7 +72,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[DBSkill.SetAutoPlay.Prefix] Prefix 예외 발생: {ex}");
+                ModLogger.ErrorOnce("DBSkill.SetAutoPlay.Prefix", "[DBSkill.SetAutoPlay.Prefix] Prefix 예외 발생", ex);
             }
         }
 
@@ -94,7 +94,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[DBSkill.SetAutoPlay.Postfix] Postfix 예외 발생: {ex}");
+                ModLogger.ErrorOnce("DBSkill.SetAutoPlay.Postfix", "[DBSkill.SetAutoPlay.Postfix] Postfix 예외 발생", ex);
             }
         }
     }
@@ -159,7 +159,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[BattleHelper.isAutoSleepy.Postfix] Postfix 예외 발생: {ex}");
+                ModLogger.ErrorOnce("BattleHelper.isAutoSleepy.Postfix", "[BattleHelper.isAutoSleepy.Postfix] Postfix 예외 발생", ex);
             }
         }
     }
