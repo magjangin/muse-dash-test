@@ -14,9 +14,6 @@ namespace muse_dash_test
     [HarmonyPatch]
     public static class AgingCurvePatches
     {
-        private static bool loggedTouchError;
-        private static bool loggedVictoryError;
-
         public static bool Prepare() => ModConfig.EnableAgingCurve;
 
         [HarmonyPatch(typeof(GameTouchPlay), nameof(GameTouchPlay.TouchResult),
@@ -49,11 +46,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedTouchError)
-                {
-                    loggedTouchError = true;
-                    ModLogger.Error($"[AgingCurve.Hook] TouchResult Postfix 예외 (이후 생략): {ex}");
-                }
+                ModLogger.ErrorOnce("AgingCurve.TouchResult", "[AgingCurve.Hook] TouchResult Postfix 예외", ex);
             }
         }
 
@@ -68,11 +61,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedVictoryError)
-                {
-                    loggedVictoryError = true;
-                    ModLogger.Error($"[AgingCurve.Hook] OnVictory Postfix 예외 (이후 생략): {ex}");
-                }
+                ModLogger.ErrorOnce("AgingCurve.OnVictory", "[AgingCurve.Hook] OnVictory Postfix 예외", ex);
             }
         }
 
