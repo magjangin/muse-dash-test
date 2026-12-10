@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.71] - 2026-12-11
+
+79차 감사 — 설정 파일 직렬화·파싱(`InputOverlay.ConfigFile` · `InputOverlay.Config`) 불필요한 문자열 할당 제거 및 null 가드(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **불리언 직렬화 할당 제거 (`InputOverlay.ConfigFile`)**: `config.txt` 저장 시 13곳에서 쓰던 `.ToString().ToLowerInvariant()`를 리터럴 반환 헬퍼 `BoolStr`로 교체해 임시 문자열 할당 26건을 없앴습니다.
+- **불리언 파싱 null 가드 및 할당 제거 (`InputOverlay.Config.ParseBool`)**: `null`/공백 입력 시 `val.Trim()` NRE를 방지하고 `.ToLowerInvariant()` 대신 `StringComparison.OrdinalIgnoreCase` 비교를 사용하도록 개선했습니다.
+
 ## [0.17.70] - 2026-12-11
 
 78차 감사 — 미디어·진단(`HwaBattleMediaController` · `PnlMusicDiagnostics`) `.ToLowerInvariant()` 문자열 할당 제거(빌드 경고 0, 로직 테스트 325개 통과).
