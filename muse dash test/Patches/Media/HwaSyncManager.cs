@@ -78,14 +78,14 @@ namespace muse_dash_test
         {
             try
             {
+                // 커스텀 곡 배틀 중이 아니면 IL2CPP 조회(Time.deltaTime, PnlBattle.instance 등)를 하나도 하지 않고 바로 나갑니다.
+                // (커스텀 곡을 고른 채 곡 선택/준비 메뉴에 머물 때도 battleActive == false라 프레임당 0비용)
+                if (!battleActive || !CustomPlaySession.Current.ShouldApplyExperimentChart) return;
+
                 if (syncCooldownTimer > 0f)
                 {
                     syncCooldownTimer = Math.Max(0f, syncCooldownTimer - Time.deltaTime);
                 }
-
-                // 커스텀 곡 배틀 중이 아니면 IL2CPP 조회(PnlBattle.instance 등)를 하나도 하지 않고 바로 나갑니다.
-                // (커스텀 곡을 고른 채 곡 선택/준비 메뉴에 머물 때도 battleActive == false라 프레임당 0비용)
-                if (!battleActive || !CustomPlaySession.Current.ShouldApplyExperimentChart) return;
 
                 // 진행바 갱신은 슬라이더가 없거나 비활성(UI 숨김, 콜라보 UI 교체 전환, 업데이트 필드명 변경 등)이더라도
                 // 아래 BGA 비디오 시작·싱크를 가로막지 않도록 분리합니다. 배틀 자체를 벗어난 경우에만 반환합니다.
