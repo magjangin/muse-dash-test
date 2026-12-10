@@ -198,7 +198,8 @@ namespace muse_dash_test
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static Material PrimaryMaterialOfCore(SkeletonDataAsset asset)
         {
-            var atlases = asset?.atlasAssets;
+            if (asset == null) return null;
+            var atlases = asset.atlasAssets;
             if (atlases == null) return null;
             for (int i = 0; i < atlases.Length; i++)
             {
