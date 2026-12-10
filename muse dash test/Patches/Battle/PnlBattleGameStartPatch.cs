@@ -1,6 +1,5 @@
 using HarmonyLib;
 using System;
-using System.Reflection;
 using Il2CppAssets.Scripts.UI.Panels;
 
 namespace muse_dash_test
@@ -21,7 +20,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlBattleGameStartPatch] 배틀 시작 처리 예외: {ex.Message}");
+                ModLogger.ErrorOnce("PnlBattle.GameStart", "[PnlBattleGameStartPatch] 배틀 시작 처리 예외", ex);
             }
         }
     }
