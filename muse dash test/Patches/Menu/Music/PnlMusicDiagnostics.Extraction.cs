@@ -110,14 +110,14 @@ namespace muse_dash_test
             foreach (var p in t.GetProperties(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
                 if (!p.CanRead || p.GetIndexParameters().Length > 0) continue;
-                if (!IsTitleMemberName((p.Name ?? "").ToLowerInvariant())) continue;
+                if (!IsTitleMemberName(p.Name)) continue;
                 string text = SafeAccess.Get(() => ValueToUsefulText(p.GetValue(obj)), null);
                 if (!string.IsNullOrWhiteSpace(text) && !IsUiObjectName(text)) return text;
             }
 
             foreach (var f in t.GetFields(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
             {
-                if (!IsTitleMemberName((f.Name ?? "").ToLowerInvariant())) continue;
+                if (!IsTitleMemberName(f.Name)) continue;
                 string text = SafeAccess.Get(() => ValueToUsefulText(f.GetValue(obj)), null);
                 if (!string.IsNullOrWhiteSpace(text) && !IsUiObjectName(text)) return text;
             }
@@ -125,9 +125,11 @@ namespace muse_dash_test
             return null;
         }
 
-        private static bool IsTitleMemberName(string lowerName)
+        private static bool IsTitleMemberName(string memberName)
         {
-            return lowerName.Contains("song") || lowerName.Contains("title") || lowerName.Contains("musicname");
+            return ContainsIgnoreCase(memberName, "song")
+                || ContainsIgnoreCase(memberName, "title")
+                || ContainsIgnoreCase(memberName, "musicname");
         }
 
         private static string GetMemberText(object obj, string memberName)
@@ -166,11 +168,10 @@ namespace muse_dash_test
 
         private static bool NeedsMemberValue(string memberName, MusicInfo info)
         {
-            string name = (memberName ?? "").ToLowerInvariant();
-            if (string.IsNullOrEmpty(info.Title) && IsTitleMemberName(name)) return true;
-            if (string.IsNullOrEmpty(info.Artist) && name.Contains("artist")) return true;
-            if (string.IsNullOrEmpty(info.LevelDesigner) && (name.Contains("designer") || name.Contains("design") || name.Contains("chart"))) return true;
-            if (string.IsNullOrEmpty(info.Clip) && (name.Contains("clip") || name.Contains("audio") || name.Contains("bgm"))) return true;
+            if (string.IsNullOrEmpty(info.Title) && IsTitleMemberName(memberName)) return true;
+            if (string.IsNullOrEmpty(info.Artist) && ContainsIgnoreCase(memberName, "artist")) return true;
+            if (string.IsNullOrEmpty(info.LevelDesigner) && (ContainsIgnoreCase(memberName, "designer") || ContainsIgnoreCase(memberName, "design") || ContainsIgnoreCase(memberName, "chart"))) return true;
+            if (string.IsNullOrEmpty(info.Clip) && (ContainsIgnoreCase(memberName, "clip") || ContainsIgnoreCase(memberName, "audio") || ContainsIgnoreCase(memberName, "bgm"))) return true;
             return false;
         }
 
@@ -195,18 +196,17 @@ namespace muse_dash_test
 
         private static void ApplyNamedValue(string memberName, object value, MusicInfo info)
         {
-            string name = (memberName ?? "").ToLowerInvariant();
             string text = ValueToUsefulText(value);
             if (string.IsNullOrWhiteSpace(text)) return;
             if (IsUiObjectName(text)) return;
 
-            if (string.IsNullOrEmpty(info.Title) && IsTitleMemberName(name))
+            if (string.IsNullOrEmpty(info.Title) && IsTitleMemberName(memberName))
                 info.Title = text;
-            else if (string.IsNullOrEmpty(info.Artist) && name.Contains("artist"))
+            else if (string.IsNullOrEmpty(info.Artist) && ContainsIgnoreCase(memberName, "artist"))
                 info.Artist = text;
-            else if (string.IsNullOrEmpty(info.LevelDesigner) && (name.Contains("designer") || name.Contains("design") || name.Contains("chart")))
+            else if (string.IsNullOrEmpty(info.LevelDesigner) && (ContainsIgnoreCase(memberName, "designer") || ContainsIgnoreCase(memberName, "design") || ContainsIgnoreCase(memberName, "chart")))
                 info.LevelDesigner = text;
-            else if (string.IsNullOrEmpty(info.Clip) && (name.Contains("clip") || name.Contains("audio") || name.Contains("bgm")))
+            else if (string.IsNullOrEmpty(info.Clip) && (ContainsIgnoreCase(memberName, "clip") || ContainsIgnoreCase(memberName, "audio") || ContainsIgnoreCase(memberName, "bgm")))
                 info.Clip = text;
         }
 

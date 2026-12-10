@@ -129,31 +129,40 @@ namespace muse_dash_test
             }
         }
 
+        private static bool ContainsIgnoreCase(string source, string value)
+        {
+            return !string.IsNullOrEmpty(source) && source.IndexOf(value, StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         private static bool LooksLikeMusicClipMember(string memberName, Type memberType)
         {
-            string name = (memberName ?? "").ToLowerInvariant();
-            if (IsExcludedAudioMember(name)) return false;
+            if (IsExcludedAudioMember(memberName)) return false;
 
-            string type = memberType != null ? memberType.Name.ToLowerInvariant() : "";
-            if (type.Contains("audioclip")) return true;
-            return name.Contains("musicclip") || name.Contains("demomusic") || name.Contains("bgm") || name.Contains("audio");
+            if (IsAudioClipType(memberType)) return true;
+            return ContainsIgnoreCase(memberName, "musicclip")
+                || ContainsIgnoreCase(memberName, "demomusic")
+                || ContainsIgnoreCase(memberName, "bgm")
+                || ContainsIgnoreCase(memberName, "audio");
         }
 
         private static bool IsAudioClipType(Type memberType)
         {
-            return memberType != null && memberType.Name.ToLowerInvariant().Contains("audioclip");
+            return memberType != null && ContainsIgnoreCase(memberType.Name, "audioclip");
         }
 
         private static bool IsExcludedAudioMember(string memberName)
         {
-            string name = (memberName ?? "").ToLowerInvariant();
-            return name.Contains("click") || name.Contains("sfx") || name.Contains("button");
+            return ContainsIgnoreCase(memberName, "click")
+                || ContainsIgnoreCase(memberName, "sfx")
+                || ContainsIgnoreCase(memberName, "button");
         }
 
         private static bool LooksLikeMusicObjectName(string objectName)
         {
-            string name = (objectName ?? "").ToLowerInvariant();
-            return name.Contains("music") || name.Contains("bgm") || name.Contains("song") || name.Contains("demo");
+            return ContainsIgnoreCase(objectName, "music")
+                || ContainsIgnoreCase(objectName, "bgm")
+                || ContainsIgnoreCase(objectName, "song")
+                || ContainsIgnoreCase(objectName, "demo");
         }
     }
 }
