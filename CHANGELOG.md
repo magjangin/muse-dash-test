@@ -3,7 +3,9 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
-## [Unreleased]
+## [0.17.62] - 2026-12-10
+
+수직동기화·120fps 자동 고정과 배틀 진단 로그 정리(빌드 경고 0, 로직 테스트 325개 통과, 게임 실행으로 패치 설치·오류 0건 확인).
 
 ### 추가
 - **수직동기화·120fps 자동 고정** (`FrameRateLockPatches.cs`): 게임이 시작·그래픽 설정 변경(`GraphicSettings.SetFps`)·`FrameRateLimiter.Start`(60fps 상한)·씬 전환 때 프레임 설정을 바꿔도 모드 설정값으로 다시 씌웁니다. 새 설정 `EnableFrameRateLock`(기본 `true`), `FrameRateLockVSync`(기본 `true`), `LockedFrameRate`(기본 `120`). 수직동기화를 켜면 Unity가 목표 프레임 대신 모니터 주사율을 따르므로, 120Hz 화면에서 120fps입니다.
