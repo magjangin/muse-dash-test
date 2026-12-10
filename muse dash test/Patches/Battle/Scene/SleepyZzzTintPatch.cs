@@ -41,7 +41,7 @@ namespace muse_dash_test
         /// <summary>SpineActionController.Init / OnControllerStart Postfix에서 부릅니다. 노트마다 불리므로 표시가 꺼져 있으면 바로 끝냅니다.</summary>
         internal static void OnSpineController(SpineActionController sac)
         {
-            if (!s_SuppressedThisBattle || sac is null) return;
+            if (!s_SuppressedThisBattle || sac == null) return;
             try
             {
                 TintCore(sac);
@@ -51,7 +51,7 @@ namespace muse_dash_test
                 // 노트마다 불리는 자리라, 게임 업데이트로 파티클 API·자식 이름이 바뀌어 던지기 시작하면
                 // 예전에는 판 내내 노트 수만큼 Error가 찍혔습니다. 이번 판은 칠하기를 포기하고 한 번만 남깁니다(다음 판에서 다시 시도).
                 s_SuppressedThisBattle = false;
-                ModLogger.Error($"[SleepyZzzTint] zzz 색 적용 예외(이번 판은 원래 색으로 둡니다): {ex.Message}");
+                ModLogger.ErrorOnce("SleepyZzzTint.PlayByKey", "[SleepyZzzTint] zzz 색 적용 예외(이번 판은 원래 색으로 둡니다)", ex);
             }
         }
 
