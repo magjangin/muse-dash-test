@@ -10,6 +10,8 @@ namespace muse_dash_test
     /// FeatureGuard로 돈 모드 작업 시간(총합·가장 오래 걸린 기능)을 함께 기록해 원인을 가를 수 있게 합니다.
     /// Harmony 패치 본문(노트 생성·판정 훅 등)은 FeatureGuard 밖이라 이 집계에 들어가지 않습니다.
     /// 끊김이 없던 판은 아무것도 남기지 않습니다. 게임 동작은 바꾸지 않습니다.
+    /// 로그 레벨이 Verbose일 때만 계측·기록합니다(2026-12-10 사용자 요청으로 평소 로그에서 뺌. 실측 요약에서 모드 작업 동반은
+    /// 늘 0회였고, 큰 끊김은 배틀 시작 직후 게임 GC·로딩이었음).
     /// </summary>
     internal static class BattleHitchProbe
     {
@@ -35,6 +37,13 @@ namespace muse_dash_test
         {
             // 직전 프레임(OnUpdate·OnGUI)에 FeatureGuard로 돈 모드 작업 시간. 매 프레임 꺼내 비웁니다.
             FeatureGuard.TakeFrameTiming(out double modTotalMs, out double modMaxMs, out string modMaxFeature);
+
+            // Verbose가 아니면 계측하지 않습니다. 배틀 중에 Verbose로 바꾸면 다음 프레임부터 새 판으로 셉니다.
+            if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+            {
+                s_InStage = false;
+                return;
+            }
 
             if (inStage != s_InStage)
             {
@@ -104,7 +113,7 @@ namespace muse_dash_test
         {
             if (s_Hitches == 0) return;
             string more = s_Hitches > s_Listed ? $" 외 {s_Hitches - s_Listed}건" : "";
-            ModLogger.Msg($"[HitchProbe] 배틀 중 끊김(>{HitchSeconds * 1000f:F0}ms) {s_Hitches}회, 최대 {s_WorstMs:F0}ms " +
+            ModLogger.Verbose($"[HitchProbe] 배틀 중 끊김(>{HitchSeconds * 1000f:F0}ms) {s_Hitches}회, 최대 {s_WorstMs:F0}ms " +
                           $"(.NET GC 동반 {s_WithManagedGc}회, 게임 GC 동반 {s_WithGameGc}회, 모드 작업 {ModHeavyMs:F0}ms 이상 동반 {s_WithModHeavy}회) — {s_List}{more}");
         }
 

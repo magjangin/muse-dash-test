@@ -19,7 +19,8 @@ namespace muse_dash_test
     /// <para><b>잡는 것</b>: ① 같은 프레임에 같은 종류가 두 번 와서 앞 키음이 한 프레임도 못 울린 것(이름이 다르면 귀에 들리는 누락),
     /// ② 키음 호출 뒤 소스가 재생 중이 아닌 것, ③ 호출이 <c>AudioSource.PlayOneShot</c>까지 못 간 것이나 모드 훅이 막은 것,
     /// ④ 타격 연출(<c>ShowAttackEffect</c>)인데 키음 호출이 없었던 것, ⑤ 키음 직전 프레임 끊김(히치).
-    /// 의심 사건 줄은 Verbose, 배틀 요약은 의심 사건이 있을 때만 Info 한 줄입니다. 사용자가 "방금 안 들렸다"고 느낄 때 <b>F8</b>을 누르면 최근 키음 기록을 덤프합니다
+    /// 로그 레벨이 Verbose일 때만 설치·기록합니다(2026-12-10 사용자 요청으로 평소 로그에서 뺌: 배틀마다 남던 '키음 누락 의심' 요약은
+    /// 게임 자체의 같은 종류 소스 끊김이라 모드가 고칠 것이 없었음). 의심 사건 줄과 배틀 요약 모두 Verbose입니다. 사용자가 "방금 안 들렸다"고 느낄 때 <b>F8</b>을 누르면 최근 키음 기록을 덤프합니다
     /// (<see cref="Mark"/>).</para>
     /// </summary>
     internal static partial class KeysoundProbe
@@ -336,13 +337,16 @@ namespace muse_dash_test
         {
             if (loggedError) return;
             loggedError = true;
-            ModLogger.Msg($"[KeysoundProbe] 계측 예외({where}, 이후 생략): {ex.GetType().Name}: {ex.Message}");
+            ModLogger.Verbose($"[KeysoundProbe] 계측 예외({where}, 이후 생략): {ex.GetType().Name}: {ex.Message}");
         }
 
         /// <summary>키음 호출(<c>AttacksController.PlayOneShot</c>) 계측 진입점입니다. 본문은 <see cref="BeforePlayOneShot"/>/<see cref="AfterPlayOneShot"/>.</summary>
         [HarmonyPatch(typeof(AttacksController), nameof(AttacksController.PlayOneShot), new Type[] { typeof(string), typeof(AttacksController.KeyAudioType) })]
         internal static class AttacksController_PlayOneShot_KeysoundProbe_Patch
         {
+            /// <summary>Verbose가 아니면 설치하지 않습니다(키음마다 도는 Prefix/Postfix 비용도 없앰). 시작 때만 판단합니다.</summary>
+            public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+
             public static void Prefix(AttacksController __instance, string keyAudio, AttacksController.KeyAudioType audioType, out ProbeState __state)
             {
                 __state = new ProbeState { Type = -1 };
@@ -376,6 +380,8 @@ namespace muse_dash_test
             new Type[] { typeof(int), typeof(uint), typeof(bool) })]
         internal static class AttacksController_ShowAttackEffect_KeysoundProbe_Patch
         {
+            public static bool Prepare() => ModLogger.IsLevelEnabled(ModLogLevel.Verbose);
+
             public static void Prefix()
             {
                 try
