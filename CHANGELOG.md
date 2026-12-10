@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.67] - 2026-12-11
+
+75차 감사 — AP 판정·효과음(`AllPerfectJudgePatch` · `AllPerfectSound`) 비-Verbose IL2CPP 문자열 마샬링 제거 및 null 가드(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **비-Verbose IL2CPP 문자열 마샬링 제거 (`AllPerfectJudgePatch` · `AllPerfectSound`)**: `font.name` 및 `clip.name` 읽기를 `ModLogger.IsLevelEnabled(ModLogLevel.Verbose)` 가드 안으로 옮겨 기본 로그 레벨에서 불필요한 네이티브 문자열 복사를 막았습니다.
+- **경고 1회 제한 및 null 가드 (`AllPerfectJudgePatch`)**: HUD 폰트 null 경고를 `ModLogger.WarningOnce`로 전환하고, `GetAccuracy` · `GetTrueAccuracy` · `GetTrueAccuracyNew` Postfix에 `__instance != null` 가드를 추가했습니다.
+
 ## [0.17.66] - 2026-12-11
 
 74차 감사 — 스킨 주입(`CustomSkinInjector` · `SkinInjectPatches`) Unity 생존 가드 및 JIT 경계 격리(빌드 경고 0, 로직 테스트 325개 통과).
