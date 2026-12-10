@@ -258,12 +258,12 @@ namespace muse_dash_test
                 for (int i = 0; i < hitHistory.Count; i++)
                 {
                     var tick = hitHistory[i];
-                    float ms = Mathf.Clamp(tick.offsetMs, -maxMsRange, maxMsRange);
+                    float ms = Math.Clamp(tick.offsetMs, -maxMsRange, maxMsRange);
                     float tickX = centerX + (ms * scale);
 
                     // 남은 시간에 비례하여 알파(투명도) 페이드아웃 적용
                     float elapsed = now - tick.timeAdded;
-                    float alpha = Mathf.Clamp01(1f - (elapsed / duration));
+                    float alpha = Math.Clamp(1f - (elapsed / duration), 0f, 1f);
 
                     Color finalColor = new Color(tick.color.r, tick.color.g, tick.color.b, alpha * 0.9f);
                     
@@ -278,7 +278,7 @@ namespace muse_dash_test
                     string msText = cachedMsText;
 
                     // 페이드아웃 효과 적용
-                    float alpha = Mathf.Clamp01(1f - (textElapsed / duration));
+                    float alpha = Math.Clamp(1f - (textElapsed / duration), 0f, 1f);
                     
                     if (labelStyle == null)
                     {

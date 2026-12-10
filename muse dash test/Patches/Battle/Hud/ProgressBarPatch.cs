@@ -122,7 +122,7 @@ namespace muse_dash_test
                 // configData는 IL2CPP 값 타입이라 getter가 부를 때마다 사본을 박싱합니다. 한 번만 읽습니다.
                 var configData = note.configData;
                 float len = configData != null ? (float)configData.length : 0f;
-                float end = tick + Mathf.Max(0f, len);
+                float end = tick + Math.Max(0f, len);
                 if (end > maxEndTick)
                 {
                     maxEndTick = end;
@@ -189,7 +189,7 @@ namespace muse_dash_test
                 return false;
             }
 
-            ratio = Mathf.Clamp01(elapsed / duration);
+            ratio = Math.Clamp(elapsed / duration, 0f, 1f);
             return true;
         }
 
