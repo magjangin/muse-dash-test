@@ -33,7 +33,7 @@
   * 인게임 HUD 스코어 컴포넌트(`ChangeScoreValue`)로부터 뮤즈 대시 메인 서체인 `LuckiestGuy-Regular` 등의 **프리미엄 시그니처 폰트를 실시간 추출/캐싱**하여 결과창에 완벽히 연동시켰으며, 입체적인 3D 섀도우 및 검은색 아웃라인(`Outline`) 효과까지 그대로 재현해 인게임 정체성을 지켰습니다.
 
 * **ModConfig Feature Toggle System (개별 기능 온/오프 제어 시스템) [v0.9.3]** ✅
-  * `UserData/MelonPreferences.cfg` 파일의 `[muse-dash-custom-chart-features]` 카테고리를 통해 16가지 개별 기능(커스텀 차트, 커스텀 태그, 히든 해금 표시, 입력 오버레이, 판정바, 디스코드 RPC, 체력바, AP 패치, AP 효과음, 오토플레이, 강제 올퍼펙트, 배틀 미디어, Spine 스킨, 모바일 터치, 에이징 커브 진단, 퀴즈 진단 로그)을 자유롭게 활성화/비활성화할 수 있고, `EnableVerboseLog`/`ForceChristmas`/`LogLevel`도 정할 수 있습니다.
+  * `UserData/MelonPreferences.cfg` 파일의 `[muse-dash-custom-chart-features]` 카테고리를 통해 16가지 개별 기능(커스텀 차트, 커스텀 태그, 히든 해금 표시, 입력 오버레이, 판정바, 디스코드 RPC, 체력바, AP 패치, AP 효과음, 오토플레이, 강제 올퍼펙트, 배틀 미디어, Spine 스킨, 모바일 터치, 에이징 커브 진단, 퀴즈 진단 로그)을 자유롭게 활성화/비활성화할 수 있고, `EnableVerboseLog`/`ForceChristmas`/`LogLevel`과 프레임 고정(`EnableFrameRateLock`/`FrameRateLockVSync`/`LockedFrameRate`, 기본 수직동기화·120fps)도 정할 수 있습니다.
 
 * ~~**Real-Time FavGirl Swapper (인게임/준비화면 실시간 캐릭터 & 스킨 스왑)**~~ 🗑️ **제거됨**
   * 스킬 캐릭터와 외형 캐릭터를 따로 고르는 이 기능이 **2026년 9월 25일 업데이트로 바닐라(게임 본편)에 정식으로 들어가서, 모드로 할 필요가 없어졌습니다.**
@@ -352,6 +352,9 @@
 | `EnableQuizDiagnostics` | `false` | `84-0` 퀴즈 및 물음표 노트(`001101`/`001102`) 메서드 호출 흐름 진단 로그 출력(기본 `false`에서는 훅 미설치) |
 | `EnableVerboseLog` | `false` | 진단 로그 상세 출력(`LogLevel`이 `Auto`일 때 Verbose로 올림). UMPC로 감지되면 `Auto`는 이 값과 무관하게 `Error`가 됩니다 |
 | `ForceChristmas` | `false` | 공식 곡과 전역 `BattleHelper.isChristmas` 항목에 크리스마스 테마 배경·보스·노트 스킨 조건을 강제 적용 (커스텀 곡은 각 곡의 `info.txt` 설정이 우선) |
+| `EnableFrameRateLock` | `true` | 수직동기화·목표 프레임을 아래 두 값으로 고정합니다. 게임이 시작·그래픽 설정 변경·씬 전환 때 프레임을 바꿔도(`FrameRateLimiter`의 60fps 상한 포함) 다시 씌웁니다. 끄면 게임 설정을 따릅니다(게임을 새로 켜야 반영) |
+| `FrameRateLockVSync` | `true` | 고정할 때 수직동기화 켜기. 켜면 Unity가 목표 프레임 대신 **모니터 주사율**을 따릅니다(120Hz 화면이면 120fps, 60Hz 화면이면 60fps). 정확히 `LockedFrameRate`에 묶으려면 `false` |
+| `LockedFrameRate` | `120` | 고정할 목표 프레임(fps). 0 이하는 제한 없음 |
 | `LogLevel` | `Auto` | `Auto`, `Silent`, `Error`, `Warning`, `Info`, `Verbose` 중 하나. 자세한 동작은 [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md) |
 
 > 위 표의 `Enable*` 항목은 **MelonPreferences(기능 전체 스위치)** 이고, 게임 중 메모장으로 고쳐 저장하면 약 1초 안에 반영되는 **`save custom key/config.txt`**(키 오버레이·판정바·오토플레이·강제퍼펙트·피버충전금지·시네마·고스트 노트·공식곡에서도 크리스마스 적용하기·캐릭터 커스텀 스킨·모바일 터치·히든 해금 표시)는 별개입니다. 같은 기능에 스위치가 둘 있을 때는 **둘 다 켜져 있어야** 동작합니다(예: 판정바 = `EnableJudgmentBar` + `판정바표시`).

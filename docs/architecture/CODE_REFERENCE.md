@@ -498,6 +498,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | --- | --- |
 | `Home/PnlMenuBgmStopPatch.cs` | 메인 메뉴로 나가면 커스텀 메뉴 BGM 정지 |
 | `Home/DisableUpdateNoticePatch.cs` | 버전 점검·업데이트 안내창 차단(모드 프리패스, HANDOVER_NOTES.md 참고) |
+| `Setting/FrameRateLockPatches.cs` | 수직동기화·목표 프레임 고정(기본 수직동기화 켬·120fps, `EnableFrameRateLock`/`FrameRateLockVSync`/`LockedFrameRate`). 게임이 값을 바꾸는 `GraphicSettings.SetFps`(시작·그래픽 설정)와 `FrameRateLimiter.Start`(60fps 상한) 뒤, 그리고 씬 로드마다 다시 씌움 |
 | `Stage/HiddenUnlockGuide.cs` · `HiddenUnlockGuide.Placement.cs` | 히든 해금 조건 한 줄 표시와 배치(마스크·캔버스 순서, CHECKLIST 1절) |
 | `Stage/PnlPreparationPatch.cs` · `PnlRecordPatch.cs` · `PnlStagePatch.cs` | 곡 준비(`OnEnable`·최고 기록 다운로드)·기록(`RefreshRecord`)·곡 선택 화면 훅 |
 | `Stage/PnlStagePatchHelper.cs` · `PnlStagePatchHelper.TextDebug.cs` | 곡 선택 화면 태그 제목·검색·진단 헬퍼와 현재 곡 UID 직접 읽기(세션 값이 빌 때만) |
