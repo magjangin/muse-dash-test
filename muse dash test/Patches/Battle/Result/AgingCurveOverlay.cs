@@ -241,17 +241,17 @@ namespace muse_dash_test
 
             cachedScale = scale;
 
-            titleStyle = CreateStyle(Math.Max(12, Mathf.RoundToInt(13f * scale)), FontStyle.Bold, TextAnchor.MiddleLeft);
-            ageStyle = CreateStyle(Math.Max(16, Mathf.RoundToInt(19f * scale)), FontStyle.Bold, TextAnchor.MiddleLeft);
-            diagnosisStyle = CreateStyle(Math.Max(12, Mathf.RoundToInt(14f * scale)), FontStyle.Bold, TextAnchor.MiddleLeft);
-            metricLabelStyle = CreateStyle(Math.Max(11, Mathf.RoundToInt(12f * scale)), FontStyle.Bold, TextAnchor.MiddleLeft);
-            metricValueStyle = CreateStyle(Math.Max(11, Mathf.RoundToInt(12f * scale)), FontStyle.Normal, TextAnchor.MiddleRight);
-            bodyStyle = CreateStyle(Math.Max(11, Mathf.RoundToInt(12f * scale)), FontStyle.Normal, TextAnchor.MiddleLeft);
-            noteStyle = CreateStyle(Math.Max(11, Mathf.RoundToInt(12f * scale)), FontStyle.Normal, TextAnchor.UpperLeft, wordWrap: true);
-            hintLeftStyle = CreateStyle(Math.Max(10, Mathf.RoundToInt(11f * scale)), FontStyle.Normal, TextAnchor.MiddleLeft);
-            hintRightStyle = CreateStyle(Math.Max(10, Mathf.RoundToInt(11f * scale)), FontStyle.Normal, TextAnchor.MiddleRight);
+            titleStyle = CreateStyle(Math.Max(12, (int)Math.Round(13f * scale)), FontStyle.Bold, TextAnchor.MiddleLeft);
+            ageStyle = CreateStyle(Math.Max(16, (int)Math.Round(19f * scale)), FontStyle.Bold, TextAnchor.MiddleLeft);
+            diagnosisStyle = CreateStyle(Math.Max(12, (int)Math.Round(14f * scale)), FontStyle.Bold, TextAnchor.MiddleLeft);
+            metricLabelStyle = CreateStyle(Math.Max(11, (int)Math.Round(12f * scale)), FontStyle.Bold, TextAnchor.MiddleLeft);
+            metricValueStyle = CreateStyle(Math.Max(11, (int)Math.Round(12f * scale)), FontStyle.Normal, TextAnchor.MiddleRight);
+            bodyStyle = CreateStyle(Math.Max(11, (int)Math.Round(12f * scale)), FontStyle.Normal, TextAnchor.MiddleLeft);
+            noteStyle = CreateStyle(Math.Max(11, (int)Math.Round(12f * scale)), FontStyle.Normal, TextAnchor.UpperLeft, wordWrap: true);
+            hintLeftStyle = CreateStyle(Math.Max(10, (int)Math.Round(11f * scale)), FontStyle.Normal, TextAnchor.MiddleLeft);
+            hintRightStyle = CreateStyle(Math.Max(10, (int)Math.Round(11f * scale)), FontStyle.Normal, TextAnchor.MiddleRight);
 
-            buttonStyle = CreateStyle(Math.Max(11, Mathf.RoundToInt(11f * scale)), FontStyle.Bold, TextAnchor.MiddleCenter);
+            buttonStyle = CreateStyle(Math.Max(11, (int)Math.Round(11f * scale)), FontStyle.Bold, TextAnchor.MiddleCenter);
         }
 
         private static GUIStyle CreateStyle(int fontSize, FontStyle fontStyle, TextAnchor alignment, bool wordWrap = false)

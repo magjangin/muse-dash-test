@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.69] - 2026-12-11
+
+77차 감사 — 에이징 커브·히든 해금 가이드(`AgingCurveOverlay` · `HiddenUnlockGuide.Placement`) `System.Math` 전환 및 경고 1회 통일(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **관리 코드 `System.Math` 전환 (`AgingCurveOverlay` · `HiddenUnlockGuide.Placement`)**: `Mathf.RoundToInt` · `Mathf.Min` · `Mathf.Max` 호출 17곳을 `System.Math.Round` · `System.Math.Min` · `System.Math.Max`로 교체해 IL2CPP 경계 호출을 줄였습니다.
+- **수동 1회 경고 플래그 제거 (`HiddenUnlockGuide.Placement`)**: `tabBarFallbackLogged` 수동 플래그를 제거하고 `ModLogger.WarningOnce`로 통일했습니다.
+
 ## [0.17.68] - 2026-12-11
 
 76차 감사 — 배틀 HUD(`ProgressBarPatch` · `JudgmentBar` · `InputOverlay.Colors`) `System.Math` 전환(빌드 경고 0, 로직 테스트 325개 통과).
