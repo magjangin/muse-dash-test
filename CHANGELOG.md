@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.66] - 2026-12-11
+
+74차 감사 — 스킨 주입(`CustomSkinInjector` · `SkinInjectPatches`) Unity 생존 가드 및 JIT 경계 격리(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **Unity `Object` 네이티브 생존 검사 보강 (`CustomSkinInjector.PrimaryMaterialOfCore`)**: `asset?.atlasAssets` 대신 Unity `== null` 검사를 먼저 수행해 파괴된 `SkeletonDataAsset` 접근을 차단했습니다.
+- **JIT 경계 격리 및 예외 1회 기록 (`SkinInjectPatches`)**: `TouhouLogic.ReplaceBadApple` Postfix의 IL2CPP 호출을 `[MethodImpl(MethodImplOptions.NoInlining)]` `ApplyCore`로 격리하고, `Init` · `OnControllerStart` · `ReplaceBadApple` Postfix 예외를 `ModLogger.WarningOnce`로 전환했습니다.
+
 ## [0.17.65] - 2026-12-11
 
 73차 감사 — 태그·노트 식별 가드·키음 프로브(`CustomTagPatches` · `NoteIdentityGuardPatch` · `KeysoundProbe`) 예외 1회 기록 통일 및 Unity 생존 가드(빌드 경고 0, 로직 테스트 325개 통과).
