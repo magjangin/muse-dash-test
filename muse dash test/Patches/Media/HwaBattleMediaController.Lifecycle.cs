@@ -42,7 +42,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[HwaBattleMediaController] StartPlaybackAtGameStart 중 오류: {ex}");
+                ModLogger.ErrorOnce("HwaBattleMedia.OnGameMusicStarted", "[HwaBattleMediaController] StartPlaybackAtGameStart 중 오류", ex);
             }
         }
 
@@ -73,7 +73,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[HwaBattleMediaController] PauseMedia 중 오류: {ex}");
+                ModLogger.ErrorOnce("HwaBattleMedia.PauseMedia", "[HwaBattleMediaController] PauseMedia 중 오류", ex);
             }
         }
 
@@ -118,7 +118,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[HwaBattleMediaController] ResumeMedia 중 오류: {ex}");
+                ModLogger.ErrorOnce("HwaBattleMedia.ResumeMedia", "[HwaBattleMediaController] ResumeMedia 중 오류", ex);
             }
         }
 
@@ -220,7 +220,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[HwaBattleMediaController] StopMedia 중 오류: {ex}");
+                ModLogger.ErrorOnce("HwaBattleMedia.StopMedia", "[HwaBattleMediaController] StopMedia 중 오류", ex);
             }
         }
     }
