@@ -64,7 +64,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Verbose($"[NoteAnimSync] 무시된 예외: {ex.Message}");
+                ModLogger.WarningOnce("NoteAnimSync.PlayByKey", $"[NoteAnimSync] 지연 스폰 보정 예외: {ex.GetType().Name}: {ex.Message}");
             }
         }
     }
