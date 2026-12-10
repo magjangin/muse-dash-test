@@ -525,8 +525,12 @@ namespace muse_dash_test
 
         private static bool LooksLikeBattleAudio(string text)
         {
-            string value = (text ?? string.Empty).ToLowerInvariant();
-            return value.Contains("battle") || value.Contains("bgm") || value.Contains("music") || value.Contains("stage") || value.Contains("song");
+            if (string.IsNullOrEmpty(text)) return false;
+            return text.IndexOf("battle", StringComparison.OrdinalIgnoreCase) >= 0
+                || text.IndexOf("bgm", StringComparison.OrdinalIgnoreCase) >= 0
+                || text.IndexOf("music", StringComparison.OrdinalIgnoreCase) >= 0
+                || text.IndexOf("stage", StringComparison.OrdinalIgnoreCase) >= 0
+                || text.IndexOf("song", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private static string DescribeAudioSource(AudioSource source)

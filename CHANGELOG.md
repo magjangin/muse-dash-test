@@ -3,6 +3,12 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.70] - 2026-12-11
+
+78차 감사 — 미디어·진단(`HwaBattleMediaController` · `PnlMusicDiagnostics`) `.ToLowerInvariant()` 문자열 할당 제거(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **문자열 소문자 변환 할당 제거**: `HwaBattleMediaController.LooksLikeBattleAudio`와 `PnlMusicDiagnostics.AudioClip` · `PnlMusicDiagnostics.Extraction`의 `.ToLowerInvariant()` 호출을 `StringComparison.OrdinalIgnoreCase` 기반 비교로 교체해 불필요한 임시 문자열 할당을 없앴습니다.
+
 ## [0.17.69] - 2026-12-11
 
 77차 감사 — 에이징 커브·히든 해금 가이드(`AgingCurveOverlay` · `HiddenUnlockGuide.Placement`) `System.Math` 전환 및 경고 1회 통일(빌드 경고 0, 로직 테스트 325개 통과).
