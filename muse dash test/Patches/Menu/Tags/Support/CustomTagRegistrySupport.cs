@@ -81,7 +81,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[CustomTagRegistry] 가상 곡 생성/주입 중 예외 발생: {ex}");
+                ModLogger.ErrorOnce("CustomTagRegistry.CreateVirtualSongs", "[CustomTagRegistry] 가상 곡 생성/주입 중 예외 발생", ex);
             }
 
             return musicList;
@@ -132,7 +132,7 @@ namespace muse_dash_test
                     if (items != null && items.Count > 0)
                     {
                         var originalAlbum = items[0];
-                        var clonedObj = originalAlbum.MemberwiseClone();
+                        var clonedObj = originalAlbum != null ? originalAlbum.MemberwiseClone() : null;
                         if (clonedObj != null)
                         {
                             var clonedAlbum = clonedObj.TryCast<DBConfigAlbums.AlbumsInfo>();
@@ -191,7 +191,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[CustomTagRegistry] 앨범 복제 주입 중 예외 발생: {ex}");
+                ModLogger.ErrorOnce("CustomTagRegistry.InjectAlbumInfo", "[CustomTagRegistry] 앨범 복제 주입 중 예외 발생", ex);
             }
 
             if (albumInfo == null)
