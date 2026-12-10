@@ -219,26 +219,32 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[MenuBGM] FindMenuAudioSource 예외: {ex}");
+                ModLogger.ErrorOnce("HwaMenuBgm.FindMenuAudioSource", "[MenuBGM] FindMenuAudioSource 예외", ex);
             }
             return null;
         }
 
         private static bool IsLikelySoundtrackSource(AudioSource source)
         {
-            if (source.clip == null || !source.isPlaying) return false;
+            if (source.clip == null || !source.isPlaying || source.gameObject == null) return false;
 
-            string clipName = source.clip.name.ToLowerInvariant();
-            string goName = source.gameObject.name.ToLowerInvariant();
-            return clipName.Contains("demo") || clipName.Contains("music") || clipName.Contains("bgm") || goName.Contains("music") || goName.Contains("bgm");
+            string clipName = source.clip.name ?? string.Empty;
+            string goName = source.gameObject.name ?? string.Empty;
+            return clipName.IndexOf("demo", StringComparison.OrdinalIgnoreCase) >= 0
+                || clipName.IndexOf("music", StringComparison.OrdinalIgnoreCase) >= 0
+                || clipName.IndexOf("bgm", StringComparison.OrdinalIgnoreCase) >= 0
+                || goName.IndexOf("music", StringComparison.OrdinalIgnoreCase) >= 0
+                || goName.IndexOf("bgm", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private static bool IsPlayingNonEffectSource(AudioSource source)
         {
             if (source.clip == null || !source.isPlaying) return false;
 
-            string clipName = source.clip.name.ToLowerInvariant();
-            return !clipName.Contains("click") && !clipName.Contains("sfx") && !clipName.Contains("button");
+            string clipName = source.clip.name ?? string.Empty;
+            return clipName.IndexOf("click", StringComparison.OrdinalIgnoreCase) < 0
+                && clipName.IndexOf("sfx", StringComparison.OrdinalIgnoreCase) < 0
+                && clipName.IndexOf("button", StringComparison.OrdinalIgnoreCase) < 0;
         }
     }
 }
