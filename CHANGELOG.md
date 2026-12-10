@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.50] - 2026-12-10
+
+59차 감사 — 배틀 미디어(`HwaBattleMediaController.Video` · `Lifecycle`) Unity 생존 검사 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **BGA 쿼드·렌더러 생존 가드 보강 (`HwaBattleMediaController.Video.TryPlayVideo`)**: `mainCam == null`, `CreatePrimitive` 결과 `quad == null`, `GetComponent<MeshRenderer>() == null`인 경우를 명시적으로 차단하고, 렌더러가 없으면 생성한 쿼드를 즉시 파괴해 고아 오브젝트 잔류를 막았습니다.
+- **배틀 미디어 라이프사이클 예외 1회 제한 (`HwaBattleMediaController.Lifecycle`)**: `OnGameMusicStarted`·`PauseMedia`·`ResumeMedia`·`StopMedia`의 `catch`를 `ModLogger.ErrorOnce`로 통일했습니다.
+
 ## [0.17.49] - 2026-12-10
 
 58차 감사 — BGA 싱크(`HwaSyncManager` · `BattleStartSyncPatch`) 관리 코드 수학 전환 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
