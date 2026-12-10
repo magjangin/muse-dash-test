@@ -34,9 +34,6 @@ namespace muse_dash_test
         private static string lastFixedOffsetUid;
         private static string lastFixedMusicOffsetUid;
         private static string lastDelayUid;
-        private static bool loggedFixedOffsetError;
-        private static bool loggedFixedMusicOffsetError;
-        private static bool loggedDelayError;
 
         private static bool ShouldLogFor(ref string lastUid, string uid, string keyPrefix)
         {
@@ -151,11 +148,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedFixedOffsetError)
-                {
-                    loggedFixedOffsetError = true;
-                    ModLogger.Error($"[OffsetInject] FixedOffset Postfix 예외 (이후 생략): {ex.Message}");
-                }
+                ModLogger.ErrorOnce("OffsetHook.FixedOffset", "[OffsetInject] FixedOffset Postfix 예외", ex);
             }
         }
 
@@ -188,11 +181,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedFixedMusicOffsetError)
-                {
-                    loggedFixedMusicOffsetError = true;
-                    ModLogger.Error($"[OffsetInject] FixedMusicOffset Postfix 예외 (이후 생략): {ex.Message}");
-                }
+                ModLogger.ErrorOnce("OffsetHook.FixedMusicOffset", "[OffsetInject] FixedMusicOffset Postfix 예외", ex);
             }
         }
 
@@ -236,11 +225,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedDelayError)
-                {
-                    loggedDelayError = true;
-                    ModLogger.Error($"[OffsetInject] DBStageInfo.delay Getter Postfix 예외 (이후 생략): {ex.Message}");
-                }
+                ModLogger.ErrorOnce("OffsetHook.DelayGetter", "[OffsetInject] DBStageInfo.delay Getter Postfix 예외", ex);
             }
         }
     }
