@@ -142,8 +142,7 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(SteamApps), nameof(SteamApps.BIsDlcInstalled), new Type[] { typeof(AppId_t) })]
     public class SteamApps_BIsDlcInstalled_Patch
     {
-        private static HashSet<uint> loggedDLCs = new HashSet<uint>();
-        private static bool loggedError;
+        private static readonly HashSet<uint> loggedDLCs = new HashSet<uint>();
 
         static bool Prepare() => OfflineCustomSandbox.IsEnabled;
 
@@ -164,11 +163,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedError)
-                {
-                    loggedError = true;
-                    ModLogger.Warning($"[OfflineSandbox] BIsDlcInstalled 패치 예외 (원본으로 복귀): {ex.Message}");
-                }
+                ModLogger.WarningOnce("OfflineSandbox.BIsDlcInstalled", $"[OfflineSandbox] BIsDlcInstalled 패치 예외 (원본으로 복귀): {ex.Message}");
                 return true;
             }
         }
@@ -185,7 +180,6 @@ namespace muse_dash_test
     public class SteamApps_GetEarliestPurchaseUnixTime_Patch
     {
         private const uint PreMusePlusUnixTimestamp = 1600000000u; // 2020-09-13 UTC
-        private static bool loggedError;
 
         static bool Prepare() => OfflineCustomSandbox.IsEnabled;
 
@@ -201,11 +195,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedError)
-                {
-                    loggedError = true;
-                    ModLogger.Warning($"[OfflineSandbox] GetEarliestPurchaseUnixTime 패치 예외 (원본으로 복귀, appId={nAppID.m_AppId}): {ex.Message}");
-                }
+                ModLogger.WarningOnce("OfflineSandbox.GetEarliestPurchaseUnixTime", $"[OfflineSandbox] GetEarliestPurchaseUnixTime 패치 예외 (원본으로 복귀, appId={nAppID.m_AppId}): {ex.Message}");
                 return true;
             }
         }
@@ -217,8 +207,6 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(SteamManager), nameof(SteamManager.DLCVerify), new Type[0])]
     public class SteamManager_DLCVerify_Patch
     {
-        private static bool loggedError;
-
         static bool Prepare() => OfflineCustomSandbox.IsEnabled;
 
         static bool Prefix(SteamManager __instance)
@@ -234,11 +222,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedError)
-                {
-                    loggedError = true;
-                    ModLogger.Warning($"[OfflineSandbox] DLCVerify 패치 예외 (원본으로 복귀): {ex.Message}");
-                }
+                ModLogger.WarningOnce("OfflineSandbox.DLCVerify.Prefix", $"[OfflineSandbox] DLCVerify 패치 예외 (원본으로 복귀): {ex.Message}");
                 return true;
             }
         }
@@ -254,11 +238,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedError)
-                {
-                    loggedError = true;
-                    ModLogger.Warning($"[OfflineSandbox] DLCVerify Postfix 예외: {ex.Message}");
-                }
+                ModLogger.WarningOnce("OfflineSandbox.DLCVerify.Postfix", $"[OfflineSandbox] DLCVerify Postfix 예외: {ex.Message}");
             }
         }
 
