@@ -19,7 +19,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlMenu.OnEnable Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("PnlMenu.OnEnable.BgmStop", "PnlMenu.OnEnable Prefix 예외", ex);
             }
         }
     }

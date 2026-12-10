@@ -25,7 +25,7 @@ namespace muse_dash_test.Patches.UI.Setting
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[MobileSetting] PnlPlaySetting.OnAwake 패치 에러: {ex}");
+                ModLogger.ErrorOnce("PnlPlaySetting.OnAwake.Mobile", "[MobileSetting] PnlPlaySetting.OnAwake 패치 에러", ex);
             }
         }
 
@@ -51,7 +51,7 @@ namespace muse_dash_test.Patches.UI.Setting
                 }
                 catch (Exception ex)
                 {
-                    ModLogger.Error($"[MobileSetting] onClick 핸들러 에러: {ex}");
+                    ModLogger.ErrorOnce("PnlPlaySetting.MobileClick", "[MobileSetting] onClick 핸들러 에러", ex);
                 }
             }));
         }
