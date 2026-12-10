@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.42] - 2026-12-10
+
+52차 감사 — 커버 스프라이트 메시 최적화 및 오토플레이 훅 예외 로그 폭주 방지(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **커버 PNG 스프라이트 `FullRect` 전환 (`CoverImageManager.TryGetOrLoad`)**: `Sprite.Create`가 기본 `Tight` 모드로 알파 윤곽 메시를 생성하느라 큰 커버 이미지마다 메인 스레드 비용이 늘던 것을 `SpriteMeshType.FullRect`로 바꿔 메시 생성 부하를 제거했습니다.
+- **고빈도 오토플레이 훅 예외 로그 1회 제한 (`AutoPlayPatch`)**: `DBSkill.SetAutoPlay` 및 `BattleHelper.isAutoSleepy` 훅의 `catch`에서 `ModLogger.Error` 대신 `ModLogger.ErrorOnce`를 써서 업데이트 시 반복 예외로 인한 로그 I/O 렉을 방지했습니다.
+
 ## [0.17.41] - 2026-12-09
 
 51차 감사(문서·테스트) — 37~51차 연속 감사의 마지막 회차입니다.
