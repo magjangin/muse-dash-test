@@ -55,7 +55,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"{source} 커스텀 태그 접근자 적용 예외: {ex}");
+                ModLogger.ErrorOnce("PnlStagePatchHelper.ApplyTagTitle", $"{source} 커스텀 태그 접근자 적용 예외", ex);
             }
         }
 
@@ -89,7 +89,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"{source} 강제 커스텀 태그 접근자 적용 예외: {ex}");
+                ModLogger.ErrorOnce("PnlStagePatchHelper.ForceApplyTagTitle", $"{source} 강제 커스텀 태그 접근자 적용 예외", ex);
             }
         }
 
@@ -116,7 +116,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"{source} musicInfo 직접 커스텀 태그 적용 예외: {ex}");
+                ModLogger.ErrorOnce("PnlStagePatchHelper.ApplyTagTitleForMusicInfo", $"{source} musicInfo 직접 커스텀 태그 적용 예외", ex);
                 return false;
             }
         }
