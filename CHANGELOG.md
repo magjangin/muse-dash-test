@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.49] - 2026-12-10
+
+58차 감사 — BGA 싱크(`HwaSyncManager` · `BattleStartSyncPatch`) 관리 코드 수학 전환 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **BGA 드리프트 보정 IL2CPP `Mathf` 제거 (`HwaSyncManager.CorrectVideoDrift`)**: 주기적으로 호출되는 `Mathf.Min`·`Mathf.Abs`·`Mathf.Clamp`를 순수 관리 코드 `System.Math`로 교체해 불필요한 IL2CPP 네이티브 경계 호출을 없앴습니다.
+- **싱크·배틀 시작 훅 예외 1회 제한 (`HwaSyncManager` · `BattleStartSyncPatch`)**: `HandleBattleSynchronization`의 수동 bool 플래그를 `ModLogger.WarningOnce`로 정리하고, `PlayReadyGo`·`OnStageStart`·`FixedOffset`·`FixedMusicOffset` 훅의 예외 기록을 `ModLogger.ErrorOnce`로 통일했습니다.
+
 ## [0.17.48] - 2026-12-10
 
 57차 감사 — 노트 패치(`GhostNoteAlphaHold` · `NoteAnimationSyncPatch`) Unity 생존 검사 및 예외 기록 보강(빌드 경고 0, 로직 테스트 325개 통과).

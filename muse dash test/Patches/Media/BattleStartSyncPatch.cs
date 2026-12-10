@@ -27,7 +27,7 @@ namespace muse_dash_test
             }
             catch (System.Exception ex)
             {
-                ModLogger.Error($"[PlayReadyGo] 주입 예외: {ex}");
+                ModLogger.ErrorOnce("BattleStartSync.PlayReadyGo", "[PlayReadyGo] 주입 예외", ex);
             }
         }
     }
@@ -57,7 +57,7 @@ namespace muse_dash_test
             }
             catch (System.Exception ex)
             {
-                ModLogger.Error($"[OnStageStart] 주입 예외: {ex}");
+                ModLogger.ErrorOnce("BattleStartSync.OnStageStart", "[OnStageStart] 주입 예외", ex);
             }
         }
     }
@@ -76,7 +76,7 @@ namespace muse_dash_test
             }
             catch (System.Exception ex)
             {
-                ModLogger.Error($"[FixedOffset] 커스텀 BGM 시작 처리 예외: {ex}");
+                ModLogger.ErrorOnce("BattleStartSync.FixedOffset", "[FixedOffset] 커스텀 BGM 시작 처리 예외", ex);
             }
         }
     }
@@ -94,7 +94,7 @@ namespace muse_dash_test
             }
             catch (System.Exception ex)
             {
-                ModLogger.Error($"[FixedMusicOffset] 커스텀 BGM 시작 처리 예외: {ex}");
+                ModLogger.ErrorOnce("BattleStartSync.FixedMusicOffset", "[FixedMusicOffset] 커스텀 BGM 시작 처리 예외", ex);
             }
         }
     }

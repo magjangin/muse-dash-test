@@ -22,7 +22,6 @@ namespace muse_dash_test
         private const float SyncCheckInterval = 0.1f;
         private const float VideoSeekCooldown = 2.0f;
         private static VideoPlayer cachedBgaPlayer = null;
-        private static bool loggedSyncError = false;
         // 배틀 로드(ResetState)에서 켜고 StopMedia/씬 전환에서 꺼, 커스텀 곡을 선택한 채 메뉴에 머무는 동안
         // 매 프레임 PnlBattle.instance IL2CPP 조회가 일어나지 않게 차단합니다.
         private static bool battleActive = false;
@@ -58,7 +57,6 @@ namespace muse_dash_test
             syncCooldownTimer = 0f;
             syncCheckTimer = 0f;
             cachedBgaPlayer = null;
-            loggedSyncError = false;
             cachedProgressSlider = null;
             cachedProgressSliderGo = null;
             cachedProgressSliderFound = false;
@@ -114,11 +112,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedSyncError)
-                {
-                    loggedSyncError = true;
-                    ModLogger.Warning($"[Sync.BGA] 동기화 보정 예외 (이후 생략): {ex.GetType().Name}: {ex.Message}");
-                }
+                ModLogger.WarningOnce("HwaSync.HandleBattleSynchronization", $"[Sync.BGA] 동기화 보정 예외 (이후 생략): {ex.GetType().Name}: {ex.Message}");
             }
         }
 
@@ -267,7 +261,7 @@ namespace muse_dash_test
 
             float expectedVideoTime = bgaPlayer.isLooping
                 ? (masterTime % videoDuration)
-                : Mathf.Min(masterTime, videoDuration);
+                : Math.Min(masterTime, videoDuration);
             float currentVideoTime = (float)bgaPlayer.time;
             if (!float.IsFinite(currentVideoTime) || !float.IsFinite(expectedVideoTime)) return;
             float diff = currentVideoTime - expectedVideoTime; // + : 영상이 앞섬
@@ -279,7 +273,7 @@ namespace muse_dash_test
                 else if (diff < -videoDuration * 0.5f) diff += videoDuration;
             }
 
-            float absDiff = Mathf.Abs(diff);
+            float absDiff = Math.Abs(diff);
             RecordDrift(absDiff);
 
             if (absDiff > VideoSeekThreshold)
@@ -294,8 +288,8 @@ namespace muse_dash_test
 
             float targetSpeed = absDiff <= VideoSpeedDeadband
                 ? 1f
-                : 1f - Mathf.Clamp(diff * VideoSpeedGain, -VideoMaxSpeedDelta, VideoMaxSpeedDelta);
-            if (Mathf.Abs(bgaPlayer.playbackSpeed - targetSpeed) > 0.005f)
+                : 1f - Math.Clamp(diff * VideoSpeedGain, -VideoMaxSpeedDelta, VideoMaxSpeedDelta);
+            if (Math.Abs(bgaPlayer.playbackSpeed - targetSpeed) > 0.005f)
             {
                 bgaPlayer.playbackSpeed = targetSpeed;
             }
