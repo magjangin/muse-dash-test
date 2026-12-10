@@ -24,7 +24,6 @@ namespace muse_dash_test
     public class StageBattleComponent_IsIgnoreCurrentNoteChecking_Patch
     {
         public static bool Prepare() => ModConfig.EnableCustomChart;
-        private static bool loggedError;
 
         public static bool Prefix(string prefabName, ref bool __result)
         {
@@ -40,11 +39,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedError)
-                {
-                    loggedError = true;
-                    ModLogger.Error($"[StageBattleComponent.IsIgnoreCurrentNoteChecking] Prefix 예외: {ex}");
-                }
+                ModLogger.ErrorOnce("StageBattleComponent.IsIgnoreCurrentNoteChecking", "[StageBattleComponent.IsIgnoreCurrentNoteChecking] Prefix 예외", ex);
                 return true;
             }
         }
@@ -55,7 +50,6 @@ namespace muse_dash_test
     public class GameMusicScene_IsIgnoreCurrentNoteChecking_Patch
     {
         public static bool Prepare() => ModConfig.EnableCustomChart;
-        private static bool loggedError;
 
         public static bool Prefix(int curScene, string notePrefabName, ref bool __result)
         {
@@ -71,11 +65,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedError)
-                {
-                    loggedError = true;
-                    ModLogger.Error($"[GameMusicScene.IsIgnoreCurrentNoteChecking] Prefix 예외: {ex}");
-                }
+                ModLogger.ErrorOnce("GameMusicScene.IsIgnoreCurrentNoteChecking", "[GameMusicScene.IsIgnoreCurrentNoteChecking] Prefix 예외", ex);
                 return true;
             }
         }
