@@ -3,6 +3,12 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.46] - 2026-12-10
+
+플레이 설정 화면 라벨 잘림 수정(인게임 실기 확인).
+
+- **"일반 설정"/"고급 설정" 라벨이 화면 밖으로 잘리던 문제 (`PnlPlaySetting_OnEnablePnl_LabelFit_Patch`)**: 게임 프리팹이 두 구역을 화면보다 왼쪽으로 90 내밀어 두어, 16:9에서는 한글 라벨 첫 글자가 잘려 "반 설정"/"급 설정"으로 보였습니다(바닐라 문제). 패널이 열릴 때 라벨을 화면 안으로 옮기고 설정 줄 앞까지 넓혀 전체가 보이게 했습니다. 넓은 화면처럼 이미 화면 안이면 건드리지 않습니다.
+
 ## [0.17.45] - 2026-12-10
 
 55차 감사 — `BmsParser` 안정 정렬 LINQ 할당 제거(빌드 경고 0, 로직 테스트 325개 통과).

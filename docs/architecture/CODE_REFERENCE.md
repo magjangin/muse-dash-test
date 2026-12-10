@@ -244,6 +244,9 @@ PC 스팀 빌드 내부에서 비활성화되어 있던 모바일 전용 터치 
 * **`PnlInputMobileLifecyclePatches` (Postfix)**:
   * `SetLeftRight`(좌우/상하 모드), `SetTouchReverse`(되돌리기 반전), `SetAutoFever`(수동/자동 피버) 메서드를 후킹하여 플레이어가 UI에서 변경한 모바일 설정값을 실시간으로 감지하고 로깅합니다.
 
+### 📂 [Menu/Setting/PnlPlaySetting_OnEnablePnl_LabelFit_Patch.cs](../../muse%20dash%20test/Patches/Menu/Setting/PnlPlaySetting_OnEnablePnl_LabelFit_Patch.cs) [NEW]
+* **`PnlPlaySetting_OnEnablePnl_LabelFit_Patch` (Postfix)**: 플레이 설정 화면 왼쪽 구역 라벨(`TxtNormal`/`TxtAdvanced`)이 16:9에서 화면 밖으로 잘리는 바닐라 레이아웃을 보정합니다. 라벨 왼쪽 끝을 화면 안으로, 오른쪽 끝을 첫 설정 줄 앞까지 넓히고 best fit 최소 크기를 24로 낮춥니다. 설계·실측 값은 [HANDOVER_NOTES.md](HANDOVER_NOTES.md) 1절 "메뉴 UI 레이아웃 보정".
+
 ### 📂 [Common/ModReflection.cs](../../muse%20dash%20test/Patches/Common/ModReflection.cs)
 IL2CPP에서 직접 접근하기 어려운 필드나 프라이빗 구조체를 리플렉션·캐스팅으로 읽어오는 래퍼 도구입니다. 유니티 메인 스레드에서 런타임 오브젝트를 안전하게 추출합니다.
 
