@@ -3,6 +3,12 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.60] - 2026-12-10
+
+69차 감사 — 오프셋·딜레이 주입 훅(`OffsetHookPatches`) 예외 1회 기록 통합(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **수동 1회 에러 플래그 제거 및 `ErrorOnce` 통일 (`OffsetHookPatches`)**: 배틀 중 매 프레임 수차례 불리는 `DBStageInfo.delay` Getter와 `FixedOffset`·`FixedMusicOffset` Postfix의 수동 bool 플래그 3개(`loggedFixedOffsetError`·`loggedFixedMusicOffsetError`·`loggedDelayError`)를 제거하고 `ModLogger.ErrorOnce`로 통일했습니다.
+
 ## [0.17.59] - 2026-12-10
 
 68차 감사 — 태그·홈·설정 메뉴 패치(`CustomTagRegistrySupport` · `PnlMenuBgmStopPatch` · `PnlInputMobilePatch`) null 가드 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
