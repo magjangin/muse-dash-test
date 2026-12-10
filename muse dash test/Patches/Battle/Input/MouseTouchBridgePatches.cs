@@ -67,12 +67,6 @@ namespace muse_dash_test.Patches.Battle.Mechanics
 
         #region Cursor & Controller Override Patches
 
-        private static bool loggedHideCursorError;
-        private static bool loggedControllerTypeError;
-        private static bool loggedButtonDownError;
-        private static bool loggedButtonHoldError;
-        private static bool loggedButtonUpError;
-
         /// <summary>
         /// 모바일 터치 모드 활성화 시 마우스 커서가 숨겨지지 않도록 항상 표시 상태를 유지합니다.
         /// </summary>
@@ -91,11 +85,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
             }
             catch (Exception ex)
             {
-                if (!loggedHideCursorError)
-                {
-                    loggedHideCursorError = true;
-                    ModLogger.Error($"[MouseTouchBridgePatches] HideCursor.Update Prefix 예외: {ex}");
-                }
+                ModLogger.ErrorOnce("MouseTouchBridge.HideCursor", "[MouseTouchBridgePatches] HideCursor.Update Prefix 예외", ex);
             }
             return true;
         }
@@ -117,11 +107,7 @@ namespace muse_dash_test.Patches.Battle.Mechanics
             }
             catch (Exception ex)
             {
-                if (!loggedControllerTypeError)
-                {
-                    loggedControllerTypeError = true;
-                    ModLogger.Error($"[MouseTouchBridgePatches] InputManager.controllerType Prefix 예외: {ex}");
-                }
+                ModLogger.ErrorOnce("MouseTouchBridge.ControllerType", "[MouseTouchBridgePatches] InputManager.controllerType Prefix 예외", ex);
             }
             return true;
         }
@@ -295,15 +281,21 @@ namespace muse_dash_test.Patches.Battle.Mechanics
             }
             catch (Exception ex)
             {
-                if (!loggedButtonDownError)
-                {
-                    loggedButtonDownError = true;
-                    ModLogger.Error($"[MouseTouchBridge] InjectButtonDown 에러 (이후 생략): {ex}");
-                }
+                ModLogger.ErrorOnce("MouseTouchBridge.InjectButtonDown", "[MouseTouchBridge] InjectButtonDown 에러", ex);
             }
         }
 
         private static void InjectButtonHold(MDButtonType buttonName, ref List<int> result)
+        {
+            InjectButtonState(buttonName, ref result, isHold: true);
+        }
+
+        private static void InjectButtonUp(MDButtonType buttonName, ref List<int> result)
+        {
+            InjectButtonState(buttonName, ref result, isHold: false);
+        }
+
+        private static void InjectButtonState(MDButtonType buttonName, ref List<int> result, bool isHold)
         {
             if (!ModConfig.EnableMobileTouch || !InputOverlay.enableMobileTouch) return;
             if (!IsBridgedButton(buttonName)) return;
@@ -317,8 +309,8 @@ namespace muse_dash_test.Patches.Battle.Mechanics
 
                 bool ignoreMouse = TouchInput.ShouldIgnoreMouse();
 
-                // 마우스 좌클릭 홀드 (점프 체공 및 롱노트 유지)
-                if (!ignoreMouse && Input.GetMouseButton(0))
+                // 마우스 좌클릭 홀드/릴리즈
+                if (!ignoreMouse && (isHold ? Input.GetMouseButton(0) : Input.GetMouseButtonUp(0)))
                 {
                     if ((_btn0IsAir && buttonName == MDButtonType.BATTLE_AIR) || (!_btn0IsAir && buttonName == MDButtonType.BATTLE_GROUND))
                     {
@@ -326,8 +318,8 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                     }
                 }
 
-                // 마우스 우클릭 홀드
-                if (!ignoreMouse && Input.GetMouseButton(1))
+                // 마우스 우클릭 홀드/릴리즈
+                if (!ignoreMouse && (isHold ? Input.GetMouseButton(1) : Input.GetMouseButtonUp(1)))
                 {
                     if ((_btn1IsAir && buttonName == MDButtonType.BATTLE_AIR) || (!_btn1IsAir && buttonName == MDButtonType.BATTLE_GROUND))
                     {
@@ -335,10 +327,10 @@ namespace muse_dash_test.Patches.Battle.Mechanics
                     }
                 }
 
-                // 터치스크린 홀드 지원 (롱노트 유지)
+                // 터치스크린 홀드/릴리즈 지원
                 foreach (var contact in GetSyncedContacts())
                 {
-                    if (!contact.Held) continue;
+                    if (!(isHold ? contact.Held : contact.Ended)) continue;
 
                     // 누른 순간 확정된 레인을 유지합니다. 손가락을 반대편으로 끌어도
                     // 판정 레인이 도중에 바뀌면 롱노트가 끊기기 때문입니다.
@@ -356,70 +348,9 @@ namespace muse_dash_test.Patches.Battle.Mechanics
             }
             catch (Exception ex)
             {
-                if (!loggedButtonHoldError)
-                {
-                    loggedButtonHoldError = true;
-                    ModLogger.Error($"[MouseTouchBridge] InjectButtonHold 에러 (이후 생략): {ex}");
-                }
-            }
-        }
-
-        private static void InjectButtonUp(MDButtonType buttonName, ref List<int> result)
-        {
-            if (!ModConfig.EnableMobileTouch || !InputOverlay.enableMobileTouch) return;
-            if (!IsBridgedButton(buttonName)) return;
-
-            try
-            {
-                if (result == null) result = new List<int>();
-
-                // 패드 및 기본 키 매핑 간섭 차단
-                result.Clear();
-
-                bool ignoreMouse = TouchInput.ShouldIgnoreMouse();
-
-                // 마우스 좌클릭 릴리즈
-                if (!ignoreMouse && Input.GetMouseButtonUp(0))
-                {
-                    if ((_btn0IsAir && buttonName == MDButtonType.BATTLE_AIR) || (!_btn0IsAir && buttonName == MDButtonType.BATTLE_GROUND))
-                    {
-                        result.Add(0);
-                    }
-                }
-
-                // 마우스 우클릭 릴리즈
-                if (!ignoreMouse && Input.GetMouseButtonUp(1))
-                {
-                    if ((_btn1IsAir && buttonName == MDButtonType.BATTLE_AIR) || (!_btn1IsAir && buttonName == MDButtonType.BATTLE_GROUND))
-                    {
-                        result.Add(1);
-                    }
-                }
-
-                // 터치스크린 릴리즈 지원
-                foreach (var contact in GetSyncedContacts())
-                {
-                    if (!contact.Ended) continue;
-
-                    bool isAir = LaneOf(contact);
-
-                    if (isAir && buttonName == MDButtonType.BATTLE_AIR)
-                    {
-                        if (!result.Contains(contact.Id)) result.Add(contact.Id);
-                    }
-                    else if (!isAir && buttonName == MDButtonType.BATTLE_GROUND)
-                    {
-                        if (!result.Contains(contact.Id)) result.Add(contact.Id);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                if (!loggedButtonUpError)
-                {
-                    loggedButtonUpError = true;
-                    ModLogger.Error($"[MouseTouchBridge] InjectButtonUp 에러 (이후 생략): {ex}");
-                }
+                string key = isHold ? "MouseTouchBridge.InjectButtonHold" : "MouseTouchBridge.InjectButtonUp";
+                string label = isHold ? "InjectButtonHold" : "InjectButtonUp";
+                ModLogger.ErrorOnce(key, $"[MouseTouchBridge] {label} 에러", ex);
             }
         }
 
