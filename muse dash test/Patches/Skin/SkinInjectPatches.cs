@@ -173,7 +173,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Verbose($"[SpineActionController.Init] Postfix 예외: {ex.Message}");
+                ModLogger.WarningOnce("SpineActionController.Init", $"[SpineActionController.Init] Postfix 예외: {ex.Message}");
             }
         }
     }
@@ -199,7 +199,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Verbose($"[SpineActionController.OnControllerStart] Postfix 예외: {ex.Message}");
+                ModLogger.WarningOnce("SpineActionController.OnControllerStart", $"[SpineActionController.OnControllerStart] Postfix 예외: {ex.Message}");
             }
         }
     }
@@ -214,22 +214,29 @@ namespace muse_dash_test
         {
             try
             {
-                if (!ModConfig.EnableSpineSkin || !InputOverlay.enableCharacterSkin || go == null) return;
-                var sacs = go.GetComponentsInChildren<SpineActionController>(true);
-                if (sacs == null || sacs.Length == 0) return;
-
-                for (int i = 0; i < sacs.Length; i++)
-                {
-                    var sac = sacs[i];
-                    if (sac != null)
-                    {
-                        InjectHelper.TryInject(sac);
-                    }
-                }
+                if (!ModConfig.EnableSpineSkin || !InputOverlay.enableCharacterSkin) return;
+                ApplyCore(go);
             }
             catch (Exception ex)
             {
-                ModLogger.Verbose($"[TouhouLogic.ReplaceBadApple] Postfix 예외: {ex.Message}");
+                ModLogger.WarningOnce("TouhouLogic.ReplaceBadApple", $"[TouhouLogic.ReplaceBadApple] Postfix 예외: {ex.Message}");
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ApplyCore(GameObject go)
+        {
+            if (go == null) return;
+            var sacs = go.GetComponentsInChildren<SpineActionController>(true);
+            if (sacs == null || sacs.Length == 0) return;
+
+            for (int i = 0; i < sacs.Length; i++)
+            {
+                var sac = sacs[i];
+                if (sac != null)
+                {
+                    InjectHelper.TryInject(sac);
+                }
             }
         }
     }
