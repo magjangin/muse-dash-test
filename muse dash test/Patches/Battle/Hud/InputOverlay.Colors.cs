@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace muse_dash_test
@@ -75,7 +76,7 @@ namespace muse_dash_test
                     }
                     break;
             }
-            baseColor.a = Mathf.Clamp01(alphaPercent / 100f);
+            baseColor.a = Math.Clamp(alphaPercent / 100f, 0f, 1f);
             return baseColor;
         }
 
