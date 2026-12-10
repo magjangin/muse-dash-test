@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.59] - 2026-12-10
+
+68차 감사 — 태그·홈·설정 메뉴 패치(`CustomTagRegistrySupport` · `PnlMenuBgmStopPatch` · `PnlInputMobilePatch`) null 가드 및 예외 1회 기록(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **가상 앨범 복제 원본 null 가드 추가 (`CustomTagRegistrySupport.CreateAndInjectAlbumInfo`)**: `items[0]`이 null일 때 `MemberwiseClone()` 호출로 NRE가 나지 않도록 null 검사를 추가했습니다.
+- **태그·홈·설정 훅 예외 1회 제한**: `CreateVirtualSongs`, `CreateAndInjectAlbumInfo`, `PnlMenu.OnEnable`, `PnlPlaySetting.OnAwake` 및 클릭 핸들러의 `ModLogger.Error`를 `ModLogger.ErrorOnce`로 통일했습니다.
+
 ## [0.17.58] - 2026-12-10
 
 67차 감사 — 곡 선택·기록·셀 메뉴 패치(`PnlReportCardPatch` · `PnlStagePatchHelper` · `PnlRecordPatch` · `MusicButtonCellPatch`) 예외 1회 기록 전환(빌드 경고 0, 로직 테스트 325개 통과).
