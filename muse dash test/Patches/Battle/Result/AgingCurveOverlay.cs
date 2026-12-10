@@ -10,7 +10,6 @@ namespace muse_dash_test
     {
         private static Texture2D whiteTex;
         private static float cachedScale = -1f;
-        private static bool loggedDrawError;
 
         private static GUIStyle titleStyle;
         private static GUIStyle ageStyle;
@@ -26,7 +25,6 @@ namespace muse_dash_test
         public static void ResetStyleCache()
         {
             cachedScale = -1f;
-            loggedDrawError = false;
             titleStyle = null;
             ageStyle = null;
             diagnosisStyle = null;
@@ -49,7 +47,7 @@ namespace muse_dash_test
             {
                 if (whiteTex == null) whiteTex = Texture2D.whiteTexture;
 
-                float scale = Mathf.Clamp(Screen.height / 1080f, 0.72f, 1.75f);
+                float scale = Math.Clamp(Screen.height / 1080f, 0.72f, 1.75f);
                 EnsureStyles(scale);
 
                 float margin = 20f * scale;
@@ -67,11 +65,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedDrawError)
-                {
-                    loggedDrawError = true;
-                    ModLogger.Error($"[AgingCurve] OnGUI 카드 그리기 예외 (이후 생략): {ex.Message}");
-                }
+                ModLogger.ErrorOnce("AgingCurve.OnGUI", "[AgingCurve] OnGUI 카드 그리기 예외", ex);
             }
             finally
             {
@@ -221,7 +215,7 @@ namespace muse_dash_test
             float barY = y + textH + barGap;
             DrawRect(new Rect(x, barY, width, barH), new Color(1f, 1f, 1f, 0.12f));
 
-            float fillRatio = Mathf.Clamp01(score / 100f);
+            float fillRatio = Math.Clamp(score / 100f, 0f, 1f);
             if (fillRatio > 0f)
             {
                 DrawRect(new Rect(x, barY, width * fillRatio, barH), barColor);
