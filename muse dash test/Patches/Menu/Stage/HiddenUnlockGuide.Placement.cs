@@ -26,9 +26,6 @@ namespace muse_dash_test
         private const float GapBelowTabBar = 8f;
         private const float GapBelowArtist = 4f;
 
-        // 탭 줄을 못 찾아 대체 자리로 간 경우, 곡마다 경고하지 않도록 한 번만 남깁니다.
-        private static bool tabBarFallbackLogged;
-
         /// <summary>문구 오브젝트를 만듭니다. 부모와 위치는 <see cref="Place"/>가 곡마다 정합니다.</summary>
         private static Text GetOrCreateGuideText(Transform initialParent, Text artist)
         {
@@ -39,7 +36,7 @@ namespace muse_dash_test
 
             Text guide = go.AddComponent<Text>();
             guide.font = artist.font; // 게임 폰트라 한글이 그대로 나옵니다.
-            guide.fontSize = Mathf.Max(12, Mathf.RoundToInt(artist.fontSize * FontScale));
+            guide.fontSize = Math.Max(12, (int)Math.Round(artist.fontSize * FontScale));
             guide.alignment = TextAnchor.UpperCenter;
             guide.color = GuideColor;
             guide.horizontalOverflow = HorizontalWrapMode.Overflow;
@@ -110,9 +107,9 @@ namespace muse_dash_test
                 float right = p.x + r.xMax * s.x;
                 float bottom = p.y + r.yMin * s.y;
 
-                xMin = found ? Mathf.Min(xMin, left) : left;
-                xMax = found ? Mathf.Max(xMax, right) : right;
-                yMin = found ? Mathf.Min(yMin, bottom) : bottom;
+                xMin = found ? Math.Min(xMin, left) : left;
+                xMax = found ? Math.Max(xMax, right) : right;
+                yMin = found ? Math.Min(yMin, bottom) : bottom;
                 found = true;
             }
 
@@ -125,7 +122,7 @@ namespace muse_dash_test
             RectTransform guideRect = guide.rectTransform;
             if (guideRect.parent != bar) guideRect.SetParent(bar, false);
             MatchWorldScale(guideRect, artist.rectTransform.lossyScale);
-            guideRect.sizeDelta = new Vector2(Mathf.Max(xMax - xMin, 600f), guide.fontSize * 1.3f);
+            guideRect.sizeDelta = new Vector2(Math.Max(xMax - xMin, 600f), guide.fontSize * 1.3f);
             guideRect.localPosition = new Vector3((xMin + xMax) / 2f, yMin - GapBelowTabBar, 0f);
             guideRect.SetAsLastSibling();
             return true;
@@ -143,9 +140,7 @@ namespace muse_dash_test
 
         private static void LogTabBarFallbackOnce(string reason)
         {
-            if (tabBarFallbackLogged) return;
-            tabBarFallbackLogged = true;
-            ModLogger.Warning($"[HiddenGuide] 탭 줄을 찾지 못해 아티스트 이름 아래에 표시합니다: {reason}");
+            ModLogger.WarningOnce("HiddenGuide.TabBarFallback", $"[HiddenGuide] 탭 줄을 찾지 못해 아티스트 이름 아래에 표시합니다: {reason}");
         }
 
         /// <summary>
@@ -164,14 +159,14 @@ namespace muse_dash_test
 
             Rect r = artistRect.rect;
             // 아티스트 줄의 사각형이 글자보다 클 수 있어서, 정렬 방식으로 실제 글자 아래쪽을 계산합니다.
-            float textHeight = Mathf.Min(artist.preferredHeight, r.height > 0f ? r.height : artist.preferredHeight);
+            float textHeight = Math.Min(artist.preferredHeight, r.height > 0f ? r.height : artist.preferredHeight);
             int vertical = (int)artist.alignment / 3; // TextAnchor: 0~2 Upper, 3~5 Middle, 6~8 Lower
             float glyphBottom = vertical == 0 ? r.yMax - textHeight
                 : vertical == 1 ? r.center.y - textHeight / 2f
                 : r.yMin;
 
             MatchWorldScale(guideRect, artistRect.lossyScale);
-            guideRect.sizeDelta = new Vector2(Mathf.Max(r.width, 600f), guide.fontSize * 1.3f);
+            guideRect.sizeDelta = new Vector2(Math.Max(r.width, 600f), guide.fontSize * 1.3f);
             guideRect.position = artistRect.TransformPoint(new Vector3(r.center.x, glyphBottom - GapBelowArtist, 0f));
             guideRect.SetAsLastSibling();
         }
