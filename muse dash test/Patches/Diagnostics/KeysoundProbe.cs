@@ -335,7 +335,7 @@ namespace muse_dash_test
 
         private static void LogErrorOnce(string where, Exception ex)
         {
-            if (loggedError) return;
+            if (loggedError || !ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
             loggedError = true;
             ModLogger.Verbose($"[KeysoundProbe] 계측 예외({where}, 이후 생략): {ex.GetType().Name}: {ex.Message}");
         }

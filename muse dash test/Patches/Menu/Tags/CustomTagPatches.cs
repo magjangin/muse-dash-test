@@ -42,8 +42,6 @@ namespace muse_dash_test
     [HarmonyPatch(typeof(MusicTagManager), nameof(MusicTagManager.RefreshStageDisplayMusics), new Type[] { typeof(int) })]
     public class MusicTagManager_RefreshStageDisplayMusics_Patch
     {
-        private static bool loggedError;
-
         public static bool Prefix(MusicTagManager __instance, ref int tagIndex)
         {
             try
@@ -73,11 +71,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                if (!loggedError)
-                {
-                    loggedError = true;
-                    ModLogger.Warning($"[RefreshStageDisplayMusics Patch] 예외 (원본으로 복귀): {ex.Message}");
-                }
+                ModLogger.WarningOnce("RefreshStageDisplayMusics", $"[RefreshStageDisplayMusics Patch] 예외 (원본으로 복귀): {ex.Message}");
                 return true;
             }
         }
@@ -85,14 +79,14 @@ namespace muse_dash_test
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static int? TryGetCurrentTagIndex(MusicTagManager instance)
         {
-            var db = instance?.m_DbMusicTag;
+            var db = instance != null ? instance.m_DbMusicTag : null;
             return db != null ? db.m_CurSelectedTagIndex : (int?)null;
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void TryResetCurrentTagIndex(MusicTagManager instance)
         {
-            var db = instance?.m_DbMusicTag;
+            var db = instance != null ? instance.m_DbMusicTag : null;
             if (db != null && db.m_CurSelectedTagIndex == CustomContentIds.TagIndex)
             {
                 db.m_CurSelectedTagIndex = 0;
