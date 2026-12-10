@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.44] - 2026-12-10
+
+54차 감사 — 판정바(`JudgmentBar`) 예외 로그 통합 및 관리 코드 수학 연산 전환(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **판정바 예외 로그 `ModLogger.ErrorOnce` 통일 (`JudgmentBar`)**: 매 타격마다 불리는 `RegisterHit`의 `ModLogger.Error`와 `OnGUI`·`TouchResult`의 수동 bool 플래그를 `ModLogger.ErrorOnce`로 통일해 로그 폭주 방지 및 중복 상태를 제거했습니다.
+- **프레임당 IL2CPP `Mathf.Max` 호출 제거**: `TrimExpiredTicks`와 `DrawJudgmentBar`의 `Mathf.Max`를 순수 관리 코드 `Math.Max`로 교체했습니다.
+
 ## [0.17.43] - 2026-12-10
 
 53차 감사 — 전역 효과음·판정 훅 예외 로그 폭주 방지(빌드 경고 0, 로직 테스트 325개 통과).
