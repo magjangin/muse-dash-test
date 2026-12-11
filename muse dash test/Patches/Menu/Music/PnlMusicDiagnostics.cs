@@ -110,7 +110,7 @@ namespace muse_dash_test
                 }
                 if (diagnose) LogCompact(source, info);
             }
-            catch (Exception ex) { ModLogger.Error($"ApplyPrepMusicInfo 예외: {ex}"); }
+            catch (Exception ex) { ModLogger.ErrorOnce("PnlMusicDiagnostics.ApplyPrepMusicInfo", "ApplyPrepMusicInfo 예외", ex); }
         }
 
         public static string ResolveCustomMusicUid(object pnlInstance)

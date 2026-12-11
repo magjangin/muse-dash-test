@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.74] - 2026-12-11
+
+82차 감사 — 커버 이미지·곡 메타데이터(`CoverImageManager` · `MusicButtonCellPatch` · `PnlMusicOverride` · `PnlMusicDiagnostics`) 예외/경고 1회 기록 통일(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **커버 로드·LRU·진단 경고/예외 1회 제한 (`CoverImageManager` · `MusicButtonCellPatch`)**: 파일 잠금(`IOException`/`UnauthorizedAccessException`) 재시도 허용은 유지하면서 곡별 1회 경고(`WarningOnce`)로 로그 폭주를 막고, 캐시 초기화·진단 로깅·`ImgCover` 누락 경고를 `WarningOnce`/`ErrorOnce`로 통일했습니다.
+- **준비 화면 메타데이터·바인딩 예외 1회 제한 (`PnlMusicDiagnostics` · `PnlMusicOverride`)**: `ApplyPrepMusicInfo`와 `BuildBinding`의 `ModLogger.Error`를 `ModLogger.ErrorOnce`로 전환했습니다.
+
 ## [0.17.73] - 2026-12-11
 
 81차 감사 — 준비 화면·선택 곡명(`PnlPreparationPatch` · `SetSelectedMusicNameTxtPatch`) 예외 1회 기록 통일 및 JIT 경계 격리(빌드 경고 0, 로직 테스트 325개 통과).
