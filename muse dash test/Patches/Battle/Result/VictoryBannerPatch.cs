@@ -53,7 +53,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[APMod] 스테이지 종료 상태 알림 중 예외: {ex}");
+                ModLogger.ErrorOnce("VictoryBanner.MarkStageEnded", "[APMod] 스테이지 종료 상태 알림 중 예외", ex);
             }
 
             // [기록 1단계] 커스텀 곡이면 별도 record/ 폴더에 플레이 결과를 저장합니다.
@@ -64,7 +64,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[CustomRecordStore] 기록 저장 진입 예외: {ex}");
+                ModLogger.ErrorOnce("VictoryBanner.SaveCustomRecordEntry", "[CustomRecordStore] 기록 저장 진입 예외", ex);
             }
 
             if (!ModConfig.EnableAPMod) return;
@@ -74,7 +74,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[APMod] OnShowVictory Postfix 예외 발생: {ex}");
+                ModLogger.ErrorOnce("VictoryBanner.OnShowVictory", "[APMod] OnShowVictory Postfix 예외 발생", ex);
             }
         }
 
@@ -134,7 +134,7 @@ namespace muse_dash_test.Patches
                 var target = VictoryDataCache.ActiveTarget;
                 if (target == null)
                 {
-                    ModLogger.Warning("[CustomRecordStore] ActiveTarget이 null이라 기록을 저장할 수 없습니다.");
+                    ModLogger.WarningOnce("VictoryBanner.ActiveTargetNull", "[CustomRecordStore] ActiveTarget이 null이라 기록을 저장할 수 없습니다.");
                     return;
                 }
 
@@ -162,7 +162,7 @@ namespace muse_dash_test.Patches
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[CustomRecordStore] 기록 저장 시도 중 예외: {ex}");
+                ModLogger.ErrorOnce("VictoryBanner.SaveCustomRecord", "[CustomRecordStore] 기록 저장 시도 중 예외", ex);
             }
         }
 

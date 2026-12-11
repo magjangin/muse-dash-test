@@ -232,7 +232,7 @@ namespace muse_dash_test
             }
             catch (System.Exception ex)
             {
-                ModLogger.Warning($"체력바 수정 중 오류 발생: {ex.Message}");
+                ModLogger.WarningOnce("HywStageManager.UpdateText", $"체력바 수정 중 오류 발생: {ex.Message}");
             }
         }
     }
