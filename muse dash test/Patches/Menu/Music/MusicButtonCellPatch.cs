@@ -178,7 +178,7 @@ namespace muse_dash_test
                 return;
             }
 
-            ModLogger.Warning($"[Cover] ImgCover 컴포넌트를 찾지 못했습니다 uid='{uid}'");
+            ModLogger.WarningOnce($"Cover.ImgCoverMissing.{uid}", $"[Cover] ImgCover 컴포넌트를 찾지 못했습니다 uid='{uid}'");
         }
     }
 }
