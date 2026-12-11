@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.75] - 2026-12-11
+
+83차 감사 — 정확도 계산 경계 방어(`AccuracyMath`) 및 `LogicTests` 단위 테스트 보강(빌드 경고 0, 로직 테스트 327개 통과).
+
+- **음수/미판독 판정 수 클램프 (`AccuracyMath`)**: `ComputeTrueAccuracy` · `ComputeTrueAccuracyNew`에서 음수 입력을 `CountForRecord`로 0 이상으로 보정하고 결과 비율을 `[0, 1]`로 클램프해 비정상 입력 시 음수 정확도가 나오지 않도록 했습니다.
+- **단위 테스트 추가 (`AccuracyMathTests`)**: 음수 입력 및 상한 클램프를 검증하는 테스트 2종을 추가했습니다(총 327개 통과).
+
 ## [0.17.74] - 2026-12-11
 
 82차 감사 — 커버 이미지·곡 메타데이터(`CoverImageManager` · `MusicButtonCellPatch` · `PnlMusicOverride` · `PnlMusicDiagnostics`) 예외/경고 1회 기록 통일(빌드 경고 0, 로직 테스트 325개 통과).
