@@ -1,11 +1,13 @@
 using HarmonyLib;
 using System;
+using System.Runtime.CompilerServices;
 using UnityEngine.UI;
 
 namespace muse_dash_test
 {
     internal static class SetSelectedMusicNameTxtPatchHelper
     {
+        [MethodImpl(MethodImplOptions.NoInlining)]
         public static void Apply(Il2Cpp.SetSelectedMusicNameTxt instance, string source)
         {
             try
@@ -67,7 +69,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[SetSelectedMusicNameTxt.{source}] 커스텀 곡 정보 적용 예외: {ex}");
+                ModLogger.ErrorOnce($"SetSelectedMusicNameTxt.{source}", $"[SetSelectedMusicNameTxt.{source}] 커스텀 곡 정보 적용 예외", ex);
             }
         }
     }
