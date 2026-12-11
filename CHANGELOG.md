@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.76] - 2026-12-11
+
+84차 감사 — 승리 배너·체력바 매니저(`VictoryBannerPatch` · `HywStageManager`) 예외/경고 1회 기록 통일(빌드 경고 0, 로직 테스트 327개 통과).
+
+- **승리 화면·기록 저장 예외/경고 1회 제한 (`VictoryBannerPatch`)**: `OnShowVictory` · `TrySaveCustomRecord`의 `ModLogger.Error`/`Warning` 5곳을 `ErrorOnce`/`WarningOnce`로 전환했습니다.
+- **체력바 주기 갱신 경고 1회 제한 (`HywStageManager`)**: 0.1초 주기로 실행되는 체력바 수정 루프의 `ModLogger.Warning`을 `ModLogger.WarningOnce`로 전환해 업데이트 불일치 시 반복 로그를 차단했습니다.
+
 ## [0.17.75] - 2026-12-11
 
 83차 감사 — 정확도 계산 경계 방어(`AccuracyMath`) 및 `LogicTests` 단위 테스트 보강(빌드 경고 0, 로직 테스트 327개 통과).
