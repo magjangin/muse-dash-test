@@ -244,7 +244,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[PnlMusicOverride] BuildBinding 예외: {ex.Message}");
+                ModLogger.ErrorOnce("PnlMusicOverride.BuildBinding", "[PnlMusicOverride] BuildBinding 예외", ex);
             }
             return binding;
         }

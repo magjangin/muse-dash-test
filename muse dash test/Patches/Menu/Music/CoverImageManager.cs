@@ -113,14 +113,14 @@ namespace muse_dash_test
                 if (spr != null) UnityEngine.Object.Destroy(spr);
                 if (tex != null) UnityEngine.Object.Destroy(tex);
                 // 파일 잠금 등 일시적 I/O 오류는 missing에 고정하지 않아 다음 조회 때 재시도할 수 있게 합니다.
-                ModLogger.Warning($"[Cover] cover.png 일시적 읽기 실패(재시도 허용) uid='{uid}': {ex.Message}");
+                ModLogger.WarningOnce($"Cover.IO.{uid}", $"[Cover] cover.png 일시적 읽기 실패(재시도 허용) uid='{uid}': {ex.Message}");
                 return false;
             }
             catch (UnauthorizedAccessException ex)
             {
                 if (spr != null) UnityEngine.Object.Destroy(spr);
                 if (tex != null) UnityEngine.Object.Destroy(tex);
-                ModLogger.Warning($"[Cover] cover.png 접근 거부(재시도 허용) uid='{uid}': {ex.Message}");
+                ModLogger.WarningOnce($"Cover.Auth.{uid}", $"[Cover] cover.png 접근 거부(재시도 허용) uid='{uid}': {ex.Message}");
                 return false;
             }
             catch (Exception ex)
@@ -189,7 +189,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Warning($"[Cover.LRU] 캐시 초기화 중 예외: {ex.Message}");
+                ModLogger.WarningOnce("Cover.ClearCache", $"[Cover.LRU] 캐시 초기화 중 예외: {ex.Message}");
             }
             finally
             {
@@ -239,7 +239,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"[CoverDiag] 커버 로깅 실패: {ex}");
+                ModLogger.ErrorOnce("CoverDiag.Log", "[CoverDiag] 커버 로깅 실패", ex);
             }
         }
     }
