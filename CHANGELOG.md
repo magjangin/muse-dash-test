@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.77] - 2026-12-11
+
+85차 감사(문서화 마무리) — 71~85차 연속 감사(`v0.17.63`~`v0.17.77`) 인수인계·감사 이력·문서 정합성 검증 마무리(빌드 경고 0, 로직 테스트 327개 통과).
+
+- **감사 이력·인수인계 문서 최신화 (`AGENTS.md` · `docs/architecture/AUDIT_2026-11-14.md`)**: 71~85차 연속 감사에서 수행한 JIT 경계 격리(`NoInlining`), Unity 생존 검사, 관리 코드 `System.Math` 전환, 비-Verbose/문자열 할당 제거, 전 영역 예외/경고 1회 기록(`ErrorOnce`/`WarningOnce`) 통일, `AccuracyMath` 경계 방어 및 단위 테스트 보강 요지를 기록했습니다.
+- **문서·코드 대조 검증 (`tools/check-code-reference.ps1`)**: 전체 소스 파일 대조 및 마크다운 상대 링크 무결성 검증을 통과했습니다.
+
 ## [0.17.76] - 2026-12-11
 
 84차 감사 — 승리 배너·체력바 매니저(`VictoryBannerPatch` · `HywStageManager`) 예외/경고 1회 기록 통일(빌드 경고 0, 로직 테스트 327개 통과).
