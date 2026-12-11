@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.17.73] - 2026-12-11
+
+81차 감사 — 준비 화면·선택 곡명(`PnlPreparationPatch` · `SetSelectedMusicNameTxtPatch`) 예외 1회 기록 통일 및 JIT 경계 격리(빌드 경고 0, 로직 테스트 325개 통과).
+
+- **예외 1회 제한 및 비-Verbose `ToString()` 방지 (`PnlPreparationPatch`)**: 8곳의 `ModLogger.Error`를 `ModLogger.ErrorOnce`로 통일하고, `OnDownloadBestReport`의 `__instance.ToString()` 호출을 `ModLogger.IsLevelEnabled(ModLogLevel.Verbose)`로 감쌌습니다.
+- **JIT 경계 격리 및 예외 1회 제한 (`SetSelectedMusicNameTxtPatch`)**: `Apply`에 `[MethodImpl(MethodImplOptions.NoInlining)]`을 추가하고 `ModLogger.Error`를 `ModLogger.ErrorOnce`로 전환했습니다.
+
 ## [0.17.72] - 2026-12-11
 
 80차 감사 — 미디어 싱크·메뉴 BGM 탐색(`HwaSyncManager` · `HwaMenuBgmController.SourceAndMemory`) 비-배틀 프레임 비용 제거 및 로깅 가드(빌드 경고 0, 로직 테스트 325개 통과).
