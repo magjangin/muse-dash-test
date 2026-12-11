@@ -19,7 +19,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlPreparation.OnEnable Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("PnlPreparation.OnEnable.Prefix", "PnlPreparation.OnEnable Prefix 예외", ex);
             }
         }
 
@@ -47,7 +47,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlPreparation.OnEnable Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("PnlPreparation.OnEnable.Postfix", "PnlPreparation.OnEnable Postfix 예외", ex);
             }
         }
     }
@@ -62,12 +62,15 @@ namespace muse_dash_test
         {
             try
             {
-                ModConfig.VerboseLog($"[PnlPreparation.OnDownloadBestReport.Prefix] 호출 감지: instance={(__instance != null ? __instance.ToString() : "null")}");
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                {
+                    ModConfig.VerboseLog($"[PnlPreparation.OnDownloadBestReport.Prefix] 호출 감지: instance={(__instance != null ? __instance.ToString() : "null")}");
+                }
                 DumpRecordContext(__instance, "Prefix");
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlPreparation.OnDownloadBestReport Prefix 예외: {ex}");
+                ModLogger.ErrorOnce("PnlPreparation.OnDownloadBestReport.Prefix", "PnlPreparation.OnDownloadBestReport Prefix 예외", ex);
             }
         }
 
@@ -75,7 +78,10 @@ namespace muse_dash_test
         {
             try
             {
-                ModConfig.VerboseLog($"[PnlPreparation.OnDownloadBestReport.Postfix] 처리 완료: instance={(__instance != null ? __instance.ToString() : "null")}");
+                if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
+                {
+                    ModConfig.VerboseLog($"[PnlPreparation.OnDownloadBestReport.Postfix] 처리 완료: instance={(__instance != null ? __instance.ToString() : "null")}");
+                }
                 DumpRecordContext(__instance, "Postfix");
                 if (!CustomContentIds.IsVirtualSong(CustomPlaySession.Current.LastKnownMusicUid))
                 {
@@ -93,7 +99,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlPreparation.OnDownloadBestReport Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("PnlPreparation.OnDownloadBestReport.Postfix", "PnlPreparation.OnDownloadBestReport Postfix 예외", ex);
             }
         }
 
@@ -176,7 +182,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlPreparation.OnDownloadBestReport {phase} 기록 컨텍스트 덤프 예외: {ex}");
+                ModLogger.ErrorOnce($"PnlPreparation.OnDownloadBestReport.Dump.{phase}", $"PnlPreparation.OnDownloadBestReport {phase} 기록 컨텍스트 덤프 예외", ex);
             }
         }
     }
@@ -207,7 +213,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlPreparation.RefreshUi Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("PnlPreparation.RefreshUi.Postfix", "PnlPreparation.RefreshUi Postfix 예외", ex);
             }
         }
     }
@@ -227,7 +233,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlPreparation.GameStart Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("PnlPreparation.GameStart.Postfix", "PnlPreparation.GameStart Postfix 예외", ex);
             }
         }
     }
@@ -247,7 +253,7 @@ namespace muse_dash_test
             }
             catch (Exception ex)
             {
-                ModLogger.Error($"PnlPreparation.OnBattleStart Postfix 예외: {ex}");
+                ModLogger.ErrorOnce("PnlPreparation.OnBattleStart.Postfix", "PnlPreparation.OnBattleStart Postfix 예외", ex);
             }
         }
     }
