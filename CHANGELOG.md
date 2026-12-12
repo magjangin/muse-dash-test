@@ -3,6 +3,17 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.18.2] - 2026-12-12
+
+BGA 소리 설정을 `MelonPreferences.cfg`에도 추가하고 BGA-BGM 동기화의 IL2CPP 호출을 경량화합니다(Release 빌드 경고 0, 로직 테스트 332개 통과).
+
+### 추가 · 개선
+- **`MelonPreferences.cfg`에 BGA 소리 토글(`EnableCinemaAudio`) 추가** (`Core/ModConfig.cs`, `HwaBattleMediaController.Video.cs`, `HwaSyncManager.cs`): `save custom key/config.txt`의 `시네마소리`와 함께 `UserData/MelonPreferences.cfg`의 `EnableCinemaAudio`(기본 `true`)로도 BGA 영상 소리를 켜고 끌 수 있습니다.
+- **BGA-BGM 동기화 경량화** (`HwaSyncManager.cs`):
+  - BGA가 없는 곡은 진행바만 갱신하고 동기화 타이머·IL2CPP 조회를 즉시 건너뜁니다.
+  - 체크 주기를 `0.2초`로 조정하고, `length`·`isLooping`·`canSetPlaybackSpeed`·`playbackSpeed`·`clip.length`를 시작 시 1회만 읽어 캐싱해 보정 시 IL2CPP 호출을 `bgaPlayer.time`과 `bgmSource.time` 2회로 줄였습니다.
+  - 비루프 BGA가 끝에 도달하면 이후 동기화 체크를 중단하고, 드리프트 통계 누적은 `Verbose` 로그가 켜져 있을 때만 수행합니다.
+
 ## [0.18.1] - 2026-12-12
 
 BGA 정렬 순서 수정, `시네마소리` 기본값 복구, 식스타게이트 레거시 모드(`sxtg2`) BGA-BGM 동기화 이식(Release 빌드 경고 0, 로직 테스트 332개 통과).
