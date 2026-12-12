@@ -270,6 +270,30 @@ namespace muse_dash_test.LogicTests
             }
         }
 
+        public static void FrameRateSyncRules_ConvertsBetweenModAndGameValues()
+        {
+            // 게임은 '제한 없음'을 -1로 저장합니다. 0 이하는 모두 -1로 맞춥니다.
+            Assert.Equal(-1, FrameRateSyncRules.NormalizeFps(0));
+            Assert.Equal(-1, FrameRateSyncRules.NormalizeFps(-5));
+            Assert.Equal(120, FrameRateSyncRules.NormalizeFps(120));
+
+            // 게임 설정 화면 선택지는 60·120·240·제한 없음.
+            Assert.True(FrameRateSyncRules.IsGameMenuOption(120));
+            Assert.True(FrameRateSyncRules.IsGameMenuOption(0));
+            Assert.False(FrameRateSyncRules.IsGameMenuOption(144));
+
+            // vsync_sets는 bool.ToString() 형식. 비었거나 틀리면 null(게임은 꺼짐으로 봄).
+            Assert.Equal(true, FrameRateSyncRules.ParseVSync("True"));
+            Assert.Equal(false, FrameRateSyncRules.ParseVSync(" false "));
+            Assert.True(FrameRateSyncRules.ParseVSync(null) == null);
+            Assert.True(FrameRateSyncRules.ParseVSync("yes") == null);
+            Assert.Equal("True", FrameRateSyncRules.FormatVSync(true));
+            Assert.Equal("False", FrameRateSyncRules.FormatVSync(false));
+
+            Assert.Equal("수직동기화 켬, 120fps", FrameRateSyncRules.Describe(120, true));
+            Assert.Equal("수직동기화 끔, 제한 없음", FrameRateSyncRules.Describe(-1, false));
+        }
+
         public static void OfflineSandboxRules_TryParseFlagText_ParsesEnabledDisabledAndComments()
         {
             Assert.False(OfflineSandboxRules.TryParseFlagText(null, out _));

@@ -62,6 +62,19 @@ namespace muse_dash_test
         public static int LockedFrameRate => LockedFrameRateEntry?.Value ?? 120;
 
         /// <summary>
+        /// 게임 설정 화면에서 바꾼 프레임·수직동기화를 모드 설정에 저장합니다(<see cref="FrameRateGameSync"/>). 값이 바뀌었을 때만 파일에 쓰고 true를 돌려줍니다.
+        /// </summary>
+        public static bool SetFrameRateLock(int fps, bool vSync)
+        {
+            if (LockedFrameRateEntry == null || FrameRateLockVSyncEntry == null) return false;
+            bool changed = false;
+            if (LockedFrameRateEntry.Value != fps) { LockedFrameRateEntry.Value = fps; changed = true; }
+            if (FrameRateLockVSyncEntry.Value != vSync) { FrameRateLockVSyncEntry.Value = vSync; changed = true; }
+            if (changed) Category?.SaveToFile(false);
+            return changed;
+        }
+
+        /// <summary>
         /// 컴퓨터 날짜와 상관없이 게임을 12월 24·25일로 여기게 합니다(크리스마스 배경·보스·로딩 등, <see cref="ChristmasFestival"/>).
         /// 실기 확인용이라 기본은 꺼짐입니다.
         /// </summary>
@@ -93,9 +106,9 @@ namespace muse_dash_test
             QuizDiagnosticsEntry = Category.CreateEntry("EnableQuizDiagnostics", false, description: "기믹 메서드 호출 진단 로그를 모든 곡에서 남김 (기믹 차트(퀴즈·물음표·자동 타격)에서는 꺼져 있어도 자동 기록, 평소에는 꺼두세요)");
             VerboseLogEntry = Category.CreateEntry("EnableVerboseLog", false, description: "진단 로그 상세 출력 활성화 (개발/디버깅용, 평소에는 꺼두세요)");
             ForceChristmasEntry = Category.CreateEntry("ForceChristmas", false, description: "날짜와 상관없이 크리스마스(12월 24·25일) 연출 켜기: 5번 씬 크리스마스 배경·보스 등 (테스트용, 평소에는 꺼두세요)");
-            FrameRateLockEntry = Category.CreateEntry("EnableFrameRateLock", true, description: "수직동기화와 목표 프레임을 아래 값으로 고정합니다(게임 그래픽 설정을 덮어씀). 끄면 게임 설정을 따릅니다(게임을 새로 켜야 반영)");
-            FrameRateLockVSyncEntry = Category.CreateEntry("FrameRateLockVSync", true, description: "프레임 고정 시 수직동기화 켜기. 켜면 실제 프레임은 모니터 주사율을 따릅니다(120Hz 화면이면 120fps). 정확히 LockedFrameRate에 묶으려면 false");
-            LockedFrameRateEntry = Category.CreateEntry("LockedFrameRate", 120, description: "프레임 고정 시 목표 프레임(fps). 0 이하는 제한 없음");
+            FrameRateLockEntry = Category.CreateEntry("EnableFrameRateLock", true, description: "수직동기화와 목표 프레임을 아래 값으로 고정하고 게임 그래픽 설정 화면과 맞춥니다(시작 때 이 값을 게임 설정에 써 넣고, 게임 화면에서 바꾸면 이 파일에 저장). 끄면 게임 설정을 따릅니다(게임을 새로 켜야 반영)");
+            FrameRateLockVSyncEntry = Category.CreateEntry("FrameRateLockVSync", true, description: "프레임 고정 시 수직동기화 켜기(게임 화면의 수직 동기화와 같은 값). 켜면 실제 프레임은 모니터 주사율을 따릅니다(120Hz 화면이면 120fps). 정확히 LockedFrameRate에 묶으려면 false");
+            LockedFrameRateEntry = Category.CreateEntry("LockedFrameRate", 120, description: "프레임 고정 시 목표 프레임(fps). 0 이하는 제한 없음. 게임 화면 선택지는 60·120·240·제한 없음(그 밖의 값은 적용은 되지만 화면에는 다르게 보임)");
             LogLevelEntry = Category.CreateEntry("LogLevel", "Auto", description: "로그 출력 수준 ('Auto', 'Silent', 'Error', 'Warning', 'Info', 'Verbose'). Auto 설정 시 UMPC(ROG Ally, Steam Deck 등)에서는 자동으로 Error(치명적 오류만) 레벨로 작동하여 불필요한 로그 출력이 완전히 차단(음소거)됩니다.");
 
             ConfigureLogLevel();
