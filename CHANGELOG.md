@@ -9,9 +9,9 @@ v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/
 
 ### 추가 · 개선
 - **BGA 소리(`시네마소리`) 기본값 복구** (`InputOverlay.Config*.cs`, `HwaBattleMediaController.Video.cs`): `시네마소리` 기본값을 다시 켬(`true`)으로 되돌렸습니다(`config.txt` v11). BGM과 겹쳐 들릴 때는 `save custom key/config.txt`에서 `시네마소리=false`로 끌 수 있습니다.
-- **BGM·BGA 길이가 달라도 자동 동기화** (`Core/BgaSyncRules.cs`, `HwaSyncManager.cs`, `HwaBattleMediaController.Lifecycle.cs`):
-  - BGM 길이와 BGA 길이가 다를 때(0.25x~4.0x 범위) `videoDuration / bgmDuration` 비율로 기준 재생 속도와 예상 위치를 계산해 처음부터 끝까지 맞춰 재생합니다(드리프트 보정·일시정지 복귀도 기준 배속 유지).
-  - BGM의 25% 미만인 짧은 영상은 기존처럼 1:1 루프 재생으로 유지하고, 거의 같은 길이(`±0.5초` 이내)는 비루프 1:1 재생으로 끝에서 0초로 튀지 않게 했습니다.
+- **BGM·BGA 길이가 달라도 표준 리듬게임 방식으로 동기화** (`Core/BgaSyncRules.cs`, `HwaManifest.cs`, `HwaManifestLoader.cs`, `HwaSyncManager.cs`, `HwaBattleMediaController.Lifecycle.cs`):
+  - 영상 배속을 비틀지 않고 항상 1:1 원속도로 재생하며, BGM보다 짧은 일반 BGA가 끝났을 때 0초로 갑자기 루프 점프하지 않고 마지막 프레임에서 자연스럽게 멈춥니다(BGM의 25% 미만인 짧은 영상만 자동 루프).
+  - 곡별 `hwa info.txt`에 `BGA 오프셋`(초 또는 `51ms` 같은 ms 단위, 양수면 앞부분 스킵·음수면 시작 대기)과 `BGA 루프`(true/false)를 지정할 수 있습니다.
 
 ### 고침
 - **시네마를 켜면 펫과 캐릭터 그림자가 BGA에 가려지던 문제**: BGA 정렬 레이어로 쓴 `Background`가 이 게임에 없어 `Default` 순서 -17로 들어갔고, 펫(-20)·그림자(-21)보다 위에 그려졌습니다. BGA를 `Default` 순서 -22로 내렸습니다(씬 1~12 배경 -27 이하·피버 배경 -23 이하는 그대로 가림). 12번 씬의 앞쪽 조명(`s12_light_near`)은 이제 BGA 위에 보입니다.
