@@ -98,7 +98,6 @@ namespace muse_dash_test
                 videoPlayer.waitForFirstFrame = true;
                 videoPlayer.url = mp4Path;
                 videoPlayer.isLooping = true;
-                ActiveMp4Path = mp4Path;
                 // 여기(레디·고)서는 디코더만 준비합니다. 재생은 게임이 음악을 시작한 뒤 BGM 위치에서 시작합니다
                 // (HwaSyncManager.TryStartVideoAtMusicTime). 예전에는 여기서 Play()해 음악보다 수 초 먼저 흘렀습니다.
                 videoStartedAtMusic = false;
@@ -153,7 +152,6 @@ namespace muse_dash_test
             }
             activeVideoPlayer = null;
             activeVideoQuad = null;
-            ActiveMp4Path = null;
             HwaSyncManager.SetBgaPlayer(null);
 
             if (mainCam != null)
