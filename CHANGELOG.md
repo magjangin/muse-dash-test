@@ -3,9 +3,9 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
-## [Unreleased]
+## [0.18.1] - 2026-12-12
 
-아직 릴리즈하지 않은 변경입니다(`ModInfo.Version`은 0.18.0 그대로, 사용자 요청). 다음 릴리즈 때 이 항목 제목을 새 버전으로 바꾸십시오.
+BGA 정렬 순서 수정, `시네마소리` 기본값 복구, 식스타게이트 레거시 모드(`sxtg2`) BGA-BGM 동기화 이식(Release 빌드 경고 0, 로직 테스트 332개 통과).
 
 ### 추가 · 개선
 - **BGA 소리(`시네마소리`) 기본값 복구** (`InputOverlay.Config*.cs`, `HwaBattleMediaController.Video.cs`): `시네마소리` 기본값을 다시 켬(`true`)으로 되돌렸습니다(`config.txt` v11). BGM과 겹쳐 들릴 때는 `save custom key/config.txt`에서 `시네마소리=false`로 끌 수 있습니다.
