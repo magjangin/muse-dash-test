@@ -19,8 +19,10 @@ namespace muse_dash_test
     ///
     /// <para><b>주의</b>: Unity는 수직동기화가 켜져 있으면(<c>vSyncCount &gt; 0</c>) <c>targetFrameRate</c>를 무시하고
     /// 모니터 주사율에 맞춥니다. 즉 120Hz 화면에서는 120fps, 60Hz 화면에서는 60fps입니다. 정확히 120에 묶고 싶으면
-    /// <c>FrameRateLockVSync = false</c>로 두십시오. 게임 그래픽 설정 화면에서 값을 바꿔도 곧바로 이 값으로 되돌아갑니다
-    /// (화면의 표시는 바뀐 채로 남음). 끄려면 <c>EnableFrameRateLock = false</c>.</para>
+    /// <c>FrameRateLockVSync = false</c>로 두십시오. 끄려면 <c>EnableFrameRateLock = false</c>.</para>
+    ///
+    /// <para><b>게임 설정 화면과의 동기화</b>(v0.18.0): 시작 때 이 값을 게임 저장소에 써 넣고, 게임 화면에서 바꾸면 그 값을 모드 설정에
+    /// 저장합니다(<see cref="FrameRateGameSync"/>). 그래서 여기서 덮어쓰는 값과 게임 화면 표시가 항상 같습니다.</para>
     /// </summary>
     internal static class FrameRateLock
     {
