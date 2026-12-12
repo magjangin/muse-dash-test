@@ -426,6 +426,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `HealthBarFinder.cs` | 배틀 체력바 오브젝트 탐색(이름 후보 + 캐시) |
 | `HealthBarSearchGate.cs` | 체력바 검색 중단 게이트(순수 로직). 배틀 화면이 뜬 뒤 5초 동안 체력바를 한 번도 못 찾은 판(공식 퀴즈 기믹 곡 레전드 모드 등)은 `HywStageManager`의 체력바 검색을 멈춰 씬 전체 `GameObject.Find` 반복 렉을 막습니다. 한 번 찾은 판은 계속 검색. 로직 테스트 대상. |
 | `CustomContentIds.cs` · `CustomPlaySession.cs` · `SongAudioFiles.cs` · `GameBgmSource.cs` | 가상 uid 규칙, 현재 곡 세션, 곡 폴더 음원 선택, 게임 BGM 소스 참조(이름으로 찾지 않음) |
+| `FrameRateSyncRules.cs` | 프레임 고정 값 ↔ 게임 그래픽 설정 값 변환 규칙(제한 없음 `-1`, `vsync_sets` "True"/"False", 게임 화면 선택지 60·120·240·제한 없음). 게임 비의존, 로직 테스트 대상 |
 | `CustomQuizQuestionParser.cs` | 2025 만우절 퀴즈 배틀(`84-0` 숙주) 활성화 판정 및 커스텀 문항 파일(`questions.txt`/`quiz.txt`) 파서(게임 비의존) |
 
 ### `Patches/` 폴더·이름 규칙
@@ -499,6 +500,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | `Home/PnlMenuBgmStopPatch.cs` | 메인 메뉴로 나가면 커스텀 메뉴 BGM 정지 |
 | `Home/DisableUpdateNoticePatch.cs` | 버전 점검·업데이트 안내창 차단(모드 프리패스, HANDOVER_NOTES.md 참고) |
 | `Setting/FrameRateLockPatches.cs` | 수직동기화·목표 프레임 고정(기본 수직동기화 켬·120fps, `EnableFrameRateLock`/`FrameRateLockVSync`/`LockedFrameRate`). 게임이 값을 바꾸는 `GraphicSettings.SetFps`(시작·그래픽 설정)와 `FrameRateLimiter.Start`(60fps 상한) 뒤, 그리고 씬 로드마다 다시 씌움 |
+| `Setting/FrameRateGameSync.cs` | 프레임 고정 설정과 게임 그래픽 설정 화면 동기화(v0.18.0). 시작 때 `MainManager.InitGraphic` Prefix로 모드 값을 `DataHelper.fps`·`vsync_sets`에 써 넣고, `GraphicSettingSelect.OnFpsChange`·`PnlGraphicSetting.OnFpsChanged`/`OnVSyncSettingChanged` 뒤 게임 값을 `MelonPreferences.cfg`에 저장·적용 |
 | `Stage/HiddenUnlockGuide.cs` · `HiddenUnlockGuide.Placement.cs` | 히든 해금 조건 한 줄 표시와 배치(마스크·캔버스 순서, CHECKLIST 1절) |
 | `Stage/PnlPreparationPatch.cs` · `PnlRecordPatch.cs` · `PnlStagePatch.cs` | 곡 준비(`OnEnable`·최고 기록 다운로드)·기록(`RefreshRecord`)·곡 선택 화면 훅 |
 | `Stage/PnlStagePatchHelper.cs` · `PnlStagePatchHelper.TextDebug.cs` | 곡 선택 화면 태그 제목·검색·진단 헬퍼와 현재 곡 UID 직접 읽기(세션 값이 빌 때만) |
