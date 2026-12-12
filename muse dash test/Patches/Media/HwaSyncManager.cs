@@ -22,8 +22,10 @@ namespace muse_dash_test
         private const float SyncCheckInterval = 0.1f;
         private const float VideoSeekCooldown = 2.0f;
         private static VideoPlayer cachedBgaPlayer = null;
-        private static float currentBaseSpeed = 1f;
-        public static float CurrentBaseSpeed => currentBaseSpeed;
+        private static float cachedBgaOffsetSeconds = 0f;
+        private static bool? cachedBgaLoopOverride = null;
+        private static bool waitingForOffsetStart = false;
+        public static bool IsWaitingForOffsetStart => waitingForOffsetStart;
         // 배틀 로드(ResetState)에서 켜고 StopMedia/씬 전환에서 꺼, 커스텀 곡을 선택한 채 메뉴에 머무는 동안
         // 매 프레임 PnlBattle.instance IL2CPP 조회가 일어나지 않게 차단합니다.
         private static bool battleActive = false;
@@ -59,7 +61,9 @@ namespace muse_dash_test
             syncCooldownTimer = 0f;
             syncCheckTimer = 0f;
             cachedBgaPlayer = null;
-            currentBaseSpeed = 1f;
+            cachedBgaOffsetSeconds = 0f;
+            cachedBgaLoopOverride = null;
+            waitingForOffsetStart = false;
             cachedProgressSlider = null;
             cachedProgressSliderGo = null;
             cachedProgressSliderFound = false;
@@ -109,7 +113,8 @@ namespace muse_dash_test
                 syncCheckTimer = 0f;
 
                 if (Time.timeScale <= 0f) return;
-                if (bgaPlayer == null || !bgaPlayer.isPrepared || !bgaPlayer.isPlaying) return;
+                if (bgaPlayer == null || !bgaPlayer.isPrepared) return;
+                if (!bgaPlayer.isPlaying && !waitingForOffsetStart) return;
 
                 CorrectVideoDrift(bgaPlayer);
             }
@@ -214,24 +219,39 @@ namespace muse_dash_test
             if (Time.timeScale <= 0f) return; // 일시정지 중에는 시작하지 않습니다
             if (!TryGetMasterPlaybackTime(out float masterTime, out float bgmDuration)) return;
 
+            var manifest = HwaResourceManager.GetManifest(CustomPlaySession.Current.LastKnownMusicUid);
+            cachedBgaOffsetSeconds = manifest?.BgaOffsetSeconds is double off && double.IsFinite(off) ? (float)off : 0f;
+            cachedBgaLoopOverride = manifest?.BgaLoop;
+
             HwaBattleMediaController.videoStartedAtMusic = true;
             float videoDuration = (float)bgaPlayer.length;
-            BgaSyncPlan plan = BgaSyncRules.ComputePlan(masterTime, bgmDuration, videoDuration);
-            currentBaseSpeed = plan.BaseSpeed;
+            BgaSyncPlan plan = BgaSyncRules.ComputePlan(masterTime, bgmDuration, videoDuration, cachedBgaOffsetSeconds, cachedBgaLoopOverride);
             bgaPlayer.isLooping = plan.IsLooping;
+            bgaPlayer.playbackSpeed = 1f;
+
+            string offsetNote = Math.Abs(cachedBgaOffsetSeconds) > 0.0005f ? $", 오프셋={cachedBgaOffsetSeconds:+0.000;-0.000}s" : string.Empty;
+            string lengthNote = float.IsFinite(bgmDuration) && bgmDuration > 0.5f && float.IsFinite(videoDuration) && videoDuration > 0.5f
+                ? $" (BGM={bgmDuration:F1}s, BGA={videoDuration:F1}s, {(plan.IsLooping ? "루프" : "비루프")}{offsetNote})"
+                : string.Empty;
+
+            if (plan.ShouldWait)
+            {
+                waitingForOffsetStart = true;
+                bgaPlayer.time = 0;
+                if (bgaPlayer.isPlaying) bgaPlayer.Pause();
+                ResetDriftStats();
+                ModLogger.Msg($"[Sync.BGA] 오프셋 대기로 BGA 시작 보류: bgm.time={masterTime:F3}s{lengthNote}");
+                return;
+            }
+
+            waitingForOffsetStart = false;
             if (float.IsFinite(plan.ExpectedVideoTime) && plan.ExpectedVideoTime > 0.001f) bgaPlayer.time = plan.ExpectedVideoTime;
-            bgaPlayer.playbackSpeed = plan.BaseSpeed;
             bgaPlayer.Play();
             // 시작 시크가 끝날 때까지 video.time은 0을 돌려줍니다. 바로 보정하면 같은 위치로 한 번 더 시크했습니다
             // (2026-11-21 실기: 시작 35ms 뒤 "오차 -1.285초" 시크). 시크 대기 시간만큼 보정을 쉽니다.
             syncCooldownTimer = VideoSeekCooldown;
             ResetDriftStats();
-            string scaleNote = plan.IsRateScaled
-                ? $" (BGM={bgmDuration:F1}s, BGA={videoDuration:F1}s, 배율={plan.BaseSpeed:F3}x)"
-                : (float.IsFinite(bgmDuration) && bgmDuration > 0.5f && float.IsFinite(videoDuration) && videoDuration > 0.5f
-                    ? $" (BGM={bgmDuration:F1}s, BGA={videoDuration:F1}s, {(plan.IsLooping ? "루프" : "1:1")})"
-                    : string.Empty);
-            ModLogger.Msg($"[Sync.BGA] 음악 시작에 맞춰 BGA 재생 시작: bgm.time={masterTime:F3}s, video.time→{plan.ExpectedVideoTime:F3}s{scaleNote}");
+            ModLogger.Msg($"[Sync.BGA] 음악 시작에 맞춰 BGA 재생 시작: bgm.time={masterTime:F3}s, video.time→{plan.ExpectedVideoTime:F3}s{lengthNote}");
         }
 
         private const float DriftReportInterval = 30f;
@@ -264,23 +284,35 @@ namespace muse_dash_test
             float videoDuration = (float)bgaPlayer.length;
             if (!float.IsFinite(videoDuration) || videoDuration <= 0.5f || !TryGetMasterPlaybackTime(out float masterTime, out float bgmDuration)) return;
 
-            BgaSyncPlan plan = BgaSyncRules.ComputePlan(masterTime, bgmDuration, videoDuration);
-            currentBaseSpeed = plan.BaseSpeed;
+            BgaSyncPlan plan = BgaSyncRules.ComputePlan(masterTime, bgmDuration, videoDuration, cachedBgaOffsetSeconds, cachedBgaLoopOverride);
             if (bgaPlayer.isLooping != plan.IsLooping)
             {
                 bgaPlayer.isLooping = plan.IsLooping;
             }
 
+            if (waitingForOffsetStart)
+            {
+                if (plan.ShouldWait) return;
+
+                waitingForOffsetStart = false;
+                if (float.IsFinite(plan.ExpectedVideoTime) && plan.ExpectedVideoTime > 0.001f) bgaPlayer.time = plan.ExpectedVideoTime;
+                bgaPlayer.playbackSpeed = 1f;
+                bgaPlayer.Play();
+                syncCooldownTimer = VideoSeekCooldown;
+                ModLogger.Msg($"[Sync.BGA] 오프셋 도달로 BGA 재생 시작: bgm.time={masterTime:F3}s, video.time→{plan.ExpectedVideoTime:F3}s");
+                return;
+            }
+
             float currentVideoTime = (float)bgaPlayer.time;
             BgaDriftCorrection correction = BgaSyncRules.ComputeDriftCorrection(plan, currentVideoTime, videoDuration);
-            if (correction.Kind == BgaDriftActionKind.Skip) return;
+            if (correction.Kind == BgaDriftActionKind.Skip || correction.Kind == BgaDriftActionKind.WaitAtStart) return;
 
             RecordDrift(correction.AbsDiff);
 
             if (correction.Kind == BgaDriftActionKind.Seek)
             {
                 ModLogger.Msg($"[Sync.BGA] 오차가 커서 시크: 오차={correction.Diff:+0.000;-0.000}초 | 현재={currentVideoTime:F2}초 -> 기대={correction.TargetTime:F2}초");
-                bgaPlayer.playbackSpeed = correction.TargetSpeed;
+                bgaPlayer.playbackSpeed = 1f;
                 bgaPlayer.time = correction.TargetTime;
                 syncCooldownTimer = VideoSeekCooldown;
                 driftSeeks++;
