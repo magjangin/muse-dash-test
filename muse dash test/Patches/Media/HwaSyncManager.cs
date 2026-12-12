@@ -19,9 +19,14 @@ namespace muse_dash_test
     {
         private static float syncCooldownTimer = 0f;
         private static float syncCheckTimer = 0f;
-        private const float SyncCheckInterval = 0.1f;
+        private const float SyncCheckInterval = 0.2f;
         private const float VideoSeekCooldown = 2.0f;
         private static VideoPlayer cachedBgaPlayer = null;
+        private static float cachedVideoDuration = 0f;
+        private static bool cachedIsLooping = false;
+        private static bool cachedCanSetPlaybackSpeed = false;
+        private static float cachedPlaybackSpeed = 1f;
+        private static bool bgaEnded = false;
         // 배틀 로드(ResetState)에서 켜고 StopMedia/씬 전환에서 꺼, 커스텀 곡을 선택한 채 메뉴에 머무는 동안
         // 매 프레임 PnlBattle.instance IL2CPP 조회가 일어나지 않게 차단합니다.
         private static bool battleActive = false;
@@ -57,6 +62,11 @@ namespace muse_dash_test
             syncCooldownTimer = 0f;
             syncCheckTimer = 0f;
             cachedBgaPlayer = null;
+            cachedVideoDuration = 0f;
+            cachedIsLooping = false;
+            cachedCanSetPlaybackSpeed = false;
+            cachedPlaybackSpeed = 1f;
+            bgaEnded = false;
             cachedProgressSlider = null;
             cachedProgressSliderGo = null;
             cachedProgressSliderFound = false;
@@ -71,6 +81,7 @@ namespace muse_dash_test
         public static void NotifyResume()
         {
             syncCooldownTimer = Math.Max(syncCooldownTimer, 0.5f);
+            cachedPlaybackSpeed = 1f;
             ResetDriftStats();
         }
 
@@ -91,12 +102,17 @@ namespace muse_dash_test
                 // 아래 BGA 비디오 시작·싱크를 가로막지 않도록 분리합니다. 배틀 자체를 벗어난 경우에만 반환합니다.
                 if (!TryUpdateProgressBar()) return;
 
-                // BGA 시작은 매 프레임 확인합니다(음악 시작 순간을 놓치지 않게). 캐시된 참조라 BGA 없는 곡에서도 값쌉니다.
+                // BGA가 없는 곡은 진행바만 갱신하고 바로 반환해 타이머/IL2CPP 호출 비용을 0으로 유지합니다.
                 VideoPlayer bgaPlayer = GetOrFindBgaPlayer();
-                if (bgaPlayer != null && !HwaBattleMediaController.videoStartedAtMusic)
+                if (bgaPlayer == null) return;
+
+                if (!HwaBattleMediaController.videoStartedAtMusic)
                 {
                     TryStartVideoAtMusicTime(bgaPlayer);
+                    return;
                 }
+
+                if (bgaEnded) return;
 
                 syncCheckTimer += Time.deltaTime;
                 if (syncCheckTimer < SyncCheckInterval)
@@ -106,7 +122,7 @@ namespace muse_dash_test
                 syncCheckTimer = 0f;
 
                 if (Time.timeScale <= 0f) return;
-                if (bgaPlayer == null || !bgaPlayer.isPrepared || !bgaPlayer.isPlaying) return;
+                if (!bgaPlayer.isPrepared || !bgaPlayer.isPlaying) return;
 
                 CorrectVideoDrift(bgaPlayer);
             }
@@ -212,17 +228,21 @@ namespace muse_dash_test
             if (!TryGetMasterPlaybackTime(out float masterTime, out float bgmDuration)) return;
 
             HwaBattleMediaController.videoStartedAtMusic = true;
-            float videoDuration = (float)bgaPlayer.length;
-            bool isLooping = BgaSyncRules.ShouldLoop(bgmDuration, videoDuration);
-            bgaPlayer.isLooping = isLooping;
+            cachedVideoDuration = (float)bgaPlayer.length;
+            cachedIsLooping = BgaSyncRules.ShouldLoop(bgmDuration, cachedVideoDuration);
+            cachedCanSetPlaybackSpeed = bgaPlayer.canSetPlaybackSpeed;
+            cachedPlaybackSpeed = 1f;
+            bgaEnded = false;
 
-            float startTime = isLooping && float.IsFinite(videoDuration) && videoDuration > 0.5f
-                ? (masterTime % videoDuration)
-                : Math.Min(masterTime, float.IsFinite(videoDuration) && videoDuration > 0.5f ? videoDuration : masterTime);
+            bgaPlayer.isLooping = cachedIsLooping;
+
+            float startTime = cachedIsLooping && float.IsFinite(cachedVideoDuration) && cachedVideoDuration > 0.5f
+                ? (masterTime % cachedVideoDuration)
+                : Math.Min(masterTime, float.IsFinite(cachedVideoDuration) && cachedVideoDuration > 0.5f ? cachedVideoDuration : masterTime);
 
             if (float.IsFinite(startTime) && startTime > 0.001f) bgaPlayer.time = startTime;
-            if (bgaPlayer.canSetPlaybackSpeed) bgaPlayer.playbackSpeed = 1f;
-            bgaPlayer.SetDirectAudioMute(0, !InputOverlay.enableCinemaAudio);
+            if (cachedCanSetPlaybackSpeed) bgaPlayer.playbackSpeed = 1f;
+            bgaPlayer.SetDirectAudioMute(0, !(ModConfig.EnableCinemaAudio && InputOverlay.enableCinemaAudio));
             bgaPlayer.Play();
             // 시작 시크가 끝날 때까지 video.time은 0을 돌려줍니다. 시크 대기 시간만큼 보정을 쉽니다.
             syncCooldownTimer = VideoSeekCooldown;
@@ -256,18 +276,17 @@ namespace muse_dash_test
             // 시크/일시정지 복귀 직후(쿨다운 중)에는 video.time이 아직 옛 값이라 보정·통계 모두 건너뜁니다.
             if (syncCooldownTimer > 0f) return;
 
-            float videoDuration = (float)bgaPlayer.length;
-            if (!float.IsFinite(videoDuration) || videoDuration <= 0.5f || !TryGetMasterPlaybackTime(out float masterTime, out float bgmDuration)) return;
+            if (!float.IsFinite(cachedVideoDuration) || cachedVideoDuration <= 0.5f) return;
+            if (!TryGetMasterPlaybackTimeOnly(out float masterTime)) return;
 
-            bool isLooping = BgaSyncRules.ShouldLoop(bgmDuration, videoDuration);
-            if (bgaPlayer.isLooping != isLooping)
+            if (!cachedIsLooping && masterTime >= cachedVideoDuration)
             {
-                bgaPlayer.isLooping = isLooping;
+                bgaEnded = true;
+                return;
             }
 
             float currentVideoTime = (float)bgaPlayer.time;
-            float currentSpeed = bgaPlayer.canSetPlaybackSpeed ? bgaPlayer.playbackSpeed : 1f;
-            BgaSyncDecision decision = BgaSyncRules.Evaluate(currentVideoTime, masterTime, currentSpeed, videoDuration, isLooping);
+            BgaSyncDecision decision = BgaSyncRules.Evaluate(currentVideoTime, masterTime, cachedPlaybackSpeed, cachedVideoDuration, cachedIsLooping);
 
             if (decision.Kind == BgaSyncActionKind.Skip) return;
 
@@ -277,24 +296,30 @@ namespace muse_dash_test
             {
                 case BgaSyncActionKind.Seek:
                     bgaPlayer.time = decision.TargetTime;
-                    if (bgaPlayer.canSetPlaybackSpeed) bgaPlayer.playbackSpeed = 1.0f;
+                    if (cachedCanSetPlaybackSpeed && Math.Abs(cachedPlaybackSpeed - 1.0f) > 0.001f)
+                    {
+                        bgaPlayer.playbackSpeed = 1.0f;
+                        cachedPlaybackSpeed = 1.0f;
+                    }
                     syncCooldownTimer = VideoSeekCooldown;
                     driftSeeks++;
                     ModLogger.Msg($"[Sync.BGA] 하드 재동기화: BGA {currentVideoTime:F3} -> BGM {decision.TargetTime:F3} (차이 {decision.Diff:+0.000;-0.000})");
                     break;
 
                 case BgaSyncActionKind.SetSpeed:
-                    if (bgaPlayer.canSetPlaybackSpeed && Math.Abs(bgaPlayer.playbackSpeed - decision.TargetSpeed) > 0.001f)
+                    if (cachedCanSetPlaybackSpeed && Math.Abs(cachedPlaybackSpeed - decision.TargetSpeed) > 0.001f)
                     {
                         bgaPlayer.playbackSpeed = decision.TargetSpeed;
+                        cachedPlaybackSpeed = decision.TargetSpeed;
                         ModLogger.Verbose($"[Sync.BGA] 소프트 동기화: 속도 {decision.TargetSpeed:F3} (차이 {decision.Diff:F4})");
                     }
                     break;
 
                 case BgaSyncActionKind.RestoreSpeed:
-                    if (bgaPlayer.canSetPlaybackSpeed && Math.Abs(bgaPlayer.playbackSpeed - 1.0f) > 0.001f)
+                    if (cachedCanSetPlaybackSpeed && Math.Abs(cachedPlaybackSpeed - 1.0f) > 0.001f)
                     {
                         bgaPlayer.playbackSpeed = 1.0f;
+                        cachedPlaybackSpeed = 1.0f;
                         ModLogger.Verbose("[Sync.BGA] 동기화 안정: 속도 1.0 복귀");
                     }
                     break;
@@ -303,6 +328,8 @@ namespace muse_dash_test
 
         private static void RecordDrift(float absDiff)
         {
+            if (!ModLogger.IsLevelEnabled(ModLogLevel.Verbose)) return;
+
             driftSamples++;
             driftSumAbs += absDiff;
             if (absDiff > driftMaxAbs) driftMaxAbs = absDiff;
@@ -317,6 +344,20 @@ namespace muse_dash_test
             driftSumAbs = 0f;
             driftSamples = 0;
             driftSeeks = 0;
+        }
+
+        private static bool TryGetMasterPlaybackTimeOnly(out float masterTime)
+        {
+            masterTime = 0f;
+
+            AudioSource bgmSource = HwaBattleMediaController.ActiveAudioSource;
+            if (bgmSource != null && bgmSource.isPlaying)
+            {
+                masterTime = bgmSource.time;
+                return float.IsFinite(masterTime) && masterTime >= 0f;
+            }
+
+            return TryReadStagePlaybackTime(out masterTime);
         }
 
         private static bool TryGetMasterPlaybackTime(out float masterTime, out float bgmDuration)

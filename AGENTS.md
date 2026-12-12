@@ -11,6 +11,7 @@
 
 # 인수인계 요약 (Handover)
 
+> 2026-12-12 v0.18.2: BGA 소리 토글 `MelonPreferences.cfg`(`EnableCinemaAudio`, 기본 `true`) 추가 및 `HwaSyncManager` 동기화 경량화(주기 `0.2s`, `length`·`isLooping`·`canSetPlaybackSpeed`·`playbackSpeed` 시작 시 1회 캐싱으로 보정당 IL2CPP 호출 2회로 축소, 영상 끝 도달·BGA 없음 즉시 스킵, `Verbose` 아닐 때 통계 생략). Release 빌드 경고 0, 로직 테스트 332개 통과.
 > 2026-12-12 v0.18.1: 시네마(BGA) 개선 및 릴리즈. ① BGA 쿼드 `Default`/-22(펫·그림자 아래). ② `시네마소리` 기본값 `true` 복구(`config.txt` v11, `false`로 끌 수 있음). ③ 식스타게이트 레거시 모드(`sxtg2` `BGABGMSyncHook`)의 `0.1초` 주기 하드 시크(`>0.5초`)·소프트 동기화(`±2%`/`±5%`, 히스테리시스 `0.05s`/`0.01s`) 이식 및 BGM 25% 이상 BGA 비루프 끝 정지(`BgaSyncRules`). Release 빌드 경고 0, 로직 테스트 332개 통과.
 > 2026-12-12 v0.18.0: 프레임 고정 설정과 게임 '화면조정'(프레임·수직 동기화) 양방향 동기화(`FrameRateGameSync`, 규칙 `FrameRateSyncRules`): 시작 때 cfg 값을 `DataHelper.fps`·`vsync_sets`에 써 넣고(`MainManager.InitGraphic` Prefix), 게임 화면에서 바꾸면 cfg에 저장. 게임 화면 프레임 선택지는 60·120·240·제한 없음. 게임 실행으로 시작 동기화·오류 0건 확인, 화면 표시·화면 변경 저장은 미확인. 로직 테스트 328개.
 > 2026-12-11 v0.17.77: 71~85차 전수 감사 15회를 `v0.17.63`~`v0.17.77`로 각각 릴리즈(Release 빌드 경고 0, 로직 테스트 327개 통과, `CODE_REFERENCE`·링크 검증 통과, 인게임 실기 미확인). 주요 개선: `FrameRateLock` `NoInlining` JIT 경계 격리, 오프라인 샌드박스·스킨·준비화면·커버·승리배너·체력바 예외 `ErrorOnce`/`WarningOnce` 통일, `ProgressBarPatch`·`JudgmentBar`·`InputOverlay.Colors`·`AgingCurveOverlay`·`HiddenUnlockGuide` 관리 코드 `System.Math` 전환, `HwaBattleMediaController`·`PnlMusicDiagnostics`·`InputOverlay.Config*`·`HwaMenuBgmController` 불필요한 `.ToLowerInvariant()`/문자열 할당 제거, `HwaSyncManager` 비-배틀 프레임 `Time.deltaTime` 호출 제거, `AccuracyMath` 음수/범위 클램프 및 단위 테스트 2종 추가.
