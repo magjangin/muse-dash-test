@@ -89,8 +89,8 @@ namespace muse_dash_test
                 videoPlayer.targetMaterialRenderer = renderer;
                 videoPlayer.targetMaterialProperty = "_MainTex";
                 // 항상 Direct 출력으로 준비하되 SetDirectAudioMute로 음소거를 제어하면
-                // 배틀 도중(F6 또는 config.txt 변경)에도 재시작 없이 즉시 BGA 소리를 켜고 끌 수 있습니다.
-                bool cinemaAudio = InputOverlay.enableCinemaAudio;
+                // MelonPreferences(EnableCinemaAudio) 또는 config.txt(시네마소리) 변경 시에도 즉시 BGA 소리를 켜고 끌 수 있습니다.
+                bool cinemaAudio = ModConfig.EnableCinemaAudio && InputOverlay.enableCinemaAudio;
                 videoPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
                 videoPlayer.SetDirectAudioMute(0, !cinemaAudio);
                 videoPlayer.playOnAwake = false;
@@ -180,7 +180,7 @@ namespace muse_dash_test
                 VideoPlayer vp = GetActiveVideoPlayer();
                 if (vp != null)
                 {
-                    vp.SetDirectAudioMute(0, !enabled);
+                    vp.SetDirectAudioMute(0, !(ModConfig.EnableCinemaAudio && enabled));
                 }
             }
             catch (Exception ex)

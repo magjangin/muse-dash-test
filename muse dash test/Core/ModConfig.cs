@@ -24,6 +24,7 @@ namespace muse_dash_test
         public static MelonPreferences_Entry<bool> AutoPlayEntry { get; private set; }
         public static MelonPreferences_Entry<bool> ForcePerfectEntry { get; private set; }
         public static MelonPreferences_Entry<bool> BattleMediaEntry { get; private set; }
+        public static MelonPreferences_Entry<bool> CinemaAudioEntry { get; private set; }
         public static MelonPreferences_Entry<bool> SpineSkinEntry { get; private set; }
         public static MelonPreferences_Entry<bool> MobileTouchEntry { get; private set; }
         public static MelonPreferences_Entry<bool> AgingCurveEntry { get; private set; }
@@ -48,6 +49,8 @@ namespace muse_dash_test
         public static bool EnableAutoPlay => AutoPlayEntry?.Value ?? true;
         public static bool EnableForcePerfect => ForcePerfectEntry?.Value ?? true;
         public static bool EnableBattleMedia => BattleMediaEntry?.Value ?? true;
+        /// <summary>BGA 동영상에 든 소리(오디오 트랙)를 함께 낼지 여부입니다. config.txt의 '시네마소리'와 함께 적용됩니다.</summary>
+        public static bool EnableCinemaAudio => CinemaAudioEntry?.Value ?? true;
         public static bool EnableSpineSkin => SpineSkinEntry?.Value ?? true;
         public static bool EnableMobileTouch => MobileTouchEntry?.Value ?? true;
         public static bool EnableAgingCurve => AgingCurveEntry?.Value ?? true;
@@ -100,6 +103,7 @@ namespace muse_dash_test
             AutoPlayEntry = Category.CreateEntry("EnableAutoPlay", true, description: "오토 플레이 기능 패치 활성화");
             ForcePerfectEntry = Category.CreateEntry("EnableForcePerfect", true, description: "강제 올 퍼펙트 (All-Perfect Parameter Mod) 기능 활성화");
             BattleMediaEntry = Category.CreateEntry("EnableBattleMedia", true, description: "배틀 커스텀 BGA 비디오/미디어 재생기 활성화");
+            CinemaAudioEntry = Category.CreateEntry("EnableCinemaAudio", true, description: "BGA 동영상에 든 소리도 함께 재생할지 여부 (false면 음소거, config.txt '시네마소리'와 함께 적용)");
             SpineSkinEntry = Category.CreateEntry("EnableSpineSkin", true, description: "Spine 커스텀 스킨 텍스처/아틀라스 주입 활성화");
             MobileTouchEntry = Category.CreateEntry("EnableMobileTouch", true, description: "모바일 터치 조작 모드 및 마우스-터치 브릿지 기능 활성화");
             AgingCurveEntry = Category.CreateEntry("EnableAgingCurve", true, description: "에이징 커브 진단 재미 모드 기능 활성화 (실제 켜고 끄기는 config.txt의 '에이징커브진단' 사용)");
