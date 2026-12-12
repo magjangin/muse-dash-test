@@ -9,11 +9,9 @@ v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/
 
 ### 추가 · 개선
 - **BGA 소리(`시네마소리`) 기본값 복구** (`InputOverlay.Config*.cs`, `HwaBattleMediaController.Video.cs`): `시네마소리` 기본값을 다시 켬(`true`)으로 되돌렸습니다(`config.txt` v11). BGM과 겹쳐 들릴 때는 `save custom key/config.txt`에서 `시네마소리=false`로 끌 수 있습니다.
-- **BGM·BGA 길이가 달라도 자동·수동 동기화 (Cinema 이식 수준)** (`Core/BgaAutoSyncAnalyzer.cs`, `Patches/Media/BgaAutoSyncService.cs`, `Core/BgaSyncRules.cs`, `HwaManifest*.cs`, `HwaSyncManager.cs`, `HwaBattleMediaController*.cs`):
-  - **자동 파형 싱크:** BGA(`.mp4`)에 오디오가 있으면 백그라운드에서 `ffmpeg`로 BGM(`.ogg`)과 파형 교차상관(NCC)을 비교해 길이·인트로 차이가 있어도 정확한 오프셋을 자동 계산하고 `save custom key/bga_sync_cache.txt`에 영구 캐싱합니다.
-  - **표준 1:1 재생 및 끝 정지:** 영상 배속을 비틀지 않고 1:1 원속도로 재생하며, BGM보다 짧은 일반 BGA는 끝에서 0초로 튀지 않고 마지막 프레임에서 멈춥니다(BGM 25% 미만 짧은 영상만 자동 루프).
-  - **실시간 제어(배틀 중):** `F6`으로 BGA 소리 즉시 켜기/끄기(`SetDirectAudioMute`, 재시작 불필요), `F7`/`F8`로 오프셋 `±50ms`(`Shift` 시 `±10ms`) 실시간 조절·저장, `F9`로 자동 싱크 재계산(`Shift+F9` 초기화).
-  - **곡별 수동 설정:** `hwa info.txt`에 `BGA 오프셋`(초 또는 `51ms` 등 ms 단위)과 `BGA 루프`(`true`/`false`)도 지정 가능합니다.
+- **식스타게이트 레거시 모드(`sxtg2` `BGABGMSyncHook`) BGA 동기화 이식** (`Core/BgaSyncRules.cs`, `HwaSyncManager.cs`):
+  - `0.1초` 간격으로 BGA와 BGM의 재생 시각 차이를 확인해 `0.5초` 초과 오차는 하드 시크 후 `1.0x` 복귀, `0.05초` 초과(조정 중에는 `0.01초` 초과) 오차는 `±2%` / `±5%` 속도로 부드럽게 맞춥니다.
+  - BGM의 25% 미만인 짧은 영상만 루프 재생하고, BGM보다 짧은 일반 BGA가 끝났을 때는 `0초`로 되감지 않습니다.
 
 ### 고침
 - **시네마를 켜면 펫과 캐릭터 그림자가 BGA에 가려지던 문제**: BGA 정렬 레이어로 쓴 `Background`가 이 게임에 없어 `Default` 순서 -17로 들어갔고, 펫(-20)·그림자(-21)보다 위에 그려졌습니다. BGA를 `Default` 순서 -22로 내렸습니다(씬 1~12 배경 -27 이하·피버 배경 -23 이하는 그대로 가림). 12번 씬의 앞쪽 조명(`s12_light_near`)은 이제 BGA 위에 보입니다.

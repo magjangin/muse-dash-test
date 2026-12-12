@@ -89,8 +89,8 @@ namespace muse_dash_test
                 }
 
                 VideoPlayer vp = GetActiveVideoPlayer();
-                // 음악 시작 전(카운트다운 중 일시정지)이나 음수 BGA 오프셋 대기 중에는 틀지 않습니다.
-                if (vp != null && videoStartedAtMusic && !HwaSyncManager.IsWaitingForOffsetStart)
+                // 음악 시작 전(카운트다운 중 일시정지)에는 틀지 않습니다. 시작은 HwaSyncManager가 BGM 위치에서 합니다.
+                if (vp != null && videoStartedAtMusic)
                 {
                     bool wasPlaying = vp.isPlaying;
                     bool wasPrepared = vp.isPrepared;
@@ -127,8 +127,6 @@ namespace muse_dash_test
             // 진행 중인 로드가 끝나도 재생하지 않도록 세대를 올리고 활성 로드 요청도 즉시 중단합니다.
             mediaGeneration++;
             StopActiveBattleCoroutine();
-            ActiveOggPath = null;
-            BgaAutoSyncService.InvalidatePending();
             // 진행바 기준 길이(ProgressBarPatch.Reset)는 여기서 지우지 않습니다. StopMedia 뒤에도 End까지 진행바가
             // 같은 분모로 차올라야 하고(예전엔 여기서 지워 채보 길이로 바뀌며 바가 툭 찼음), 다음 배틀의 ResetState가 지웁니다.
             HwaSyncManager.SetBattleActive(false);
