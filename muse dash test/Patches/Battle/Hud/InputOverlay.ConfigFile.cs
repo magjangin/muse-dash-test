@@ -55,7 +55,8 @@ namespace muse_dash_test
         // v8은 [8] 커스텀 캐릭터 스킨 섹션('캐릭터 커스텀 스킨' 한 줄)을 넣은 레이아웃입니다.
         // v9는 [9] 재미 모드 섹션('에이징커브진단')을 넣은 레이아웃입니다.
         // v10은 [5] 연출에 '시네마소리'(BGA 영상 소리, 기본 끔)를 넣은 레이아웃입니다.
-        private const int ConfigFormatVersion = 10;
+        // v11은 '시네마소리' 기본값을 켬으로 되돌린 레이아웃입니다.
+        private const int ConfigFormatVersion = 11;
 
         /// <summary>레이아웃 버전을 기록하는 주석 줄의 앞부분.</summary>
         private const string ConfigFormatMarkerPrefix = "config-format:";
@@ -278,9 +279,8 @@ namespace muse_dash_test
                 sb.AppendLine("#  [5] 연출");
                 sb.AppendLine(Rule);
                 sb.AppendLine("#  시네마 : 커스텀 곡의 BGA 동영상을 재생합니다.");
-                sb.AppendLine($"#  {CinemaAudioKey} : BGA 동영상에 든 소리도 함께 냅니다. 기본은 끔입니다.");
-                sb.AppendLine("#           영상에 곡 소리가 들어 있으면 BGM과 살짝 어긋난 채 겹쳐 두 번 들리므로,");
-                sb.AppendLine("#           싱크를 귀로 맞춰 볼 때만 켜세요. 곡을 새로 시작할 때 반영됩니다.");
+                sb.AppendLine($"#  {CinemaAudioKey} : BGA 동영상에 든 소리도 함께 냅니다. 기본은 켬입니다.");
+                sb.AppendLine("#           BGM과 겹쳐 들릴 때는 false로 끌 수 있습니다. 곡을 새로 시작할 때 반영됩니다.");
                 sb.AppendLine("#");
                 sb.AppendLine($"#  {GhostNotesKeyText}");
                 sb.AppendLine("#         : 고스트 노트가 판정선 근처에서 사라지지 않도록 투명도를 유지합니다.");

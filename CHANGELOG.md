@@ -3,12 +3,17 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
-## [Unreleased]
+## [0.18.1] - 2026-12-12
 
-아직 릴리즈하지 않은 변경입니다(`ModInfo.Version`은 0.18.0 그대로, 사용자 요청). 다음 릴리즈 때 이 항목 제목을 새 버전으로 바꾸십시오.
+BGA 정렬 순서 수정, `시네마소리` 기본값 복구, 식스타게이트 레거시 모드(`sxtg2`) BGA-BGM 동기화 이식(Release 빌드 경고 0, 로직 테스트 332개 통과).
+
+### 추가 · 개선
+- **BGA 소리(`시네마소리`) 기본값 복구** (`InputOverlay.Config*.cs`, `HwaBattleMediaController.Video.cs`): `시네마소리` 기본값을 다시 켬(`true`)으로 되돌렸습니다(`config.txt` v11). BGM과 겹쳐 들릴 때는 `save custom key/config.txt`에서 `시네마소리=false`로 끌 수 있습니다.
+- **식스타게이트 레거시 모드(`sxtg2` `BGABGMSyncHook`) BGA 동기화 이식** (`Core/BgaSyncRules.cs`, `HwaSyncManager.cs`):
+  - `0.1초` 간격으로 BGA와 BGM의 재생 시각 차이를 확인해 `0.5초` 초과 오차는 하드 시크 후 `1.0x` 복귀, `0.05초` 초과(조정 중에는 `0.01초` 초과) 오차는 `±2%` / `±5%` 속도로 부드럽게 맞춥니다.
+  - BGM의 25% 미만인 짧은 영상만 루프 재생하고, BGM보다 짧은 일반 BGA가 끝났을 때는 `0초`로 되감지 않습니다.
 
 ### 고침
-- **시네마(BGA)를 켜면 곡이 두 번 들리던 문제** (`HwaBattleMediaController.Video.cs`, `InputOverlay.Config*.cs`): BGA 영상(mp4)에 든 곡 오디오가 BGM과 함께 나와, 영상 쪽이 수십 ms 어긋나면 메아리처럼 들렸습니다(유령열차: 51ms). 영상 소리는 이제 기본으로 끄고, `save custom key/config.txt`의 새 항목 `시네마소리=true`일 때만 냅니다(곡을 새로 시작할 때 반영). config.txt는 시작 때 설정값을 유지한 채 새 항목이 들어간 형식(v10)으로 다시 써집니다.
 - **시네마를 켜면 펫과 캐릭터 그림자가 BGA에 가려지던 문제**: BGA 정렬 레이어로 쓴 `Background`가 이 게임에 없어 `Default` 순서 -17로 들어갔고, 펫(-20)·그림자(-21)보다 위에 그려졌습니다. BGA를 `Default` 순서 -22로 내렸습니다(씬 1~12 배경 -27 이하·피버 배경 -23 이하는 그대로 가림). 12번 씬의 앞쪽 조명(`s12_light_near`)은 이제 BGA 위에 보입니다.
 
 ## [0.18.0] - 2026-12-12

@@ -25,6 +25,8 @@ namespace muse_dash_test
         private static readonly string[] Diff4Tokens = { "난이도4", "difficulty4" };
         private static readonly string[] Diff5Tokens = { "난이도5", "difficulty5" };
         private static readonly string[] DelayTokens = { "delay", "지연" };
+        private static readonly string[] BgaOffsetTokens = { "bga오프셋", "시네마오프셋", "영상오프셋", "bgaoffset", "cinemaoffset", "videooffset", "bga싱크", "시네마싱크", "영상싱크" };
+        private static readonly string[] BgaLoopTokens = { "bga루프", "시네마루프", "영상루프", "bgaloop", "cinemaloop", "videoloop" };
         private static readonly string[] OffsetTokens = { "offset", "오프셋", "싱크" };
 
         private static string[][] BuildDifficultyBmsTokens()
@@ -212,6 +214,8 @@ namespace muse_dash_test
             if (TryApplyInt(normalizedKey, value, v => manifest.Difficulty4 = v, Diff4Tokens)) return;
             if (TryApplyInt(normalizedKey, value, v => manifest.Difficulty5 = v, Diff5Tokens)) return;
             if (TryApplyDouble(normalizedKey, value, v => manifest.Delay = v, DelayTokens)) return;
+            if (TryApplySeconds(normalizedKey, value, v => manifest.BgaOffsetSeconds = v, BgaOffsetTokens)) return;
+            if (TryApplyBool(normalizedKey, value, v => manifest.BgaLoop = v, BgaLoopTokens)) return;
             if (TryApplyDouble(normalizedKey, value, v => manifest.Offset = v, OffsetTokens)) return;
 
             // 어떤 항목에도 걸리지 않은 줄은 오타일 가능성이 높습니다. 예전에는 조용히 버려서
@@ -275,6 +279,13 @@ namespace muse_dash_test
         {
             if (!ContainsAny(normalizedKey, tokens)) return false;
             apply(TryParseNullableDouble(value));
+            return true;
+        }
+
+        private static bool TryApplySeconds(string normalizedKey, string value, Action<double?> apply, params string[] tokens)
+        {
+            if (!ContainsAny(normalizedKey, tokens)) return false;
+            apply(TryParseNullableSeconds(value));
             return true;
         }
 
@@ -374,6 +385,33 @@ namespace muse_dash_test
                 && !double.IsInfinity(parsed))
             {
                 return parsed;
+            }
+
+            return null;
+        }
+
+        internal static double? TryParseNullableSeconds(string value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            string trimmed = value.Trim();
+            if (trimmed.Equals("null", StringComparison.OrdinalIgnoreCase)) return null;
+
+            bool isMs = false;
+            if (trimmed.EndsWith("ms", StringComparison.OrdinalIgnoreCase))
+            {
+                isMs = true;
+                trimmed = trimmed.Substring(0, trimmed.Length - 2).Trim();
+            }
+            else if (trimmed.EndsWith("s", StringComparison.OrdinalIgnoreCase))
+            {
+                trimmed = trimmed.Substring(0, trimmed.Length - 1).Trim();
+            }
+
+            if (double.TryParse(trimmed, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double parsed)
+                && !double.IsNaN(parsed)
+                && !double.IsInfinity(parsed))
+            {
+                return isMs ? parsed / 1000.0 : parsed;
             }
 
             return null;
