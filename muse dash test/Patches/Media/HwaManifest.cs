@@ -28,6 +28,18 @@ namespace muse_dash_test
         public double? Offset;
 
         /// <summary>
+        /// BGA 동영상의 시작 오프셋(초). `hwa info.txt`의 'BGA 오프셋' / '시네마 오프셋'입니다(`50ms`처럼 ms 단위도 지원).
+        /// 양수면 BGA 앞부분을 건너뛰어 더 앞당겨 시작하고, 음수면 BGM 시작 후 그 시간만큼 기다렸다가 시작합니다.
+        /// </summary>
+        public double? BgaOffsetSeconds;
+
+        /// <summary>
+        /// BGA 동영상을 반복 재생할지. `hwa info.txt`의 'BGA 루프' / '시네마 루프'입니다.
+        /// 적지 않으면 null이며, BGM의 25% 미만인 짧은 영상만 자동 루프합니다.
+        /// </summary>
+        public bool? BgaLoop;
+
+        /// <summary>
         /// 이 커스텀 곡에서 고스트 노트(UID `xx=17`)를 판정선까지 보이게 할지.
         /// `hwa info.txt`의 '커스텀 곡 고스트 노트 보이기'입니다. 적지 않으면 null이고,
         /// 그때는 공식곡용 전역 설정(`config.txt`)을 그대로 따릅니다.
