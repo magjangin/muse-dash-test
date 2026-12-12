@@ -51,10 +51,9 @@ namespace muse_dash_test
         // 오토플레이 강제 여부. config.txt의 '오토플레이' 값이 시작 직후 첫 로드부터 반영됩니다.
         public static bool forceAutoPlay = false;
         public static bool enableCinema = true;
-        // BGA 영상(mp4)에 든 소리를 낼지. 기본은 끔: 영상 속 곡 오디오가 BGM(ogg)과 몇십 ms 어긋난 채 겹쳐
-        // 같은 곡이 두 번 들렸습니다(2026-12-12 유령열차, 영상 오디오가 BGM보다 51ms 늦음). 싱크를 귀로 볼 때만 켭니다.
+        // BGA 영상(mp4)에 든 소리를 낼지. 기본은 켬입니다(config.txt '시네마소리=false'로 끌 수 있습니다).
         // VideoPlayer는 준비(Prepare) 때 출력 방식이 정해지므로 곡을 새로 시작할 때 반영됩니다.
-        public static bool enableCinemaAudio = false;
+        public static bool enableCinemaAudio = true;
 
         // 판정 강제(올 퍼펙트) 설정. 오토플레이와 무관하게, 입력은 사람이 그대로 하고
         // 게임에 "기록되는 판정"만 Perfect로 승격시킵니다. (<see cref="ForcePerfectState"/>)

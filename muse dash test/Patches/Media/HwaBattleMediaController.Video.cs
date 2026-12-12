@@ -88,11 +88,8 @@ namespace muse_dash_test
                 videoPlayer.renderMode = VideoRenderMode.MaterialOverride;
                 videoPlayer.targetMaterialRenderer = renderer;
                 videoPlayer.targetMaterialProperty = "_MainTex";
-                // 영상 속 오디오는 config.txt '시네마소리'를 켰을 때만 내보냅니다(기본 끔).
-                // mp4에 곡 오디오 트랙이 있으면 BGM과 같은 곡이 겹쳐 나오는데, 영상 쪽 곡이 BGM과 수십 ms 어긋나 있으면
-                // (2026-12-12 유령열차: 영상 오디오가 music.ogg보다 51ms 늦음) 싱크 보정이 완벽해도 메아리처럼 두 번 들립니다.
-                // 2026-11-21에는 사용자가 영상 소리로 싱크를 판단하려고 켜 두기로 했다가, 2026-12-12 이 겹침을 문제로 지적해
-                // 기본을 끄고 귀로 싱크를 볼 때만 켜는 스위치로 바꿨습니다. 출력 방식은 Prepare 때 정해지므로 다음 곡부터 반영됩니다.
+                // 영상 속 오디오는 config.txt '시네마소리' 설정을 따릅니다(기본 켬, false로 끌 수 있음).
+                // 출력 방식은 Prepare 때 정해지므로 다음 곡부터 반영됩니다.
                 bool cinemaAudio = InputOverlay.enableCinemaAudio;
                 videoPlayer.audioOutputMode = cinemaAudio ? VideoAudioOutputMode.Direct : VideoAudioOutputMode.None;
                 videoPlayer.playOnAwake = false;

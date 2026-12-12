@@ -94,9 +94,9 @@ namespace muse_dash_test
                 {
                     bool wasPlaying = vp.isPlaying;
                     bool wasPrepared = vp.isPrepared;
-                    // 일시정지 직전에 드리프트 보정으로 변속(±15%)되어 있었다면 1배속으로 복구해야
+                    // 일시정지 직전에 드리프트 보정으로 변속되어 있었다면 현재 곡의 기준 배속으로 복구해야
                     // NotifyResume() 0.5초 쿨다운 동안 변속 상태가 유지되며 자가 드리프트가 생기는 문제를 막습니다.
-                    vp.playbackSpeed = 1f;
+                    vp.playbackSpeed = HwaSyncManager.CurrentBaseSpeed;
                     vp.Play();
                     ModLogger.Verbose($"[HwaBattleMediaController] 배경 비디오 재생을 재개했습니다. (이전 상태: isPlaying={wasPlaying}, isPrepared={wasPrepared})");
                 }
