@@ -100,9 +100,17 @@ namespace muse_dash_test
 
                 // BGA 시작은 매 프레임 확인합니다(음악 시작 순간을 놓치지 않게). 캐시된 참조라 BGA 없는 곡에서도 값쌉니다.
                 VideoPlayer bgaPlayer = GetOrFindBgaPlayer();
-                if (bgaPlayer != null && !HwaBattleMediaController.videoStartedAtMusic)
+                if (bgaPlayer != null)
                 {
-                    TryStartVideoAtMusicTime(bgaPlayer);
+                    if (!HwaBattleMediaController.videoStartedAtMusic)
+                    {
+                        TryStartVideoAtMusicTime(bgaPlayer);
+                    }
+                    else
+                    {
+                        TryApplyPendingAutoSync(bgaPlayer);
+                        ProcessBgaHotkeys(bgaPlayer);
+                    }
                 }
 
                 syncCheckTimer += Time.deltaTime;
@@ -220,7 +228,18 @@ namespace muse_dash_test
             if (!TryGetMasterPlaybackTime(out float masterTime, out float bgmDuration)) return;
 
             var manifest = HwaResourceManager.GetManifest(CustomPlaySession.Current.LastKnownMusicUid);
-            cachedBgaOffsetSeconds = manifest?.BgaOffsetSeconds is double off && double.IsFinite(off) ? (float)off : 0f;
+            if (manifest?.BgaOffsetSeconds is double off && double.IsFinite(off))
+            {
+                cachedBgaOffsetSeconds = (float)off;
+            }
+            else if (BgaAutoSyncService.TryGetCachedOffset(HwaBattleMediaController.ActiveMp4Path, HwaBattleMediaController.ActiveOggPath, out float cachedOff))
+            {
+                cachedBgaOffsetSeconds = cachedOff;
+            }
+            else
+            {
+                cachedBgaOffsetSeconds = 0f;
+            }
             cachedBgaLoopOverride = manifest?.BgaLoop;
 
             HwaBattleMediaController.videoStartedAtMusic = true;
@@ -228,6 +247,7 @@ namespace muse_dash_test
             BgaSyncPlan plan = BgaSyncRules.ComputePlan(masterTime, bgmDuration, videoDuration, cachedBgaOffsetSeconds, cachedBgaLoopOverride);
             bgaPlayer.isLooping = plan.IsLooping;
             bgaPlayer.playbackSpeed = 1f;
+            bgaPlayer.SetDirectAudioMute(0, !InputOverlay.enableCinemaAudio);
 
             string offsetNote = Math.Abs(cachedBgaOffsetSeconds) > 0.0005f ? $", 오프셋={cachedBgaOffsetSeconds:+0.000;-0.000}s" : string.Empty;
             string lengthNote = float.IsFinite(bgmDuration) && bgmDuration > 0.5f && float.IsFinite(videoDuration) && videoDuration > 0.5f
@@ -252,6 +272,92 @@ namespace muse_dash_test
             syncCooldownTimer = VideoSeekCooldown;
             ResetDriftStats();
             ModLogger.Msg($"[Sync.BGA] 음악 시작에 맞춰 BGA 재생 시작: bgm.time={masterTime:F3}s, video.time→{plan.ExpectedVideoTime:F3}s{lengthNote}");
+        }
+
+        private static void TryApplyPendingAutoSync(VideoPlayer bgaPlayer)
+        {
+            if (!BgaAutoSyncService.TryConsumePendingOffset(HwaBattleMediaController.ActiveMp4Path, HwaBattleMediaController.ActiveOggPath, out float autoOffset))
+            {
+                return;
+            }
+
+            var manifest = HwaResourceManager.GetManifest(CustomPlaySession.Current.LastKnownMusicUid);
+            if (manifest != null && manifest.BgaOffsetSeconds.HasValue)
+            {
+                return;
+            }
+
+            ApplyNewOffsetImmediately(bgaPlayer, autoOffset, "자동 파형 싱크 적용");
+        }
+
+        private static void ProcessBgaHotkeys(VideoPlayer bgaPlayer)
+        {
+            if (Time.timeScale <= 0f) return;
+
+            if (Input.GetKeyDown(KeyCode.F6))
+            {
+                bool enabled = InputOverlay.ToggleCinemaAudio();
+                ModLogger.Msg($"[Sync.BGA] F6: BGA 소리 {(enabled ? "켬" : "끔")}");
+                return;
+            }
+
+            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            float step = shift ? 0.01f : 0.05f;
+
+            if (Input.GetKeyDown(KeyCode.F7))
+            {
+                float next = cachedBgaOffsetSeconds - step;
+                BgaAutoSyncService.SaveCachedOffset(HwaBattleMediaController.ActiveMp4Path, HwaBattleMediaController.ActiveOggPath, next);
+                ApplyNewOffsetImmediately(bgaPlayer, next, $"F7: BGA 오프셋 {step * 1000f:F0}ms 늦춤");
+            }
+            else if (Input.GetKeyDown(KeyCode.F8))
+            {
+                float next = cachedBgaOffsetSeconds + step;
+                BgaAutoSyncService.SaveCachedOffset(HwaBattleMediaController.ActiveMp4Path, HwaBattleMediaController.ActiveOggPath, next);
+                ApplyNewOffsetImmediately(bgaPlayer, next, $"F8: BGA 오프셋 {step * 1000f:F0}ms 앞당김");
+            }
+            else if (Input.GetKeyDown(KeyCode.F9))
+            {
+                if (shift)
+                {
+                    BgaAutoSyncService.SaveCachedOffset(HwaBattleMediaController.ActiveMp4Path, HwaBattleMediaController.ActiveOggPath, 0f);
+                    ApplyNewOffsetImmediately(bgaPlayer, 0f, "Shift+F9: BGA 오프셋 초기화");
+                }
+                else
+                {
+                    ModLogger.Msg("[Sync.BGA] F9: 자동 파형 싱크 재분석 시작");
+                    BgaAutoSyncService.StartBackgroundAnalysis(HwaBattleMediaController.ActiveMp4Path, HwaBattleMediaController.ActiveOggPath, forceReanalyze: true);
+                }
+            }
+        }
+
+        private static void ApplyNewOffsetImmediately(VideoPlayer bgaPlayer, float newOffsetSeconds, string reason)
+        {
+            cachedBgaOffsetSeconds = newOffsetSeconds;
+            if (!bgaPlayer.isPrepared || !TryGetMasterPlaybackTime(out float masterTime, out float bgmDuration))
+            {
+                return;
+            }
+
+            float videoDuration = (float)bgaPlayer.length;
+            BgaSyncPlan plan = BgaSyncRules.ComputePlan(masterTime, bgmDuration, videoDuration, cachedBgaOffsetSeconds, cachedBgaLoopOverride);
+            bgaPlayer.isLooping = plan.IsLooping;
+            bgaPlayer.playbackSpeed = 1f;
+
+            if (plan.ShouldWait)
+            {
+                waitingForOffsetStart = true;
+                bgaPlayer.time = 0;
+                if (bgaPlayer.isPlaying) bgaPlayer.Pause();
+                ModLogger.Msg($"[Sync.BGA] {reason} -> 오프셋={newOffsetSeconds:+0.000;-0.000;0.000}s (대기 중)");
+                return;
+            }
+
+            waitingForOffsetStart = false;
+            bgaPlayer.time = plan.ExpectedVideoTime;
+            if (!bgaPlayer.isPlaying) bgaPlayer.Play();
+            syncCooldownTimer = VideoSeekCooldown;
+            ModLogger.Msg($"[Sync.BGA] {reason} -> 오프셋={newOffsetSeconds:+0.000;-0.000;0.000}s, video.time→{plan.ExpectedVideoTime:F3}s");
         }
 
         private const float DriftReportInterval = 30f;
