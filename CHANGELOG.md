@@ -3,6 +3,14 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [Unreleased]
+
+아직 릴리즈하지 않은 변경입니다(`ModInfo.Version`은 0.18.0 그대로, 사용자 요청). 다음 릴리즈 때 이 항목 제목을 새 버전으로 바꾸십시오.
+
+### 고침
+- **시네마(BGA)를 켜면 곡이 두 번 들리던 문제** (`HwaBattleMediaController.Video.cs`, `InputOverlay.Config*.cs`): BGA 영상(mp4)에 든 곡 오디오가 BGM과 함께 나와, 영상 쪽이 수십 ms 어긋나면 메아리처럼 들렸습니다(유령열차: 51ms). 영상 소리는 이제 기본으로 끄고, `save custom key/config.txt`의 새 항목 `시네마소리=true`일 때만 냅니다(곡을 새로 시작할 때 반영). config.txt는 시작 때 설정값을 유지한 채 새 항목이 들어간 형식(v10)으로 다시 써집니다.
+- **시네마를 켜면 펫과 캐릭터 그림자가 BGA에 가려지던 문제**: BGA 정렬 레이어로 쓴 `Background`가 이 게임에 없어 `Default` 순서 -17로 들어갔고, 펫(-20)·그림자(-21)보다 위에 그려졌습니다. BGA를 `Default` 순서 -22로 내렸습니다(씬 1~12 배경 -27 이하·피버 배경 -23 이하는 그대로 가림). 12번 씬의 앞쪽 조명(`s12_light_near`)은 이제 BGA 위에 보입니다.
+
 ## [0.18.0] - 2026-12-12
 
 프레임 고정과 게임 그래픽 설정 화면을 같은 값으로 맞춥니다(빌드 경고 0, 로직 테스트 328개 통과, 게임 실행으로 시작 동기화·오류 0건 확인).

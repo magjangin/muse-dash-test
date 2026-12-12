@@ -51,6 +51,10 @@ namespace muse_dash_test
         // 오토플레이 강제 여부. config.txt의 '오토플레이' 값이 시작 직후 첫 로드부터 반영됩니다.
         public static bool forceAutoPlay = false;
         public static bool enableCinema = true;
+        // BGA 영상(mp4)에 든 소리를 낼지. 기본은 끔: 영상 속 곡 오디오가 BGM(ogg)과 몇십 ms 어긋난 채 겹쳐
+        // 같은 곡이 두 번 들렸습니다(2026-12-12 유령열차, 영상 오디오가 BGM보다 51ms 늦음). 싱크를 귀로 볼 때만 켭니다.
+        // VideoPlayer는 준비(Prepare) 때 출력 방식이 정해지므로 곡을 새로 시작할 때 반영됩니다.
+        public static bool enableCinemaAudio = false;
 
         // 판정 강제(올 퍼펙트) 설정. 오토플레이와 무관하게, 입력은 사람이 그대로 하고
         // 게임에 "기록되는 판정"만 Perfect로 승격시킵니다. (<see cref="ForcePerfectState"/>)
@@ -358,6 +362,9 @@ namespace muse_dash_test
                         case "시네마":
                             enableCinema = ParseBool(val, key, enableCinema);
                             break;
+                        case CinemaAudioKey:
+                            enableCinemaAudio = ParseBool(val, key, enableCinemaAudio);
+                            break;
                         case GhostNotesKey:
                         case GhostNotesLegacyKey:
                             showGhostNotes = ParseBool(val, key, showGhostNotes);
@@ -428,6 +435,7 @@ namespace muse_dash_test
                     ("오토플레이", forceAutoPlay),
                     ("피버금지", blockFever),
                     ("시네마", enableCinema),
+                    ("시네마소리", enableCinemaAudio),
                     ("강제퍼펙트", forcePerfect),
                     ("고스트노트", showGhostNotes),
                     ("공식크리스마스", christmasOnOfficialSongs),
@@ -436,7 +444,7 @@ namespace muse_dash_test
                     ("캐릭터스킨", enableCharacterSkin),
                     ("에이징커브", enableAgingCurve));
                 ModLogger.Msg($"[Config] 설정 적용 | 활성 옵션: {active}");
-                ModLogger.Verbose($"[InputOverlay] 세부 설정 값 (키크기={keyWidth}x{keyHeight}, 하단여백={offsetFromBottom}, 판정바={showBar}, 오토플레이={forceAutoPlay}, 피버충전금지={blockFever}, 시네마={enableCinema}, 강제퍼펙트={forcePerfect}, 고스트노트={showGhostNotes}, 공식곡크리스마스={christmasOnOfficialSongs}, 모바일터치={enableMobileTouch}, 히든해금표시={showHiddenGuide}, 캐릭터커스텀스킨={enableCharacterSkin}, 에이징커브진단={enableAgingCurve})");
+                ModLogger.Verbose($"[InputOverlay] 세부 설정 값 (키크기={keyWidth}x{keyHeight}, 하단여백={offsetFromBottom}, 판정바={showBar}, 오토플레이={forceAutoPlay}, 피버충전금지={blockFever}, 시네마={enableCinema}, 시네마소리={enableCinemaAudio}, 강제퍼펙트={forcePerfect}, 고스트노트={showGhostNotes}, 공식곡크리스마스={christmasOnOfficialSongs}, 모바일터치={enableMobileTouch}, 히든해금표시={showHiddenGuide}, 캐릭터커스텀스킨={enableCharacterSkin}, 에이징커브진단={enableAgingCurve})");
                 UpdateTextures();
                 return true;
             }
