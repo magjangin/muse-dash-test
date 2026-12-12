@@ -216,7 +216,7 @@ ILSpy를 켜고 `Assembly-CSharp.dll`을 분석할 때, 무작위 검색 대신 
 > [!IMPORTANT]
 > **안정적인 BGA 출력을 위한 소팅 속성 및 Z축 배치 설정**:
 > - **로컬 Z축 위치**: `transform.localPosition`을 적절한 깊이 값(예: `25f`)으로 설정하여 카메라 클리핑 플레인 내에 안정적으로 두어야 합니다.
-> - **소팅 레이어 및 오더**: UI 및 노트, 캐릭터 등의 인게임 스프라이트를 가리지 않도록 `MeshRenderer`의 `sortingLayerName`은 `"Background"`, `sortingOrder`는 `-17` 이하의 충분히 낮은 값으로 지정하여 백그라운드 영역으로 완벽히 밀어내야 합니다.
+> - **소팅 레이어 및 오더**: 1편에는 `"Background"` 정렬 레이어가 없어 그 이름을 쓰면 조용히 `Default`가 됩니다(2026-12-12 실측). 1편은 `Default` 레이어 순서 `-22`(씬 배경 -27 이하·피버 배경 -23 이하보다 위, 캐릭터 그림자 -21·펫 -20보다 아래)를 씁니다. 2편에서는 실제 정렬 레이어 이름과 배경·캐릭터 층의 순서를 런타임에서 먼저 재고 정하십시오.
 
 > [!TIP]
 > **오디오-비디오 싱크 — 비디오만 맞추고 BGM은 절대 시크하지 않습니다** ([HwaSyncManager.cs](../../muse%20dash%20test/Patches/Media/HwaSyncManager.cs)):

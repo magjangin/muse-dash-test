@@ -14,6 +14,14 @@ namespace muse_dash_test
         private static GameObject activeVideoQuad;
         private static VideoPlayer activeVideoPlayer;
 
+        // BGA 쿼드의 정렬 위치. 게임에는 "Background" 정렬 레이어가 없어(있는 것은 하늘용 "Bg") 예전 값 "Background"는
+        // 조용히 Default로 들어갔고, 순서 -17이 펫(-20)·캐릭터 그림자(-21)보다 위라서 BGA가 둘을 덮었습니다(2026-12-12 실측).
+        // -22는 그 둘 바로 아래이자, 씬 1~12 배경(Default 레이어 최대 -27)과 피버 배경 연출(char_common_battle, -23 이하)보다 위입니다.
+        // 같은 순서(-22)인 캐릭터 연출(boom_light_dark)은 카메라에 더 가까워 BGA 위에 그려집니다.
+        // 이 값이 바꾸는 것: 12번 씬의 s12_light_near(-20)도 이제 BGA 위에 보입니다(순서 0인 전경 장식은 예전부터 위).
+        private const string VideoSortingLayer = "Default";
+        private const int VideoSortingOrder = -22;
+
         private static void TryPlayVideo(Camera mainCam, string folderPath, bool includeSubdirectories = true)
         {
             GameObject quad = null;
@@ -73,17 +81,20 @@ namespace muse_dash_test
                     ModLogger.Warning("[HwaBattleMediaController.Video] 폴백 셰이더를 찾지 못하여 기본 생성된 머티리얼을 재사용합니다.");
                 }
 
-                renderer.sortingLayerName = "Background";
-                renderer.sortingOrder = -17;
+                renderer.sortingLayerName = VideoSortingLayer;
+                renderer.sortingOrder = VideoSortingOrder;
 
                 VideoPlayer videoPlayer = quad.AddComponent<VideoPlayer>();
                 videoPlayer.renderMode = VideoRenderMode.MaterialOverride;
                 videoPlayer.targetMaterialRenderer = renderer;
                 videoPlayer.targetMaterialProperty = "_MainTex";
-                // 영상 속 오디오는 그대로 내보냅니다(사용자 결정 2026-11-21: 영상 소리를 들으며 싱크를 판단·지시함).
-                // mp4에 곡 오디오 트랙이 있으면(il vento d'oro: AAC 301.5초) BGM과 같은 곡이 겹쳐 나오므로,
-                // 영상을 BGM에 붙이는 보정(HwaSyncManager.CorrectVideoDrift)이 곧 두 소리의 어긋남을 줄이는 일입니다.
-                videoPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
+                // 영상 속 오디오는 config.txt '시네마소리'를 켰을 때만 내보냅니다(기본 끔).
+                // mp4에 곡 오디오 트랙이 있으면 BGM과 같은 곡이 겹쳐 나오는데, 영상 쪽 곡이 BGM과 수십 ms 어긋나 있으면
+                // (2026-12-12 유령열차: 영상 오디오가 music.ogg보다 51ms 늦음) 싱크 보정이 완벽해도 메아리처럼 두 번 들립니다.
+                // 2026-11-21에는 사용자가 영상 소리로 싱크를 판단하려고 켜 두기로 했다가, 2026-12-12 이 겹침을 문제로 지적해
+                // 기본을 끄고 귀로 싱크를 볼 때만 켜는 스위치로 바꿨습니다. 출력 방식은 Prepare 때 정해지므로 다음 곡부터 반영됩니다.
+                bool cinemaAudio = InputOverlay.enableCinemaAudio;
+                videoPlayer.audioOutputMode = cinemaAudio ? VideoAudioOutputMode.Direct : VideoAudioOutputMode.None;
                 videoPlayer.playOnAwake = false;
                 videoPlayer.skipOnDrop = true;
                 videoPlayer.waitForFirstFrame = true;
@@ -98,7 +109,7 @@ namespace muse_dash_test
                 videoPlayer.Prepare();
                 string songLabel = HwaResourceManager.DescribeSongForLog(CustomPlaySession.Current.LastKnownMusicUid);
                 ModLogger.Msg($"[Media] 배틀 BGA 준비 ▶ {songLabel} | 파일: {Path.GetFileName(mp4Path)}");
-                ModLogger.Verbose($"[HwaBattleMediaController.Video] BGA 비디오 세부 설정: path={mp4Path}, 음악 시작 때 BGM 위치에서 재생, 영상 오디오 켬");
+                ModLogger.Verbose($"[HwaBattleMediaController.Video] BGA 비디오 세부 설정: path={mp4Path}, 음악 시작 때 BGM 위치에서 재생, 영상 오디오 {(cinemaAudio ? "켬" : "끔")}");
 
                 if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))
                 {

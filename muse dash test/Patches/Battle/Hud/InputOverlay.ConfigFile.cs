@@ -29,6 +29,9 @@ namespace muse_dash_test
         private const string CharacterSkinKeyText = "캐릭터 커스텀 스킨";
         private const string CharacterSkinKey = "캐릭터커스텀스킨";
 
+        /// <summary>BGA 영상 소리 항목의 파일 문구이자 비교용 키(공백 없음).</summary>
+        private const string CinemaAudioKey = "시네마소리";
+
         /// <summary>에이징 커브 진단 재미 모드 항목의 파일 문구와 비교용 키.</summary>
         private const string AgingCurveKeyText = "에이징커브진단";
         private const string AgingCurveKey = "에이징커브진단";
@@ -51,7 +54,8 @@ namespace muse_dash_test
         // 파일도 설명이 채워지게 올렸습니다.
         // v8은 [8] 커스텀 캐릭터 스킨 섹션('캐릭터 커스텀 스킨' 한 줄)을 넣은 레이아웃입니다.
         // v9는 [9] 재미 모드 섹션('에이징커브진단')을 넣은 레이아웃입니다.
-        private const int ConfigFormatVersion = 9;
+        // v10은 [5] 연출에 '시네마소리'(BGA 영상 소리, 기본 끔)를 넣은 레이아웃입니다.
+        private const int ConfigFormatVersion = 10;
 
         /// <summary>레이아웃 버전을 기록하는 주석 줄의 앞부분.</summary>
         private const string ConfigFormatMarkerPrefix = "config-format:";
@@ -67,7 +71,7 @@ namespace muse_dash_test
             "공중색상", "공중투명도", "지상색상", "지상투명도", "대기색상", "대기투명도",
             "판정바표시", "판정바가로크기", "판정바세로크기", "판정바하단여백",
             "판정바글자크기", "판정바틱유지시간", "판정바반응형",
-            "오토플레이", "피버충전금지", "시네마", "강제퍼펙트",
+            "오토플레이", "피버충전금지", "시네마", CinemaAudioKey, "강제퍼펙트",
             GhostNotesKey,
             ChristmasOfficialKey,
             "모바일터치조작",
@@ -274,6 +278,9 @@ namespace muse_dash_test
                 sb.AppendLine("#  [5] 연출");
                 sb.AppendLine(Rule);
                 sb.AppendLine("#  시네마 : 커스텀 곡의 BGA 동영상을 재생합니다.");
+                sb.AppendLine($"#  {CinemaAudioKey} : BGA 동영상에 든 소리도 함께 냅니다. 기본은 끔입니다.");
+                sb.AppendLine("#           영상에 곡 소리가 들어 있으면 BGM과 살짝 어긋난 채 겹쳐 두 번 들리므로,");
+                sb.AppendLine("#           싱크를 귀로 맞춰 볼 때만 켜세요. 곡을 새로 시작할 때 반영됩니다.");
                 sb.AppendLine("#");
                 sb.AppendLine($"#  {GhostNotesKeyText}");
                 sb.AppendLine("#         : 고스트 노트가 판정선 근처에서 사라지지 않도록 투명도를 유지합니다.");
@@ -289,6 +296,7 @@ namespace muse_dash_test
                 sb.AppendLine($"#  값 형식 : {onOff}");
                 sb.AppendLine(ThinRule);
                 sb.AppendLine($"시네마={BoolStr(enableCinema)}");
+                sb.AppendLine($"{CinemaAudioKey}={BoolStr(enableCinemaAudio)}");
                 sb.AppendLine($"{GhostNotesKeyText}={BoolStr(showGhostNotes)}");
                 sb.AppendLine($"{ChristmasOfficialKeyText}={BoolStr(christmasOnOfficialSongs)}");
                 sb.AppendLine();

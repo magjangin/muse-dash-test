@@ -357,7 +357,7 @@
 | `LockedFrameRate` | `120` | 고정할 목표 프레임(fps). 0 이하는 제한 없음. 게임 화면 선택지는 60·120·240·제한 없음이며, 그 밖의 값(예: 144)은 적용은 되지만 화면에는 다른 값이 보입니다(시작 시 경고 1줄) |
 | `LogLevel` | `Auto` | `Auto`, `Silent`, `Error`, `Warning`, `Info`, `Verbose` 중 하나. 자세한 동작은 [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md) |
 
-> 위 표의 `Enable*` 항목은 **MelonPreferences(기능 전체 스위치)** 이고, 게임 중 메모장으로 고쳐 저장하면 약 1초 안에 반영되는 **`save custom key/config.txt`**(키 오버레이·판정바·오토플레이·강제퍼펙트·피버충전금지·시네마·고스트 노트·공식곡에서도 크리스마스 적용하기·캐릭터 커스텀 스킨·모바일 터치·히든 해금 표시)는 별개입니다. 같은 기능에 스위치가 둘 있을 때는 **둘 다 켜져 있어야** 동작합니다(예: 판정바 = `EnableJudgmentBar` + `판정바표시`).
+> 위 표의 `Enable*` 항목은 **MelonPreferences(기능 전체 스위치)** 이고, 게임 중 메모장으로 고쳐 저장하면 약 1초 안에 반영되는 **`save custom key/config.txt`**(키 오버레이·판정바·오토플레이·강제퍼펙트·피버충전금지·시네마·시네마소리(BGA 영상 소리, 기본 끔)·고스트 노트·공식곡에서도 크리스마스 적용하기·캐릭터 커스텀 스킨·모바일 터치·히든 해금 표시)는 별개입니다. 같은 기능에 스위치가 둘 있을 때는 **둘 다 켜져 있어야** 동작합니다(예: 판정바 = `EnableJudgmentBar` + `판정바표시`).
 
 ## ⚠️ 계정(온라인) 사용 시 주의
 

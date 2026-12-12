@@ -229,8 +229,8 @@ BMS 내의 `#WAVxx` 리소스 선언 규칙과 노트 타입 매핑의 핵심 �
   - 인게임 카메라 하위에 `"VideoBackgroundQuad"`라는 평면 메쉬를 동적 빌드합니다.
   - 카메라의 종횡비(`aspect`) 및 화각 크기(`orthographicSize`)를 실시간 계산하여 화면을 꽉 채우는 크기로 Quad 크기를 조정합니다.
   - `Unlit/Texture` 최적화 셰이더 머티리얼을 씌워 `VideoPlayer` 컴포넌트의 Material Override 기술로 오버레이 재생을 진행합니다.
-  - 소팅 레이어는 `Background`, 순서는 `-17`로 배치되어 게임 내 인터페이스나 전경 노트 플레이를 방해하지 않고 뒷배경으로 자연스럽게 노출됩니다.
-  - **영상의 소리도 그대로 재생됩니다**(`VideoPlayer.audioOutputMode = Direct`, BGM 위치 기준 동기화 및 ±15% 미세 속도 추종은 `HwaSyncManager`가 담당). BGM과 별도로 소리가 든 MP4를 넣으면 두 오디오가 함께 들리므로 일반 BGA 용도로는 **무음 MP4**(또는 BGM과 정확히 같은 타임라인의 영상)를 쓰세요.
+  - 정렬 레이어는 `Default`, 순서는 `-22`입니다. 씬 배경(순서 -27 이하)과 피버 배경 연출(-23 이하)은 덮고, 캐릭터 그림자(-21)·펫(-20)·캐릭터·노트·UI는 그 위에 보입니다. 12번 씬의 앞쪽 조명(`s12_light_near`)과 순서 0인 전경 장식은 BGA 위에 남습니다.
+  - **영상의 소리는 기본으로 끕니다**(`VideoPlayer.audioOutputMode = None`). 곡 소리가 든 MP4를 넣어도 BGM(`.ogg`)만 들립니다. 영상 소리를 들으며 싱크를 맞춰 보고 싶을 때만 `save custom key/config.txt`의 `시네마소리=true`로 켜십시오(곡을 새로 시작할 때 반영, `Direct` 출력). 켜면 영상 속 곡이 BGM과 수십 ms만 어긋나도 메아리처럼 두 번 들립니다. 영상을 BGM 위치에 맞추는 동기화와 ±15% 미세 속도 추종은 소리 설정과 상관없이 `HwaSyncManager`가 맡습니다.
 
 > [!TIP]
 > **일시정지/재개**:
