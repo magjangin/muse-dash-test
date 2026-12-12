@@ -7,8 +7,13 @@ v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/
 
 아직 릴리즈하지 않은 변경입니다(`ModInfo.Version`은 0.18.0 그대로, 사용자 요청). 다음 릴리즈 때 이 항목 제목을 새 버전으로 바꾸십시오.
 
+### 추가 · 개선
+- **BGA 소리(`시네마소리`) 기본값 복구** (`InputOverlay.Config*.cs`, `HwaBattleMediaController.Video.cs`): `시네마소리` 기본값을 다시 켬(`true`)으로 되돌렸습니다(`config.txt` v11). BGM과 겹쳐 들릴 때는 `save custom key/config.txt`에서 `시네마소리=false`로 끌 수 있습니다.
+- **BGM·BGA 길이가 달라도 자동 동기화** (`Core/BgaSyncRules.cs`, `HwaSyncManager.cs`, `HwaBattleMediaController.Lifecycle.cs`):
+  - BGM 길이와 BGA 길이가 다를 때(0.25x~4.0x 범위) `videoDuration / bgmDuration` 비율로 기준 재생 속도와 예상 위치를 계산해 처음부터 끝까지 맞춰 재생합니다(드리프트 보정·일시정지 복귀도 기준 배속 유지).
+  - BGM의 25% 미만인 짧은 영상은 기존처럼 1:1 루프 재생으로 유지하고, 거의 같은 길이(`±0.5초` 이내)는 비루프 1:1 재생으로 끝에서 0초로 튀지 않게 했습니다.
+
 ### 고침
-- **시네마(BGA)를 켜면 곡이 두 번 들리던 문제** (`HwaBattleMediaController.Video.cs`, `InputOverlay.Config*.cs`): BGA 영상(mp4)에 든 곡 오디오가 BGM과 함께 나와, 영상 쪽이 수십 ms 어긋나면 메아리처럼 들렸습니다(유령열차: 51ms). 영상 소리는 이제 기본으로 끄고, `save custom key/config.txt`의 새 항목 `시네마소리=true`일 때만 냅니다(곡을 새로 시작할 때 반영). config.txt는 시작 때 설정값을 유지한 채 새 항목이 들어간 형식(v10)으로 다시 써집니다.
 - **시네마를 켜면 펫과 캐릭터 그림자가 BGA에 가려지던 문제**: BGA 정렬 레이어로 쓴 `Background`가 이 게임에 없어 `Default` 순서 -17로 들어갔고, 펫(-20)·그림자(-21)보다 위에 그려졌습니다. BGA를 `Default` 순서 -22로 내렸습니다(씬 1~12 배경 -27 이하·피버 배경 -23 이하는 그대로 가림). 12번 씬의 앞쪽 조명(`s12_light_near`)은 이제 BGA 위에 보입니다.
 
 ## [0.18.0] - 2026-12-12
