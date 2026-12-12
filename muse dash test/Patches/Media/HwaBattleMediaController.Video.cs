@@ -88,15 +88,17 @@ namespace muse_dash_test
                 videoPlayer.renderMode = VideoRenderMode.MaterialOverride;
                 videoPlayer.targetMaterialRenderer = renderer;
                 videoPlayer.targetMaterialProperty = "_MainTex";
-                // 영상 속 오디오는 config.txt '시네마소리' 설정을 따릅니다(기본 켬, false로 끌 수 있음).
-                // 출력 방식은 Prepare 때 정해지므로 다음 곡부터 반영됩니다.
+                // 항상 Direct 출력으로 준비하되 SetDirectAudioMute로 음소거를 제어하면
+                // 배틀 도중(F6 또는 config.txt 변경)에도 재시작 없이 즉시 BGA 소리를 켜고 끌 수 있습니다.
                 bool cinemaAudio = InputOverlay.enableCinemaAudio;
-                videoPlayer.audioOutputMode = cinemaAudio ? VideoAudioOutputMode.Direct : VideoAudioOutputMode.None;
+                videoPlayer.audioOutputMode = VideoAudioOutputMode.Direct;
+                videoPlayer.SetDirectAudioMute(0, !cinemaAudio);
                 videoPlayer.playOnAwake = false;
                 videoPlayer.skipOnDrop = true;
                 videoPlayer.waitForFirstFrame = true;
                 videoPlayer.url = mp4Path;
                 videoPlayer.isLooping = true;
+                ActiveMp4Path = mp4Path;
                 // 여기(레디·고)서는 디코더만 준비합니다. 재생은 게임이 음악을 시작한 뒤 BGM 위치에서 시작합니다
                 // (HwaSyncManager.TryStartVideoAtMusicTime). 예전에는 여기서 Play()해 음악보다 수 초 먼저 흘렀습니다.
                 videoStartedAtMusic = false;
@@ -151,6 +153,7 @@ namespace muse_dash_test
             }
             activeVideoPlayer = null;
             activeVideoQuad = null;
+            ActiveMp4Path = null;
             HwaSyncManager.SetBgaPlayer(null);
 
             if (mainCam != null)
@@ -170,6 +173,22 @@ namespace muse_dash_test
                 }
             }
             return destroyed;
+        }
+
+        internal static void ApplyCinemaAudioSetting(bool enabled)
+        {
+            try
+            {
+                VideoPlayer vp = GetActiveVideoPlayer();
+                if (vp != null)
+                {
+                    vp.SetDirectAudioMute(0, !enabled);
+                }
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[HwaBattleMediaController.Video] BGA 음소거 전환 예외(무시): {ex.Message}");
+            }
         }
 
         private static VideoPlayer GetActiveVideoPlayer()

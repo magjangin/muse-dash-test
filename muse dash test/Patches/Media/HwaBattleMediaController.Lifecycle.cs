@@ -127,6 +127,8 @@ namespace muse_dash_test
             // 진행 중인 로드가 끝나도 재생하지 않도록 세대를 올리고 활성 로드 요청도 즉시 중단합니다.
             mediaGeneration++;
             StopActiveBattleCoroutine();
+            ActiveOggPath = null;
+            BgaAutoSyncService.InvalidatePending();
             // 진행바 기준 길이(ProgressBarPatch.Reset)는 여기서 지우지 않습니다. StopMedia 뒤에도 End까지 진행바가
             // 같은 분모로 차올라야 하고(예전엔 여기서 지워 채보 길이로 바뀌며 바가 툭 찼음), 다음 배틀의 ResetState가 지웁니다.
             HwaSyncManager.SetBattleActive(false);

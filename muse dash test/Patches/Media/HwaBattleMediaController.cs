@@ -47,6 +47,8 @@ namespace muse_dash_test
         internal static bool IsBattleMediaInjectionStarted => battleMediaInjectionStarted;
         internal static AudioSource ActiveAudioSource => injectedAudioSource;
         internal static AudioClip ActiveAudioClip => injectedClip;
+        internal static string ActiveMp4Path { get; private set; }
+        internal static string ActiveOggPath { get; private set; }
 
         private static void StopActiveBattleCoroutine()
         {
@@ -278,10 +280,20 @@ namespace muse_dash_test
 
             // 곡 선택 화면 미리듣기와 같은 규칙으로 고릅니다(SongAudioFiles). 루트 폴백 시에는 다른 곡 하위 폴더를 훑지 않습니다.
             string oggPath = SongAudioFiles.ResolveBgmOggPath(songDir, includeSubdirectories: !isRootFallback);
+            ActiveOggPath = oggPath;
             if (string.IsNullOrWhiteSpace(oggPath))
             {
                 ModLogger.Verbose($"[HwaBattleMediaController] ogg 파일을 찾지 못했습니다: folder={songDir}");
                 return;
+            }
+
+            if (!string.IsNullOrEmpty(ActiveMp4Path))
+            {
+                var manifest = HwaResourceManager.GetManifest(uid);
+                if (manifest == null || !manifest.BgaOffsetSeconds.HasValue)
+                {
+                    BgaAutoSyncService.StartBackgroundAnalysis(ActiveMp4Path, oggPath);
+                }
             }
 
             if (ModLogger.IsLevelEnabled(ModLogLevel.Verbose))

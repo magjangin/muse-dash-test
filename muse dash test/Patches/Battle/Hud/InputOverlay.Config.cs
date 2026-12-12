@@ -55,6 +55,18 @@ namespace muse_dash_test
         // VideoPlayer는 준비(Prepare) 때 출력 방식이 정해지므로 곡을 새로 시작할 때 반영됩니다.
         public static bool enableCinemaAudio = true;
 
+        public static bool ToggleCinemaAudio()
+        {
+            enableCinemaAudio = !enableCinemaAudio;
+            HwaBattleMediaController.ApplyCinemaAudioSetting(enableCinemaAudio);
+            WriteConfigFile($"인게임 단축키로 시네마소리를 {(enableCinemaAudio ? "켬" : "끔")}으로 변경했습니다");
+            if (File.Exists(configPath))
+            {
+                lastWriteTime = File.GetLastWriteTime(configPath);
+            }
+            return enableCinemaAudio;
+        }
+
         // 판정 강제(올 퍼펙트) 설정. 오토플레이와 무관하게, 입력은 사람이 그대로 하고
         // 게임에 "기록되는 판정"만 Perfect로 승격시킵니다. (<see cref="ForcePerfectState"/>)
         public static bool forcePerfect = false;
@@ -363,6 +375,7 @@ namespace muse_dash_test
                             break;
                         case CinemaAudioKey:
                             enableCinemaAudio = ParseBool(val, key, enableCinemaAudio);
+                            HwaBattleMediaController.ApplyCinemaAudioSetting(enableCinemaAudio);
                             break;
                         case GhostNotesKey:
                         case GhostNotesLegacyKey:
