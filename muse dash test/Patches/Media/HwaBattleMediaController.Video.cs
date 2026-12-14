@@ -13,6 +13,7 @@ namespace muse_dash_test
         private static Material sharedVideoMaterial;
         private static GameObject activeVideoQuad;
         private static VideoPlayer activeVideoPlayer;
+        private static bool videoQuadRevealed;
 
         // BGA 쿼드의 정렬 위치. 게임에는 "Background" 정렬 레이어가 없어(있는 것은 하늘용 "Bg") 예전 값 "Background"는
         // 조용히 Default로 들어갔고, 순서 -17이 펫(-20)·캐릭터 그림자(-21)보다 위라서 BGA가 둘을 덮었습니다(2026-12-12 실측).
@@ -83,6 +84,10 @@ namespace muse_dash_test
 
                 renderer.sortingLayerName = VideoSortingLayer;
                 renderer.sortingOrder = VideoSortingOrder;
+                // 첫 프레임이 디코딩되기 전에는 _MainTex가 비어 있어 화면 전체가 하얗게 그려집니다.
+                // Play() 후 첫 프레임이 준비될 때까지 렌더러를 꺼 두어 뒤쪽 스테이지 배경을 유지합니다.
+                renderer.enabled = false;
+                videoQuadRevealed = false;
 
                 VideoPlayer videoPlayer = quad.AddComponent<VideoPlayer>();
                 videoPlayer.renderMode = VideoRenderMode.MaterialOverride;
@@ -152,6 +157,7 @@ namespace muse_dash_test
             }
             activeVideoPlayer = null;
             activeVideoQuad = null;
+            videoQuadRevealed = false;
             HwaSyncManager.SetBgaPlayer(null);
 
             if (mainCam != null)
@@ -214,10 +220,39 @@ namespace muse_dash_test
             sharedVideoMaterial = new Material(shader)
             {
                 name = "HwaSharedVideoMaterial",
+                mainTexture = Texture2D.blackTexture,
                 hideFlags = HideFlags.DontUnloadUnusedAsset
             };
             ModLogger.Verbose($"[HwaBattleMediaController.Video] '{shader.name}' 셰이더 기반 공유 비디오 머티리얼을 생성했습니다.");
             return sharedVideoMaterial;
+        }
+
+        /// <summary>
+        /// Play() 호출 후 첫 비디오 프레임이 실제로 디코딩되면 숨겨 두었던 BGA 쿼드 렌더러를 켭니다.
+        /// 이미 켜졌으면 bool 검사만으로 즉시 빠져나가 매 프레임 IL2CPP 비용을 만들지 않습니다.
+        /// </summary>
+        internal static void RevealVideoQuadIfReady(VideoPlayer vp)
+        {
+            if (videoQuadRevealed || vp == null) return;
+            try
+            {
+                if (!vp.isPrepared || !vp.isPlaying || vp.frame < 0) return;
+                Renderer renderer = vp.targetMaterialRenderer;
+                if (renderer == null && activeVideoQuad != null)
+                {
+                    renderer = activeVideoQuad.GetComponent<MeshRenderer>();
+                }
+                if (renderer != null)
+                {
+                    renderer.enabled = true;
+                }
+                videoQuadRevealed = true;
+            }
+            catch (Exception ex)
+            {
+                ModLogger.Verbose($"[HwaBattleMediaController.Video] BGA 쿼드 표시 전환 예외(무시): {ex.Message}");
+                videoQuadRevealed = true;
+            }
         }
 
         private static IEnumerator MonitorVideoPlayback(VideoPlayer vp, int generation)
