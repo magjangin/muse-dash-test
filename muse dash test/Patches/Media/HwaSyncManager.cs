@@ -112,6 +112,8 @@ namespace muse_dash_test
                     return;
                 }
 
+                HwaBattleMediaController.RevealVideoQuadIfReady(bgaPlayer);
+
                 if (bgaEnded) return;
 
                 syncCheckTimer += Time.deltaTime;
