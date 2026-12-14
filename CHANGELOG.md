@@ -3,6 +3,15 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.18.3] - 2026-12-14
+
+시네마(BGA) 곡 진입 시 첫 프레임 전에 하얀 화면이 깜박이던 현상을 수정합니다(Release 빌드 경고 0, 로직 테스트 332개 통과).
+
+### 고침
+- **시네마(BGA) 곡 진입 시 하얀색 깜박임 제거** (`HwaBattleMediaController.Video.cs`, `HwaSyncManager.cs`):
+  - `TryPlayVideo()`에서 BGA 쿼드 생성 시 `renderer.enabled = false`로 숨긴 채 `Prepare()`를 진행하고, 공유 비디오 머티리얼의 초기 텍스처도 `Texture2D.blackTexture`로 설정해 `_MainTex`가 비어 있는 동안 흰색 사각형이 화면을 덮지 않게 했습니다.
+  - `HwaSyncManager.HandleBattleSynchronization()`에서 `Play()` 호출 후 첫 비디오 프레임이 실제로 디코딩(`isPrepared && isPlaying && frame >= 0`)되면 `RevealVideoQuadIfReady()`로 렌더러를 켜도록 했습니다.
+
 ## [0.18.2] - 2026-12-12
 
 BGA 소리 설정을 `MelonPreferences.cfg`에도 추가하고 BGA-BGM 동기화의 IL2CPP 호출을 경량화합니다(Release 빌드 경고 0, 로직 테스트 332개 통과).

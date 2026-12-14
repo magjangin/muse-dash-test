@@ -11,6 +11,7 @@
 
 # 인수인계 요약 (Handover)
 
+> 2026-12-14 v0.18.3: 시네마(BGA) 곡 진입 시 첫 프레임 전 하얀색 깜박임 제거(`TryPlayVideo`에서 `renderer.enabled = false` + `Texture2D.blackTexture` 초기화, `HwaSyncManager`에서 `Play()` 후 `frame >= 0`일 때 `RevealVideoQuadIfReady`로 표시). Release 빌드 경고 0, 로직 테스트 332개 통과.
 > 2026-12-12 v0.18.2: BGA 소리 토글 `MelonPreferences.cfg`(`EnableCinemaAudio`, 기본 `true`) 추가 및 `HwaSyncManager` 동기화 경량화(주기 `0.2s`, `length`·`isLooping`·`canSetPlaybackSpeed`·`playbackSpeed` 시작 시 1회 캐싱으로 보정당 IL2CPP 호출 2회로 축소, 영상 끝 도달·BGA 없음 즉시 스킵, `Verbose` 아닐 때 통계 생략). Release 빌드 경고 0, 로직 테스트 332개 통과.
 > 2026-12-12 v0.18.1: 시네마(BGA) 개선 및 릴리즈. ① BGA 쿼드 `Default`/-22(펫·그림자 아래). ② `시네마소리` 기본값 `true` 복구(`config.txt` v11, `false`로 끌 수 있음). ③ 식스타게이트 레거시 모드(`sxtg2` `BGABGMSyncHook`)의 `0.1초` 주기 하드 시크(`>0.5초`)·소프트 동기화(`±2%`/`±5%`, 히스테리시스 `0.05s`/`0.01s`) 이식 및 BGM 25% 이상 BGA 비루프 끝 정지(`BgaSyncRules`). Release 빌드 경고 0, 로직 테스트 332개 통과.
 > 2026-12-12 v0.18.0: 프레임 고정 설정과 게임 '화면조정'(프레임·수직 동기화) 양방향 동기화(`FrameRateGameSync`, 규칙 `FrameRateSyncRules`): 시작 때 cfg 값을 `DataHelper.fps`·`vsync_sets`에 써 넣고(`MainManager.InitGraphic` Prefix), 게임 화면에서 바꾸면 cfg에 저장. 게임 화면 프레임 선택지는 60·120·240·제한 없음. 게임 실행으로 시작 동기화·오류 0건 확인, 화면 표시·화면 변경 저장은 미확인. 로직 테스트 328개.
