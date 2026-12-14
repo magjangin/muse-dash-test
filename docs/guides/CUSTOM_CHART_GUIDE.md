@@ -297,5 +297,5 @@ BMS 내의 `#WAVxx` 리소스 선언 규칙과 노트 타입 매핑의 핵심 �
 - **`Cubibibibism（きゅびびびびずむ / 큐비비비비즘）`** - 초절정 귀요미 천사 (Needy Streamer Overload)
 
 ### 🚀 반영 현황 (`BmsGimmickNotes` · `84-0` 커스텀 퀴즈, v0.17.12+)
-1. **공식 기믹·퀴즈 노트 45종 통합 완료 (`BmsGimmickNotes`)**: `0005xx`~`0011xx`(type 10~51: 오토플레이/노트 숨김/보스 숨김/씬 숨김/판정 효과/퀴즈 질문·답변 `001101`·`001102` 등) 45종을 `#WAV` 파싱·`BmsDtTable`·`DBStageInfoExperimentChart`에 정식 반영해 별도 변환 없이 BMS에서 바로 배치할 수 있으며, 미등록 경고에서도 제외됩니다.
+1. **공식 기믹·퀴즈 노트 45종 통합 완료 (`BmsGimmickNotes`)**: `0005xx`~`0011xx`(type 10~51: 자동 타격 `000501`·`000502`, 노트/보스/씬 숨김 `000601`~`000702`, 화면 이펙트 `000800`~`000813`, 정지 `000901`~`000904`, 필터·스피드라인·플래시 `001001`~`001017`, 퀴즈 `001101`·`001102`) 45종을 `#WAV` 파싱·`BmsDtTable`·`DBStageInfoExperimentChart`에 정식 반영해 별도 변환 없이 BMS에서 바로 배치할 수 있으며, 미등록 경고에서도 제외됩니다. (전체 45종 표: [NOTE_EXPERIMENTS.md](../experiments/NOTE_EXPERIMENTS.md#반영-현황-bmsgimmicknotes-v01712-구현-완료))
 2. **2025 만우절 퀴즈 배틀(`84-0`) 커스텀 문항 지원 (`FoolQuizPatch` · `CustomQuizQuestionParser`)**: 숙주로 `84-0`을 지정한 가상 곡(`1999-N`) 폴더에 `questions.txt` 또는 `quiz.txt`(`질문 | 정답 | 오답` 형식)를 두면 커스텀 퀴즈 문항으로 교체 출제됩니다. (`MelonPreferences.cfg`의 `EnableQuizDiagnostics=true`로 메서드 흐름 진단 가능)
