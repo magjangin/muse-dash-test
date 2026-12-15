@@ -3,6 +3,13 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.18.4] - 2026-12-15
+
+샌드백·톱니·해머·라이더의 자동 프리팹 이름을 게임 공식 이름에 맞춥니다(Release 빌드 경고 0, 로직 테스트 339개 통과, 인게임 실기 미확인).
+
+### 고침
+- **자동 프리팹 이름** (`Bms/BmsPrefabNames.cs`): WAV 파일 이름이 UID(와 한글 설명)뿐일 때 만드는 이름이 일부 계열에서 게임에 없는 이름이었습니다. 샌드백 `{uid}_nor_/down_`, 보스 톱니 `_{1|2}_nor_`, 해머·라이더 `yy` 07~12의 상승·하강 방향, 톱니 `yy` 07~18을 `notedata`의 `prefab_name`에 맞췄습니다.
+
 ## [0.18.3] - 2026-12-14
 
 시네마(BGA) 곡 진입 시 첫 프레임 전에 하얀 화면이 깜박이던 현상을 수정합니다(Release 빌드 경고 0, 로직 테스트 332개 통과).

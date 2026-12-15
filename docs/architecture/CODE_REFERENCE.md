@@ -391,6 +391,7 @@ MelonLoader의 기본 자동 패치(`PatchAll`)를 대체하여 모드의 모든
 | `BmsParser.Lexer.cs` | BMS 줄 단위 토큰화(주석 줄 판정, 헤더·채널 분리). `BmsParser`의 partial |
 | `BmsModels.cs` | 파서 결과 모델(노트·BPM 변경·마디 길이)과 같은 틱의 변경 적용 순서 |
 | `BmsWavParser.cs` | `#WAV` 정의에서 uid·dt를 읽음. 폴더 접두를 `\`·`/` 둘 다 직접 자름(CHECKLIST 1절), 보스 발사체 속도 2·3 uid → 속도 1 매핑 |
+| `BmsPrefabNames.cs` | uid → 공식 노트 프리팹 이름(샌드백·톱니·해머·라이더 예외 포함, 게임 비의존) |
 | `BmsDtTable.cs` | 노트 계열별 dt 권장표·허용 범위(5번 씬 발사체 전용 값 포함, HANDOVER_NOTES 1절) |
 | `BmsGimmickNotes.cs` | 공식 기믹·퀴즈 노트(`0005xx`~`0011xx`) 45종 레지스트리, 접두사 판별 및 공식 기믹 차트 `config.txt` 우회 판정 규칙(게임 비의존) |
 | `BmsFileNames.cs` | BMS 파일 이름 판정(임시 파일 제외, 난이도 접미 등) |

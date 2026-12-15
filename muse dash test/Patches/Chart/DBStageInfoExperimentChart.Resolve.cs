@@ -23,18 +23,7 @@ namespace muse_dash_test
             if (string.IsNullOrEmpty(uid) || uid.Length < 6)
                 return uid;
 
-            string xx = UidCode.Xx(uid);
-            string lane = pathway == 1 ? "air" : "road";
-            string motion = "nor";
-            string variant = GetPrefabVariant(uid, noteType);
-            int motionGroup = UidCode.MotionGroup(uid);
-
-            if (xx == "15") motion = "down";
-            else if (xx == "16") motion = "up";
-            else if (motionGroup == 2 || motionGroup == 3) motion = "up";
-            else if (motionGroup == 4 || motionGroup == 5) motion = "down";
-
-            return $"{uid}_{lane}_{motion}_{variant}";
+            return BmsPrefabNames.Build(uid, pathway, UidCode.MotionGroup(uid), GetPrefabVariant(uid, noteType));
         }
 
         public static string GetPrefabVariant(string uid, int noteType)
