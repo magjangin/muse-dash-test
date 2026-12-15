@@ -126,7 +126,7 @@ dt를 권장 표로 고치기 = 활성화
 
 ### 🎨 씬번호와 배경 (2026-10-25 확인)
 
-`씬번호: N`은 게임의 `scene_NN` 배경을 불러옵니다(`GameMusicScene.LoadScene`에서 이름을 바꿔 줌). 곡 중간 전환은 WAV 이름 `0004NN_..._dt0.wav` 노트로 하며, 1~10과 12만 됩니다([NOTE_EXPERIMENTS.md](../experiments/NOTE_EXPERIMENTS.md)).
+`씬번호: N`은 게임의 `scene_NN` 배경을 불러옵니다(`GameMusicScene.LoadScene`에서 이름을 바꿔 줌). 곡 중간 전환은 WAV 이름 `0004NN_..._dt0.wav` 노트로 하며, 1~10과 12만 됩니다([SCENE_CHANGE_NOTES.md](SCENE_CHANGE_NOTES.md)).
 
 게임 폴더의 배경 번들(`gamescene_NN_assets_all_*.bundle`)은 01~12가 있습니다. 아래 표는 **게임의 곡 설정 파일**(`config_others_assets_album*` 번들 안 JSON의 `scene` 값, UnityPy로 추출)에서 어떤 곡이 그 씬을 쓰는지, 그리고 실기 확인을 근거로 적었습니다.
 
@@ -283,19 +283,8 @@ BMS 내의 `#WAVxx` 리소스 선언 규칙과 노트 타입 매핑의 핵심 �
 
 ---
 
-## 🔍 6. 특수 기믹 곡 신규 노트(UID/NoteType) 스캔 및 커스텀 차트 반영 계획
+## 🔍 6. 기믹 노트 (화면 연출·숨김·정지·자동 타격·퀴즈)
 
-모드는 공식 곡에 존재하는 다양한 특수 비주얼 연출 및 특수 노트 기믹을 커스텀 차트 BMS에서도 제작자가 자유롭게 활용할 수 있도록 **[OfficialSceneContext] 원본 노트 탐지기(`LogUnregisteredOriginalChartNotes`)**를 탑재하여 분석 중입니다.
+공식 게임의 기믹·퀴즈 노트 45종(`000501`~`001102`)을 `#WAV` 파일 이름에 UID 6자리를 적어 그대로 쓸 수 있습니다. 번호별 연출과 작성 규칙은 [GIMMICK_NOTES.md](GIMMICK_NOTES.md), 배경 전환(`0004yy`)은 [SCENE_CHANGE_NOTES.md](SCENE_CHANGE_NOTES.md)를 보세요.
 
-### 🎵 스캔 분석 대상 주요 공식 기믹 곡 리스트
-- **`ペロペロ in the Universe`** - 立秋 feat.ちょこ
-- **`Saishuu kichiku imouto Flandre-S` (최종귀축동생 플랑도르 S)** - ビートまりお
-- **`Spider's Thread` (蜘蛛の糸)** - kikuo×cosMo@Bousou-P feat.kagenui hana
-- **`喵斯摇 (feat. 春哥，渊神)` (Pero Shake)** - DJ怪哥/DJ鹏哥
-- **`Ruler Of My Heart` (VIVINOS - 'Alien Stage Pt5')** - STUDIO LICO
-- **`Nyan Cat`** - daniwell
-- **`Cubibibibism（きゅびびびびずむ / 큐비비비비즘）`** - 초절정 귀요미 천사 (Needy Streamer Overload)
-
-### 🚀 반영 현황 (`BmsGimmickNotes` · `84-0` 커스텀 퀴즈, v0.17.12+)
-1. **공식 기믹·퀴즈 노트 45종 통합 완료 (`BmsGimmickNotes`)**: `0005xx`~`0011xx`(type 10~51: 자동 타격 `000501`·`000502`, 노트/보스/씬 숨김 `000601`~`000702`, 화면 이펙트 `000800`~`000813`, 정지 `000901`~`000904`, 필터·스피드라인·플래시 `001001`~`001017`, 퀴즈 `001101`·`001102`) 45종을 `#WAV` 파싱·`BmsDtTable`·`DBStageInfoExperimentChart`에 정식 반영해 별도 변환 없이 BMS에서 바로 배치할 수 있으며, 미등록 경고에서도 제외됩니다. (전체 45종 표: [NOTE_EXPERIMENTS.md](../experiments/NOTE_EXPERIMENTS.md#반영-현황-bmsgimmicknotes-v01712-구현-완료))
-2. **2025 만우절 퀴즈 배틀(`84-0`) 커스텀 문항 지원 (`FoolQuizPatch` · `CustomQuizQuestionParser`)**: 숙주로 `84-0`을 지정한 가상 곡(`1999-N`) 폴더에 `questions.txt` 또는 `quiz.txt`(`질문 | 정답 | 오답` 형식)를 두면 커스텀 퀴즈 문항으로 교체 출제됩니다. (`MelonPreferences.cfg`의 `EnableQuizDiagnostics=true`로 메서드 흐름 진단 가능)
+`84-0` 커스텀 퀴즈 문항(`questions.txt`/`quiz.txt`)은 [GIMMICK_NOTES.md의 퀴즈 배틀 절](GIMMICK_NOTES.md#퀴즈-배틀-2025-만우절)에 있습니다.
