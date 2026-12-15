@@ -298,6 +298,7 @@
 │   │   ├── CHECKLIST.md                # 코드 변경·릴리즈 전 실수 방지 체크리스트
 │   │   ├── CUSTOM_CHART_GUIDE.md       # 커스텀 차트 환경 가이드
 │   │   ├── CUSTOM_SKIN_GUIDE.md        # Spine 캐릭터·노트 커스텀 스킨 가이드
+│   │   ├── NOTE_REFERENCE.md           # 노트 사전 표 (타입·UID·프리팹·보스 동작)
 │   │   ├── GIMMICK_NOTES.md            # 기믹 노트 45종 사전 (화면 연출·퀴즈 등)
 │   │   ├── SCENE_CHANGE_NOTES.md       # 배경(씬) 전환 노트 작성법
 │   │   ├── DT_RECOMMENDED_TABLE.md     # 노트 계열별 dt 권장표 및 보정 규칙
@@ -307,7 +308,7 @@
 │   │   ├── DISCORD_RICH_PRESENCE.md    # 디스코드 리치 프레젠스 연동 명세
 │   │   └── LOGGING_AND_TROUBLESHOOTING.md # 로그 분석 및 트러블슈팅 가이드
 │   ├── experiments/          # 기능별 실험 기록 (총 20개 → docs/README.md)
-│   │   ├── NOTE_EXPERIMENTS.md         # 커스텀 노트 스펙 설계 가이드
+│   │   ├── NOTE_EXPERIMENTS.md         # 커스텀 노트 실험법
 │   │   ├── BOSS_EXPERIMENTS.md         # 실시간 보스 교환 기믹 가이드
 │   │   ├── SCENE_BACKGROUND_SWAP.md    # 씬 배경 스왑 원리
 │   │   └── UID_INJECTION.md            # 커스텀 UID 정식 등록 및 UI 선택 흐름 정리
