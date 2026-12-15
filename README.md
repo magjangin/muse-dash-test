@@ -298,6 +298,8 @@
 │   │   ├── CHECKLIST.md                # 코드 변경·릴리즈 전 실수 방지 체크리스트
 │   │   ├── CUSTOM_CHART_GUIDE.md       # 커스텀 차트 환경 가이드
 │   │   ├── CUSTOM_SKIN_GUIDE.md        # Spine 캐릭터·노트 커스텀 스킨 가이드
+│   │   ├── GIMMICK_NOTES.md            # 기믹 노트 45종 사전 (화면 연출·퀴즈 등)
+│   │   ├── SCENE_CHANGE_NOTES.md       # 배경(씬) 전환 노트 작성법
 │   │   ├── DT_RECOMMENDED_TABLE.md     # 노트 계열별 dt 권장표 및 보정 규칙
 │   │   ├── BMS_PARSING.md              # BMS 채보 데이터 분석 및 파싱 명세
 │   │   ├── MOBILE_TOUCH_AND_INPUT_GUIDE.md # 모바일 터치 복원 및 마우스/터치 브리지 명세
