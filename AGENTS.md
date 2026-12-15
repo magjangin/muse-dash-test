@@ -11,6 +11,7 @@
 
 # 인수인계 요약 (Handover)
 
+> 2026-12-15 v0.18.4: 자동 프리팹 이름(샌드백·톱니·해머·라이더)을 공식 `notedata` 이름에 맞춤(`Bms/BmsPrefabNames.cs`), 로직 테스트 339개 통과, 인게임 실기 미확인. 씬 07·08 보스 동작 번호는 게임 공식과 달라도 기존 채보 때문에 그대로 둡니다(`docs/guides/NOTE_REFERENCE.md` 6절).
 > 2026-12-14 v0.18.3: 시네마(BGA) 곡 진입 시 첫 프레임 전 하얀색 깜박임 제거(`TryPlayVideo`에서 `renderer.enabled = false` + `Texture2D.blackTexture` 초기화, `HwaSyncManager`에서 `Play()` 후 `frame >= 0`일 때 `RevealVideoQuadIfReady`로 표시). Release 빌드 경고 0, 로직 테스트 332개 통과.
 > 2026-12-12 v0.18.2: BGA 소리 토글 `MelonPreferences.cfg`(`EnableCinemaAudio`, 기본 `true`) 추가 및 `HwaSyncManager` 동기화 경량화(주기 `0.2s`, `length`·`isLooping`·`canSetPlaybackSpeed`·`playbackSpeed` 시작 시 1회 캐싱으로 보정당 IL2CPP 호출 2회로 축소, 영상 끝 도달·BGA 없음 즉시 스킵, `Verbose` 아닐 때 통계 생략). Release 빌드 경고 0, 로직 테스트 332개 통과.
 > 2026-12-12 v0.18.1: 시네마(BGA) 개선 및 릴리즈. ① BGA 쿼드 `Default`/-22(펫·그림자 아래). ② `시네마소리` 기본값 `true` 복구(`config.txt` v11, `false`로 끌 수 있음). ③ 식스타게이트 레거시 모드(`sxtg2` `BGABGMSyncHook`)의 `0.1초` 주기 하드 시크(`>0.5초`)·소프트 동기화(`±2%`/`±5%`, 히스테리시스 `0.05s`/`0.01s`) 이식 및 BGM 25% 이상 BGA 비루프 끝 정지(`BgaSyncRules`). Release 빌드 경고 0, 로직 테스트 332개 통과.

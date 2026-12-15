@@ -51,6 +51,9 @@ namespace muse_dash_test
         };
 
         // xxyy → (BossAction, BossTransition?) — xx=01 보스 전환 테이블
+        // 게임 공식 데이터에서 씬 07·08은 번호가 다르지만(0105=원거리1 시작, 0107=원거리2 시작), 모드는 씬에
+        // 상관없이 아래 번호를 씁니다. 기존 커스텀 채보의 씬 07·08 WAV가 이 번호(080109=원거리2 시작)로
+        // 만들어져 있어 게임 번호를 따라가면 깨집니다.
         private static readonly Dictionary<string, (string action, string transition)> XxyyTransitionMap =
             new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase)
         {
