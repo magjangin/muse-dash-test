@@ -40,6 +40,7 @@
 | --- | --- |
 | [CUSTOM_CHART_GUIDE.md](guides/CUSTOM_CHART_GUIDE.md) | 커스텀 곡/차트/음원/BGA 제작 및 폴더 구성 |
 | [BMS_PARSING.md](guides/BMS_PARSING.md) | BMS 파싱·매핑 규칙 및 셀 코드 사양 |
+| [NOTE_REFERENCE.md](guides/NOTE_REFERENCE.md) | **노트 사전(표)** — NoteType·UID 계열·`yy` 코드·프리팹 이름·보스 동작 번호 |
 | [GIMMICK_NOTES.md](guides/GIMMICK_NOTES.md) | **기믹 노트 사전** — 화면 연출·숨김·정지·자동 타격·퀴즈 45종의 번호별 연출과 BMS 작성 규칙 |
 | [SCENE_CHANGE_NOTES.md](guides/SCENE_CHANGE_NOTES.md) | 곡 중간에 배경을 바꾸는 `0004yy` 노트 작성법과 `ibms_id` 표 |
 | [DT_RECOMMENDED_TABLE.md](guides/DT_RECOMMENDED_TABLE.md) | 노트 dt 권장표, 차터 허용 범위, info.txt `dt를 권장 표로 고치기` 옵션 |
@@ -54,7 +55,7 @@
 
 | 문서 | 내용 |
 | --- | --- |
-| [NOTE_EXPERIMENTS.md](experiments/NOTE_EXPERIMENTS.md) | 노트 타입 사전 및 `ExperimentNotes` 실험법 |
+| [NOTE_EXPERIMENTS.md](experiments/NOTE_EXPERIMENTS.md) | `ExperimentNotes` 배열로 노트를 만들어 보는 실험법 |
 | [BOSS_EXPERIMENTS.md](experiments/BOSS_EXPERIMENTS.md) | 보스 액션 트리거와 보스 프리팹 교체 |
 | [SCENE_BACKGROUND_SWAP.md](experiments/SCENE_BACKGROUND_SWAP.md) | 배경만 바꾸고 노트 정체는 유지하는 씬 스왑 원리 |
 | [UID_INJECTION.md](experiments/UID_INJECTION.md) | 가상 곡 UID 등록 초기 설계·탐색 메모 |
