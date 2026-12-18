@@ -1,4 +1,4 @@
-[한국어](ACHIEVEMENT_CARD_LOGIC.md) · [English](ACHIEVEMENT_CARD_LOGIC.en.md) · [日本語](ACHIEVEMENT_CARD_LOGIC.ja.md) · [简体中文](ACHIEVEMENT_CARD_LOGIC.zh-CN.md)
+[한국어](ACHIEVEMENT_CARD_LOGIC.md) · [English](../../docs-en/experiments/ACHIEVEMENT_CARD_LOGIC.md) · [日本語](../../docs-ja/experiments/ACHIEVEMENT_CARD_LOGIC.md) · [简体中文](../../docs-zh-CN/experiments/ACHIEVEMENT_CARD_LOGIC.md)
 
 # PnlAchCard (종합 업적·프로필 카드) 시스템 및 오프라인 보존 로직 분석
 

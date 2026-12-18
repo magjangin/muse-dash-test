@@ -1,4 +1,4 @@
-[한국어](JUDGMENT_BAR_TIMING.md) · [English](JUDGMENT_BAR_TIMING.en.md) · [日本語](JUDGMENT_BAR_TIMING.ja.md) · [简体中文](JUDGMENT_BAR_TIMING.zh-CN.md)
+[한국어](JUDGMENT_BAR_TIMING.md) · [English](../../docs-en/experiments/JUDGMENT_BAR_TIMING.md) · [日本語](../../docs-ja/experiments/JUDGMENT_BAR_TIMING.md) · [简体中文](../../docs-zh-CN/experiments/JUDGMENT_BAR_TIMING.md)
 
 # 판정바 오차 계산 점검 (REA)
 

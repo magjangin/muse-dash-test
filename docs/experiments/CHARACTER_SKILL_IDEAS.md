@@ -1,4 +1,4 @@
-[한국어](CHARACTER_SKILL_IDEAS.md) · [English](CHARACTER_SKILL_IDEAS.en.md) · [日本語](CHARACTER_SKILL_IDEAS.ja.md) · [简体中文](CHARACTER_SKILL_IDEAS.zh-CN.md)
+[한국어](CHARACTER_SKILL_IDEAS.md) · [English](../../docs-en/experiments/CHARACTER_SKILL_IDEAS.md) · [日本語](../../docs-ja/experiments/CHARACTER_SKILL_IDEAS.md) · [简体中文](../../docs-zh-CN/experiments/CHARACTER_SKILL_IDEAS.md)
 
 # 캐릭터·엘핀 스킬 개조 아이디어 (보류)
 

@@ -1,4 +1,4 @@
-[한국어](DBStageInfo_Reconstruction.md) · [English](DBStageInfo_Reconstruction.en.md) · [日本語](DBStageInfo_Reconstruction.ja.md) · [简体中文](DBStageInfo_Reconstruction.zh-CN.md)
+[한국어](DBStageInfo_Reconstruction.md) · [English](../../docs-en/inferred_game_code/DBStageInfo_Reconstruction.md) · [日本語](../../docs-ja/inferred_game_code/DBStageInfo_Reconstruction.md) · [简体中文](../../docs-zh-CN/inferred_game_code/DBStageInfo_Reconstruction.md)
 
 # DBStageInfo Inferred Method Body Reconstruction
 

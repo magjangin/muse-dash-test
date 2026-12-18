@@ -1,4 +1,4 @@
-[한국어](GIMMICK_NOTES.md) · [English](GIMMICK_NOTES.en.md) · [日本語](GIMMICK_NOTES.ja.md) · [简体中文](GIMMICK_NOTES.zh-CN.md)
+[한국어](GIMMICK_NOTES.md) · [English](../../docs-en/guides/GIMMICK_NOTES.md) · [日本語](../../docs-ja/guides/GIMMICK_NOTES.md) · [简体中文](../../docs-zh-CN/guides/GIMMICK_NOTES.md)
 
 # 기믹 노트 사전
 

@@ -1,4 +1,4 @@
-[한국어](CUSTOM_CHART_GUIDE.md) · [English](CUSTOM_CHART_GUIDE.en.md) · [日本語](CUSTOM_CHART_GUIDE.ja.md) · [简体中文](CUSTOM_CHART_GUIDE.zh-CN.md)
+[한국어](CUSTOM_CHART_GUIDE.md) · [English](../../docs-en/guides/CUSTOM_CHART_GUIDE.md) · [日本語](../../docs-ja/guides/CUSTOM_CHART_GUIDE.md) · [简体中文](../../docs-zh-CN/guides/CUSTOM_CHART_GUIDE.md)
 
 # 🗺️ 커스텀 차트 제작 및 설정 가이드 (Custom Chart Guide)
 

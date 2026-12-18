@@ -1,4 +1,4 @@
-[한국어](MD2_TAG_RETARGET_MAP.md) · [English](MD2_TAG_RETARGET_MAP.en.md) · [日本語](MD2_TAG_RETARGET_MAP.ja.md) · [简体中文](MD2_TAG_RETARGET_MAP.zh-CN.md)
+[한국어](MD2_TAG_RETARGET_MAP.md) · [English](../../docs-en/muse-dash-2/MD2_TAG_RETARGET_MAP.md) · [日本語](../../docs-ja/muse-dash-2/MD2_TAG_RETARGET_MAP.md) · [简体中文](../../docs-zh-CN/muse-dash-2/MD2_TAG_RETARGET_MAP.md)
 
 # 🗺️ 태그/카테고리 시스템 — 뮤즈 대시 2 재타깃팅 지도
 

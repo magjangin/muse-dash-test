@@ -1,4 +1,4 @@
-[한국어](NOTE_REFERENCE.md) · [English](NOTE_REFERENCE.en.md) · [日本語](NOTE_REFERENCE.ja.md) · [简体中文](NOTE_REFERENCE.zh-CN.md)
+[한국어](NOTE_REFERENCE.md) · [English](../../docs-en/guides/NOTE_REFERENCE.md) · [日本語](../../docs-ja/guides/NOTE_REFERENCE.md) · [简体中文](../../docs-zh-CN/guides/NOTE_REFERENCE.md)
 
 # 노트 사전 (표)
 

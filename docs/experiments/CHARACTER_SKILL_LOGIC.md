@@ -1,4 +1,4 @@
-[한국어](CHARACTER_SKILL_LOGIC.md) · [English](CHARACTER_SKILL_LOGIC.en.md) · [日本語](CHARACTER_SKILL_LOGIC.ja.md) · [简体中文](CHARACTER_SKILL_LOGIC.zh-CN.md)
+[한국어](CHARACTER_SKILL_LOGIC.md) · [English](../../docs-en/experiments/CHARACTER_SKILL_LOGIC.md) · [日本語](../../docs-ja/experiments/CHARACTER_SKILL_LOGIC.md) · [简体中文](../../docs-zh-CN/experiments/CHARACTER_SKILL_LOGIC.md)
 
 # 캐릭터·엘핀 스킬 로직 지도 (6.7.0)
 

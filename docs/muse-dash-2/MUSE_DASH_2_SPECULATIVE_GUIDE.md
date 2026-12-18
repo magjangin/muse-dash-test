@@ -1,4 +1,4 @@
-[한국어](MUSE_DASH_2_SPECULATIVE_GUIDE.md) · [English](MUSE_DASH_2_SPECULATIVE_GUIDE.en.md) · [日本語](MUSE_DASH_2_SPECULATIVE_GUIDE.ja.md) · [简体中文](MUSE_DASH_2_SPECULATIVE_GUIDE.zh-CN.md)
+[한국어](MUSE_DASH_2_SPECULATIVE_GUIDE.md) · [English](../../docs-en/muse-dash-2/MUSE_DASH_2_SPECULATIVE_GUIDE.md) · [日本語](../../docs-ja/muse-dash-2/MUSE_DASH_2_SPECULATIVE_GUIDE.md) · [简体中文](../../docs-zh-CN/muse-dash-2/MUSE_DASH_2_SPECULATIVE_GUIDE.md)
 
 # 🔮 뮤즈 대시 2 모딩 선행 가이드 (Muse Dash 2 Speculative Modding Guide)
 

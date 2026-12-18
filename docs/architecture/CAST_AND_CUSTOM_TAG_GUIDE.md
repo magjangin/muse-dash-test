@@ -1,4 +1,4 @@
-[한국어](CAST_AND_CUSTOM_TAG_GUIDE.md) · [English](CAST_AND_CUSTOM_TAG_GUIDE.en.md) · [日本語](CAST_AND_CUSTOM_TAG_GUIDE.ja.md) · [简体中文](CAST_AND_CUSTOM_TAG_GUIDE.zh-CN.md)
+[한국어](CAST_AND_CUSTOM_TAG_GUIDE.md) · [English](../../docs-en/architecture/CAST_AND_CUSTOM_TAG_GUIDE.md) · [日本語](../../docs-ja/architecture/CAST_AND_CUSTOM_TAG_GUIDE.md) · [简体中文](../../docs-zh-CN/architecture/CAST_AND_CUSTOM_TAG_GUIDE.md)
 
 # 🎵 캐스트 추상화 및 커스텀 태그 동적 주입 가이드 (Cast & Custom Tag Guide)
 

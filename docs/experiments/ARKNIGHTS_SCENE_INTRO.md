@@ -1,4 +1,4 @@
-[한국어](ARKNIGHTS_SCENE_INTRO.md) · [English](ARKNIGHTS_SCENE_INTRO.en.md) · [日本語](ARKNIGHTS_SCENE_INTRO.ja.md) · [简体中文](ARKNIGHTS_SCENE_INTRO.zh-CN.md)
+[한국어](ARKNIGHTS_SCENE_INTRO.md) · [English](../../docs-en/experiments/ARKNIGHTS_SCENE_INTRO.md) · [日本語](../../docs-ja/experiments/ARKNIGHTS_SCENE_INTRO.md) · [简体中文](../../docs-zh-CN/experiments/ARKNIGHTS_SCENE_INTRO.md)
 
 # 명일방주 배경의 "OPERATION" 인트로 (조사만)
 

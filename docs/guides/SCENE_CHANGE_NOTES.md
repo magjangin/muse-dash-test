@@ -1,4 +1,4 @@
-[한국어](SCENE_CHANGE_NOTES.md) · [English](SCENE_CHANGE_NOTES.en.md) · [日本語](SCENE_CHANGE_NOTES.ja.md) · [简体中文](SCENE_CHANGE_NOTES.zh-CN.md)
+[한국어](SCENE_CHANGE_NOTES.md) · [English](../../docs-en/guides/SCENE_CHANGE_NOTES.md) · [日本語](../../docs-ja/guides/SCENE_CHANGE_NOTES.md) · [简体中文](../../docs-zh-CN/guides/SCENE_CHANGE_NOTES.md)
 
 # 씬 전환 노트 (`0004yy`)
 

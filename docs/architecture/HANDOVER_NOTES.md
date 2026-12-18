@@ -1,4 +1,4 @@
-[한국어](HANDOVER_NOTES.md) · [English](HANDOVER_NOTES.en.md) · [日本語](HANDOVER_NOTES.ja.md) · [简体中文](HANDOVER_NOTES.zh-CN.md)
+[한국어](HANDOVER_NOTES.md) · [English](../../docs-en/architecture/HANDOVER_NOTES.md) · [日本語](../../docs-ja/architecture/HANDOVER_NOTES.md) · [简体中文](../../docs-zh-CN/architecture/HANDOVER_NOTES.md)
 
 # 인수인계 상세 노트 (Handover Notes)
 

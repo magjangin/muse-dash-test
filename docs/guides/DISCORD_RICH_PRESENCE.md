@@ -1,4 +1,4 @@
-[한국어](DISCORD_RICH_PRESENCE.md) · [English](DISCORD_RICH_PRESENCE.en.md) · [日本語](DISCORD_RICH_PRESENCE.ja.md) · [简体中文](DISCORD_RICH_PRESENCE.zh-CN.md)
+[한국어](DISCORD_RICH_PRESENCE.md) · [English](../../docs-en/guides/DISCORD_RICH_PRESENCE.md) · [日本語](../../docs-ja/guides/DISCORD_RICH_PRESENCE.md) · [简体中文](../../docs-zh-CN/guides/DISCORD_RICH_PRESENCE.md)
 
 # Muse Dash Discord Rich Presence (리치 프레젠스) 모딩 & 통합 가이드
 

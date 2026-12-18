@@ -1,4 +1,4 @@
-[한국어](NOTE_SPEED_DT.md) · [English](NOTE_SPEED_DT.en.md) · [日本語](NOTE_SPEED_DT.ja.md) · [简体中文](NOTE_SPEED_DT.zh-CN.md)
+[한국어](NOTE_SPEED_DT.md) · [English](../../docs-en/experiments/NOTE_SPEED_DT.md) · [日本語](../../docs-ja/experiments/NOTE_SPEED_DT.md) · [简体中文](../../docs-zh-CN/experiments/NOTE_SPEED_DT.md)
 
 # 노트 속도별 dt 실측
 

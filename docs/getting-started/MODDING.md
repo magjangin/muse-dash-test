@@ -1,4 +1,4 @@
-[한국어](MODDING.md) · [English](MODDING.en.md) · [日本語](MODDING.ja.md) · [简体中文](MODDING.zh-CN.md)
+[한국어](MODDING.md) · [English](../../docs-en/getting-started/MODDING.md) · [日本語](../../docs-ja/getting-started/MODDING.md) · [简体中文](../../docs-zh-CN/getting-started/MODDING.md)
 
 # 🧪 Muse Dash 실험 모드 전체 가이드 (Modding Guide)
 

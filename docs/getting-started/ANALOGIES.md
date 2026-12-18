@@ -1,4 +1,4 @@
-[한국어](ANALOGIES.md) · [English](ANALOGIES.en.md) · [日本語](ANALOGIES.ja.md) · [简体中文](ANALOGIES.zh-CN.md)
+[한국어](ANALOGIES.md) · [English](../../docs-en/getting-started/ANALOGIES.md) · [日本語](../../docs-ja/getting-started/ANALOGIES.md) · [简体中文](../../docs-zh-CN/getting-started/ANALOGIES.md)
 
 # 🧩 비유로 이해하는 모드 구조 (Concepts by Analogy)
 

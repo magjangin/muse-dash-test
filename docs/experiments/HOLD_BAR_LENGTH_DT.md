@@ -1,4 +1,4 @@
-[한국어](HOLD_BAR_LENGTH_DT.md) · [English](HOLD_BAR_LENGTH_DT.en.md) · [日本語](HOLD_BAR_LENGTH_DT.ja.md) · [简体中文](HOLD_BAR_LENGTH_DT.zh-CN.md)
+[한국어](HOLD_BAR_LENGTH_DT.md) · [English](../../docs-en/experiments/HOLD_BAR_LENGTH_DT.md) · [日本語](../../docs-ja/experiments/HOLD_BAR_LENGTH_DT.md) · [简体中文](../../docs-zh-CN/experiments/HOLD_BAR_LENGTH_DT.md)
 
 # 홀드 막대 길이와 dt (해결)
 

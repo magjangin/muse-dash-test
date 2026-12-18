@@ -1,4 +1,4 @@
-[한국어](SPINE_STRUCTURE.md) · [English](SPINE_STRUCTURE.en.md) · [日本語](SPINE_STRUCTURE.ja.md) · [简体中文](SPINE_STRUCTURE.zh-CN.md)
+[한국어](SPINE_STRUCTURE.md) · [English](../../docs-en/architecture/SPINE_STRUCTURE.md) · [日本語](../../docs-ja/architecture/SPINE_STRUCTURE.md) · [简体中文](../../docs-zh-CN/architecture/SPINE_STRUCTURE.md)
 
 # Spine 구조 지도 (Muse Dash 6.7.0)
 

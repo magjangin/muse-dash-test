@@ -1,4 +1,4 @@
-[한국어](CODE_REFERENCE.md) · [English](CODE_REFERENCE.en.md) · [日本語](CODE_REFERENCE.ja.md) · [简体中文](CODE_REFERENCE.zh-CN.md)
+[한국어](CODE_REFERENCE.md) · [English](../../docs-en/architecture/CODE_REFERENCE.md) · [日本語](../../docs-ja/architecture/CODE_REFERENCE.md) · [简体中文](../../docs-zh-CN/architecture/CODE_REFERENCE.md)
 
 # 코드 파일별 레퍼런스
 

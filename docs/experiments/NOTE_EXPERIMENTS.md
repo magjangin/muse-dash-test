@@ -1,4 +1,4 @@
-[한국어](NOTE_EXPERIMENTS.md) · [English](NOTE_EXPERIMENTS.en.md) · [日本語](NOTE_EXPERIMENTS.ja.md) · [简体中文](NOTE_EXPERIMENTS.zh-CN.md)
+[한국어](NOTE_EXPERIMENTS.md) · [English](../../docs-en/experiments/NOTE_EXPERIMENTS.md) · [日本語](../../docs-ja/experiments/NOTE_EXPERIMENTS.md) · [简体中文](../../docs-zh-CN/experiments/NOTE_EXPERIMENTS.md)
 
 # 노트 실험 가이드
 

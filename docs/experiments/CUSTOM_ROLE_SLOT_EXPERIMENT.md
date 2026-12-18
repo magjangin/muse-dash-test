@@ -1,4 +1,4 @@
-[한국어](CUSTOM_ROLE_SLOT_EXPERIMENT.md) · [English](CUSTOM_ROLE_SLOT_EXPERIMENT.en.md) · [日本語](CUSTOM_ROLE_SLOT_EXPERIMENT.ja.md) · [简体中文](CUSTOM_ROLE_SLOT_EXPERIMENT.zh-CN.md)
+[한국어](CUSTOM_ROLE_SLOT_EXPERIMENT.md) · [English](../../docs-en/experiments/CUSTOM_ROLE_SLOT_EXPERIMENT.md) · [日本語](../../docs-ja/experiments/CUSTOM_ROLE_SLOT_EXPERIMENT.md) · [简体中文](../../docs-zh-CN/experiments/CUSTOM_ROLE_SLOT_EXPERIMENT.md)
 
 # 커스텀 캐릭터 슬롯 & 복합 스킬 실험 기록 (2026-11-14)
 
