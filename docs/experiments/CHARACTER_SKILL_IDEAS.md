@@ -1,3 +1,5 @@
+[한국어](CHARACTER_SKILL_IDEAS.md) · [English](CHARACTER_SKILL_IDEAS.en.md) · [日本語](CHARACTER_SKILL_IDEAS.ja.md) · [简体中文](CHARACTER_SKILL_IDEAS.zh-CN.md)
+
 # 캐릭터·엘핀 스킬 개조 아이디어 (보류)
 
 불량소녀 린·라봇-233·유메의 판정 스킬을 캐릭터·엘핀 장착과 무관하게 켜고 바꿔 보려던 기록입니다.

@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> 本文是韩文 README 的翻译。链接的文档均为韩文。
+> 本文是韩文 README 的翻译。
 
 # muse-dash-custom-chart 🎵
 
@@ -21,7 +21,7 @@
 
 * **Custom Tag & LocalALBUMInfo Resolution（自定义标签与本地化原始 DB 查询整合）[v0.9.3]** ✅
   * 联动 `MusicInfo.GetLocal(int language)` 和 `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex(int index)` 的 Hook，扩展为在游戏引擎原生的本地化 DB 查询时返回自定义曲名和艺术家名。
-  * 由此阻止了语言包查询路径把曲名还原为原曲名，UI 顶部的曲名和艺术家名可以正常渲染。（→ [CAST_AND_CUSTOM_TAG_GUIDE.md](docs/architecture/CAST_AND_CUSTOM_TAG_GUIDE.md)）
+  * 由此阻止了语言包查询路径把曲名还原为原曲名，UI 顶部的曲名和艺术家名可以正常渲染。（→ [CAST_AND_CUSTOM_TAG_GUIDE.zh-CN.md](docs/architecture/CAST_AND_CUSTOM_TAG_GUIDE.zh-CN.md)）
   * 在 `MusicInfoWrapper` 中添加了 `music` 字段的包装属性。音频资源键（`music`）不做覆盖，直接使用原始值。显示的标题不经由资源键，而是改走遮罩渲染路径（参见检查清单 §1）。
 
 * **UI Metadata Manipulation（曲目元数据实时修改）**
@@ -53,14 +53,14 @@
   * 可选择性启用游戏内谱面自动演奏功能，以及通过操纵判定参数引导达成 All Perfect 的功能。
 
 * **Offline Sandbox Toggle（离线沙盒标志开关）[NEW]** ✅
-  * 根据 `save custom key/OFFLINE_SANDBOX.txt` 标志文件的设置值（`오프라인_샌드박스=활성화/비활성화`，即“离线沙盒=启用/禁用”）开启或关闭离线沙盒补丁（解锁全部 DLC 并绕过验证、阻止发往官方服务器的请求）。默认值为**禁用**。该文件只在启动时读取一次，修改后需要重新启动游戏。使用前请阅读[账号相关注意事项](#-使用账号在线时的注意事项)和[沙盒指南](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.md)。
+  * 根据 `save custom key/OFFLINE_SANDBOX.txt` 标志文件的设置值（`오프라인_샌드박스=활성화/비활성화`，即“离线沙盒=启用/禁用”）开启或关闭离线沙盒补丁（解锁全部 DLC 并绕过验证、阻止发往官方服务器的请求）。默认值为**禁用**。该文件只在启动时读取一次，修改后需要重新启动游戏。使用前请阅读[账号相关注意事项](#-使用账号在线时的注意事项)和[沙盒指南](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.zh-CN.md)。
 
 * **Menu & Prep BGM Hot-Swapping（选曲/准备界面 BGM 实时热替换）[NEW]** ✅
   * 选择虚拟/自制曲目（`1999-*`）或进入游玩准备界面（`PnlPreparation`）时，实时查找当前场景中正在播放的 BGM/演示用 `AudioSource`，并用曲目文件夹中的 OGG 文件（与战斗 BGM 相同的选择规则，`SongAudioFiles`）异步热替换（Hot-swap）音频剪辑。
 * **Mobile Touch Mode & Mouse Bridge（恢复移动端触控设置及鼠标/触控桥接）[NEW]** ✅
   * 完整恢复沉睡在 PC Steam 版中的移动端专用输入设置窗口（`PnlInputMobile`），实时控制左右/上下分割模式、反转以及自动 Fever 选项。
   * 在游戏内战斗中，将鼠标左/右键点击和触摸屏输入实时转换并注入为空中/地面打击及跳跃滞空（长条按住），并采用互斥过滤，从根本上阻止 PC 默认按键映射的干扰。
-  * **支持触摸屏 10 点多点触控**：在 ROG Ally、Steam Deck、Surface 等设备上，可以用两根手指同时进行空中/地面输入。通过切换到新的 Input System，解决了旧版 `UnityEngine.Input` 在 Windows 独立版中无法读取触控的问题，同时也阻止了 Windows 鼠标提升（mouse promotion）造成的双重判定。（→ [MOBILE_TOUCH_AND_INPUT_GUIDE.md](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.md)）
+  * **支持触摸屏 10 点多点触控**：在 ROG Ally、Steam Deck、Surface 等设备上，可以用两根手指同时进行空中/地面输入。通过切换到新的 Input System，解决了旧版 `UnityEngine.Input` 在 Windows 独立版中无法读取触控的问题，同时也阻止了 Windows 鼠标提升（mouse promotion）造成的双重判定。（→ [MOBILE_TOUCH_AND_INPUT_GUIDE.zh-CN.md](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.zh-CN.md)）
 * **Hidden Unlock Guide（选曲界面隐藏谱面解锁条件提示）[NEW]** ✅
   * 在选曲界面选择带有隐藏谱面的曲目时，在顶部标签栏（“基础包 Q / 音乐包 E”）正下方用一行显示解锁条件。例如：`히든 해금: Master 버튼 여러 번 연타`（意为“隐藏解锁：多次连按 Master 按钮”）
   * 只使用游戏内置的解锁方式数据（`hideMusic`，以 6.7.0 为准共 119 首）。确切次数和“特殊条件”的具体内容不在数据中，因此不显示。不使用官方提示文字（谜语式）。
@@ -69,11 +69,11 @@
 * **UMPC Hardware Auto-Detection & Lag Optimization（UMPC 自动检测与日志级别卡顿优化）[v0.10.0]** ✅
   * 启动时自动检测 ASUS ROG Ally、Valve Steam Deck、Lenovo Legion Go、AYANEO、GPD 等掌机设备以及电池/集成 APU 环境（`DeviceDetector`）。
   * 在 UMPC 环境下，为防止控制台输出和文件 I/O 负载造成瞬间掉帧（卡顿），会将默认日志级别大幅降低为 `Error`。模组的所有日志都经由 `ModLogger` 这一单一出口，低于设定级别的输出会在调用处直接被拦截。
-  * 支持通过 `MelonPreferences.cfg` 中的 `LogLevel` 设置（`Auto`、`Silent`、`Error`、`Warning`、`Info`、`Verbose`）进行自定义控制。（→ [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md)）
+  * 支持通过 `MelonPreferences.cfg` 中的 `LogLevel` 设置（`Auto`、`Silent`、`Error`、`Warning`、`Info`、`Verbose`）进行自定义控制。（→ [LOGGING_AND_TROUBLESHOOTING.zh-CN.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.zh-CN.md)）
 
 * **Per-Difficulty BMS Charts（各难度独立 BMS 谱面支持）[v0.12.0]** ✅
   * 可以在 `info.txt` 中像 `난이도1 bms: easy.bms`、`난이도2 bms: hard.bms` 这样为各难度指定谱面（`난이도` 意为“难度”），最佳成绩和判定数据也会以各难度谱面的哈希（指纹）为基准独立分开保存。
-  * 即使以宿主曲目没有的难度进入（例如在没有 Master 的曲目中选择 Master），也会安全地自动替代谱面框架，不会发生 NRE 崩溃。（→ [CUSTOM_CHART_GUIDE.md](docs/guides/CUSTOM_CHART_GUIDE.md)）
+  * 即使以宿主曲目没有的难度进入（例如在没有 Master 的曲目中选择 Master），也会安全地自动替代谱面框架，不会发生 NRE 崩溃。（→ [CUSTOM_CHART_GUIDE.zh-CN.md](docs/guides/CUSTOM_CHART_GUIDE.zh-CN.md)）
 
 * **Game Update Resilience & JIT Boundary Isolation（游戏更新耐受性与 JIT 边界隔离）[v0.12.1]** ✅
   * 将所有补丁目标全面升级为经过编译期校验的 `nameof(...)`，在游戏构建更新时，可在构建阶段发现拼写错误或签名变化。
@@ -137,9 +137,9 @@
 | **选曲及准备界面 BGM 实时热替换（曲目文件夹 OGG）** | ✅ 完成 |
 | **基于本地 `cover.png` 的自制曲目单元格/唱片专辑封面注入** | ✅ 完成 |
 | **虚拟曲目游玩记录（准确率·分数·最大连击·Full Combo）本地 JSON 保存及结算/记录卡片显示** | ✅ 完成 |
-| **恢复移动端专用触控操作面板（`PnlInputMobile`）及鼠标/触控战斗输入桥接** | ✅ 完成（[详细文档](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.md)） |
-| **Discord Rich Presence（Discord 个人资料曲名/状态实时同步）** | ✅ 完成（[详细文档](docs/guides/DISCORD_RICH_PRESENCE.md)） |
-| **UMPC 硬件自动检测及全局日志级别卡顿优化** | ✅ 完成（v0.10.0，[详细文档](docs/guides/LOGGING_AND_TROUBLESHOOTING.md)） |
+| **恢复移动端专用触控操作面板（`PnlInputMobile`）及鼠标/触控战斗输入桥接** | ✅ 完成（[详细文档](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.zh-CN.md)） |
+| **Discord Rich Presence（Discord 个人资料曲名/状态实时同步）** | ✅ 完成（[详细文档](docs/guides/DISCORD_RICH_PRESENCE.zh-CN.md)） |
+| **UMPC 硬件自动检测及全局日志级别卡顿优化** | ✅ 完成（v0.10.0，[详细文档](docs/guides/LOGGING_AND_TROUBLESHOOTING.zh-CN.md)） |
 | **各难度独立 BMS 谱面（info.txt）及各难度游玩记录分离** | ✅ 完成（v0.12.0） |
 | **增强游戏更新耐受性（全面改用 nameof、多重补丁部分应用、setter 方法动态回退、JIT 隔离）** | ✅ 完成（v0.12.1） |
 | **防止长时间游玩时的原生资源泄漏（BGA 视频四边形、封面 LRU、退役剪辑安全释放）** | ✅ 完成（v0.12.1） |
@@ -171,7 +171,7 @@
     - 🎵 `Cubibibibism（きゅびびびびずむ）` - 超绝最可爱天使酱（Needy Streamer Overload）
   * **应用计划：** 计划将发现的新特殊音符（Note Freeze、RGB Split glitch、Old TV CRT、Pixelate、Grayscale、Wave Shader、Quiz Question 等）移植到 BMS 解析器和 `#WAV` 映射表中，正式支持在自制谱面中作为机制音符完整使用。
 * **计划中**：检测 BMS 特定通道事件，扩展背景模糊、强制触发 Fever 等电影化镜头/HUD 演出
-* **暂缓**：自制曲目台词（Dialog）注入——已验证到可运行的原型，但因优先级调整已从本体中移除。Hook 点、实测样式值以及已知的解析陷阱都保存在 [DIALOG_INJECTION.md](docs/experiments/DIALOG_INJECTION.md) 中。
+* **暂缓**：自制曲目台词（Dialog）注入——已验证到可运行的原型，但因优先级调整已从本体中移除。Hook 点、实测样式值以及已知的解析陷阱都保存在 [DIALOG_INJECTION.zh-CN.md](docs/experiments/DIALOG_INJECTION.zh-CN.md) 中。
 * **已移除**：FavGirl 实时角色/皮肤切换（`P`/`O` 快捷键）——已在 2026 年 9 月 25 日的更新中正式加入原版，不再需要模组。最后包含该功能的代码可在提交 `42440fb` 中查看。
 
 
@@ -284,7 +284,7 @@
 │   ├── MainMod.cs            # MelonLoader 入口点（MelonMod）
 │   └── muse dash test.csproj # C# .NET 6.0 / Il2CppInterop 项目文件
 │
-├── docs/                     # 按用途分类的实验/分析文档（韩文）（→ docs/README.md 目录）
+├── docs/                     # 按用途分类的实验/分析文档（含 .en/.ja/.zh-CN 翻译 → docs/README.zh-CN.md 目录）
 │   ├── README.md             # 全部文档目录
 │   ├── getting-started/      # 入门首读文档
 │   │   ├── MODDING_MINDSET.md          # 模组开发中真正重要的东西
@@ -311,7 +311,7 @@
 │   │   ├── OFFLINE_CUSTOM_SANDBOX_GUIDE.md # 离线沙盒标志设置方法
 │   │   ├── DISCORD_RICH_PRESENCE.md    # Discord Rich Presence 集成规格
 │   │   └── LOGGING_AND_TROUBLESHOOTING.md # 日志分析及故障排查指南
-│   ├── experiments/          # 各功能的实验记录（共 20 篇 → docs/README.md）
+│   ├── experiments/          # 各功能的实验记录（共 20 篇 → docs/README.zh-CN.md）
 │   │   ├── NOTE_EXPERIMENTS.md         # 自定义音符实验方法
 │   │   ├── BOSS_EXPERIMENTS.md         # 实时 Boss 替换机制指南
 │   │   ├── SCENE_BACKGROUND_SWAP.md    # 场景背景替换原理
@@ -346,7 +346,7 @@
 | `EnableHiddenGuide` | `true` | 在选曲界面显示隐藏谱面解锁条件（例如：多次连按 Master 按钮）。在游戏运行中开关时，请使用 `config.txt` 中的 `히든해금표시`（两者都开启时才会显示） |
 | `EnableInputOverlay` | `true` | 显示游戏内实时键盘输入叠加层 HUD |
 | `EnableJudgmentBar` | `true` | 在屏幕下方显示判定时间轴可视化图形 UI |
-| `EnableDiscordRPC` | `true` | Discord Rich Presence 实时状态同步。关闭后，`DiscordPresenceManager` 的发送和 `DiscordManagerDebugPatches` 的状态拦截 Hook 都会被禁用（[详情](docs/guides/DISCORD_RICH_PRESENCE.md)） |
+| `EnableDiscordRPC` | `true` | Discord Rich Presence 实时状态同步。关闭后，`DiscordPresenceManager` 的发送和 `DiscordManagerDebugPatches` 的状态拦截 Hook 都会被禁用（[详情](docs/guides/DISCORD_RICH_PRESENCE.zh-CN.md)） |
 | `EnableHpTextMod` | `true` | 在战斗体力条上显示文字水印 |
 | `EnableAPMod` | `true` | All Perfect 横幅及结算界面处理。关闭后只会跳过 ALL PERFECT 金色横幅的替换，准确率计算覆盖、关卡结束显示以及自制曲目记录保存与此值无关，照常运行（战斗媒体不会在胜利横幅处中断，而是在 `End`/`Exit`/`Release` 时停止） |
 | `EnableAllPerfectSound` | `true` | 达成 All Perfect 时将默认的 Full Combo 音效（`sfx_full_combo`）静音，避免与 All Perfect 横幅演出重叠 |
@@ -362,14 +362,14 @@
 | `EnableFrameRateLock` | `true` | 将垂直同步和目标帧率固定为下面两个值，并**与游戏的“画面调整”保持同一数值**（v0.18.0）。启动游戏时会把此值写入游戏设置，设置界面中也会如实显示；在游戏界面中修改帧率或垂直同步时，该值会保存到此文件。即使游戏修改了帧率（包括 `FrameRateLimiter` 的 60fps 上限），也会重新覆盖。关闭后遵循游戏设置（需重新启动游戏才会生效） |
 | `FrameRateLockVSync` | `true` | 锁定时开启垂直同步。开启后，Unity 将遵循**显示器刷新率**而非目标帧率（120Hz 屏幕为 120fps，60Hz 屏幕为 60fps）。若要精确锁定为 `LockedFrameRate`，请设为 `false` |
 | `LockedFrameRate` | `120` | 要锁定的目标帧率（fps）。0 及以下表示不限制。游戏界面的选项为 60·120·240·不限制，其他值（例如 144）虽然会生效，但界面上会显示为其他值（启动时输出 1 行警告） |
-| `LogLevel` | `Auto` | `Auto`、`Silent`、`Error`、`Warning`、`Info`、`Verbose` 之一。详细行为见 [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md) |
+| `LogLevel` | `Auto` | `Auto`、`Silent`、`Error`、`Warning`、`Info`、`Verbose` 之一。详细行为见 [LOGGING_AND_TROUBLESHOOTING.zh-CN.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.zh-CN.md) |
 
 > 上表中的 `Enable*` 项属于 **MelonPreferences（功能总开关）**，与在游戏运行中用记事本修改并保存后约 1 秒内生效的 **`save custom key/config.txt`**（按键叠加层·判定条·自动演奏·强制 Perfect·禁止 Fever 充能·影院模式·影院声音（BGA 视频声音，默认关闭）·幽灵音符·在官方曲目中也应用圣诞主题·角色自定义皮肤·移动端触控·隐藏谱面解锁显示）是分开的。同一功能有两个开关时，**两者都必须开启**才会生效（例如：判定条 = `EnableJudgmentBar` + `판정바표시`）。
 
 ## ⚠️ 使用账号（在线）时的注意事项
 
 * **自动演奏（`오토플레이=true`）、强制 Perfect（`강제퍼펙트=true`）、禁止 Fever 充能（`피버충전금지=true`）不仅作用于自制曲目，也会作用于官方曲目。** 本模组没有另行阻止被操纵的判定进入分数上传流程，也没有确认它们是否真的会被上传。这可能影响在线排行榜和账号，因此在使用这些功能期间，请断开网络或在离线状态下游玩。
-* **开启离线沙盒（`OFFLINE_SANDBOX.txt`）后**，会像拥有全部 DLC 一样进行响应并绕过 DLC 验证。[沙盒指南](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.md)也警告说，如果与服务器上的购买记录比对，账号或排行榜可能会受到处罚。默认值为关闭。
+* **开启离线沙盒（`OFFLINE_SANDBOX.txt`）后**，会像拥有全部 DLC 一样进行响应并绕过 DLC 验证。[沙盒指南](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.zh-CN.md)也警告说，如果与服务器上的购买记录比对，账号或排行榜可能会受到处罚。默认值为关闭。
 * 自制曲目（`1999-*`）的记录不保存在游戏存档中，而是单独保存在 `record/` 文件夹里，并且在存档之前会过滤掉虚拟曲目项。即便如此，仍建议备份存档文件。
 
 > **已移除的设置（FavGirl）**——实时角色/皮肤切换已在 2026 年 9 月 25 日的更新中正式加入原版，因此已从模组中移除。
@@ -401,7 +401,7 @@ dotnet build "muse dash test\muse dash test.csproj" --configuration Debug -p:Gam
 ```
 
 * **构建产物**：`muse dash test/bin/Debug/net6.0/muse-dash-custom-chart.dll`（Release 构建时为 `bin/Release/net6.0/muse-dash-custom-chart.dll`）
-* **应用位置**：Muse Dash 安装文件夹中的 `Mods/` 目录。**`dotnet build` 在构建完成后也会自动复制到此文件夹**（csproj 中的 `DeployToMods`）。如果复制失败，输出的将不是 `[AutoDeploy] Successfully deployed`，而是 `배포 실패`（部署失败）警告。即便如此，构建后仍请亲眼确认文件夹中确实有该文件（[CHECKLIST.md](docs/guides/CHECKLIST.md)）。
+* **应用位置**：Muse Dash 安装文件夹中的 `Mods/` 目录。**`dotnet build` 在构建完成后也会自动复制到此文件夹**（csproj 中的 `DeployToMods`）。如果复制失败，输出的将不是 `[AutoDeploy] Successfully deployed`，而是 `배포 실패`（部署失败）警告。即便如此，构建后仍请亲眼确认文件夹中确实有该文件（[CHECKLIST.zh-CN.md](docs/guides/CHECKLIST.zh-CN.md)）。
 * `Mods/` 中只能有**一个**本模组的 DLL。MelonLoader 会加载文件夹中的所有 `.dll`。
 
 ---

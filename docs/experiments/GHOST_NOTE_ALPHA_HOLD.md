@@ -1,3 +1,5 @@
+[한국어](GHOST_NOTE_ALPHA_HOLD.md) · [English](GHOST_NOTE_ALPHA_HOLD.en.md) · [日本語](GHOST_NOTE_ALPHA_HOLD.ja.md) · [简体中文](GHOST_NOTE_ALPHA_HOLD.zh-CN.md)
+
 # 👻 Ghost Note Alpha Hold (고스트 노트 투명화 방지 및 틴트 분석)
 
 > [!NOTE]

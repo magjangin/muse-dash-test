@@ -1,3 +1,5 @@
+[한국어](CUSTOM_SKIN_GUIDE.md) · [English](CUSTOM_SKIN_GUIDE.en.md) · [日本語](CUSTOM_SKIN_GUIDE.ja.md) · [简体中文](CUSTOM_SKIN_GUIDE.zh-CN.md)
+
 # 커스텀 스킨 제작 가이드 (캐릭터·노트)
 
 캐릭터와 노트의 Spine 스킨을 바꾸는 법입니다. 둘은 **같은 파일 형식, 같은 로더, 같은 배율 관행**을 씁니다.

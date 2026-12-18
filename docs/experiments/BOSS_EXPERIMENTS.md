@@ -1,3 +1,5 @@
+[한국어](BOSS_EXPERIMENTS.md) · [English](BOSS_EXPERIMENTS.en.md) · [日本語](BOSS_EXPERIMENTS.ja.md) · [简体中文](BOSS_EXPERIMENTS.zh-CN.md)
+
 # 보스 실험 가이드
 
 보스 실험은 “보스 액션 트리거”와 “실제 보스 프리팹”을 반드시 나눠서 봐야 합니다. 둘이 같은 것처럼 보이지만 역할이 다릅니다.

@@ -1,3 +1,5 @@
+[한국어](NoteController_Reconstruction.md) · [English](NoteController_Reconstruction.en.md) · [日本語](NoteController_Reconstruction.ja.md) · [简体中文](NoteController_Reconstruction.zh-CN.md)
+
 # NoteController & Hit Judgment Inferred Method Body Reconstruction
 
 > [!WARNING]

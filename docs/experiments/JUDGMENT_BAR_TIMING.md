@@ -1,3 +1,5 @@
+[한국어](JUDGMENT_BAR_TIMING.md) · [English](JUDGMENT_BAR_TIMING.en.md) · [日本語](JUDGMENT_BAR_TIMING.ja.md) · [简体中文](JUDGMENT_BAR_TIMING.zh-CN.md)
+
 # 판정바 오차 계산 점검 (REA)
 
 판정바([JudgmentBar.cs](../../muse%20dash%20test/Patches/Battle/Hud/JudgmentBar.cs))가 보여 주는 오차가 게임이 실제로 판정에 쓴 오차와 같은지, 게임 본문을 REA(Ghidra)로 디컴파일해 대조한 기록입니다.

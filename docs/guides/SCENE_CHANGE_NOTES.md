@@ -1,3 +1,5 @@
+[한국어](SCENE_CHANGE_NOTES.md) · [English](SCENE_CHANGE_NOTES.en.md) · [日本語](SCENE_CHANGE_NOTES.ja.md) · [简体中文](SCENE_CHANGE_NOTES.zh-CN.md)
+
 # 씬 전환 노트 (`0004yy`)
 
 `0004xx` 계열은 씬 전환 노트(`NoteType=9`)입니다. UID 끝 2자리(`yy`)가 **전환할 씬 번호(`sceneInfo`)**이고, 이 노트가 지정 tick에 도달하면 게임의 `SceneChangeController.ChangeScene/ChangeNote`가 호출되어 인게임 배경이 바뀝니다. 일반 노트처럼 UID/프리팹만 맞춰선 부족하고, **`ibms_id`가 `sceneInfo` 딕셔너리 키와 일치해야** 전환이 실제로 호출됩니다.

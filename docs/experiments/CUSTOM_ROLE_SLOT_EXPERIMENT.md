@@ -1,3 +1,5 @@
+[한국어](CUSTOM_ROLE_SLOT_EXPERIMENT.md) · [English](CUSTOM_ROLE_SLOT_EXPERIMENT.en.md) · [日本語](CUSTOM_ROLE_SLOT_EXPERIMENT.ja.md) · [简体中文](CUSTOM_ROLE_SLOT_EXPERIMENT.zh-CN.md)
+
 # 커스텀 캐릭터 슬롯 & 복합 스킬 실험 기록 (2026-11-14)
 
 `PnlRole`(캐릭터 선택 화면)에 기존 캐릭터(기타 린 `Bassist`)를 복제한 커스텀 슬롯을 추가하고, 체력 `999` + `GREAT/MISS → PERFECT` 999회 카운터 배지 + 유메 톱니바퀴 부수기 스킬을 결합해 인게임 동작을 검증한 실험입니다.  

@@ -1,3 +1,5 @@
+[한국어](OFFLINE_CUSTOM_SANDBOX_GUIDE.md) · [English](OFFLINE_CUSTOM_SANDBOX_GUIDE.en.md) · [日本語](OFFLINE_CUSTOM_SANDBOX_GUIDE.ja.md) · [简体中文](OFFLINE_CUSTOM_SANDBOX_GUIDE.zh-CN.md)
+
 # 🧪 오프라인 커스텀 및 개인 연구용 샌드박스 구성 가이드
 
 본 문서는 로컬 테스트 환경에서 오프라인 커스텀 채보 및 보스 연출 실험을 원활하게 진행하기 위해 적용된 **오프라인 샌드박스 구성**의 동작 원리와 권장 사용법에 대해 설명합니다.

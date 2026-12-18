@@ -1,3 +1,5 @@
+[한국어](DT_RECOMMENDED_TABLE.md) · [English](DT_RECOMMENDED_TABLE.en.md) · [日本語](DT_RECOMMENDED_TABLE.ja.md) · [简体中文](DT_RECOMMENDED_TABLE.zh-CN.md)
+
 # 노트 dt 권장표와 차터 허용 범위
 
 채보 WAV 이름의 `_dt`에 적는 값의 **권장표**와, 차터가 권장표를 벗어나 조절할 수 있는 **허용 범위**입니다.

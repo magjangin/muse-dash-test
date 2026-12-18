@@ -1,3 +1,5 @@
+[한국어](UID_INJECTION.md) · [English](UID_INJECTION.en.md) · [日本語](UID_INJECTION.ja.md) · [简体中文](UID_INJECTION.zh-CN.md)
+
 > [!NOTE]
 > **이 문서는 가상 곡 UID 등록 기능을 처음 설계할 때의 탐색·기획 메모입니다.**
 > 여기서 "제안 / 다음 단계 / 검증 예정"으로 적힌 내용은 현재 대부분 구현 완료되었습니다.

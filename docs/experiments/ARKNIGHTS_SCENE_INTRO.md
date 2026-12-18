@@ -1,3 +1,5 @@
+[한국어](ARKNIGHTS_SCENE_INTRO.md) · [English](ARKNIGHTS_SCENE_INTRO.en.md) · [日本語](ARKNIGHTS_SCENE_INTRO.ja.md) · [简体中文](ARKNIGHTS_SCENE_INTRO.zh-CN.md)
+
 # 명일방주 배경의 "OPERATION" 인트로 (조사만)
 
 명일방주 곡에서 곡 시작 때 뜨는 `OPERATION 0-2 / ManiFesto:` 타이틀 카드가 어떻게 정해지는지 조사한 기록입니다. **모드 코드는 바꾸지 않았습니다.**

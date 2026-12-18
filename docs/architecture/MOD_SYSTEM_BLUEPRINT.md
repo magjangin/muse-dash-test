@@ -1,3 +1,5 @@
+[한국어](MOD_SYSTEM_BLUEPRINT.md) · [English](MOD_SYSTEM_BLUEPRINT.en.md) · [日本語](MOD_SYSTEM_BLUEPRINT.ja.md) · [简体中文](MOD_SYSTEM_BLUEPRINT.zh-CN.md)
+
 # Muse Dash Custom Chart Mod - 통합 시스템 설계도 및 기술 명세서 (Mod System Blueprint)
 
 이 문서는 `muse-dash-custom-chart` 모드의 전체 동작 메커니즘, 패치 후킹 지도, 핵심 수학 공식, 그리고 데이터 흐름을 일목요연하게 정리한 마스터 기술 명세서입니다.

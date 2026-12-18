@@ -1,3 +1,5 @@
+[한국어](DISCORD_RICH_PRESENCE.md) · [English](DISCORD_RICH_PRESENCE.en.md) · [日本語](DISCORD_RICH_PRESENCE.ja.md) · [简体中文](DISCORD_RICH_PRESENCE.zh-CN.md)
+
 # Muse Dash Discord Rich Presence (리치 프레젠스) 모딩 & 통합 가이드
 
 이 문서는 *Muse Dash* 커스텀 차트 모드에서 디스코드 리치 프레젠스(Discord Rich Presence)를 성공적으로 연동하고, 게임 원본 C# 로직의 동작 한계를 후킹으로 해결한 기술 명세 및 노하우를 기록합니다.

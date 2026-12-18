@@ -1,3 +1,5 @@
+[한국어](NOTE_REFERENCE.md) · [English](NOTE_REFERENCE.en.md) · [日本語](NOTE_REFERENCE.ja.md) · [简体中文](NOTE_REFERENCE.zh-CN.md)
+
 # 노트 사전 (표)
 
 노트 UID·타입·프리팹을 **찾아보는 용도**의 표 모음입니다.

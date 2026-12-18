@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> この文書は韓国語 README の翻訳です。リンク先のドキュメントは韓国語で書かれています。
+> この文書は韓国語 README の翻訳です。
 
 # muse-dash-custom-chart 🎵
 
@@ -21,7 +21,7 @@
 
 * **Custom Tag & LocalALBUMInfo Resolution (カスタムタグとローカライズ元 DB 参照の統合) [v0.9.3]** ✅
   * `MusicInfo.GetLocal(int language)` と `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex(int index)` のフックを連携させ、ゲームエンジン本来のローカライズ DB を参照する際にカスタム楽曲のタイトルとアーティスト名を返すよう拡張しました。
-  * これにより、言語パックの参照経路が元の曲名に戻してしまうのを防ぎ、UI 上部の楽曲タイトルとアーティスト名が正しく描画されるようになりました。（→ [CAST_AND_CUSTOM_TAG_GUIDE.md](docs/architecture/CAST_AND_CUSTOM_TAG_GUIDE.md)）
+  * これにより、言語パックの参照経路が元の曲名に戻してしまうのを防ぎ、UI 上部の楽曲タイトルとアーティスト名が正しく描画されるようになりました。（→ [CAST_AND_CUSTOM_TAG_GUIDE.ja.md](docs/architecture/CAST_AND_CUSTOM_TAG_GUIDE.ja.md)）
   * `MusicInfoWrapper` に `music` フィールドのラッパープロパティを追加しました。音源のアセットキー（`music`）は上書きせず、元の値をそのまま使います。表示タイトルはアセットキーではなく、マスク描画の経路で差し替えます（チェックリスト §1 参照）。
 
 * **UI Metadata Manipulation (楽曲メタデータのリアルタイム操作)**
@@ -53,14 +53,14 @@
   * インゲームの譜面自動演奏機能と、判定パラメーターの操作による All-Perfect 誘導機能を選択的に有効化できます。
 
 * **Offline Sandbox Toggle (オフラインサンドボックスのフラグ切り替え) [NEW]** ✅
-  * `save custom key/OFFLINE_SANDBOX.txt` フラグファイルの設定値（`오프라인_샌드박스=활성화/비활성화`、「オフライン_サンドボックス=有効/無効」）に応じて、オフラインサンドボックスパッチ（全 DLC のロック解除と検証のバイパス、公式サーバーへのリクエストのブロック）をオン/オフします。既定値は **無効** です。このファイルは起動時に一度だけ読み込まれるため、変更後はゲームを再起動する必要があります。使用前に[アカウントに関する注意](#-アカウントオンライン利用時の注意)と[サンドボックスガイド](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.md)をお読みください。
+  * `save custom key/OFFLINE_SANDBOX.txt` フラグファイルの設定値（`오프라인_샌드박스=활성화/비활성화`、「オフライン_サンドボックス=有効/無効」）に応じて、オフラインサンドボックスパッチ（全 DLC のロック解除と検証のバイパス、公式サーバーへのリクエストのブロック）をオン/オフします。既定値は **無効** です。このファイルは起動時に一度だけ読み込まれるため、変更後はゲームを再起動する必要があります。使用前に[アカウントに関する注意](#-アカウントオンライン利用時の注意)と[サンドボックスガイド](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.ja.md)をお読みください。
 
 * **Menu & Prep BGM Hot-Swapping (楽曲選択/準備画面 BGM のリアルタイムホットスワップ) [NEW]** ✅
   * 仮想/カスタム楽曲（`1999-*`）を選択したとき、またはプレイ準備画面（`PnlPreparation`）に入ったとき、現在のシーンで再生中の BGM/デモ用 `AudioSource` をリアルタイムに探索し、楽曲フォルダの OGG ファイル（バトル BGM と同じ選択ルール、`SongAudioFiles`）でオーディオクリップを非同期にホットスワップ（Hot-swap）します。
 * **Mobile Touch Mode & Mouse Bridge (モバイルタッチ設定の復元とマウス/タッチブリッジ) [NEW]** ✅
   * PC の Steam ビルド内に眠っていたモバイル専用の入力設定画面（`PnlInputMobile`）を完全に復元し、左右/上下分割モード、反転、オートフィーバーのオプションをリアルタイムで制御します。
   * インゲームのバトルで、マウスの左/右クリックとタッチスクリーン入力を空中/地上の打撃とジャンプ滞空（ロングノーツのホールド）にリアルタイムで変換して注入し、PC の既定キーマッピングとの干渉を根本から遮断する相互排他的なフィルタリングを適用しています。
-  * **タッチスクリーン 10 点マルチタッチ対応**: ROG Ally、Steam Deck、Surface などで、2 本の指による空中/地上の同時入力が可能です。レガシーの `UnityEngine.Input` が Windows スタンドアロンでタッチを読み取れない問題を新しい Input System への切り替えで解決し、Windows のマウス昇格による二重判定もブロックします。（→ [MOBILE_TOUCH_AND_INPUT_GUIDE.md](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.md)）
+  * **タッチスクリーン 10 点マルチタッチ対応**: ROG Ally、Steam Deck、Surface などで、2 本の指による空中/地上の同時入力が可能です。レガシーの `UnityEngine.Input` が Windows スタンドアロンでタッチを読み取れない問題を新しい Input System への切り替えで解決し、Windows のマウス昇格による二重判定もブロックします。（→ [MOBILE_TOUCH_AND_INPUT_GUIDE.ja.md](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.ja.md)）
 * **Hidden Unlock Guide (楽曲選択画面での隠し譜面の解禁条件表示) [NEW]** ✅
   * 楽曲選択画面で隠し譜面のある楽曲を選ぶと、上部のタブ行（「基本パッケージ Q / 楽曲パック E」）のすぐ下に解禁条件を 1 行で表示します。例: `히든 해금: Master 버튼 여러 번 연타`（「隠し譜面の解禁: Master ボタンを何度も連打」）
   * ゲームに含まれている解禁方式のデータ（`hideMusic`、6.7.0 時点で 119 曲）だけを使います。正確な回数や「特殊条件」の内容はデータにないため表示しません。公式のヒント文（なぞなぞ形式）は使いません。
@@ -69,11 +69,11 @@
 * **UMPC Hardware Auto-Detection & Lag Optimization (UMPC の自動検出とログレベルによるラグ最適化) [v0.10.0]** ✅
   * ASUS ROG Ally、Valve Steam Deck、Lenovo Legion Go、AYANEO、GPD などのハンドヘルド機器や、バッテリー駆動/内蔵 APU 環境を起動時に自動検出します（`DeviceDetector`）。
   * UMPC 環境では、コンソール出力やファイル I/O の負荷による瞬間的なフレーム落ち（スタッタリング）を防ぐため、既定のログレベルを `Error` まで大きく下げます。MOD のすべてのログは `ModLogger` を単一の窓口として通過し、レベルに満たない出力は呼び出し側ですぐに遮断されます。
-  * `MelonPreferences.cfg` の `LogLevel` 設定（`Auto`、`Silent`、`Error`、`Warning`、`Info`、`Verbose`）で、ユーザーごとのカスタム制御に対応しています。（→ [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md)）
+  * `MelonPreferences.cfg` の `LogLevel` 設定（`Auto`、`Silent`、`Error`、`Warning`、`Info`、`Verbose`）で、ユーザーごとのカスタム制御に対応しています。（→ [LOGGING_AND_TROUBLESHOOTING.ja.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.ja.md)）
 
 * **Per-Difficulty BMS Charts (難易度ごとの独立した BMS 譜面に対応) [v0.12.0]** ✅
   * `info.txt` に `난이도1 bms: easy.bms`、`난이도2 bms: hard.bms` のように難易度ごとの譜面を指定でき（`난이도` は「難易度」）、ベストスコアと判定データも難易度ごとの譜面ハッシュ（フィンガープリント）を基準に独立して分けて保存されます。
-  * ホスト楽曲にない難易度（例: Master のない楽曲で Master を選択）で開始した場合も、NRE クラッシュを起こさずに譜面の枠を安全に自動で代替します。（→ [CUSTOM_CHART_GUIDE.md](docs/guides/CUSTOM_CHART_GUIDE.md)）
+  * ホスト楽曲にない難易度（例: Master のない楽曲で Master を選択）で開始した場合も、NRE クラッシュを起こさずに譜面の枠を安全に自動で代替します。（→ [CUSTOM_CHART_GUIDE.ja.md](docs/guides/CUSTOM_CHART_GUIDE.ja.md)）
 
 * **Game Update Resilience & JIT Boundary Isolation (ゲームアップデートへの耐性と JIT 境界の分離) [v0.12.1]** ✅
   * すべてのパッチ対象をコンパイル時に検証される `nameof(...)` へ全面的に切り替え、ゲームビルドの更新時のタイプミスやシグネチャの変更をビルド時に検出します。
@@ -137,9 +137,9 @@
 | **楽曲選択画面と準備画面の BGM のリアルタイムホットスワップ（楽曲フォルダの OGG）** | ✅ 完了 |
 | **ローカルの `cover.png` によるカスタム楽曲のセル/ディスクのアルバムアート注入** | ✅ 完了 |
 | **仮想楽曲のプレイ記録（精度・スコア・最大コンボ・フルコンボ）のローカル JSON 保存と、リザルト/記録カードへの表示** | ✅ 完了 |
-| **モバイル専用タッチ操作パネル（`PnlInputMobile`）の復元とマウス/タッチのバトル入力ブリッジ** | ✅ 完了（[詳細ドキュメント](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.md)） |
-| **Discord Rich Presence（Discord プロフィールへの曲名/状態のリアルタイム連携）** | ✅ 完了（[詳細ドキュメント](docs/guides/DISCORD_RICH_PRESENCE.md)） |
-| **UMPC ハードウェアの自動検出とグローバルログレベルによるラグ最適化** | ✅ 完了（v0.10.0、[詳細ドキュメント](docs/guides/LOGGING_AND_TROUBLESHOOTING.md)） |
+| **モバイル専用タッチ操作パネル（`PnlInputMobile`）の復元とマウス/タッチのバトル入力ブリッジ** | ✅ 完了（[詳細ドキュメント](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.ja.md)） |
+| **Discord Rich Presence（Discord プロフィールへの曲名/状態のリアルタイム連携）** | ✅ 完了（[詳細ドキュメント](docs/guides/DISCORD_RICH_PRESENCE.ja.md)） |
+| **UMPC ハードウェアの自動検出とグローバルログレベルによるラグ最適化** | ✅ 完了（v0.10.0、[詳細ドキュメント](docs/guides/LOGGING_AND_TROUBLESHOOTING.ja.md)） |
 | **難易度ごとの独立した BMS 譜面（info.txt）と難易度ごとのプレイ記録の分離** | ✅ 完了 (v0.12.0) |
 | **ゲームアップデートへの耐性強化（nameof への全面移行、複数パッチの部分適用、セッターメソッドの動的フォールバック、JIT 分離）** | ✅ 完了 (v0.12.1) |
 | **長時間プレイでのネイティブリソースリーク防止（BGA 動画クアッド、カバー LRU、リタイアしたクリップの安全な解放）** | ✅ 完了 (v0.12.1) |
@@ -158,7 +158,7 @@
 * **完了**: カスタム楽曲の選択時に外部の BMS ファイルからノーツをリアルタイムで読み込み、実際にプレイできるカスタム譜面ローダーを実装（リアルタイム監視とホットリロードに対応）
 * **完了**: 楽曲選択/準備画面での仮想楽曲のカスタム BGM（.ogg）のリアルタイムホットスワップ読み込みを実装
 * **完了**: ローカルの `cover.png` ファイルのデコードと UID ごとのキャッシュによる、カスタム楽曲のセル/ディスクのアルバムアートの動的注入
-* **完了**: 仮想楽曲のプレイデータ（精度・スコア・最大コンボ・フルコンボ）を、バニラのセーブデータを損なうことなくローカル専用の JSON（`record/{곡 폴더 이름}_{난이도}.json`、`{楽曲フォルダ名}_{難易度}`、譜面フィンガープリントで照合）に記録し、リザルト画面・記録カード・楽曲選択画面に表示（ランク画像の表示は保留）
+* **完了**: 仮想楽曲のプレイデータ（精度・スコア・最大コンボ・フルコンボ）を、バニラのセーブデータを損なうことなくローカル専用の JSON（`record/{楽曲フォルダ名}_{難易度}.json`、譜面フィンガープリントで照合）に記録し、リザルト画面・記録カード・楽曲選択画面に表示（ランク画像の表示は保留）
 * **進行中**: **特殊ギミック楽曲の新規 UID/NoteType のスキャンとカスタム BMS マッピングの拡張**
   * `[OfficialSceneContext]` の未登録ノーツ検出器（`LogUnregisteredOriginalChartNotes`）により、公式ギミック楽曲の新規ノーツ UID と NoteType（>17）を分析中です。
   * **対象となる代表的なギミック楽曲:**
@@ -171,7 +171,7 @@
     - 🎵 `Cubibibibism（きゅびびびびずむ）` - 超絶最かわてんしちゃん (Needy Streamer Overload)
   * **反映計画:** 見つかった新規の特殊ノーツ（Note Freeze、RGB Split glitch、Old TV CRT、Pixelate、Grayscale、Wave Shader、Quiz Question など）を BMS パーサーと `#WAV` マッピングテーブルに移植し、カスタム譜面でギミックノーツとして完全に使えるよう正式に反映する予定です。
 * **予定**: BMS の特定チャンネルのイベントを検出し、背景ブラー、Fever トリガーの強制発動など、シネマティックなカメラ/HUD 演出を拡張
-* **保留**: カスタム楽曲のセリフ（Dialog）注入 — 動作するプロトタイプまで検証しましたが、優先度の調整により本体から削除しました。フックポイント、実測したスタイル値、既知のパースの落とし穴まで [DIALOG_INJECTION.md](docs/experiments/DIALOG_INJECTION.md) に保存してあります。
+* **保留**: カスタム楽曲のセリフ（Dialog）注入 — 動作するプロトタイプまで検証しましたが、優先度の調整により本体から削除しました。フックポイント、実測したスタイル値、既知のパースの落とし穴まで [DIALOG_INJECTION.ja.md](docs/experiments/DIALOG_INJECTION.ja.md) に保存してあります。
 * **削除**: FavGirl のリアルタイムキャラクター/スキン差し替え（`P`/`O` ホットキー） — 2026 年 9 月 25 日のアップデートでバニラに正式導入され、MOD は不要になりました。最後に含まれていたコードはコミット `42440fb` で確認できます。
 
 
@@ -284,7 +284,7 @@
 │   ├── MainMod.cs            # MelonLoader のエントリポイント（MelonMod）
 │   └── muse dash test.csproj # C# .NET 6.0 / Il2CppInterop プロジェクトファイル
 │
-├── docs/                     # 目的別に分類した実験/分析の韓国語ドキュメント（→ docs/README.md 目次）
+├── docs/                     # 目的別に分類した実験/分析ドキュメント（.en/.ja/.zh-CN 翻訳あり → docs/README.ja.md 目次）
 │   ├── README.md             # ドキュメント全体の目次
 │   ├── getting-started/      # 最初に読むドキュメント
 │   │   ├── MODDING_MINDSET.md          # MOD 制作で本当に大切なこと
@@ -311,7 +311,7 @@
 │   │   ├── OFFLINE_CUSTOM_SANDBOX_GUIDE.md # オフラインサンドボックスのフラグ設定方法
 │   │   ├── DISCORD_RICH_PRESENCE.md    # Discord Rich Presence 連携の仕様
 │   │   └── LOGGING_AND_TROUBLESHOOTING.md # ログ分析とトラブルシューティングのガイド
-│   ├── experiments/          # 機能別の実験記録（全 20 個 → docs/README.md）
+│   ├── experiments/          # 機能別の実験記録（全 20 個 → docs/README.ja.md）
 │   │   ├── NOTE_EXPERIMENTS.md         # カスタムノーツの実験方法
 │   │   ├── BOSS_EXPERIMENTS.md         # リアルタイムのボス差し替えギミックのガイド
 │   │   ├── SCENE_BACKGROUND_SWAP.md    # シーン背景差し替えの仕組み
@@ -346,7 +346,7 @@
 | `EnableHiddenGuide` | `true` | 楽曲選択画面に隠し譜面の解禁条件（例: Master ボタンを何度も連打）を表示。ゲーム中にオン/オフするときは `config.txt` の `히든해금표시` を使ってください（両方が有効なときに表示） |
 | `EnableInputOverlay` | `true` | インゲームのリアルタイムのキーボード入力オーバーレイ HUD を表示 |
 | `EnableJudgmentBar` | `true` | 画面下部に判定タイムラインの可視化グラフ UI を表示 |
-| `EnableDiscordRPC` | `true` | Discord Rich Presence のリアルタイム状態連携。オフにすると `DiscordPresenceManager` の送信と `DiscordManagerDebugPatches` の状態横取りフックがどちらも無効になります（[詳細](docs/guides/DISCORD_RICH_PRESENCE.md)） |
+| `EnableDiscordRPC` | `true` | Discord Rich Presence のリアルタイム状態連携。オフにすると `DiscordPresenceManager` の送信と `DiscordManagerDebugPatches` の状態横取りフックがどちらも無効になります（[詳細](docs/guides/DISCORD_RICH_PRESENCE.ja.md)） |
 | `EnableHpTextMod` | `true` | バトルの HP バーにテキストのウォーターマークを表示 |
 | `EnableAPMod` | `true` | オールパーフェクトのバナーとリザルト画面の処理。オフにすると ALL PERFECT のゴールドバナーへの差し替えだけをスキップし、精度計算のオーバーライド・ステージ終了の表示・カスタム楽曲の記録保存はこの値に関係なく動作します（バトルメディアは勝利バナーで途切れさせず、`End`/`Exit`/`Release` で停止） |
 | `EnableAllPerfectSound` | `true` | オールパーフェクト達成時に既定のフルコンボ効果音（`sfx_full_combo`）をミュートし、オールパーフェクトのバナー演出と重ならないようにします |
@@ -362,14 +362,14 @@
 | `EnableFrameRateLock` | `true` | 垂直同期・目標フレームレートを下の 2 つの値で固定し、**ゲームの「画面調整」と同じ値に揃えます**（v0.18.0）。ゲーム起動時にこの値をゲーム設定に書き込むため設定画面にもそのまま表示され、ゲーム画面でフレームレート・垂直同期を変更するとその値がこのファイルに保存されます。ゲームがフレームレートを変更しても（`FrameRateLimiter` の 60fps 上限を含む）再度上書きします。オフにするとゲーム設定に従います（反映にはゲームの再起動が必要） |
 | `FrameRateLockVSync` | `true` | 固定時に垂直同期をオン。オンにすると Unity は目標フレームレートではなく **モニターのリフレッシュレート** に従います（120Hz の画面なら 120fps、60Hz の画面なら 60fps）。正確に `LockedFrameRate` に固定するには `false` |
 | `LockedFrameRate` | `120` | 固定する目標フレームレート（fps）。0 以下は無制限。ゲーム画面の選択肢は 60・120・240・無制限で、それ以外の値（例: 144）は適用されますが、画面には別の値が表示されます（起動時に警告 1 行） |
-| `LogLevel` | `Auto` | `Auto`、`Silent`、`Error`、`Warning`、`Info`、`Verbose` のいずれか。詳しい動作は [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md) |
+| `LogLevel` | `Auto` | `Auto`、`Silent`、`Error`、`Warning`、`Info`、`Verbose` のいずれか。詳しい動作は [LOGGING_AND_TROUBLESHOOTING.ja.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.ja.md) |
 
 > 上の表の `Enable*` 項目は **MelonPreferences（機能全体のスイッチ）** で、ゲーム中にメモ帳で編集して保存すると約 1 秒以内に反映される **`save custom key/config.txt`**（キーオーバーレイ・判定バー・オートプレイ・強制パーフェクト・フィーバーチャージ禁止・シネマ・シネマ音声（BGA 動画の音声、既定はオフ）・ゴーストノーツ・公式楽曲にもクリスマスを適用・キャラクターのカスタムスキン・モバイルタッチ・隠し譜面の解禁表示）とは別物です。同じ機能にスイッチが 2 つある場合は、**両方が有効になっている必要があります**（例: 判定バー = `EnableJudgmentBar` + `판정바표시`）。
 
 ## ⚠️ アカウント（オンライン）利用時の注意
 
 * **オートプレイ（`오토플레이=true`）、強制パーフェクト（`강제퍼펙트=true`）、フィーバーチャージ禁止（`피버충전금지=true`）は、カスタム楽曲だけでなく公式楽曲にも適用されます。** この MOD は、操作された判定がスコアのアップロードに流れる経路を個別にはブロックしておらず、実際にアップロードされるかどうかも確認していません。オンラインのランキングやアカウントに影響する可能性があるため、これらの機能を使っている間はインターネットを切断するか、オフライン状態でプレイしてください。
-* **オフラインサンドボックス（`OFFLINE_SANDBOX.txt`）をオンにすると**、すべての DLC を所有しているかのように応答し、DLC の検証をバイパスします。サーバーの購入履歴と照合された場合、アカウントやランキングに対する制裁を受ける可能性があると[サンドボックスガイド](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.md)でも警告しています。既定値はオフです。
+* **オフラインサンドボックス（`OFFLINE_SANDBOX.txt`）をオンにすると**、すべての DLC を所有しているかのように応答し、DLC の検証をバイパスします。サーバーの購入履歴と照合された場合、アカウントやランキングに対する制裁を受ける可能性があると[サンドボックスガイド](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.ja.md)でも警告しています。既定値はオフです。
 * カスタム楽曲（`1999-*`）の記録はゲームのセーブデータではなく `record/` フォルダに別途保存され、セーブ直前に仮想楽曲の項目を除外します。それでも、セーブファイルはバックアップしておくことをおすすめします。
 
 > **削除された設定（FavGirl）** — リアルタイムのキャラクター/スキン差し替えは 2026 年 9 月 25 日のアップデートでバニラに正式導入されたため、MOD から削除しました。
@@ -401,7 +401,7 @@ dotnet build "muse dash test\muse dash test.csproj" --configuration Debug -p:Gam
 ```
 
 * **ビルド成果物**: `muse dash test/bin/Debug/net6.0/muse-dash-custom-chart.dll`（Release ビルドの場合は `bin/Release/net6.0/muse-dash-custom-chart.dll`）
-* **適用先**: Muse Dash のインストールフォルダの `Mods/` ディレクトリ。**`dotnet build` もビルド完了後にこのフォルダへ自動でコピーします**（csproj の `DeployToMods`）。コピーに失敗すると、`[AutoDeploy] Successfully deployed` の代わりに `배포 실패`（配置失敗）の警告が出力されます。それでも、ビルド後にフォルダに実際のファイルがあるかを目で確認してください（[CHECKLIST.md](docs/guides/CHECKLIST.md)）。
+* **適用先**: Muse Dash のインストールフォルダの `Mods/` ディレクトリ。**`dotnet build` もビルド完了後にこのフォルダへ自動でコピーします**（csproj の `DeployToMods`）。コピーに失敗すると、`[AutoDeploy] Successfully deployed` の代わりに `배포 실패`（配置失敗）の警告が出力されます。それでも、ビルド後にフォルダに実際のファイルがあるかを目で確認してください（[CHECKLIST.ja.md](docs/guides/CHECKLIST.ja.md)）。
 * `Mods/` には、この MOD の DLL が **1 つだけ** ある必要があります。MelonLoader はフォルダ内の `.dll` をすべて読み込みます。
 
 ---

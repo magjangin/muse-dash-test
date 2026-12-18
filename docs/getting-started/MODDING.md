@@ -1,3 +1,5 @@
+[한국어](MODDING.md) · [English](MODDING.en.md) · [日本語](MODDING.ja.md) · [简体中文](MODDING.zh-CN.md)
+
 # 🧪 Muse Dash 실험 모드 전체 가이드 (Modding Guide)
 
 이 저장소는 Muse Dash의 런타임 데이터를 후킹해서 노트, 보스, 곡 메타데이터를 빠르게 실험하고 확장하기 위한 모드입니다. 

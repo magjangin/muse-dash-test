@@ -1,3 +1,5 @@
+[한국어](HANDOVER_NOTES.md) · [English](HANDOVER_NOTES.en.md) · [日本語](HANDOVER_NOTES.ja.md) · [简体中文](HANDOVER_NOTES.zh-CN.md)
+
 # 인수인계 상세 노트 (Handover Notes)
 
 > 이 문서는 루트 [AGENTS.md](../../AGENTS.md)가 시스템 프롬프트 용량 제한으로 잘리는 것을 방지하기 위해 분리한 **상세 설계 의도 · 실측 기록 · 막다른 길(Dead Ends)** 아카이브입니다.  

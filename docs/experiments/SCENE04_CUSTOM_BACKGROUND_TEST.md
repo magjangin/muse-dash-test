@@ -1,3 +1,5 @@
+[한국어](SCENE04_CUSTOM_BACKGROUND_TEST.md) · [English](SCENE04_CUSTOM_BACKGROUND_TEST.en.md) · [日本語](SCENE04_CUSTOM_BACKGROUND_TEST.ja.md) · [简体中文](SCENE04_CUSTOM_BACKGROUND_TEST.zh-CN.md)
+
 # scene_04 배경 스프라이트 이름 매칭 교체 실험 (실측, 2026-11-14)
 
 scene_04 배경의 스프라이트를 **이름이 같은 PNG**로 바꿔도 게임에서 정상으로 보이는지 확인한 실험입니다.

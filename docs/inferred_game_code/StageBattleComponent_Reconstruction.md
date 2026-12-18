@@ -1,3 +1,5 @@
+[한국어](StageBattleComponent_Reconstruction.md) · [English](StageBattleComponent_Reconstruction.en.md) · [日本語](StageBattleComponent_Reconstruction.ja.md) · [简体中文](StageBattleComponent_Reconstruction.zh-CN.md)
+
 # StageBattleComponent Inferred Method Body Reconstruction
 
 > [!WARNING]

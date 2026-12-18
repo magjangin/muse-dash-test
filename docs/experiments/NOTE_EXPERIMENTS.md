@@ -1,3 +1,5 @@
+[한국어](NOTE_EXPERIMENTS.md) · [English](NOTE_EXPERIMENTS.en.md) · [日本語](NOTE_EXPERIMENTS.ja.md) · [简体中文](NOTE_EXPERIMENTS.zh-CN.md)
+
 # 노트 실험 가이드
 
 노트 실험은 `muse dash test/Patches/Chart/DBStageInfoPatch.cs`의 `ExperimentNotes` 배열만 수정하면 됩니다. 현재 방식은 원본 차트에서 첫 플레이 노트를 복사한 뒤, 원하는 값으로 바꿔서 새 차트처럼 주입하는 방식입니다.
