@@ -1,3 +1,5 @@
+[한국어](HOLD_BAR_LENGTH_DT.md) · [English](HOLD_BAR_LENGTH_DT.en.md) · [日本語](HOLD_BAR_LENGTH_DT.ja.md) · [简体中文](HOLD_BAR_LENGTH_DT.zh-CN.md)
+
 # 홀드 막대 길이와 dt (해결)
 
 속도 2·3 홀드의 꼬리가 판정 시각보다 일찍 판정선을 지나가던 문제와, 그 해결로 확정한 홀드 dt를 정리한 문서입니다.

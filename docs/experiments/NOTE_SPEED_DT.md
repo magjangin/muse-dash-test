@@ -1,3 +1,5 @@
+[한국어](NOTE_SPEED_DT.md) · [English](NOTE_SPEED_DT.en.md) · [日本語](NOTE_SPEED_DT.ja.md) · [简体中文](NOTE_SPEED_DT.zh-CN.md)
+
 # 노트 속도별 dt 실측
 
 공식 곡에서 노트 속도(느림/보통/빠름)마다 dt가 어떻게 정해지는지 실측한 기록입니다.

@@ -1,3 +1,5 @@
+[한국어](SCENE_BACKGROUND_SWAP.md) · [English](SCENE_BACKGROUND_SWAP.en.md) · [日本語](SCENE_BACKGROUND_SWAP.ja.md) · [简体中文](SCENE_BACKGROUND_SWAP.zh-CN.md)
+
 # 배경만 바뀌고 노트는 그대로: 씬 배경 스왑 원리 (결합도 분리 아키텍처)
 
 이 문서는 **"구간마다 배경(scene)은 갈아끼우되, 노트 모양·정체는 BMS 원본 그대로 유지"** 하는 동작이

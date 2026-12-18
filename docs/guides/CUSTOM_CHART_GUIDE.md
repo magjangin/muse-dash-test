@@ -1,4 +1,6 @@
-﻿# 🗺️ 커스텀 차트 제작 및 설정 가이드 (Custom Chart Guide)
+[한국어](CUSTOM_CHART_GUIDE.md) · [English](CUSTOM_CHART_GUIDE.en.md) · [日本語](CUSTOM_CHART_GUIDE.ja.md) · [简体中文](CUSTOM_CHART_GUIDE.zh-CN.md)
+
+# 🗺️ 커스텀 차트 제작 및 설정 가이드 (Custom Chart Guide)
 
 이 문서는 모드 내부의 커스텀 곡 시스템(`HwaResourceManager`, `HwaBattleMediaController`, `BmsParser`)을 사용하여 플레이어가 자신만의 곡, 차트(BMS), 음원(.ogg), 비디오(BGA)를 주입하고 인게임에서 플레이하는 전체 절차와 설정 사양을 정리한 가이드(해답지)입니다.
 

@@ -1,3 +1,5 @@
+[한국어](CollabExpiration_Reconstruction.md) · [English](CollabExpiration_Reconstruction.en.md) · [日本語](CollabExpiration_Reconstruction.ja.md) · [简体中文](CollabExpiration_Reconstruction.zh-CN.md)
+
 # 콜라보(IP) DLC 종료일 판정 로직 Reconstruction
 
 *Muse Dash*의 콜라보(IP) DLC/음악팩이 언제 종료되는지를 클라이언트 코드/데이터에서 실제로 찾아내고, 그 판정에 쓰이는 "지금" 시각이 어디서 오는지까지 역추적한 문서입니다. 아래 내용은 추측이 아니라 실제 게임을 실행해서 Harmony 로깅으로 **실측**한 결과입니다.

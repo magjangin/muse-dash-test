@@ -1,3 +1,5 @@
+[한국어](MUSE_DASH_2_SPECULATIVE_GUIDE.md) · [English](MUSE_DASH_2_SPECULATIVE_GUIDE.en.md) · [日本語](MUSE_DASH_2_SPECULATIVE_GUIDE.ja.md) · [简体中文](MUSE_DASH_2_SPECULATIVE_GUIDE.zh-CN.md)
+
 # 🔮 뮤즈 대시 2 모딩 선행 가이드 (Muse Dash 2 Speculative Modding Guide)
 
 트레일러에서 확인된 바와 같이, 뮤즈 대시 2는 1편의 직관적인 **2레인(지상/공중) 스크롤 전투 리듬 게임** 메커니즘을 그대로 유지하고 계승하는 연장선상에 있습니다. 

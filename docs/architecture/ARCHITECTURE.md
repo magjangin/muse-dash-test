@@ -1,3 +1,5 @@
+[한국어](ARCHITECTURE.md) · [English](ARCHITECTURE.en.md) · [日本語](ARCHITECTURE.ja.md) · [简体中文](ARCHITECTURE.zh-CN.md)
+
 # 유지보수 지도
 
 이 문서는 `muse-dash-custom-chart`를 처음 보는 사람이나 AI가 어디부터 읽어야 하는지 빠르게 파악하기 위한 지도입니다.

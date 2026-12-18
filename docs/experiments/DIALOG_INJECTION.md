@@ -1,3 +1,5 @@
+[한국어](DIALOG_INJECTION.md) · [English](DIALOG_INJECTION.en.md) · [日本語](DIALOG_INJECTION.ja.md) · [简体中文](DIALOG_INJECTION.zh-CN.md)
+
 # 커스텀 대사(Dialog) 주입 — 보류된 설계
 
 > **상태: 보류(Shelved).** 동작하는 프로토타입까지 만들어 검증을 마쳤지만, 지금 단계에서 넣을 기능이 아니라고 판단해 본체에서 걷어냈습니다. 이 문서는 나중에 재도입할 때 **처음부터 다시 파헤치지 않기 위한** 기록입니다.

@@ -1,3 +1,5 @@
+[한국어](NOTE_SKIN_INJECTION.md) · [English](NOTE_SKIN_INJECTION.en.md) · [日本語](NOTE_SKIN_INJECTION.ja.md) · [简体中文](NOTE_SKIN_INJECTION.zh-CN.md)
+
 # 노트 스킨 주입 가능성 조사
 
 > 조사(2026-11-11) 뒤 같은 날 `feature/note-skin` 브랜치에 구현했고, 씬 04 공식 곡(`0-18`)에서 `0411_road`·`0411_air` 스킨이

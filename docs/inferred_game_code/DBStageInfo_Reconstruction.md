@@ -1,3 +1,5 @@
+[한국어](DBStageInfo_Reconstruction.md) · [English](DBStageInfo_Reconstruction.en.md) · [日本語](DBStageInfo_Reconstruction.ja.md) · [简体中文](DBStageInfo_Reconstruction.zh-CN.md)
+
 # DBStageInfo Inferred Method Body Reconstruction
 
 > [!WARNING]

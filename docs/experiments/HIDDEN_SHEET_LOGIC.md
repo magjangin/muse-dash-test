@@ -1,3 +1,5 @@
+[한국어](HIDDEN_SHEET_LOGIC.md) · [English](HIDDEN_SHEET_LOGIC.en.md) · [日本語](HIDDEN_SHEET_LOGIC.ja.md) · [简体中文](HIDDEN_SHEET_LOGIC.zh-CN.md)
+
 # 숨겨진 채보(Hidden Sheet) 로직 — ISIL 판독 기록
 
 게임이 숨겨진 채보를 언제 열고, 열린 뒤 무엇을 바꾸고, 플레이할 때 어떤 차트를 불러오는지 ISIL로 읽은 기록입니다.

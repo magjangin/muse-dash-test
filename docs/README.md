@@ -1,4 +1,6 @@
-﻿# 📚 문서 목차 (Docs Index)
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+
+# 📚 문서 목차 (Docs Index)
 
 `muse-dash-custom-chart` 문서는 읽는 목적에 따라 아래 7개 폴더(`archive/` 과거 검토 보존분 포함)로 나뉘어 있습니다.
 처음 왔다면 **getting-started → architecture → guides** 순서로 읽는 것을 권장합니다.

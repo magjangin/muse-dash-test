@@ -1,3 +1,5 @@
+[한국어](MOBILE_TOUCH_AND_INPUT_GUIDE.md) · [English](MOBILE_TOUCH_AND_INPUT_GUIDE.en.md) · [日本語](MOBILE_TOUCH_AND_INPUT_GUIDE.ja.md) · [简体中文](MOBILE_TOUCH_AND_INPUT_GUIDE.zh-CN.md)
+
 # 📱 모바일 터치 시스템 복원 및 입력 브릿지 가이드 (Mobile Touch & Input Guide)
 
 Muse Dash PC(스팀) 빌드 내부에 잠들어 있던 **모바일 터치 조작 설정 UI(`PnlInputMobile`) 복원**과 **인게임 배틀 마우스/터치 브릿지([`MouseTouchBridgePatches`](../../muse%20dash%20test/Patches/Battle/Input/MouseTouchBridgePatches.cs))**에 대한 기술 명세 및 동작 원리 문서입니다.

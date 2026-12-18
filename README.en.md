@@ -1,6 +1,6 @@
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
 
-> This is a translation of the Korean README. Linked documents are written in Korean.
+> This is a translation of the Korean README.
 
 # muse-dash-custom-chart 🎵
 
@@ -21,7 +21,7 @@
 
 * **Custom Tag & LocalALBUMInfo Resolution (custom tags combined with lookups in the original localization DB) [v0.9.3]** ✅
   * Hooks `MusicInfo.GetLocal(int language)` and `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex(int index)` so that the game engine's own localized DB lookups return the custom song title and artist name.
-  * This prevents the language pack lookup path from restoring the original song title, so the song title and artist name at the top of the UI render correctly. (→ [CAST_AND_CUSTOM_TAG_GUIDE.md](docs/architecture/CAST_AND_CUSTOM_TAG_GUIDE.md))
+  * This prevents the language pack lookup path from restoring the original song title, so the song title and artist name at the top of the UI render correctly. (→ [CAST_AND_CUSTOM_TAG_GUIDE.en.md](docs/architecture/CAST_AND_CUSTOM_TAG_GUIDE.en.md))
   * Added a wrapper property for the `music` field to `MusicInfoWrapper`. The audio asset key (`music`) is not overwritten; the original value is used as is. The displayed title is changed through the mask rendering path instead of the asset key (see checklist §1).
 
 * **UI Metadata Manipulation (real-time manipulation of song metadata)**
@@ -53,14 +53,14 @@
   * You can optionally enable automatic in-game chart play and an All-Perfect mode driven by manipulating judgment parameters.
 
 * **Offline Sandbox Toggle (offline sandbox flag toggle) [NEW]** ✅
-  * Turns the offline sandbox patch (unlocks all DLC and bypasses verification, blocks requests to the official servers) on or off according to the value in the `save custom key/OFFLINE_SANDBOX.txt` flag file (`오프라인_샌드박스=활성화/비활성화`, i.e. offline sandbox = enabled/disabled). The default is **disabled**. The file is read only once at startup, so you must restart the game after changing it. Before using it, read the [account caveats](#-caveats-when-using-an-account-online) and the [sandbox guide](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.md).
+  * Turns the offline sandbox patch (unlocks all DLC and bypasses verification, blocks requests to the official servers) on or off according to the value in the `save custom key/OFFLINE_SANDBOX.txt` flag file (`오프라인_샌드박스=활성화/비활성화`, i.e. offline sandbox = enabled/disabled). The default is **disabled**. The file is read only once at startup, so you must restart the game after changing it. Before using it, read the [account caveats](#-caveats-when-using-an-account-online) and the [sandbox guide](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.en.md).
 
 * **Menu & Prep BGM Hot-Swapping (real-time BGM hot-swap on the song select / preparation screens) [NEW]** ✅
   * When you select a virtual/custom song (`1999-*`) or enter the play preparation screen (`PnlPreparation`), it finds in real time the BGM/demo `AudioSource` playing in the current scene and asynchronously hot-swaps its audio clip with the OGG file in the song folder (same selection rule as the battle BGM, `SongAudioFiles`).
 * **Mobile Touch Mode & Mouse Bridge (restored mobile touch settings and mouse/touch bridge) [NEW]** ✅
   * Fully restores the mobile-only input settings panel (`PnlInputMobile`) that lay dormant in the PC Steam build, giving real-time control over the left/right and top/bottom split modes, reversal (invert), and the auto fever option.
   * In in-game battles, left/right mouse clicks and touchscreen input are converted in real time and injected as air/ground hits and jump hang time (long note hold), with mutually exclusive filtering that completely blocks interference from the default PC key mapping.
-  * **10-point touchscreen multi-touch support**: on the ROG Ally, Steam Deck, Surface and similar devices you can hit the air and ground lanes simultaneously with two fingers. The problem of legacy `UnityEngine.Input` not reading touches in the Windows standalone build was solved by switching to the new Input System, and double judgments caused by Windows promoting touches to mouse events are blocked as well. (→ [MOBILE_TOUCH_AND_INPUT_GUIDE.md](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.md))
+  * **10-point touchscreen multi-touch support**: on the ROG Ally, Steam Deck, Surface and similar devices you can hit the air and ground lanes simultaneously with two fingers. The problem of legacy `UnityEngine.Input` not reading touches in the Windows standalone build was solved by switching to the new Input System, and double judgments caused by Windows promoting touches to mouse events are blocked as well. (→ [MOBILE_TOUCH_AND_INPUT_GUIDE.en.md](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.en.md))
 * **Hidden Unlock Guide (hidden chart unlock conditions on the song select screen) [NEW]** ✅
   * When you select a song that has a hidden chart on the song select screen, the unlock condition is shown on one line directly below the top tab row ("Base package Q / Music pack E"). Example: `히든 해금: Master 버튼 여러 번 연타` ("Hidden unlock: tap the Master button repeatedly")
   * Only the unlock method data contained in the game (`hideMusic`, 119 songs as of 6.7.0) is used. Exact counts and the contents of "special conditions" are not in the data, so they are not shown. The official (riddle-style) hint texts are not used.
@@ -69,11 +69,11 @@
 * **UMPC Hardware Auto-Detection & Lag Optimization (UMPC auto-detection and log-level lag optimization) [v0.10.0]** ✅
   * Automatically detects handheld devices such as the ASUS ROG Ally, Valve Steam Deck, Lenovo Legion Go, AYANEO, and GPD, as well as battery/integrated APU environments, at startup (`DeviceDetector`).
   * In UMPC environments, the default log level is lowered sharply to `Error` to prevent momentary frame drops (stuttering) caused by console output and file I/O load. All of the mod's logs pass through `ModLogger` as a single gateway, and output below the current level is cut off right at the call site.
-  * The `LogLevel` setting in `MelonPreferences.cfg` (`Auto`, `Silent`, `Error`, `Warning`, `Info`, `Verbose`) allows user-specific control. (→ [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md))
+  * The `LogLevel` setting in `MelonPreferences.cfg` (`Auto`, `Silent`, `Error`, `Warning`, `Info`, `Verbose`) allows user-specific control. (→ [LOGGING_AND_TROUBLESHOOTING.en.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.en.md))
 
 * **Per-Difficulty BMS Charts (independent BMS chart per difficulty) [v0.12.0]** ✅
   * In `info.txt` you can assign a chart per difficulty, such as `난이도1 bms: easy.bms` and `난이도2 bms: hard.bms` (difficulty 1 / difficulty 2), and best records and judgment data are also stored separately, keyed by each difficulty's chart hash (fingerprint).
-  * Even when you enter a difficulty the host song does not have (for example, selecting Master on a song without a Master chart), the chart template is safely substituted automatically without an NRE crash. (→ [CUSTOM_CHART_GUIDE.md](docs/guides/CUSTOM_CHART_GUIDE.md))
+  * Even when you enter a difficulty the host song does not have (for example, selecting Master on a song without a Master chart), the chart template is safely substituted automatically without an NRE crash. (→ [CUSTOM_CHART_GUIDE.en.md](docs/guides/CUSTOM_CHART_GUIDE.en.md))
 
 * **Game Update Resilience & JIT Boundary Isolation [v0.12.1]** ✅
   * All patch targets have been promoted to compile-checked `nameof(...)`, so typos and signature changes are caught at build time when the game build is updated.
@@ -137,9 +137,9 @@ Based on the latest run log (`Latest.log`), the items below have been confirmed 
 | **Real-time BGM hot-swap on the song select and preparation screens (OGG from the song folder)** | ✅ Done |
 | **Custom song cell/disc album art injection from a local `cover.png`** | ✅ Done |
 | **Saving virtual song play records (accuracy, score, max combo, full combo) to local JSON and showing them on result/record cards** | ✅ Done |
-| **Restored mobile-only touch control panel (`PnlInputMobile`) and mouse/touch battle input bridge** | ✅ Done ([details](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.md)) |
-| **Discord Rich Presence (real-time song title/status on your Discord profile)** | ✅ Done ([details](docs/guides/DISCORD_RICH_PRESENCE.md)) |
-| **UMPC hardware auto-detection and global log-level lag optimization** | ✅ Done (v0.10.0, [details](docs/guides/LOGGING_AND_TROUBLESHOOTING.md)) |
+| **Restored mobile-only touch control panel (`PnlInputMobile`) and mouse/touch battle input bridge** | ✅ Done ([details](docs/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.en.md)) |
+| **Discord Rich Presence (real-time song title/status on your Discord profile)** | ✅ Done ([details](docs/guides/DISCORD_RICH_PRESENCE.en.md)) |
+| **UMPC hardware auto-detection and global log-level lag optimization** | ✅ Done (v0.10.0, [details](docs/guides/LOGGING_AND_TROUBLESHOOTING.en.md)) |
 | **Independent BMS chart per difficulty (info.txt) and separate play records per difficulty** | ✅ Done (v0.12.0) |
 | **Stronger game update resilience (full switch to nameof, partial application of multi-target patches, dynamic setter method fallback, JIT isolation)** | ✅ Done (v0.12.1) |
 | **Prevention of native resource leaks in long play sessions (BGA video quad, cover LRU, safe release of retired clips)** | ✅ Done (v0.12.1) |
@@ -158,7 +158,7 @@ Based on the latest run log (`Latest.log`), the items below have been confirmed 
 * **Done**: Implemented a custom chart loader that reads notes in real time from an external BMS file when a custom song is selected, producing a truly playable custom chart (with live file watching and hot reload)
 * **Done**: Implemented real-time hot-swap loading of custom BGM (.ogg) for virtual songs on the song select/preparation screens
 * **Done**: Dynamic injection of custom song cell/disc album art by decoding a local `cover.png` file and caching it per UID
-* **Done**: Recording virtual song play data (accuracy, score, max combo, full combo) to local-only JSON (`record/{곡 폴더 이름}_{난이도}.json`, i.e. `record/{song folder name}_{difficulty}.json`, matched by chart fingerprint) without damaging the unmodded save, and showing it on the result screen, record cards, and the song select screen (grade/rank image display is on hold)
+* **Done**: Recording virtual song play data (accuracy, score, max combo, full combo) to local-only JSON (`record/{song folder name}_{difficulty}.json`, matched by chart fingerprint) without damaging the unmodded save, and showing it on the result screen, record cards, and the song select screen (grade/rank image display is on hold)
 * **In progress**: **Scanning new UIDs/NoteTypes of special gimmick songs and extending the custom BMS mapping**
   * Analyzing new note UIDs and NoteTypes (>17) of official gimmick songs through the `[OfficialSceneContext]` unregistered note detector (`LogUnregisteredOriginalChartNotes`).
   * **Representative gimmick songs targeted:**
@@ -171,7 +171,7 @@ Based on the latest run log (`Latest.log`), the items below have been confirmed 
     - 🎵 `Cubibibibism（きゅびびびびずむ）` - KAngel (Needy Streamer Overload)
   * **Plan:** Port the newly found special notes (Note Freeze, RGB Split glitch, Old TV CRT, Pixelate, Grayscale, Wave Shader, Quiz Question, etc.) into the BMS parser and the `#WAV` mapping table, and officially support them so they can be fully used as gimmick notes in custom charts.
 * **Planned**: Extend cinematic camera/HUD effects by detecting events on specific BMS channels, such as background blur and forcing the Fever trigger
-* **On hold**: Custom song dialog (Dialog) injection — verified up to a working prototype, but removed from the main mod after reprioritization. The hook points, measured style values, and known parsing pitfalls are preserved in [DIALOG_INJECTION.md](docs/experiments/DIALOG_INJECTION.md).
+* **On hold**: Custom song dialog (Dialog) injection — verified up to a working prototype, but removed from the main mod after reprioritization. The hook points, measured style values, and known parsing pitfalls are preserved in [DIALOG_INJECTION.en.md](docs/experiments/DIALOG_INJECTION.en.md).
 * **Removed**: FavGirl real-time character/skin swap (`P`/`O` hotkeys) — officially added to vanilla in the 2026-09-25 update, so the mod no longer needs it. The last code that included it can be seen in commit `42440fb`.
 
 
@@ -284,7 +284,7 @@ However, because `MemberwiseClone()` is a shallow copy, you must check whether s
 │   ├── MainMod.cs            # MelonLoader entry point (MelonMod)
 │   └── muse dash test.csproj # C# .NET 6.0 / Il2CppInterop project file
 │
-├── docs/                     # Korean-language experiment/analysis documents organized by purpose (→ docs/README.md table of contents)
+├── docs/                     # Experiment/analysis documents organized by purpose (with .en/.ja/.zh-CN translations → docs/README.en.md)
 │   ├── README.md             # Table of contents for all documentation
 │   ├── getting-started/      # Documents to read first
 │   │   ├── MODDING_MINDSET.md          # What really matters in modding
@@ -311,7 +311,7 @@ However, because `MemberwiseClone()` is a shallow copy, you must check whether s
 │   │   ├── OFFLINE_CUSTOM_SANDBOX_GUIDE.md # How to set the offline sandbox flag
 │   │   ├── DISCORD_RICH_PRESENCE.md    # Discord Rich Presence integration specification
 │   │   └── LOGGING_AND_TROUBLESHOOTING.md # Log analysis and troubleshooting guide
-│   ├── experiments/          # Experiment records per feature (20 in total → docs/README.md)
+│   ├── experiments/          # Experiment records per feature (20 in total → docs/README.en.md)
 │   │   ├── NOTE_EXPERIMENTS.md         # How to experiment with custom notes
 │   │   ├── BOSS_EXPERIMENTS.md         # Guide to the real-time boss swap gimmick
 │   │   ├── SCENE_BACKGROUND_SWAP.md    # How scene background swapping works
@@ -346,7 +346,7 @@ After you run the game once, the `[muse-dash-custom-chart-features]` category is
 | `EnableHiddenGuide` | `true` | Shows hidden chart unlock conditions on the song select screen (e.g. tap the Master button repeatedly). To toggle it during play, use `히든해금표시` (show hidden unlock) in `config.txt` (both must be on for it to show) |
 | `EnableInputOverlay` | `true` | Shows the in-game real-time keyboard input overlay HUD |
 | `EnableJudgmentBar` | `true` | Shows the judgment timeline visualization graph UI at the bottom of the screen |
-| `EnableDiscordRPC` | `true` | Real-time status integration with Discord Rich Presence. When turned off, both `DiscordPresenceManager` sending and the `DiscordManagerDebugPatches` status interception hooks are disabled ([details](docs/guides/DISCORD_RICH_PRESENCE.md)) |
+| `EnableDiscordRPC` | `true` | Real-time status integration with Discord Rich Presence. When turned off, both `DiscordPresenceManager` sending and the `DiscordManagerDebugPatches` status interception hooks are disabled ([details](docs/guides/DISCORD_RICH_PRESENCE.en.md)) |
 | `EnableHpTextMod` | `true` | Shows the text watermark on the battle HP bar |
 | `EnableAPMod` | `true` | All Perfect banner and result screen handling. When turned off, only the ALL PERFECT gold banner replacement is skipped; the accuracy calculation override, stage end display, and custom song record saving work regardless of this value (battle media is not cut off at the victory banner and stops at `End`/`Exit`/`Release`) |
 | `EnableAllPerfectSound` | `true` | Mutes the default full combo sound effect (`sfx_full_combo`) when All Perfect is achieved, so it does not overlap with the All Perfect banner sequence |
@@ -362,14 +362,14 @@ After you run the game once, the `[muse-dash-custom-chart-features]` category is
 | `EnableFrameRateLock` | `true` | Locks VSync and the target frame rate to the two values below and **keeps them in sync with the game's "Display" settings** (v0.18.0). When the game starts, these values are written into the game settings so the settings screen shows them too, and if you change the frame rate or VSync on the game's screen, that value is saved to this file. Even if the game changes the frame rate (including the 60fps cap of `FrameRateLimiter`), it is overridden again. When turned off, the game settings are followed (takes effect after restarting the game) |
 | `FrameRateLockVSync` | `true` | Turns VSync on when locking. When on, Unity follows the **monitor refresh rate** instead of the target frame rate (120fps on a 120Hz screen, 60fps on a 60Hz screen). Set `false` to bind exactly to `LockedFrameRate` |
 | `LockedFrameRate` | `120` | Target frame rate (fps) to lock to. 0 or less means unlimited. The game screen offers 60, 120, 240, and unlimited; other values (e.g. 144) are applied, but the screen shows a different value (one warning line at startup) |
-| `LogLevel` | `Auto` | One of `Auto`, `Silent`, `Error`, `Warning`, `Info`, `Verbose`. For detailed behavior, see [LOGGING_AND_TROUBLESHOOTING.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.md) |
+| `LogLevel` | `Auto` | One of `Auto`, `Silent`, `Error`, `Warning`, `Info`, `Verbose`. For detailed behavior, see [LOGGING_AND_TROUBLESHOOTING.en.md](docs/guides/LOGGING_AND_TROUBLESHOOTING.en.md) |
 
 > The `Enable*` entries in the table above are **MelonPreferences (master switches for whole features)**, which are separate from **`save custom key/config.txt`** (key overlay, judgment bar, autoplay, force perfect, no fever charge, Cinema, Cinema sound (BGA video sound, off by default), ghost notes, apply Christmas to official songs too, character custom skins, mobile touch, hidden unlock display), which takes effect within about one second when you edit and save it in Notepad during play. When the same feature has two switches, **both must be on** for it to work (e.g. judgment bar = `EnableJudgmentBar` + `판정바표시`).
 
 ## ⚠️ Caveats when using an account (online)
 
 * **Autoplay (`오토플레이=true`), force perfect (`강제퍼펙트=true`), and no fever charge (`피버충전금지=true`) apply not only to custom songs but also to official songs.** This mod does not separately block manipulated judgments from reaching score upload, and it has not been checked whether they are actually uploaded. Since this can affect online leaderboards and your account, disconnect from the internet or play offline while using these features.
-* **When the offline sandbox (`OFFLINE_SANDBOX.txt`) is turned on**, the game responds as if you owned all DLC, and DLC verification is bypassed. The [sandbox guide](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.md) also warns that if this is checked against the server's purchase history, your account or leaderboard standing may be sanctioned. It is off by default.
+* **When the offline sandbox (`OFFLINE_SANDBOX.txt`) is turned on**, the game responds as if you owned all DLC, and DLC verification is bypassed. The [sandbox guide](docs/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.en.md) also warns that if this is checked against the server's purchase history, your account or leaderboard standing may be sanctioned. It is off by default.
 * Records for custom songs (`1999-*`) are stored separately in the `record/` folder rather than in the game save, and virtual song entries are filtered out right before saving. Even so, backing up your save file is recommended.
 
 > **Removed settings (FavGirl)** — Real-time character/skin swapping was officially added to vanilla in the 2026-09-25 update, so it was removed from the mod.
@@ -401,7 +401,7 @@ dotnet build "muse dash test\muse dash test.csproj" --configuration Debug -p:Gam
 ```
 
 * **Build output**: `muse dash test/bin/Debug/net6.0/muse-dash-custom-chart.dll` (or `bin/Release/net6.0/muse-dash-custom-chart.dll` for a Release build)
-* **Install location**: the `Mods/` directory in the Muse Dash installation folder. **`dotnet build` also copies the file to this folder automatically when the build finishes** (`DeployToMods` in the csproj). If the copy fails, a `배포 실패` ("deployment failed") warning is printed instead of `[AutoDeploy] Successfully deployed`. Even so, check with your own eyes that the file is actually in the folder after building ([CHECKLIST.md](docs/guides/CHECKLIST.md)).
+* **Install location**: the `Mods/` directory in the Muse Dash installation folder. **`dotnet build` also copies the file to this folder automatically when the build finishes** (`DeployToMods` in the csproj). If the copy fails, a `배포 실패` ("deployment failed") warning is printed instead of `[AutoDeploy] Successfully deployed`. Even so, check with your own eyes that the file is actually in the folder after building ([CHECKLIST.en.md](docs/guides/CHECKLIST.en.md)).
 * `Mods/` must contain **only one** DLL of this mod. MelonLoader loads every `.dll` in the folder.
 
 ---

@@ -1,3 +1,5 @@
+[한국어](SPINE_STRUCTURE.md) · [English](SPINE_STRUCTURE.en.md) · [日本語](SPINE_STRUCTURE.ja.md) · [简体中文](SPINE_STRUCTURE.zh-CN.md)
+
 # Spine 구조 지도 (Muse Dash 6.7.0)
 
 > 2026-12-05 정적 분석. 게임을 실행하지 않고 `H:\muse dash hwa\MuseDash_Data` 전체(파일 5,224개: 번들 5,219 + `.assets` 등)를

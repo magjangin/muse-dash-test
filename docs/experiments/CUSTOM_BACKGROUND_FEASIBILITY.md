@@ -1,3 +1,5 @@
+[한국어](CUSTOM_BACKGROUND_FEASIBILITY.md) · [English](CUSTOM_BACKGROUND_FEASIBILITY.en.md) · [日本語](CUSTOM_BACKGROUND_FEASIBILITY.ja.md) · [简体中文](CUSTOM_BACKGROUND_FEASIBILITY.zh-CN.md)
+
 # 커스텀 배경(테마) 가능성 조사: scene_10 기준 (조사만, 2026-11-12)
 
 노트·캐릭터 스킨 다음 단계로, 전투 배경을 사용자 그림으로 바꿀 수 있는지 Cpp2IL ISIL과 게임 번들(UnityPy)로 확인한 기록입니다. 대상은 **scene_10(크립톤/보컬로이드 무대)**이고, 비교용으로 구형 씬 scene_05를 짧게 덧붙였습니다. 코드는 아직 없습니다.

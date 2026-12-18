@@ -1,3 +1,5 @@
+[한국어](CAST_AND_CUSTOM_TAG_GUIDE.md) · [English](CAST_AND_CUSTOM_TAG_GUIDE.en.md) · [日本語](CAST_AND_CUSTOM_TAG_GUIDE.ja.md) · [简体中文](CAST_AND_CUSTOM_TAG_GUIDE.zh-CN.md)
+
 # 🎵 캐스트 추상화 및 커스텀 태그 동적 주입 가이드 (Cast & Custom Tag Guide)
 
 이 문서는 뮤즈대시 모드의 **유니버설 래퍼 패턴(Universal Wrapper Pattern)**과, 이를 기반으로 한 **커스텀 태그(실험 모드) 및 가상 곡/앨범 동적 주입** 시스템의 구조를 설명합니다.

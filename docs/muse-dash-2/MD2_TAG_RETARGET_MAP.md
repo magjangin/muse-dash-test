@@ -1,3 +1,5 @@
+[한국어](MD2_TAG_RETARGET_MAP.md) · [English](MD2_TAG_RETARGET_MAP.en.md) · [日本語](MD2_TAG_RETARGET_MAP.ja.md) · [简体中文](MD2_TAG_RETARGET_MAP.zh-CN.md)
+
 # 🗺️ 태그/카테고리 시스템 — 뮤즈 대시 2 재타깃팅 지도
 
 > **이 문서의 목적**: 뮤즈 대시 2가 나왔을 때, 태그/카테고리 부분을 **처음부터 다시 짜지 않고**, 이 표의 "MD2 이름" 칸만 ILSpy로 채우면 되도록 만든 대조 지도입니다.

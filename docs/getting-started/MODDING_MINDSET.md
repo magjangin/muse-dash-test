@@ -1,3 +1,5 @@
+[한국어](MODDING_MINDSET.md) · [English](MODDING_MINDSET.en.md) · [日本語](MODDING_MINDSET.ja.md) · [简体中文](MODDING_MINDSET.zh-CN.md)
+
 # 모딩할 때 진짜 중요한 것
 
 문법에 겁먹지 말 것. 중요한 건 탐색 능력과 문제 해결 능력.

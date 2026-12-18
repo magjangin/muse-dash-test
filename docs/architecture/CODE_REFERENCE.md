@@ -1,3 +1,5 @@
+[한국어](CODE_REFERENCE.md) · [English](CODE_REFERENCE.en.md) · [日本語](CODE_REFERENCE.ja.md) · [简体中文](CODE_REFERENCE.zh-CN.md)
+
 # 코드 파일별 레퍼런스
 
 이 문서는 `muse dash test` 프로젝트의 C# 파일별 역할, 주요 클래스·메서드, 상호 작용 흐름을 정리한 코드 레퍼런스입니다.

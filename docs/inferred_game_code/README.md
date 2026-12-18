@@ -1,3 +1,5 @@
+[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+
 # Muse Dash IL2CPP Inferred Game Code Method Body Reconstruction
 
 이 디렉터리는 *Muse Dash*(IL2CPP) 게임 클래스가 **어떤 역할을 하는지**를 모드 패치([muse dash test/Patches](../../muse%20dash%20test/Patches))와 로그에서 거꾸로 짐작해 적은 문서 모음입니다.

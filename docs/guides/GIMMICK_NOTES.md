@@ -1,3 +1,5 @@
+[한국어](GIMMICK_NOTES.md) · [English](GIMMICK_NOTES.en.md) · [日本語](GIMMICK_NOTES.ja.md) · [简体中文](GIMMICK_NOTES.zh-CN.md)
+
 # 기믹 노트 사전
 
 화면 연출, 숨김, 정지, 자동 타격, 퀴즈처럼 **때리는 노트가 아니라 게임에 무언가를 시키는 노트** 45종의 목록과 BMS에서 쓰는 법입니다.

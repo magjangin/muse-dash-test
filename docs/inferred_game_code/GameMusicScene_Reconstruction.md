@@ -1,3 +1,5 @@
+[한국어](GameMusicScene_Reconstruction.md) · [English](GameMusicScene_Reconstruction.en.md) · [日本語](GameMusicScene_Reconstruction.ja.md) · [简体中文](GameMusicScene_Reconstruction.zh-CN.md)
+
 # GameMusicScene Inferred Method Body Reconstruction
 
 > [!WARNING]

@@ -1,3 +1,5 @@
+[한국어](CUSTOM_BACKGROUND_OTHER_SCENES.md) · [English](CUSTOM_BACKGROUND_OTHER_SCENES.en.md) · [日本語](CUSTOM_BACKGROUND_OTHER_SCENES.ja.md) · [简体中文](CUSTOM_BACKGROUND_OTHER_SCENES.zh-CN.md)
+
 # 커스텀 배경(테마) 가능성: scene_10 외 나머지 씬 조사 (조사만, 2026-11-14)
 
 [CUSTOM_BACKGROUND_FEASIBILITY.md](CUSTOM_BACKGROUND_FEASIBILITY.md)(scene_10 기준)와 같은 방법으로 나머지 씬(01~09, 11, touhou_black, 그리고 `_cy`/`_fool`/`dave`/`common` 번들)을 번들 데이터로 확인한 기록입니다. 코드는 아직 없습니다. 로드 경로(`InitSceneObject` 단일 생성 경로)는 위 문서 1절과 모든 씬이 같으므로 되풀이하지 않습니다.

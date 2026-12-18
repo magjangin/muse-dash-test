@@ -1,3 +1,5 @@
+[한국어](CHARACTER_SKILL_LOGIC.md) · [English](CHARACTER_SKILL_LOGIC.en.md) · [日本語](CHARACTER_SKILL_LOGIC.ja.md) · [简体中文](CHARACTER_SKILL_LOGIC.zh-CN.md)
+
 # 캐릭터·엘핀 스킬 로직 지도 (6.7.0)
 
 캐릭터와 엘핀 스킬이 게임 안에서 무엇을 바꾸는지 정리한 표입니다. 스킬을 고치거나 커스텀 곡에서 스킬 때문에 생기는 문제를 볼 때 출발점으로 씁니다.

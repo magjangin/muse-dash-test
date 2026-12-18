@@ -1,3 +1,5 @@
+[한국어](ANALOGIES.md) · [English](ANALOGIES.en.md) · [日本語](ANALOGIES.ja.md) · [简体中文](ANALOGIES.zh-CN.md)
+
 # 🧩 비유로 이해하는 모드 구조 (Concepts by Analogy)
 
 이 문서는 모드의 핵심 개념을 **비유**로 설명합니다. 코드를 처음 보는 사람도 "왜 이렇게 짰는지"를 빠르게 잡을 수 있도록, 각 비유 뒤에 **실제 의미**와 **관련 파일/문서**를 함께 적었습니다.
