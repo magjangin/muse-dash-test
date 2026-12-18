@@ -37,7 +37,7 @@
   * 从游戏内 HUD 分数组件（`ChangeScoreValue`）中**实时提取并缓存** Muse Dash 的主字体 `LuckiestGuy-Regular` 等**高级标志性字体**，完美应用到结算界面，并原样再现立体 3D 阴影和黑色描边（`Outline`）效果，保留了游戏内的视觉风格。
 
 * **ModConfig Feature Toggle System（各功能独立开关控制系统）[v0.9.3]** ✅
-  * 通过 `UserData/MelonPreferences.cfg` 文件中的 `[muse-dash-custom-chart-features]` 分类，可以自由启用/禁用 16 项独立功能（自制谱面、自定义标签、隐藏谱面解锁提示、输入叠加层、判定条、Discord RPC、体力条、AP 补丁、AP 音效、自动演奏、强制 All Perfect、战斗媒体、Spine 皮肤、移动端触控、老化曲线诊断、问答诊断日志），还可以设置 `EnableVerboseLog`/`ForceChristmas`/`LogLevel` 以及帧率锁定（`EnableFrameRateLock`/`FrameRateLockVSync`/`LockedFrameRate`，默认开启垂直同步、120fps）。
+  * 通过 `UserData/MelonPreferences.cfg` 文件中的 `[muse-dash-custom-chart-features]` 分类，可以自由启用/禁用 16 项独立功能（自制谱面、自定义标签、隐藏谱面解锁提示、输入叠加层、判定条、Discord RPC、体力条、AP 补丁、AP 音效、自动演奏、强制 All Perfect、战斗媒体、Spine 皮肤、移动端触控、反应老化曲线诊断、问答诊断日志），还可以设置 `EnableVerboseLog`/`ForceChristmas`/`LogLevel` 以及帧率锁定（`EnableFrameRateLock`/`FrameRateLockVSync`/`LockedFrameRate`，默认开启垂直同步、120fps）。
 
 * ~~**Real-Time FavGirl Swapper（游戏内/准备界面实时角色与皮肤切换）**~~ 🗑️ **已移除**
   * 分别选择技能角色和外观角色的这项功能，**已在 2026 年 9 月 25 日的更新中正式加入原版（游戏本体），因此不再需要通过模组实现。**
@@ -95,9 +95,9 @@
 * **关闭自定义标签（`EnableCustomTag`）[v0.16.0]** ✅
   * 当 `MelonPreferences.cfg` 中 `EnableCustomTag=false` 时，不会在选曲界面创建“实验模式”标签、虚拟专辑和曲目（需重新启动游戏才会生效）。
 
-* **第 6~36 次审查，以及屏蔽离线错误弹窗、解除梦游凛的自动演奏、官方机制谱面绕过 `config.txt` [v0.16.1 ~ v0.17.25]** ✅
-  * 在官方曲目的问号/问答（`84-0`·`001101`·`001102`）和自动打击（`000501`·`000502`）机制谱面中，绕过 `config.txt` 的游玩辅助设置（自动演奏、强制 Perfect、禁止 Fever 充能），使官方机制按原样运行（`ChartGimmickOverrideState`，自制曲目保持文件夹逻辑）；同时从根本上屏蔽离线沙盒的紫色错误弹窗（`ShowText.ShowInfo*`），并在 `오토플레이=false`（自动演奏=false）时，于梦游凛（Sleepwalker Rin）开局时解除强制自动演奏（`DBSkill.SetAutoPlay`）。
-  * 通过第 36 次全面审查，一并补强了音符皮肤 `DontUnloadUnusedAsset` 的 VRAM 泄漏路径、官方机制谱面中强制 Perfect/梦游凛/老化曲线之间的交互 bug、10 处 `NoInlining` JIT 隔离、未游玩曲目记录指纹计算的瓶颈、Verbose 关闭时 `FindObjectsOfTypeAll` 和字符串拼接的开销，以及工具/文档的一致性。
+* **第 6~36 次审查，以及屏蔽离线错误弹窗、解除梦游少女 凛的自动演奏、官方机制谱面绕过 `config.txt` [v0.16.1 ~ v0.17.25]** ✅
+  * 在官方曲目的问号/问答（`84-0`·`001101`·`001102`）和自动打击（`000501`·`000502`）机制谱面中，绕过 `config.txt` 的游玩辅助设置（自动演奏、强制 Perfect、禁止 Fever 充能），使官方机制按原样运行（`ChartGimmickOverrideState`，自制曲目保持文件夹逻辑）；同时从根本上屏蔽离线沙盒的紫色错误弹窗（`ShowText.ShowInfo*`），并在 `오토플레이=false`（自动演奏=false）时，于梦游少女 凛（Sleepwalker Rin）开局时解除强制自动演奏（`DBSkill.SetAutoPlay`）。
+  * 通过第 36 次全面审查，一并补强了音符皮肤 `DontUnloadUnusedAsset` 的 VRAM 泄漏路径、官方机制谱面中强制 Perfect/梦游少女 凛/反应老化曲线之间的交互 bug、10 处 `NoInlining` JIT 隔离、未游玩曲目记录指纹计算的瓶颈、Verbose 关闭时 `FindObjectsOfTypeAll` 和字符串拼接的开销，以及工具/文档的一致性。
   * 完成了 `HwaSyncManager`·`BossPatch`·`GameMusicScenePreLoadEnemyPatch` 的 `NoInlining` 隔离扩展，`OffsetHookPatches`·`NoteAnimationSyncPatch`·`PnlMusicOverride` 的 null 防护，`PnlStagePatch` 功能开关的对齐，`DiscordPresenceManager`·`MouseTouchBridgePatches`·诊断补丁的 Verbose/提前返回优化，以及 `release.ps1`·`check-code-reference.ps1`·`build.bat`·`scripts/*` 的健壮化和全部文档的一致性同步。
   * 在 ALL PERFECT 判定中加入了 `Cool 0` 和实际准确率 100% 的校验并以 `NoInlining` 隔离；`ForcePerfect` 中途关闭时恢复预判定表（`m_TimeNodeOrders`）的原始值；`JudgmentBar` 排除技能/Elfin 的自动打击并反映按键输入时刻（`gTouch.tickTime`）；`MouseTouchBridgePatches` 应用了单键轨道判定、菜单 BGM 在进入战斗时立即退役、`DLCVerify` Postfix，以及进度条未找到时的 0.5 秒冷却。
   * 通过字符类别评分解决了日文 Shift-JIS BMS 和 `info.txt` 被误读为 CP949 扩展韩文而乱码的编码冲突（`TextFileDecoder`）；即使在跳过 Ready·Go 演出的设置下，也通过 `PnlReadyToggle.OnStageStart` 辅助 Hook 和精确延迟跳转保证自定义 BGM/BGA 同步。通过缓存 UMPC 多点触控槽位控件（消除每秒约 2,600 次 IL2CPP 包装对象分配）以及在胜利界面阻止查找体力条，消除了掉帧因素。
@@ -355,7 +355,7 @@
 | `EnableBattleMedia` | `true` | 启用战斗自定义 BGA 视频/媒体播放器 |
 | `EnableSpineSkin` | `true` | 启用 Spine 自定义皮肤纹理/图集运行时注入 |
 | `EnableMobileTouch` | `true` | 启用移动端触控操作模式及鼠标-触控桥接功能。要实际生效，还需要 `config.txt` 中的 `모바일터치조작=true`（移动端触控操作，默认 `false`，两者都必须开启） |
-| `EnableAgingCurve` | `true` | 启用老化曲线诊断娱乐模式 Hook。要实际显示结果卡片，还需要 `config.txt` 中的 `에이징커브진단=true`（老化曲线诊断，自 v0.17.12 起默认 `false`） |
+| `EnableAgingCurve` | `true` | 启用反应老化曲线诊断娱乐模式 Hook。要实际显示结果卡片，还需要 `config.txt` 中的 `에이징커브진단=true`（反应老化曲线诊断，自 v0.17.12 起默认 `false`） |
 | `EnableQuizDiagnostics` | `false` | 输出 `84-0` 问答及问号音符（`001101`/`001102`）方法调用流程的诊断日志（默认 `false` 时不安装 Hook） |
 | `EnableVerboseLog` | `false` | 详细输出诊断日志（`LogLevel` 为 `Auto` 时提升为 Verbose）。若检测为 UMPC，`Auto` 将与此值无关地变为 `Error` |
 | `ForceChristmas` | `false` | 对官方曲目和全局 `BattleHelper.isChristmas` 项强制应用圣诞主题背景·Boss·音符皮肤条件（自制曲目以各曲目 `info.txt` 的设置优先） |
