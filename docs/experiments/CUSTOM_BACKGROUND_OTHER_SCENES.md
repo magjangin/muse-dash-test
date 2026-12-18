@@ -1,4 +1,4 @@
-[한국어](CUSTOM_BACKGROUND_OTHER_SCENES.md) · [English](CUSTOM_BACKGROUND_OTHER_SCENES.en.md) · [日本語](CUSTOM_BACKGROUND_OTHER_SCENES.ja.md) · [简体中文](CUSTOM_BACKGROUND_OTHER_SCENES.zh-CN.md)
+[한국어](CUSTOM_BACKGROUND_OTHER_SCENES.md) · [English](../../docs-en/experiments/CUSTOM_BACKGROUND_OTHER_SCENES.md) · [日本語](../../docs-ja/experiments/CUSTOM_BACKGROUND_OTHER_SCENES.md) · [简体中文](../../docs-zh-CN/experiments/CUSTOM_BACKGROUND_OTHER_SCENES.md)
 
 # 커스텀 배경(테마) 가능성: scene_10 외 나머지 씬 조사 (조사만, 2026-11-14)
 

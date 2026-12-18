@@ -1,4 +1,4 @@
-[한국어](CUSTOM_SKIN_GUIDE.md) · [English](CUSTOM_SKIN_GUIDE.en.md) · [日本語](CUSTOM_SKIN_GUIDE.ja.md) · [简体中文](CUSTOM_SKIN_GUIDE.zh-CN.md)
+[한국어](CUSTOM_SKIN_GUIDE.md) · [English](../../docs-en/guides/CUSTOM_SKIN_GUIDE.md) · [日本語](../../docs-ja/guides/CUSTOM_SKIN_GUIDE.md) · [简体中文](../../docs-zh-CN/guides/CUSTOM_SKIN_GUIDE.md)
 
 # 커스텀 스킨 제작 가이드 (캐릭터·노트)
 

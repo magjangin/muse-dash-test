@@ -1,4 +1,4 @@
-[한국어](SCENE04_CUSTOM_BACKGROUND_TEST.md) · [English](SCENE04_CUSTOM_BACKGROUND_TEST.en.md) · [日本語](SCENE04_CUSTOM_BACKGROUND_TEST.ja.md) · [简体中文](SCENE04_CUSTOM_BACKGROUND_TEST.zh-CN.md)
+[한국어](SCENE04_CUSTOM_BACKGROUND_TEST.md) · [English](../../docs-en/experiments/SCENE04_CUSTOM_BACKGROUND_TEST.md) · [日本語](../../docs-ja/experiments/SCENE04_CUSTOM_BACKGROUND_TEST.md) · [简体中文](../../docs-zh-CN/experiments/SCENE04_CUSTOM_BACKGROUND_TEST.md)
 
 # scene_04 배경 스프라이트 이름 매칭 교체 실험 (실측, 2026-11-14)
 

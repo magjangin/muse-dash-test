@@ -1,4 +1,4 @@
-[한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh-CN.md)
+[한국어](README.md) · [English](../../docs-en/inferred_game_code/README.md) · [日本語](../../docs-ja/inferred_game_code/README.md) · [简体中文](../../docs-zh-CN/inferred_game_code/README.md)
 
 # Muse Dash IL2CPP Inferred Game Code Method Body Reconstruction
 

@@ -1,4 +1,4 @@
-[한국어](BMS_PARSING.md) · [English](BMS_PARSING.en.md) · [日本語](BMS_PARSING.ja.md) · [简体中文](BMS_PARSING.zh-CN.md)
+[한국어](BMS_PARSING.md) · [English](../../docs-en/guides/BMS_PARSING.md) · [日本語](../../docs-ja/guides/BMS_PARSING.md) · [简体中文](../../docs-zh-CN/guides/BMS_PARSING.md)
 
 # BMS 파싱 및 매핑 가이드 (BMS Parsing & Mapping Guide)
 

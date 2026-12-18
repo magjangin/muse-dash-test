@@ -1,4 +1,4 @@
-[한국어](CHECKLIST.md) · [English](CHECKLIST.en.md) · [日本語](CHECKLIST.ja.md) · [简体中文](CHECKLIST.zh-CN.md)
+[한국어](CHECKLIST.md) · [English](../../docs-en/guides/CHECKLIST.md) · [日本語](../../docs-ja/guides/CHECKLIST.md) · [简体中文](../../docs-zh-CN/guides/CHECKLIST.md)
 
 # 변경·릴리즈 체크리스트
 

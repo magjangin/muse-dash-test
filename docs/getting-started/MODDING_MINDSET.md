@@ -1,4 +1,4 @@
-[한국어](MODDING_MINDSET.md) · [English](MODDING_MINDSET.en.md) · [日本語](MODDING_MINDSET.ja.md) · [简体中文](MODDING_MINDSET.zh-CN.md)
+[한국어](MODDING_MINDSET.md) · [English](../../docs-en/getting-started/MODDING_MINDSET.md) · [日本語](../../docs-ja/getting-started/MODDING_MINDSET.md) · [简体中文](../../docs-zh-CN/getting-started/MODDING_MINDSET.md)
 
 # 모딩할 때 진짜 중요한 것
 

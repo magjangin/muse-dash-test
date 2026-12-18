@@ -1,4 +1,4 @@
-[한국어](NoteController_Reconstruction.md) · [English](NoteController_Reconstruction.en.md) · [日本語](NoteController_Reconstruction.ja.md) · [简体中文](NoteController_Reconstruction.zh-CN.md)
+[한국어](NoteController_Reconstruction.md) · [English](../../docs-en/inferred_game_code/NoteController_Reconstruction.md) · [日本語](../../docs-ja/inferred_game_code/NoteController_Reconstruction.md) · [简体中文](../../docs-zh-CN/inferred_game_code/NoteController_Reconstruction.md)
 
 # NoteController & Hit Judgment Inferred Method Body Reconstruction
 

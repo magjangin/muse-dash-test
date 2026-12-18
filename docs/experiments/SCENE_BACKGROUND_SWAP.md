@@ -1,4 +1,4 @@
-[한국어](SCENE_BACKGROUND_SWAP.md) · [English](SCENE_BACKGROUND_SWAP.en.md) · [日本語](SCENE_BACKGROUND_SWAP.ja.md) · [简体中文](SCENE_BACKGROUND_SWAP.zh-CN.md)
+[한국어](SCENE_BACKGROUND_SWAP.md) · [English](../../docs-en/experiments/SCENE_BACKGROUND_SWAP.md) · [日本語](../../docs-ja/experiments/SCENE_BACKGROUND_SWAP.md) · [简体中文](../../docs-zh-CN/experiments/SCENE_BACKGROUND_SWAP.md)
 
 # 배경만 바뀌고 노트는 그대로: 씬 배경 스왑 원리 (결합도 분리 아키텍처)
 

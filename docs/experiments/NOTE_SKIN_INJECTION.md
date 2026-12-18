@@ -1,4 +1,4 @@
-[한국어](NOTE_SKIN_INJECTION.md) · [English](NOTE_SKIN_INJECTION.en.md) · [日本語](NOTE_SKIN_INJECTION.ja.md) · [简体中文](NOTE_SKIN_INJECTION.zh-CN.md)
+[한국어](NOTE_SKIN_INJECTION.md) · [English](../../docs-en/experiments/NOTE_SKIN_INJECTION.md) · [日本語](../../docs-ja/experiments/NOTE_SKIN_INJECTION.md) · [简体中文](../../docs-zh-CN/experiments/NOTE_SKIN_INJECTION.md)
 
 # 노트 스킨 주입 가능성 조사
 

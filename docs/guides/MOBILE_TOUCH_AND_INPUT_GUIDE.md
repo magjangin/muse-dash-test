@@ -1,4 +1,4 @@
-[한국어](MOBILE_TOUCH_AND_INPUT_GUIDE.md) · [English](MOBILE_TOUCH_AND_INPUT_GUIDE.en.md) · [日本語](MOBILE_TOUCH_AND_INPUT_GUIDE.ja.md) · [简体中文](MOBILE_TOUCH_AND_INPUT_GUIDE.zh-CN.md)
+[한국어](MOBILE_TOUCH_AND_INPUT_GUIDE.md) · [English](../../docs-en/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.md) · [日本語](../../docs-ja/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.md) · [简体中文](../../docs-zh-CN/guides/MOBILE_TOUCH_AND_INPUT_GUIDE.md)
 
 # 📱 모바일 터치 시스템 복원 및 입력 브릿지 가이드 (Mobile Touch & Input Guide)
 

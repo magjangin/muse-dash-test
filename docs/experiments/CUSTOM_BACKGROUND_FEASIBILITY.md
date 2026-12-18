@@ -1,4 +1,4 @@
-[한국어](CUSTOM_BACKGROUND_FEASIBILITY.md) · [English](CUSTOM_BACKGROUND_FEASIBILITY.en.md) · [日本語](CUSTOM_BACKGROUND_FEASIBILITY.ja.md) · [简体中文](CUSTOM_BACKGROUND_FEASIBILITY.zh-CN.md)
+[한국어](CUSTOM_BACKGROUND_FEASIBILITY.md) · [English](../../docs-en/experiments/CUSTOM_BACKGROUND_FEASIBILITY.md) · [日本語](../../docs-ja/experiments/CUSTOM_BACKGROUND_FEASIBILITY.md) · [简体中文](../../docs-zh-CN/experiments/CUSTOM_BACKGROUND_FEASIBILITY.md)
 
 # 커스텀 배경(테마) 가능성 조사: scene_10 기준 (조사만, 2026-11-12)
 

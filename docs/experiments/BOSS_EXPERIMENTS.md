@@ -1,4 +1,4 @@
-[한국어](BOSS_EXPERIMENTS.md) · [English](BOSS_EXPERIMENTS.en.md) · [日本語](BOSS_EXPERIMENTS.ja.md) · [简体中文](BOSS_EXPERIMENTS.zh-CN.md)
+[한국어](BOSS_EXPERIMENTS.md) · [English](../../docs-en/experiments/BOSS_EXPERIMENTS.md) · [日本語](../../docs-ja/experiments/BOSS_EXPERIMENTS.md) · [简体中文](../../docs-zh-CN/experiments/BOSS_EXPERIMENTS.md)
 
 # 보스 실험 가이드
 

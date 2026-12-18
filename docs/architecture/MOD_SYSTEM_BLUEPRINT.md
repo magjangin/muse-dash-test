@@ -1,4 +1,4 @@
-[한국어](MOD_SYSTEM_BLUEPRINT.md) · [English](MOD_SYSTEM_BLUEPRINT.en.md) · [日本語](MOD_SYSTEM_BLUEPRINT.ja.md) · [简体中文](MOD_SYSTEM_BLUEPRINT.zh-CN.md)
+[한국어](MOD_SYSTEM_BLUEPRINT.md) · [English](../../docs-en/architecture/MOD_SYSTEM_BLUEPRINT.md) · [日本語](../../docs-ja/architecture/MOD_SYSTEM_BLUEPRINT.md) · [简体中文](../../docs-zh-CN/architecture/MOD_SYSTEM_BLUEPRINT.md)
 
 # Muse Dash Custom Chart Mod - 통합 시스템 설계도 및 기술 명세서 (Mod System Blueprint)
 

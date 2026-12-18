@@ -1,4 +1,4 @@
-[한국어](DT_RECOMMENDED_TABLE.md) · [English](DT_RECOMMENDED_TABLE.en.md) · [日本語](DT_RECOMMENDED_TABLE.ja.md) · [简体中文](DT_RECOMMENDED_TABLE.zh-CN.md)
+[한국어](DT_RECOMMENDED_TABLE.md) · [English](../../docs-en/guides/DT_RECOMMENDED_TABLE.md) · [日本語](../../docs-ja/guides/DT_RECOMMENDED_TABLE.md) · [简体中文](../../docs-zh-CN/guides/DT_RECOMMENDED_TABLE.md)
 
 # 노트 dt 권장표와 차터 허용 범위
 

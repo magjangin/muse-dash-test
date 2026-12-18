@@ -1,4 +1,4 @@
-[한국어](OFFLINE_CUSTOM_SANDBOX_GUIDE.md) · [English](OFFLINE_CUSTOM_SANDBOX_GUIDE.en.md) · [日本語](OFFLINE_CUSTOM_SANDBOX_GUIDE.ja.md) · [简体中文](OFFLINE_CUSTOM_SANDBOX_GUIDE.zh-CN.md)
+[한국어](OFFLINE_CUSTOM_SANDBOX_GUIDE.md) · [English](../../docs-en/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.md) · [日本語](../../docs-ja/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.md) · [简体中文](../../docs-zh-CN/guides/OFFLINE_CUSTOM_SANDBOX_GUIDE.md)
 
 # 🧪 오프라인 커스텀 및 개인 연구용 샌드박스 구성 가이드
 

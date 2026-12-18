@@ -1,4 +1,4 @@
-[한국어](DIALOG_INJECTION.md) · [English](DIALOG_INJECTION.en.md) · [日本語](DIALOG_INJECTION.ja.md) · [简体中文](DIALOG_INJECTION.zh-CN.md)
+[한국어](DIALOG_INJECTION.md) · [English](../../docs-en/experiments/DIALOG_INJECTION.md) · [日本語](../../docs-ja/experiments/DIALOG_INJECTION.md) · [简体中文](../../docs-zh-CN/experiments/DIALOG_INJECTION.md)
 
 # 커스텀 대사(Dialog) 주입 — 보류된 설계
 

@@ -1,4 +1,4 @@
-[한국어](LOGGING_AND_TROUBLESHOOTING.md) · [English](LOGGING_AND_TROUBLESHOOTING.en.md) · [日本語](LOGGING_AND_TROUBLESHOOTING.ja.md) · [简体中文](LOGGING_AND_TROUBLESHOOTING.zh-CN.md)
+[한국어](LOGGING_AND_TROUBLESHOOTING.md) · [English](../../docs-en/guides/LOGGING_AND_TROUBLESHOOTING.md) · [日本語](../../docs-ja/guides/LOGGING_AND_TROUBLESHOOTING.md) · [简体中文](../../docs-zh-CN/guides/LOGGING_AND_TROUBLESHOOTING.md)
 
 # 로그와 문제 해결 가이드
 

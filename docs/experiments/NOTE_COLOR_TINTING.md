@@ -1,4 +1,4 @@
-[한국어](NOTE_COLOR_TINTING.md) · [English](NOTE_COLOR_TINTING.en.md) · [日本語](NOTE_COLOR_TINTING.ja.md) · [简体中文](NOTE_COLOR_TINTING.zh-CN.md)
+[한국어](NOTE_COLOR_TINTING.md) · [English](../../docs-en/experiments/NOTE_COLOR_TINTING.md) · [日本語](../../docs-ja/experiments/NOTE_COLOR_TINTING.md) · [简体中文](../../docs-zh-CN/experiments/NOTE_COLOR_TINTING.md)
 
 # 🎨 Muse Dash 노트 색조(Tint) 변조 가능성 및 실측 명세서
 

@@ -1,4 +1,4 @@
-[한국어](SaveDataManager_Reconstruction.md) · [English](SaveDataManager_Reconstruction.en.md) · [日本語](SaveDataManager_Reconstruction.ja.md) · [简体中文](SaveDataManager_Reconstruction.zh-CN.md)
+[한국어](SaveDataManager_Reconstruction.md) · [English](../../docs-en/inferred_game_code/SaveDataManager_Reconstruction.md) · [日本語](../../docs-ja/inferred_game_code/SaveDataManager_Reconstruction.md) · [简体中文](../../docs-zh-CN/inferred_game_code/SaveDataManager_Reconstruction.md)
 
 # DataManager & Save System Inferred Method Body Reconstruction
 
