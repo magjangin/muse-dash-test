@@ -2,7 +2,7 @@
 
 Muse Dash 커스텀 채보·미디어·스킨·오프라인 보존 기능을 제공하는 C# Harmony 모드(`muse-dash-custom-chart.dll`) 저장소입니다.  
 대상 환경은 **Muse Dash `6.7.0`** · **Unity `2019.4.41f1` (Il2Cpp)** · **MelonLoader `v0.7.3`**이며, 작업 사본은 `H:\muse dash hwa`에 버전 고정되어 있습니다.  
-(최신 릴리스: `v0.18.4`, 로직 테스트 339개 통과)
+(최신 릴리스: `v0.18.5`, 로직 테스트 339개 통과)
 
 ## 핵심 불변 규칙 (Always-On Invariants)
 

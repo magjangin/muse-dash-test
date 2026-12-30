@@ -3,6 +3,17 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.18.5] - 2026-12-30
+
+보스 원거리 전환(`0111`·`0112`)과 보스 샌드백(`0113`·`0114`)을 BMS에서 정상 동작하도록 지원합니다(Release 빌드 경고 0, 로직 테스트 339개 통과, 보스 샌드백·일반 샌드백 인게임 실기 확인).
+
+### 추가 · 고침
+- **보스 원거리 1↔2 전환 매핑 추가** (`Bms/BmsWavParser.cs`): `xx=01` 전환 테이블(`XxyyTransitionMap`)에 `0111`(`atk_1_to_2`)과 `0112`(`atk_2_to_1`)을 빈 트리거(`NoteType=0`, `empty_000`)로 등록했습니다.
+- **보스 샌드백(`0113`·`0114`) 규격 수정** (`Bms/BmsWavParser.cs`, `Bms/BmsDtTable.cs`, `Patches/Chart/DBStageInfoExperimentChart.Resolve.cs`):
+  - `0113`(`multi_atk_48`)과 `0114`(`multi_atk_48_end`)를 `NoteType=8`(Sandbag), `prefab_name=boss_multihit_160`, `key_audio=sfx_mezzo_1`로 파싱해 `BmsNoteMatcher`가 시작·끝 쌍으로 길이를 계산하도록 고쳤습니다.
+  - `IsOfficialRowNoteType`에 `NoteTypes.Sandbag`을 포함해 공식 `notedata` 행(`ibms_id`·`damage`·`fever` 등)을 복제하고, 보스 샌드백의 기본 `dt`를 48프레임 돌진 애니메이션에 맞춘 `1.6`초로 지정했습니다(`BmsDtTable`에서도 `NoteType=8`이 `FixedEvent` `dt=0`으로 덮어쓰이지 않게 분기).
+- **문서·테스트 갱신** (`docs/guides/NOTE_REFERENCE.md`, `BmsWavParserTests.cs`): `0111`~`0114` 매핑 표와 단위 테스트를 반영했습니다.
+
 ## [0.18.4] - 2026-12-15
 
 샌드백·톱니·해머·라이더의 자동 프리팹 이름을 게임 공식 이름에 맞춥니다(Release 빌드 경고 0, 로직 테스트 339개 통과, 인게임 실기 미확인).
