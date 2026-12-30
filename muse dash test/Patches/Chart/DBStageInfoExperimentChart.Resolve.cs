@@ -115,7 +115,7 @@ namespace muse_dash_test
             => noteType == NoteTypes.Blue || noteType == NoteTypes.Heart;
 
         public static bool IsOfficialRowNoteType(int noteType)
-            => IsItemNoteType(noteType) || NoteTypes.IsOfficialGimmick(noteType);
+            => IsItemNoteType(noteType) || noteType == NoteTypes.Sandbag || NoteTypes.IsOfficialGimmick(noteType);
 
         /// <summary>
         /// 게임 공식 노트 표(NoteDataMananger)에서 uid 행을 찾아 복제합니다. 못 찾으면 false.
@@ -278,6 +278,8 @@ namespace muse_dash_test
 
             if (spec != null && !string.IsNullOrEmpty(spec.BossAction))
             {
+                // 보스 샌드백(0113/0114, boss_multihit_160, multi_atk_48)은 48프레임(1.6초) 돌진 애니메이션.
+                if (spec.NoteType == NoteTypes.Sandbag) return 1.6;
                 return 0.0;
             }
 
