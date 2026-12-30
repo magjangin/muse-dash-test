@@ -3,6 +3,16 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.18.6] - 2026-12-30
+
+일반·보스 샌드백 연타 시 캐릭터 모션을 동시치기(`char_bighit`, 복싱 모션)로 바꾸는 격리 패치를 추가하고 설정 토글을 제공합니다(Release 빌드 경고 0, 인게임 실기 확인 완료).
+
+### 추가
+- **샌드백 복싱 모션(`char_bighit`) 교체 패치** (`Patches/Battle/Notes/SandbagDoubleMotionPatch.cs`):
+  - 일반 샌드백(`04yy`)·보스 샌드백(`0113`·`0114`) 전용 진입점인 `MultHitEnemyController.OnCharacterOneHit()`과 린&렌 전용 `MultiGirlActionController.ActionMultiHits(int)` 두 곳만 가로채 `char_multihit_start` 대신 `char_bighit`(`double_hit_1` / `double_hit_2`)를 재생합니다.
+  - `SpineActionController.Play`/`PlayByKey`, 캐릭터 `actionData`, `GirlActionController.Attack*` 등 공용 경로는 건드리지 않아 일반·공중·롱노트 모션에는 영향이 없습니다.
+- **`MelonPreferences.cfg` 토글 추가** (`Core/ModConfig.cs`): `EnableSandbagDoubleMotion`(기본 `true`)으로 언제든 켜고 끌 수 있습니다(`false`면 바닐라 연타 모션으로 즉시 복귀).
+
 ## [0.18.5] - 2026-12-30
 
 보스 원거리 전환(`0111`·`0112`)과 보스 샌드백(`0113`·`0114`)을 BMS에서 정상 동작하도록 지원합니다(Release 빌드 경고 0, 로직 테스트 339개 통과, 보스 샌드백·일반 샌드백 인게임 실기 확인).
