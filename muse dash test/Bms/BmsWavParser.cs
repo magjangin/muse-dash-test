@@ -63,6 +63,8 @@ namespace muse_dash_test
             { "0108", ("boss_far_atk_1_end",   null) },
             { "0109", ("boss_far_atk_2_start", null) },
             { "0110", ("boss_far_atk_2_end",   null) },
+            { "0111", ("atk_1_to_2",           null) },
+            { "0112", ("atk_2_to_1",           null) },
             { "0113", ("multi_atk_48",          null) },
             { "0114", ("multi_atk_48_end",      null) },
         };

@@ -126,6 +126,18 @@ namespace muse_dash_test.LogicTests
             Assert.Equal("boss_far_atk_2_start", BmsWavParser.ParseWavName(@"1번 씬 wav폴더\010109_1번 씬 보스 원거리2 액션 시작_dt0.wav").BossAction);
             Assert.Equal("boss_far_atk_2_end", BmsWavParser.ParseWavName(@"1번 씬 wav폴더\010110_1번 씬 보스 원거리2 액션 끝_dt0.wav").BossAction);
 
+            var toTwo = BmsWavParser.ParseWavName(@"4번 씬 스피드1 wav폴더\040111_4번 씬 보스 원거리 1-2 전환_dt0.wav");
+            Assert.Equal(0, toTwo.NoteType);
+            Assert.Equal("empty_000", toTwo.PrefabName);
+            Assert.Equal("atk_1_to_2", toTwo.BossAction);
+            Assert.Null(toTwo.BossTransition);
+
+            var toOne = BmsWavParser.ParseWavName(@"4번 씬 스피드1 wav폴더\040112_4번 씬 보스 원거리 2-1 전환_dt0.wav");
+            Assert.Equal(0, toOne.NoteType);
+            Assert.Equal("empty_000", toOne.PrefabName);
+            Assert.Equal("atk_2_to_1", toOne.BossAction);
+            Assert.Null(toOne.BossTransition);
+
             // 원거리 액션 노트는 등장/퇴장이 아니므로 전환 상태를 갖지 않습니다.
             Assert.Null(BmsWavParser.ParseWavName(@"1번 씬 wav폴더\010107_1번 씬 보스 원거리1 액션 시작_dt0.wav").BossTransition);
         }
