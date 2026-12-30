@@ -482,6 +482,7 @@ Harmony 패치는 모두 `Patches/` 아래에 기능별로 둡니다. 로그만 
 | `Judge/AllPerfectSound.cs` | AP일 때 풀콤보 효과음 뮤트(`AudioSource.PlayOneShot` 전역 훅, 클립별 판정 캐시) |
 | `Judge/AccuracyCalculator.cs` | 정확도 계산 진입점(`AccuracyMath` 호출) |
 | `Notes/NoteAnimationSyncPatch.cs` | 늦게 스폰된 Spine 노트의 비행 애니메이션 시각 보정(`PlayByKey("in")`) |
+| `Notes/SandbagDoubleMotionPatch.cs` | 일반·보스 샌드백 연타 시 캐릭터 모션을 `char_bighit`(복싱 모션)로 교체 (`EnableSandbagDoubleMotion` 토글) |
 | `Hud/InputOverlay.Colors.cs` · `InputOverlay.ConfigFile.cs` · `InputOverlay.Config.cs` · `InputOverlay.Patches.cs` · `InputOverlay.Render.cs` | 키 오버레이 색 텍스처, `config.txt` 쓰기·표준화, 읽기·핫리로드, 입력 훅, 그리기 |
 | `Result/VictoryBannerPatch.cs` | 결과 화면 ALL PERFECT 골드 배너 주입(`PnlVictory2dManager.OnShowVictory`)과 결과 화면 흐름 가드 |
 | `Result/AgingCurveSession.cs` · `AgingCurveOverlay.cs` · `AgingCurvePatches.cs` | 에이징 커브 진단 재미 모드 타격 표본 수집, 결과 화면 진단서 카드 렌더링, `TouchResult`/`PnlVictory` 훅 |
