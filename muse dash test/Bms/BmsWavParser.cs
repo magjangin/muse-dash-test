@@ -54,19 +54,19 @@ namespace muse_dash_test
         // 게임 공식 데이터에서 씬 07·08은 번호가 다르지만(0105=원거리1 시작, 0107=원거리2 시작), 모드는 씬에
         // 상관없이 아래 번호를 씁니다. 기존 커스텀 채보의 씬 07·08 WAV가 이 번호(080109=원거리2 시작)로
         // 만들어져 있어 게임 번호를 따라가면 깨집니다.
-        private static readonly Dictionary<string, (string action, string transition)> XxyyTransitionMap =
-            new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, (string action, string transition, int noteType, string prefab, string keyAudio)> XxyyTransitionMap =
+            new Dictionary<string, (string, string, int, string, string)>(StringComparer.OrdinalIgnoreCase)
         {
-            { "0101", ("in",  "in") },
-            { "0102", ("out", "out") },
-            { "0107", ("boss_far_atk_1_start", null) },
-            { "0108", ("boss_far_atk_1_end",   null) },
-            { "0109", ("boss_far_atk_2_start", null) },
-            { "0110", ("boss_far_atk_2_end",   null) },
-            { "0111", ("atk_1_to_2",           null) },
-            { "0112", ("atk_2_to_1",           null) },
-            { "0113", ("multi_atk_48",          null) },
-            { "0114", ("multi_atk_48_end",      null) },
+            { "0101", ("in",                   "in",  0, "empty_000",         null) },
+            { "0102", ("out",                  "out", 0, "empty_000",         null) },
+            { "0107", ("boss_far_atk_1_start", null,  0, "empty_000",         null) },
+            { "0108", ("boss_far_atk_1_end",   null,  0, "empty_000",         null) },
+            { "0109", ("boss_far_atk_2_start", null,  0, "empty_000",         null) },
+            { "0110", ("boss_far_atk_2_end",   null,  0, "empty_000",         null) },
+            { "0111", ("atk_1_to_2",           null,  0, "empty_000",         null) },
+            { "0112", ("atk_2_to_1",           null,  0, "empty_000",         null) },
+            { "0113", ("multi_atk_48",         null,  8, "boss_multihit_160", "sfx_mezzo_1") },
+            { "0114", ("multi_atk_48_end",     null,  8, "boss_multihit_160", "sfx_mezzo_1") },
         };
 
         // xxyy → BossAction — 보스 발사체/톱니 자동 매핑 테이블
@@ -164,7 +164,7 @@ namespace muse_dash_test
                 }
 
                 ApplyBossTransitionFromXxyy(info, xxyy);
-                if (info.NoteType == 0 && info.BossAction != null)
+                if ((info.NoteType == 0 || info.NoteType == 8) && info.BossAction != null)
                 {
                     typeResolvedFromUid = true;
                 }
@@ -382,9 +382,11 @@ namespace muse_dash_test
             if (info == null || string.IsNullOrWhiteSpace(xxyy)) return;
             if (!XxyyTransitionMap.TryGetValue(xxyy, out var entry)) return;
 
-            info.NoteType = 0;
-            info.PrefabName = "empty_000";
+            info.NoteType = entry.noteType;
+            info.PrefabName = entry.prefab;
             info.BossAction = entry.action;
+            if (entry.keyAudio != null)
+                info.KeyAudio = entry.keyAudio;
             if (entry.transition != null)
                 info.BossTransition = entry.transition;
             ApplyBossTargetFromUid(info);

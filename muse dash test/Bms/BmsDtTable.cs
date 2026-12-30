@@ -61,6 +61,9 @@ namespace muse_dash_test
                 && (motionGroup == 0 || motionGroup == 1);
             if (projectile) return DtFamily.BossProjectile;
 
+            // 샌드백(일반 xx=04 및 보스 연타 xx=01의 0113/0114)은 실측 권장값이 없으므로 WAV _dt를 그대로 둡니다.
+            if (noteType == 8) return DtFamily.None;
+
             // 보스 등장·퇴장·원거리 시작/끝(xx=01, boss_in/out/swap)은 dt=0인 빈 트리거입니다.
             if (noteType == 0 && !string.IsNullOrWhiteSpace(bossAction)) return DtFamily.FixedEvent;
             if (hasXx && uid[2] == '0' && uid[3] == '1') return DtFamily.FixedEvent;
