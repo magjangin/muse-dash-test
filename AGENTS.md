@@ -18,7 +18,7 @@ Muse Dash 커스텀 채보·미디어·스킨·오프라인 보존 기능을 제
 
 - **빌드 & 자동 배포**: `dotnet build` 또는 `.\build.bat` → `H:\muse dash hwa\Mods\muse-dash-custom-chart.dll`
 - **배포 확인**: 빌드 출력의 `[AutoDeploy] Successfully deployed` 및 `ls -la "H:/muse dash hwa/Mods/"` 확인
-- **로직 테스트**: `.\run-logic-tests.bat`
+- **로직 테스트**: `.\run-logic-tests.bat` (끝나면 CI와 같은 문서 검사 `tools/check-code-reference.ps1`까지 돕니다. 새 `.cs` 파일을 만들면 `CODE_REFERENCE.md` 12장에 한 줄 적어야 통과합니다)
 - **릴리스 발행**: `ModInfo.Version`·`CHANGELOG.md` 갱신 및 `main` 머지 후 게임 설치 PC에서 `.\tools\release.ps1 -Publish` 실행 (`2>&1` 래핑 금지, GitHub Actions 빌드 불가)
 
 ## 상세 문서 라우팅 (docs/handover/)
