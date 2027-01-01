@@ -200,6 +200,16 @@ namespace muse_dash_test
         {
             try
             {
+                if (CustomPlaySession.Current.ShouldApplyExperimentChart
+                    && isLast
+                    && __instance != null
+                    && __instance.m_CurBossIndex != scene)
+                {
+                    int prevIdx = __instance.m_CurBossIndex;
+                    __instance.m_CurBossIndex = scene;
+                    ModLogger.Msg($"[BossPatch] m_CurBossIndex 동기화: {prevIdx} -> {scene} (name={name})");
+                }
+
                 ModLogger.Verbose($"Il2Cpp.Boss.InitBossObject 완료: name={name}, scene={scene}, isLast={isLast}");
             }
             catch (Exception ex)

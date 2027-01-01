@@ -6,13 +6,13 @@ namespace muse_dash_test
     /// <summary>노트 dt 권장표가 묶는 노트 계열입니다.</summary>
     public enum DtFamily
     {
-        /// <summary>권장표에 없는 계열(샌드백·보스 톱니·속도 자리가 없는 uid 등). WAV <c>_dt</c>를 그대로 둡니다.</summary>
+        /// <summary>권장표에 없는 계열(샌드백·속도 자리가 없는 uid 등). WAV <c>_dt</c>를 그대로 둡니다.</summary>
         None,
         /// <summary>일반 / 트랩 / 음표 / Up·Down (하트·고스트 포함).</summary>
         Normal,
         /// <summary>홀드(롱노트). 막대 길이를 속도별 고정 시간으로 그리기 때문에 일반과 값이 다릅니다.</summary>
         Hold,
-        /// <summary>보스 발사체(xx=06/07/08, 기본 레인).</summary>
+        /// <summary>보스 발사체(xx=06/07/08, 기본 레인) 및 보스 톱니(xx=09).</summary>
         BossProjectile,
         /// <summary>씬 전환(0004yy)·보스 액션처럼 속도가 없는 빈 트리거. dt=0.</summary>
         FixedEvent
@@ -76,8 +76,11 @@ namespace muse_dash_test
                 case 8: return DtFamily.None; // 샌드백: 실측값 없음
             }
 
-            // 보스 톱니(xx=09)는 공식 곡 dt가 발사체와 같아 보이지만(0.667, 속도 2) 실기 확정값이 없습니다.
-            if (hasXx && uid[2] == '0' && uid[3] == '9') return DtFamily.None;
+            // 보스 톱니(xx=09)는 게임 번들 전수 실측(11개 씬, 2027-01-01) 결과
+            // 톱니1=boss_1_nor_21/18/15, 톱니2=boss_2_nor_23/20/17(5번 씬 톱니2=31/28/24)로
+            // 보스 발사체와 같은 비행 프레임을 씁니다.
+            if (hasXx && !(uid[0] == '0' && uid[1] == '0') && uid[2] == '0' && uid[3] == '9')
+                return DtFamily.BossProjectile;
 
             return DtFamily.Normal;
         }
@@ -185,10 +188,19 @@ namespace muse_dash_test
             }
         }
 
-        /// <summary>5번 씬 발사체2·3(<c>0507yy</c>, <c>0508yy</c>)인지. 비행 애니메이션이 다른 씬보다 깁니다.</summary>
+        /// <summary>
+        /// 5번 씬 발사체2·3(<c>0507yy</c>, <c>0508yy</c>) 또는 5번 씬 보스 톱니2(<c>050907</c>~<c>050912</c>)인지.
+        /// 비행 애니메이션이 다른 씬보다 7~8프레임 깁니다(<c>in_boss_2_31/28/24</c>, <c>boss_2_nor_31/28/24</c>).
+        /// </summary>
         private static bool IsScene05LongProjectile(string uid)
-            => uid != null && uid.Length >= 4
-               && (uid.StartsWith("0507", StringComparison.Ordinal) || uid.StartsWith("0508", StringComparison.Ordinal));
+        {
+            if (uid == null || uid.Length < 4) return false;
+            if (uid.StartsWith("0507", StringComparison.Ordinal) || uid.StartsWith("0508", StringComparison.Ordinal))
+                return true;
+            if (uid.StartsWith("0509", StringComparison.Ordinal) && TryParseYy(uid, out int yy))
+                return yy >= 7 && yy <= 12;
+            return false;
+        }
 
         private static string Format(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
     }

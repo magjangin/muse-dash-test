@@ -3,6 +3,17 @@
 `tools/release.ps1`이 `## [<버전>]` 항목 본문을 GitHub 릴리즈 노트로 씁니다. 버전은 `muse dash test/Core/ModInfo.cs`의 `ModInfo.Version`과 같아야 합니다.
 v0.16.0 이전 이력은 [GitHub 릴리즈 목록](https://github.com/magjangin/muse-dash-test/releases)과 `git log --oneline`을 보십시오.
 
+## [0.18.7] - 2027-01-01
+
+씬 리다이렉션 시 보스 대포 연기 파티클이 나오지 않던 버그를 수정하고, 보스 톱니(`xx=09`)를 dt 권장표에 포함합니다(Release 빌드 경고 0, 로직 테스트 339개 통과, 1·2·10·12번 씬 인게임 실기 확인 완료).
+
+### 고침 · 개선
+- **보스 `m_CurBossIndex` 동기화로 대포 연기 파티클 복구** (`Patches/Battle/Scene/BossPatch.cs`):
+  - `GameMusicScene.LoadScene` 리다이렉션 후 `InitBossObject` 시점에 `m_BossObjects`는 아직 `null`이고 `m_CurBossIndex`가 숙주 씬 값(`5`)으로 남아 있어 보스 대포 연기 등 이펙트가 출력되지 않던 문제를 수정했습니다.
+  - `Boss_InitBossObject_Patch.Postfix`에서 커스텀 차트 적용 중이고 `isLast=True`일 때 `m_CurBossIndex`를 리다이렉션된 `scene`으로 동기화합니다.
+- **보스 톱니(`xx=09`) dt 권장표 추가** (`Bms/BmsDtTable.cs`, `BmsDtTableTests.cs`, `docs/guides/DT_RECOMMENDED_TABLE.md`):
+  - 11개 씬 게임 번들 실측 결과(`boss_1_nor_21/18/15`, `boss_2_nor_23/20/17`, 5번 씬 톱니2=`31/28/24`)에 따라 보스 톱니를 `DtFamily.BossProjectile`로 분류하고 5번 씬 톱니2(`050907`~`050912`)에 `1.07 / 1.03 / 0.83`을 적용합니다.
+
 ## [0.18.6] - 2026-12-30
 
 일반·보스 샌드백 연타 시 캐릭터 모션을 동시치기(`char_bighit`, 복싱 모션)로 바꾸는 격리 패치를 추가하고 설정 토글을 제공합니다(Release 빌드 경고 0, 인게임 실기 확인 완료).
