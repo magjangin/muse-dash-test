@@ -12,7 +12,7 @@ namespace muse_dash_test.LogicTests
             Assert.Equal(DtFamily.FixedEvent, BmsDtTable.Classify("000401", 9, ""));
             Assert.Equal(DtFamily.FixedEvent, BmsDtTable.Classify("050101", 0, "in"));
             Assert.Equal(DtFamily.None, BmsDtTable.Classify("050401", 8, ""));        // 샌드백
-            Assert.Equal(DtFamily.None, BmsDtTable.Classify("090908", 2, ""));        // 보스 톱니
+            Assert.Equal(DtFamily.BossProjectile, BmsDtTable.Classify("090908", 2, "")); // 보스 톱니 (발사체와 동일 비행 프레임)
         }
 
         public static void RecommendedValuesMatchConfirmedTable()
@@ -73,7 +73,7 @@ namespace muse_dash_test.LogicTests
         // 2026-11-11 summertime에서 속도 1을 1.07로 실기 확인했습니다. 권장표로 덮어쓸 때 다시 0.8이 되면 안 됩니다.
         public static void Scene05LongProjectilesUseTheirOwnRow()
         {
-            foreach (string uid in new[] { "050701", "050704", "050801", "050804" })
+            foreach (string uid in new[] { "050701", "050704", "050801", "050804", "050907", "050910" })
             {
                 Assert.True(BmsDtTable.TryGetRecommended(DtFamily.BossProjectile, 1, out double dt, uid));
                 Assert.Equal(1.07, dt);
