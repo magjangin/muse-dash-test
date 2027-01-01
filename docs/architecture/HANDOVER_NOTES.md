@@ -129,3 +129,29 @@
 - 수면 린 시작 시 강제 오토를 `StageBattleComponent.instance.timeFromMusicStart <= 0`으로 판별한 것(v0.17.24~v0.17.25): `timeFromMusicStart`는 판 단위 값이 아니라 `GameGlobal.stopwatch` 경과값이고, 이 스톱워치는 `PnlBattle.GameStart`에서야 리셋됩니다. `GameSceneMainController.Start`는 `InitGame()` → `SkillManager.Apply()` → `SleepSkill.Apply()` → `SetAutoPlay(true)`를 먼저 하고 `GameStart`는 한참 뒤라, 세션 첫 판 이후(재시작·다음 곡)에는 직전 판 시간이 남아 판별이 늘 실패했습니다. 지금은 `SkillManager_Apply_Patch`가 표시한 같은 프레임의 실행 범위로 판별합니다(`AutoPlayRules`). `StageBattleComponent`는 MonoBehaviour가 아닌 `Singleton<>`이라 판이 바뀌어도 인스턴스가 남는다는 점도 기억하십시오.
 - 수면 린 zzz를 `AttackEffectManager.sleepSkillEffect`(`fx_sleep_skill` → `ParSleep`)로 본 것: 이름은 딱 맞았지만 화면의 zzz가 아니었고 해제 시점·생성 직후 모두 대상을 찾지 못했습니다(로그 0줄). 화면의 zzz는 캐릭터 프리팹 `sleepy_girl_battle`의 자식 `ParSleepySkill` → `ParSleep`이고, 캐릭터는 오토 해제보다 약 2초 뒤 `SpineActionController.Init`에서 생성됩니다. 이펙트를 고를 때는 이름만 보지 말고 캐릭터 프리팹 계층(UnityPy 덤프)부터 확인하십시오.
 - 결과 화면 곡 제목 누락을 수면 린 `isAutoSleepy`(→ `UI/OnShowVictory` 생략) 탓으로 본 것: 그 이벤트는 풀콤보/AP 배너만 켭니다. 제목은 `SetSelectedMusicNameTxt` → `LongSongNameController`가 그리며, 진짜 원인은 게임 원본 `Djmax` 결과 레이아웃의 `MaskPos`가 비활성으로 저장된 에셋 버그였습니다(긴 제목만 숨음, `VictoryLongTitleFixPatch`로 보정). UI가 안 보이면 정적 추론보다 실제 활성 체인(`ResultTitleProbe`)과 번들 원본(UnityPy) 비교를 먼저 하십시오.
+
+## 인게임 인간 ↔ 고양이 캐릭터 즉시 전환 실험 기록 (2027-01-01)
+
+> 프로토타입(`CatSwapController.cs`, `P` 모드 ON/OFF · `O` 인간 ↔ 고양이 전환)으로 실게임 검증 완료 후 코드·임시 브랜치(`feat/cat-swap-prototype`)는 제거하고, 추후 BMS 채보 기믹 노트 연동을 위한 실측 결과만 문서로 남김.
+
+- **공식 고양이 에셋 목록 (`catalog.json` 실측, 14종):**
+  - 린(5): `bunny_girl_battle`, `rampage_girl_battle`, `rock_girl_battle`, `santa_girl_battle`, `sleepy_girl_battle`
+  - 브로(4): `joker_girl_battle`, `pilot_girl_battle`, `robot_girl_battle`, `zombie_girl_battle`
+  - 마리야(5): `black_girl_battle`, `evil_girl_battle`, `magic_girl_battle`, `maid_girl_battle`, `violin_girl_battle`
+  - 위 베이스 이름에 `_cat` / `_cat_ghost`를 붙인 **Addressables 단축 키**(예: `violin_girl_battle_cat`)로 로드해야 함.
+  - **막다른 길:** `Assets/Static Resources/Data/Characters/.../violin_girl_battle_cat.prefab` 전체 경로(`m_InternalIds`)를 `Addressables.LoadAssetAsync<GameObject>`에 넘기면 예외 없이 `null`을 반환함(`m_KeyDataString`에는 단축 키만 등록됨).
+- **실게임 측정 결과 (`violin_girl_battle` 커스텀 스킨 ↔ 공식 `violin_girl_battle_cat`):**
+  - 사전 로드 1회(`P` ON): **71.6ms**
+  - 즉시 전환(`O`): **1.36ms ~ 2.42ms** (프레임 드랍 없음, AP 100% 완주 확인)
+  - 로그 실측:
+    - `human=(gac=(idx=-1), anim=(en=True,spd=1.0,ctrl=True), sac=(key=char_jump,anim=run,pause=False,actLen=27,ska=ts=1.0))`
+    - `cat=(gac=(null), anim=(en=True,spd=1.0,ctrl=True), sac=(key=in,anim=in,pause=False,actLen=27,ska=ts=1.0))`
+    - 전환 직후 `getSacByIdx(-1)Match=True`, `anim=jump`, `pause=False`
+- **필수 초기화·전환 절차 (초기 "캐릭터 고정" 버그 원인 & 해결):**
+  - 처음에는 고양이 프리팹에 `GirlActionController.Init(sceneIdx)`만 호출해 전환 직후 캐릭터가 고정됨.
+  - 실제로는 고양이 프리팹에 `GirlActionController`가 붙어 있지 않음(`gac=(null)`).
+  - 사전 로드 시 **`catSac.Init(girlIdx, sceneIdx)`(`girlIdx = -1`) → `catSac.OnControllerStart()` → `catSac.Resume()`** 순서로 초기화해야 `SpineActionController.GetSacByIdx(-1)`이 고양이의 `SpineActionController`를 정상 반환함.
+  - 전환 시: `localPosition`/`localRotation`/`localScale` 복사 → `SetActive` 스왑 → `GlobalManagers.girlManager`의 `girl`/`girlGhost`/`m_CurGirlActionController`/`m_CurAnimator`/`m_Sac` 및 `GirlActionController._instance_k__BackingField` 교체 → `m_ProtectLevel = 0`, `m_IsPause = false`, `Animator.enabled = true`/`speed = 1f`, `SkeletonAnimation.timeScale = 1f` → 직전 `curActionKey`(또는 `currentAnimationName`) 재개 후 `ForceUpdateSkAnim(false)` 호출.
+- **추후 BMS 채보 기믹 노트 연동 시 참고:**
+  - 전환 자체는 ~2ms로 즉시 가능하므로, **사전 로드(71.6ms)만 배틀 시작 시점에 1회** 미리 끝내두고 노트 트리거에서 폼 전환 메서드만 호출하면 됨.
+  - 전용 `_cat` 프리팹이 없는 캐릭터(미쿠·위셔델 등)로 플레이할 때는 기본 고양이(`black_girl_battle_cat` 등)로 폴백 처리 가능.
