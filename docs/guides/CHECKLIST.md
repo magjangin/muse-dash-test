@@ -12,11 +12,18 @@
 
 - [ ] **게임 원본 필드를 덮어쓰기 전에 그 필드의 용도를 확인했는가?**
       표시용 값으로 에셋 키를 덮지 말 것. `MusicInfo.music`은 제목이 아니라 음원 에셋 키(`iyaiya_music`)이고,
-      제목 렌더링은 `musicName` / `music_name` 마스크가 담당합니다.
+      화면에 나오는 제목은 `MusicInfo.GetLocal`과 `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex` 훅이 답합니다.
       (v0.9.2~v0.9.5: `music`을 표시 제목으로 덮어써 `PnlBattle.MusicProgressInit`이 NRE. 커밋 `6025537`)
       이름만 보고 판정 플래그를 고치지도 말 것. `TimeNodeOrder.isPerfectNode`는 "퍼펙트 판정"이 아니라
       "정확한 시각" 표시이고, 홀드 꼬리에서는 홀드 완료 신호입니다(`LongPressController.TouchEndResult`).
       (2026-10-25: 강제 퍼펙트가 모든 칸에 `true`를 켜서 홀드가 꼬리 판정 창 첫 칸에서 일찍 끝남)
+
+- [ ] **이름을 바꿨다면, 값을 넣은 필드만이 아니라 화면이 읽는 현지화 조회까지 확인했는가?**
+      외우는 말: **"곡은 네임, 앨범은 타이틀, 화면은 로컬."** 원본 값은 곡이 `MusicInfo.name`, 앨범이 `AlbumsInfo.title`이지만,
+      화면은 `MusicInfo.GetLocal(언어).name`과 `DBConfigLocalAlbums.GetLocalTitleByIndex(번호)`를 읽습니다.
+      `LocalALBUMInfo`·`DBConfigLocalALBUM`(대문자 `ALBUM`)은 앨범이 아니라 **곡** 번역이고, 그 행 번호는 `musicIndex`가 아니라 `listIndex`입니다.
+      고친 뒤에는 게임 언어를 바꿔 보십시오. 로그에는 새 이름인데 화면은 옛 이름이면 현지화부터 의심합니다.
+      (2026-08-12: 앨범 `title`은 맞는데 팩 이름이 '기본 패키지'로 나옴. 2026-10-23: `musicIndex`를 행 번호로 봐서 다른 곡 제목이 나옴)
 
 - [ ] **업데이트 내성으로 리플렉션에 넘길 때, 실패 기본값이 판정을 '참'으로 만들지 않는가?**
       `ModReflection.GetInt`의 기본 fallback은 0입니다. "Great 0·Miss 0이면 AP"처럼 0이 곧 합격인 판정에 그대로 쓰면,

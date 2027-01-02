@@ -13,10 +13,16 @@
 ## 1. 修改代码时
 
 - [ ] **覆写游戏原版字段前，是否确认过该字段的真正用途？**
-      不要用显示文本覆盖资产键。`MusicInfo.music` 是音源资产键（`iyaiya_music`）而非标题，标题渲染由 `musicName` / `music_name` 掩码负责。
+      不要用显示文本覆盖资产键。`MusicInfo.music` 是音源资产键（`iyaiya_music`）而非标题，画面上显示的标题由 `MusicInfo.GetLocal` 与 `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex` 钩子应答。
       （v0.9.2~v0.9.5：用显示标题覆写 `music` 导致 `PnlBattle.MusicProgressInit` 抛 NRE。提交 `6025537`）
       也不要望文生义去改判定标志。`TimeNodeOrder.isPerfectNode` 并非“Perfect 判定”，而是“精确时刻”标记，在长按尾部则是长按完成信号（`LongPressController.TouchEndResult`）。
       （2026-10-25：强制 Perfect 对所有槽位开启 `true` 导致长按在尾部判定窗第一格提前结束）
+
+- [ ] **改名之后，除了写入的字段，是否也确认过画面所读取的本地化查询？**
+      记忆口诀：**“歌曲用 name，专辑用 title，画面读 Local。”** 原始值分别是歌曲的 `MusicInfo.name` 与专辑的 `AlbumsInfo.title`，但画面读取的是 `MusicInfo.GetLocal(语言).name` 与 `DBConfigLocalAlbums.GetLocalTitleByIndex(编号)`。
+      `LocalALBUMInfo`、`DBConfigLocalALBUM`（大写 `ALBUM`）存放的是**歌曲**翻译而非专辑翻译，其行号是 `listIndex` 而不是 `musicIndex`。
+      修改后请切换游戏语言确认。若日志已是新名字而画面仍是旧名字，先怀疑本地化。
+      （2026-08-12：专辑 `title` 正确，曲包名却显示为默认曲包。2026-10-23：把 `musicIndex` 当作行号，显示了别的歌曲标题）
 
 - [ ] **为抗更新而改走反射时，失败默认值是否会误让判定变成“真”？**
       `ModReflection.GetInt` 的默认回退值是 0。若直接用于“Great 0 · Miss 0 即 AP”这种 0 代表通过的判定，游戏更新改名成员当天所有 Full Combo 都会变成 AP。这类位置必须传入 `-1`（`AccuracyMath.UnreadableJudgeCount`）并将读不到的值视为不通过；仅在写回存档记录时另行转为 0（`AccuracyMath.CountForRecord`）。

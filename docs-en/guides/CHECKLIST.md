@@ -14,11 +14,18 @@ The notes in parentheses explain why each item exists; if the underlying cause i
 
 - [ ] **Before overwriting an original game field, did you verify what that field is used for?**
       Do not overwrite an asset key with a display value. `MusicInfo.music` is an audio asset key (`iyaiya_music`), not a title;
-      title rendering goes through the `musicName` / `music_name` mask.
+      the title shown on screen is answered by the `MusicInfo.GetLocal` and `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex` hooks.
       (v0.9.2–v0.9.5: overwriting `music` with the display title caused `PnlBattle.MusicProgressInit` to throw NRE. Commit `6025537`)
       Do not judge judgment flags by name alone either. `TimeNodeOrder.isPerfectNode` means "exact timing," not "Perfect judgment,"
       and on hold tails it signals hold completion (`LongPressController.TouchEndResult`).
       (2026-10-25: Force Perfect setting `true` on every slot caused holds to finish early on the first slot of the tail window.)
+
+- [ ] **After renaming something, did you check the localization lookup the screen reads, not just the field you wrote to?**
+      Memory aid: **"Songs have a name, albums have a title, the screen reads Local."** The source values are `MusicInfo.name` for songs and `AlbumsInfo.title` for albums,
+      but the screen reads `MusicInfo.GetLocal(language).name` and `DBConfigLocalAlbums.GetLocalTitleByIndex(index)`.
+      `LocalALBUMInfo` and `DBConfigLocalALBUM` (uppercase `ALBUM`) hold **song** translations, not album ones, and their row number is `listIndex`, not `musicIndex`.
+      After the change, switch the game language. If the log shows the new name but the screen shows the old one, suspect localization first.
+      (2026-08-12: the album `title` was correct but the pack name showed the default package. 2026-10-23: treating `musicIndex` as the row number showed another song's title.)
 
 - [ ] **When routing through reflection for update resilience, could the failure default accidentally evaluate to "true"?**
       `ModReflection.GetInt` defaults to `0` on failure. If used directly in a check where `0` means passing (such as "Great 0 & Miss 0 = AP"),

@@ -14,11 +14,18 @@
 
 - [ ] **ゲーム原本フィールドを上書きする前にそのフィールドの用途を確認したか？**
       表示用の値でアセットキーを上書きしないこと。`MusicInfo.music` はタイトルではなく音源アセットキー（`iyaiya_music`）であり、
-      タイトル描画は `musicName` / `music_name` マスクが担当します。
+      画面に出るタイトルは `MusicInfo.GetLocal` と `DBConfigLocalALBUM.GetLocalAlbumInfoByIndex` のフックが答えます。
       （v0.9.2〜v0.9.5：`music` を表示タイトルで上書きして `PnlBattle.MusicProgressInit` が NRE。コミット `6025537`）
       名前だけ見て判定フラグを直さないことも同様。`TimeNodeOrder.isPerfectNode` は「パーフェクト判定」ではなく
       「正確な時刻」表示であり、ホールド末尾ではホールド完了信号です（`LongPressController.TouchEndResult`）。
       （2026-10-25：強制パーフェクトが全スロットに `true` を立ててホールドが末尾判定窓の最初のマスで早期終了した）
+
+- [ ] **名前を変えたとき、値を入れたフィールドだけでなく、画面が読むローカライズ照会まで確認したか？**
+      覚え方：**「曲はネーム、アルバムはタイトル、画面はローカル。」** 元の値は曲が `MusicInfo.name`、アルバムが `AlbumsInfo.title` ですが、
+      画面は `MusicInfo.GetLocal(言語).name` と `DBConfigLocalAlbums.GetLocalTitleByIndex(番号)` を読みます。
+      `LocalALBUMInfo`・`DBConfigLocalALBUM`（大文字の `ALBUM`）はアルバムではなく**曲**の翻訳で、その行番号は `musicIndex` ではなく `listIndex` です。
+      直した後はゲームの言語を切り替えてください。ログは新しい名前なのに画面が古い名前なら、まずローカライズを疑います。
+      （2026-08-12：アルバムの `title` は正しいのにパック名がデフォルトパッケージになった。2026-10-23：`musicIndex` を行番号とみなし、別の曲のタイトルが出た）
 
 - [ ] **アップデート耐性としてリフレクションへ逃がす際、失敗デフォルト値が判定を「真」にしないか？**
       `ModReflection.GetInt` のデフォルトフォールバックは 0 です。「Great 0・Miss 0 なら AP」のように 0 が即合格となる判定にそのまま使うと、
